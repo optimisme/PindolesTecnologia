@@ -99,6 +99,7 @@ termes_angles:
   - docker login
   - docker restart
   - docker start
+  - docker create
   - docker stop
   - docker logs
   - docker exec
@@ -159,6 +160,14 @@ termes_angles:
   - USER
   - HEALTHCHECK
   - localhost
+  - usermod
+  - newgrp
+  - sudo
+  - Alpine Linux
+  - Linux
+  - macOS
+  - Windows
+  - exit
   - curl
   - engine x
   - root

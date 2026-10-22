@@ -1,0 +1,52 @@
+titol: Introducció
+capcalera: [Introducció, Què és Docker i per què el farem servir]
+presentacio: Introducció a Docker
+estat:
+  concepte: {nom: problema, fase: 1}
+inici_parlat: "Docker és una eina per empaquetar una aplicació amb tot el que necessita i executar-la igual a qualsevol ordinador."
+
+passos:
+  - titol: El problema
+    objectiu: "Al meu ordinador funciona; en un altre, no."
+    parlat: "Pas u: el problema que resol Docker."
+    accions:
+      - diu: "La nostra aplicació, helloDocker.py, necessita Python 3.12, Flask i algunes llibreries del sistema."
+        estat: {concepte: {nom: problema, fase: 1}}
+      - diu: "Al nostre ordinador funciona, perquè ho tenim tot instal·lat."
+      - diu: "En un altre ordinador hi ha una altra versió de Python i no hi ha Flask. L’aplicació no funciona."
+        estat: {concepte: {nom: problema, fase: 2}}
+      - diu: "Un contenidor empaqueta l’aplicació amb tot el que necessita."
+        estat: {concepte: {nom: problema, fase: 3}}
+      - diu: "Ens l’emportem a l’altre ordinador i hi funciona igual."
+        estat: {concepte: {nom: problema, fase: 4}}
+
+  - titol: Contenidors i màquines virtuals
+    objectiu: "Totes dues aïllen aplicacions, però de manera diferent."
+    parlat: "Pas dos: la diferència entre un contenidor i una màquina virtual."
+    accions:
+      - diu: "Una màquina virtual simula un ordinador sencer, amb el seu propi sistema operatiu."
+        estat: {concepte: {nom: vm, fase: 1}}
+      - diu: "Si volem dues aplicacions aïllades, necessitem dos sistemes convidats."
+      - diu: "Els contenidors comparteixen el sistema operatiu de l’ordinador, i Docker els aïlla els uns dels altres."
+        estat: {concepte: {nom: vm, fase: 2}}
+      - diu: "Per això un contenidor ocupa megabytes i s’engega en segons. Una màquina virtual ocupa gigabytes i triga minuts."
+        estat: {concepte: {nom: vm, fase: 3}}
+
+  - titol: Imatges i contenidors
+    objectiu: "La recepta, el motlle i el que en surt."
+    parlat: "Pas tres: les imatges i els contenidors."
+    accions:
+      - diu: "Un Dockerfile és la recepta: descriu com es prepara l’aplicació."
+        estat: {concepte: {nom: imatge, fase: 1}}
+      - diu: "Amb la recepta, Docker construeix una imatge. La imatge és el motlle, i no canvia."
+        estat: {concepte: {nom: imatge, fase: 2}}
+      - diu: "Amb docker run, Docker crea un contenidor a partir de la imatge i l’engega."
+        estat: {concepte: {nom: imatge, fase: 3}}
+      - diu: "D’una mateixa imatge en podem crear tants contenidors com vulguem."
+        estat: {concepte: {nom: imatge, fase: 4}}
+
+resum:
+  - "Un contenidor empaqueta l’aplicació amb tot el que necessita."
+  - "Els contenidors comparteixen el sistema i són més lleugers que les màquines virtuals."
+  - "La imatge és el motlle, i el contenidor és el que en surt."
+practica: "tria una aplicació que facis servir i escriu la llista de tot el que necessita per funcionar."

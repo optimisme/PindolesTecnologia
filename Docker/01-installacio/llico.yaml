@@ -1,0 +1,107 @@
+titol: Instal·lació
+capcalera: [Instal·lació, Instal·la Docker i comprova que funciona]
+estat:
+  client: {id: cli, text: docker}
+inici_parlat: "Instal·larem Docker i comprovarem que funciona amb un primer contenidor."
+
+passos:
+  - titol: Instal·lem Docker
+    objectiu: "Docker Desktop a macOS i Windows, Docker Engine a Linux."
+    parlat: "Pas u: instal·lem Docker."
+    accions:
+      - diu: "A macOS i a Windows instal·lem Docker Desktop, des del web de Docker. Ja porta tot el que cal."
+      - diu: "A Linux instal·lem Docker Engine amb el gestor de paquets de la distribució."
+      - diu: "En tots dos casos hi ha un motor que treballa en segon pla. Les ordres docker de la terminal li fan peticions."
+        estat: {flux: {cami: [cli, docker], ok: true}}
+      - estat: {flux: null}
+        espera: .6
+
+  - titol: Comprovem la versió
+    objectiu: "La terminal ha de reconèixer l’ordre docker."
+    parlat: "Pas dos: comprovem que l’ordre docker existeix."
+    accions:
+      - ordre: docker --version
+        parts:
+          - ["--version", "mostra la versió", "Doble guionet [[version]] demana la versió instal·lada."]
+        sortida: ["Docker version 20.10.22, build 3a2c30b"]
+        resultat: "La terminal coneix l’ordre docker. Ara falta comprovar que el motor també respon."
+
+  - titol: Docker sense sudo
+    objectiu: "A Linux, afegim el nostre usuari al grup docker."
+    parlat: "Pas tres: a Linux, fem que Docker funcioni sense sudo."
+    accions:
+      - diu: "A macOS i a Windows, Docker Desktop ja ho deixa preparat. Aquest pas només cal a Linux."
+      - diu: "A Linux, el motor només accepta peticions de l’administrador i dels usuaris del grup docker."
+      - ordre: docker ps
+        presenta: "Si el nostre usuari no és del grup, qualsevol ordre falla."
+        abans: {flux: {cami: [cli, docker], ok: false, nota: permís denegat}}
+        espera: 2.2
+        tipus: error
+        sortida:
+          - {text: "permission denied while trying to connect to the", etiqueta: "sortida a Linux"}
+          - "Docker daemon socket at unix:///var/run/docker.sock"
+        resultat: "Permís denegat: el nostre usuari no pot parlar amb el motor de Docker."
+      - diu: "Podríem posar sudo davant de cada ordre, però és incòmode i fàcil d’oblidar. Afegirem l’usuari al grup."
+        estat: {flux: null}
+      - ordre: sudo usermod -aG docker $USER
+        parts:
+          - ["sudo", "com a administrador", "Amb sudo executem l’ordre com a administrador."]
+          - ["usermod", "modifica un usuari", "usermod modifica un usuari del sistema."]
+          - ["-aG", "afegeix a un grup", "Guionet a, ge majúscula, l’afegeix a un grup sense treure’l dels altres."]
+          - ["docker", "el grup", "docker és el nom del grup."]
+          - ["$USER", "el teu usuari", "I dòlar [[USER]] és el nom del nostre usuari."]
+        resultat: "No mostra res. Si no hi ha cap missatge, l’ordre ha funcionat."
+        estat: {client: {id: cli, insignia: grup docker}}
+      - diu: "El grup nou s’aplica en iniciar sessió. Podem tancar la sessió i tornar-hi a entrar, o fer servir newgrp."
+      - ordre: newgrp docker
+        parts:
+          - ["newgrp docker", "sessió amb el grup nou", "newgrp docker obre una sessió a la terminal amb el grup docker ja actiu."]
+      - ordre: docker ps
+        presenta: "Tornem-ho a provar, ara sense sudo."
+        abans: {flux: {cami: [cli, docker], ok: true}}
+        espera: 1.6
+        sortida: ["CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES"]
+        resultat: "Ara funciona. La llista és buida perquè encara no tenim cap contenidor."
+      - diu: "Compte: ser del grup docker equival a tenir permisos d’administrador. Fes-ho només als ordinadors on ja ho ets."
+        estat: {flux: null}
+
+  - titol: El primer contenidor
+    objectiu: "Comprovem que el motor descarrega i executa imatges."
+    parlat: "Pas quatre: executem el primer contenidor."
+    accions:
+      - ordre: docker run hello-world
+        presenta: "Executem el contenidor de prova de Docker."
+        parts:
+          - ["docker run", "crea i engega un contenidor", "Amb docker run creem un contenidor i l’engeguem."]
+          - ["hello-world", "la imatge de prova", "hello-world és una imatge petita que només escriu un missatge. Sense etiqueta, Docker fa servir la versió latest."]
+        abans: {registre: true, flux: {cami: [registre, imatges], ok: true}}
+        espera: 2.4
+        sortida:
+          - "Unable to find image 'hello-world:latest' locally"
+          - "latest: Pulling from library/hello-world"
+          - "58dee6a49ef1: Pull complete"
+          - "Digest: sha256:11a3eb1597e864c51b3f56733cb2e8a90bf0c284bfc05f9444d81c558bc848aa"
+          - "Status: Downloaded newer image for hello-world:latest"
+          - ""
+          - {text: "Hello from Docker!", tipus: text}
+          - {text: "This message shows that your installation appears to be working correctly.", tipus: text}
+        resultat: "Docker no tenia la imatge: l’ha descarregada de Docker Hub, ha creat el contenidor i l’ha engegat."
+        estat: {flux: null, imatge: "hello-world:latest",
+                contenidor: {nom: adoring_gates, titol: contenidor hello-world, desc: escriu un missatge, estat: marxa}}
+      - diu: "El programa escriu el missatge i acaba. Quan acaba el programa, el contenidor s’atura."
+        estat: {contenidor: {nom: adoring_gates, estat: aturat, etiqueta: "aturat: ha acabat"}}
+      - ordre: docker ps -a
+        presenta: "Amb docker ps guionet a veiem també els contenidors aturats."
+        parts:
+          - ["-a", "també els aturats", "Guionet a hi afegeix els contenidors aturats."]
+        sortida:
+          - {text: "NAMES           IMAGE         STATUS", etiqueta: columnes retallades}
+          - "adoring_gates   hello-world   Exited (0) 6 seconds ago"
+        resultat: "Docker li ha posat un nom a l’atzar. [[Exited]] zero vol dir que ha acabat sense errors."
+        estat: {registre: null}
+
+resum:
+  - "A Linux, afegeix l’usuari al grup docker per no haver de fer servir sudo."
+  - "docker run descarrega la imatge si cal, crea el contenidor i l’engega."
+  - "Quan el programa acaba, el contenidor s’atura, però no desapareix."
+practica: "executa docker run hello-world dues vegades i compta quants contenidors mostra docker ps guionet a."

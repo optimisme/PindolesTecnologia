@@ -1,14 +1,29 @@
 """Vistes de la sèrie de Docker: la terminal és la protagonista.
 
 Només hi ha dues zones: a l’esquerra, **Què passa**, l’esquema de com funciona l’exemple
-(l’ordinador, la imatge, Docker, el contenidor i els ports) i del que cada ordre hi canvia;
-a la dreta, la **terminal**, amb tota l’alçada, on s’escriu cada ordre i se n’expliquen les
-parts abans d’executar-la. A dalt, una línia discreta amb la lliçó i
-el progrés dels passos; a baix, la franja dels subtítols.
+(el registre, l’ordinador, les imatges, els clients, els ports, Docker i els contenidors) i
+del que cada ordre hi canvia; a la dreta, la **terminal**, amb tota l’alçada, on s’escriu
+cada ordre i se n’expliquen les parts abans d’executar-la. A dalt, una línia discreta amb
+la lliçó i el progrés; a baix, la franja dels subtítols.
+
+Hi ha tres pantalles més, que buiden tot el que hi ha: la **pantalla de pas**, el
+**resum** final i, a les lliçons sense ordres, un **concepte** dibuixat a tota l’amplada.
 
 `objectes(estat, tema)` converteix l’estat de la lliçó en objectes de motor/animacio.py.
 Cada element té un identificador estable, de manera que la capa d’animació fa entrar,
 canviar i sortir les coses sense descriure-ho a mà.
+
+Estat de l’esquema (claus de `estat`):
+
+    registre: true                    franja de Docker Hub a dalt
+    imatges: [nginx:1.27, ...]        imatges descarregades (a la dreta)
+    clients: [{id: curl, text: curl, insignia: ...}]   qui fa peticions (a l’esquerra)
+    ports_host: ['8080']              ports de l’ordinador
+    contenidors: [{nom, desc, estat: creat|marxa|aturat, etiqueta, port, publicat,
+                   it, registres: [...], nota, pols}]
+    flux: {cami: [curl, port:8080, ct:web], ok: true, des_de: t, nota: ...}
+    resposta: Welcome to nginx!       resposta al costat del primer client
+    camera: {a: ct:web, zoom: 1.4}    apropament a un element
 """
 import sys
 from pathlib import Path
@@ -19,16 +34,49 @@ from motor.animacio import obj  # noqa: E402
 M = 64
 DIAGRAMA = (M, 96, 860, 830)             # x, y, amplada, alçada: esquema a l’esquerra
 TERMINAL = (956, 96, 900, 830)           # terminal a la dreta, amb tota l’alçada
-ORDINADOR = (96, 150, 796, 750)
-IMATGE = (576, 176, 284, 52)
-CURL = (136, 262, 150, 56)
-RESPOSTA = (310, 262, 300, 56)
-DOCKER = (380, 400, 480, 470)
-CONTENIDOR = (440, 540, 390, 250)
-PORT_CT = (464, 650, 112, 52)
-PORT_HOST = (136, 650, 150, 56)
+CONCEPTE = (M, 96, 1792, 830)            # lliçons sense ordres: tota l’amplada
+REGISTRE = (96, 140, 796, 62)
+ORDINADOR = (96, 222, 796, 680)
+CLIENT_Y, CLIENT_W, CLIENT_H = 300, 150, 56
+IMATGE_X, IMATGE_W = 588, 272
+PORT_HOST_X, PORT_HOST_Y = 128, 640
+DOCKER_Y, DOCKER_H = 430, 446
+CT_Y, CT_H = 504, 290
 CODI, SORTIDA, LINIA_H, LINIES_MAX = 27, 23, 46, 13
 FRANJA = 944
+ESTATS = {'creat': ('creat', 'secundari', 'aturat'), 'marxa': ('en marxa', 'en_marxa', 'en_marxa'),
+          'aturat': ('aturat', 'secundari', 'aturat')}
+
+
+def disposicio(e):
+    """Posició de cada element de l’esquema, per dibuixar-lo i per apuntar-hi fluxos i càmera."""
+    p = {}
+    ox, oy, ow, oh = ORDINADOR
+    p['registre'] = REGISTRE
+    for i, c in enumerate(e.get('clients', [])):
+        p[c['id']] = (128 + i * (CLIENT_W + 16), CLIENT_Y, CLIENT_W, CLIENT_H)
+    for i, im in enumerate(e.get('imatges', [])):
+        p[f'imatge:{im}'] = (IMATGE_X, CLIENT_Y + i * 60, IMATGE_W, 50)
+    p['imatges'] = (IMATGE_X, CLIENT_Y, IMATGE_W, 50)
+    for i, port in enumerate(e.get('ports_host', [])):
+        p[f'port:{port}'] = (PORT_HOST_X, PORT_HOST_Y + i * 120, 150, 56)
+    dx = 312 if e.get('ports_host') else 128
+    p['docker'] = (dx, DOCKER_Y, ox + ow - 32 - dx, DOCKER_H)
+    cts = e.get('contenidors', [])
+    if cts:
+        zx, zy, zw, zh = p['docker']
+        w = min(420, (zw - 48 - (len(cts) - 1) * 16) / len(cts))
+        x0 = zx + (zw - len(cts) * w - (len(cts) - 1) * 16) / 2
+        for i, ct in enumerate(cts):
+            x = x0 + i * (w + 16)
+            p[f'ct:{ct["nom"]}'] = (x, CT_Y, w, CT_H)
+            p[f'ct:{ct["nom"]}:port'] = (x + 22, CT_Y + 112, 104, 50)
+    return p
+
+
+def centre(caixa):
+    x, y, w, h = caixa
+    return x + w / 2, y + h / 2
 
 
 def objectes(e, tema):
@@ -44,7 +92,15 @@ def objectes(e, tema):
             extra['vora'] = c.get(extra['vora'], extra['vora'])
         o.append(obj(id, 'rect', x=x, y=y, w=w, h=h, fons=c.get(fons, fons), **extra))
 
-    # Línia superior: sèrie, lliçó i passos (sense panell).
+    def pastilla(id, x, y, contingut, fons='accent', mida=20, color='#FFFFFF', **extra):
+        """Etiqueta curta arrodonida; x és la vora esquerra."""
+        ample = tema.font(mida, 'mitja').getlength(contingut) + 36
+        rect(id, x, y, ample, mida + 22, fons, radi=(mida + 22) / 2, **extra)
+        text(f'{id}:text', x + ample / 2, y + (mida + 22) / 2, contingut, mida, color, pes='mitja', ancora='mm',
+             **{**extra, 'z': extra.get('z', 0) + 1})
+        return ample
+
+    # Línia superior: sèrie, lliçó i progrés (sense panell).
     numero, titol = e['llico']
     text('serie', M, 52, 'Docker:', 22, 'accent', pes='negreta', ancora='lm')
     text('llico', M + tema.font(22, 'negreta').getlength('Docker: '), 52, f'Lliçó {numero}  ·  {titol}', 22,
@@ -60,13 +116,71 @@ def objectes(e, tema):
         o.append(obj('progres', 'barra', x=x, y=47, w=ample, h=10, inici=inici, final=final,
                      fons=c['vora'], color=c['accent']))
 
-    # Terminal.
+    if e.get('concepte'):
+        concepte(o, e['concepte'], tema, text, rect, pastilla)
+    else:
+        terminal(o, e, tema, text, rect)
+        esquema(o, e, tema, text, rect, pastilla)
+
+    # Pantalla de pas i resum: tot el que hi havia surt i, amb la pantalla neta, apareix el
+    # contingut centrat. Quan s’acaba, l’esquema i la terminal tornen a entrar.
+    if e.get('targeta') or e.get('resum'):
+        o[:] = [x for x in o if x['id'].startswith('subtitol')]
+        estil = dict(corba='rebot', durada=.9, retard=.55, entra={'escala': .92, 'dy': 50})
+    if e.get('targeta'):
+        t = e['targeta']
+        etiqueta = f'PAS {t["n"]} DE {t["total"]}'
+        amplada = tema.font(26, 'negreta').getlength(etiqueta) + 56
+        rect('pas:pill', W / 2 - amplada / 2, 300, amplada, 56, 'accent', radi=28, **estil)
+        text('pas:etiqueta', W / 2, 328, etiqueta, 26, '#FFFFFF', pes='negreta', ancora='mm', z=1, **estil)
+        text('pas:titol', W / 2, 452, t['titol'], 84, pes='negreta', ancora='mm', **{**estil, 'retard': .7})
+        text('pas:objectiu', W / 2, 566, t['objectiu'], 36, 'secundari', ancora='mm', **{**estil, 'retard': .85})
+    if e.get('resum'):
+        r = e['resum']
+        amplada = tema.font(26, 'negreta').getlength('EN RESUM') + 56
+        rect('resum:pill', W / 2 - amplada / 2, 170, amplada, 56, 'accent', radi=28, **estil)
+        text('resum:etiqueta', W / 2, 198, 'EN RESUM', 26, '#FFFFFF', pes='negreta', ancora='mm', z=1, **estil)
+        mida = 40
+        ample = max(tema.font(mida, 'mitja').getlength(idea) for idea in r['idees']) + 70
+        x0 = (W - ample) / 2
+        for i, idea in enumerate(r['idees'][:r.get('visibles', 3)]):
+            y = 320 + i * 96
+            rect(f'resum:{i}', x0 - 6, y - 26, 52, 52, 'en_marxa', radi=26, **{**estil, 'retard': .6 + i * .1})
+            o.append(obj(f'resum:{i}:marca', 'marca', x=x0 + 20, y=y, mida=11, ok=True, color='#FFFFFF', gruix=4,
+                         z=1, **{**estil, 'retard': .6 + i * .1}))
+            text(f'resum:{i}:text', x0 + 70, y, idea, mida, pes='mitja', ancora='lm',
+                 **{**estil, 'retard': .6 + i * .1})
+        if r.get('practica') and r.get('visibles', 3) > len(r['idees']):
+            rect('resum:practica', 260, 650, W - 520, 120, 'accent_suau', radi=20, **{**estil, 'retard': .3})
+            text('resum:practica:titol', 300, 686, 'PRACTICA', 20, 'accent', pes='negreta', ancora='lm', z=1,
+                 **{**estil, 'retard': .3})
+            text('resum:practica:text', 300, 728, r['practica'], 28, ancora='lm', z=1, **{**estil, 'retard': .3})
+
+    # Franja dels subtítols: tapa el que hi entri quan la càmera s’apropa.
+    rect('subtitol:franja', 0, FRANJA, W, H - FRANJA, 'fons', radi=0, fix=True, z=59)
+    if e.get('subtitol'):
+        text(f'subtitol:{e["subtitol"]}', W / 2, 1006, e['subtitol'], 31, ancora='mm', fix=True, z=60,
+             entra={'dy': 8}, durada=.3)
+
+    cx, cy, zoom = W / 2, H / 2, 1
+    if e.get('camera'):
+        cam = e['camera']
+        caixa = disposicio(e).get(cam['a']) if 'a' in cam else None
+        cx, cy = (centre(caixa) if caixa else (cam.get('x', cx), cam.get('y', cy)))
+        zoom = cam.get('zoom', 1.4)
+    o.append(obj('_camera', 'camera', cx=cx, cy=cy, zoom=zoom, durada=1.4, corba='suau'))
+    return o
+
+
+def terminal(o, e, tema, text, rect):
+    c = tema.colors
     x, y, w, h = TERMINAL
     rect('terminal', x, y, w, h, 'terminal_fons', vora='vora', gruix=1, ombra=True, radi=18)
     rect('terminal:cap', x + 1, y + 1, w - 2, 52, 'terminal_capcalera', radi=17)
     for i in range(3):
         o.append(obj(f'terminal:boto{i}', 'punt', x=x + 30 + i * 24, y=y + 27, r=7, color=c['vora']))
-    text('terminal:titol', x + w / 2, y + 27, 'Terminal  ·  HelloDocker', 19, 'secundari', ancora='mm')
+    text('terminal:titol', x + w / 2, y + 27, f'Terminal  ·  {e.get("carpeta", "HelloDocker")}', 19, 'secundari',
+         ancora='mm')
     font = tema.font(CODI, codi=True)
     linies = e.get('terminal', [])[-LINIES_MAX:]
     for i, l in enumerate(linies):
@@ -74,14 +188,23 @@ def objectes(e, tema):
         if l['tipus'] == 'ordre':
             o.append(obj(l['id'], 'ordre', x=x + 32, y=ly, text=l['text'], inici=l['inici'], cps=l['cps'],
                          mida=CODI, color=c['text'], prompt=c['accent'], cursor=l is linies[-1], z=1,
-                         entra={'dy': 0}))
+                         simbol=l.get('simbol', '$'), entra={'dy': 0}))
         else:
-            color = {'error': 'error', 'ok': 'en_marxa'}.get(l['tipus'], 'secundari')
-            text(l['id'], x + 32, ly, l['text'], SORTIDA, color, codi=True, z=1, entra={'dy': 10})
+            color = {'error': 'error', 'ok': 'en_marxa', 'text': 'text'}.get(l['tipus'], 'secundari')
+            # Les línies més amples que la terminal es tallen amb «…».
+            contingut, fs = l['text'], tema.font(SORTIDA, codi=True)
+            if fs.getlength(contingut) > w - 64:
+                while fs.getlength(contingut + '…') > w - 64:
+                    contingut = contingut[:-1]
+                contingut += '…'
+            text(l['id'], x + 32, ly, contingut, SORTIDA, color, codi=True, z=1, entra={'dy': 10})
+            if l.get('etiqueta'):
+                text(f'{l["id"]}:etiqueta', x + w - 28, ly + 12, l['etiqueta'], 16, 'secundari', ancora='rm', z=1)
         if l is linies[-1] and e.get('nota'):
             # Explicació d’una part de l’ordre: subratllat i bafarada a sota.
             part, nota = e['nota']['part'], e['nota']['text']
-            inici = x + 32 + font.getlength('$ ') + font.getlength(l['text'][:l['text'].find(part)])
+            inici = (x + 32 + font.getlength(l.get('simbol', '$') + ' ')
+                     + font.getlength(l['text'][:l['text'].find(part)]))
             ample = font.getlength(part)
             rect(f'nota:sub:{part}', inici, ly + 38, ample, 5, 'accent', radi=2, z=3, entra={'dy': 0, 'escala': .4})
             fn = tema.font(24, 'mitja')
@@ -91,121 +214,269 @@ def objectes(e, tema):
             text(f'nota:text:{nota}', bx + 20, ly + 87, nota, 24, '#FFFFFF', pes='mitja', ancora='lm', z=4,
                  durada=.45, corba='suau', entra={'dy': 14})
 
-    # Què passa: com funciona l’exemple. L’ordinador conté la imatge, el client (curl), el
-    # port 8080 i Docker; dins de Docker hi viu el contenidor amb el seu port 80.
+
+def esquema(o, e, tema, text, rect, pastilla):
+    """Què passa: com funciona l’exemple i què hi canvia cada ordre."""
+    c = tema.colors
+    p = disposicio(e)
     x, y, w, h = DIAGRAMA
     rect('diagrama', x, y, w, h, vora='vora', gruix=1, ombra=True, radi=18)
-    text('diagrama:titol', x + 32, y + 30, 'QUÈ PASSA', 18, 'secundari', pes='negreta', ancora='lm')
+    text('diagrama:titol', x + 32, y + 26, 'QUÈ PASSA', 18, 'secundari', pes='negreta', ancora='lm')
+    if e.get('registre'):
+        rx, ry, rw, rh = REGISTRE
+        rect('registre', rx, ry, rw, rh, 'accent_suau', radi=16, vora='accent', gruix=2, entra={'dy': -20})
+        text('registre:text', rx + 28, ry + rh / 2, 'Docker Hub', 23, 'accent', pes='negreta', ancora='lm', z=1,
+             entra={'dy': -20})
+        text('registre:sub', rx + 178, ry + rh / 2, 'registre d’imatges a internet', 20, 'secundari', ancora='lm',
+             z=1, entra={'dy': -20})
     ox, oy, ow, oh = ORDINADOR
-    rect('ordinador', ox, oy, ow, oh, 'fons', radi=18, vora='vora', gruix=2)
-    text('ordinador:text', ox + 28, oy + 52, 'El teu ordinador', 24, pes='negreta', ancora='lm', z=1)
-    ix, iy, iw, ih = IMATGE
-    rect('imatge', ix, iy, iw, ih, 'panell', radi=12, vora='vora', gruix=2, z=1)
-    for k in range(3):
-        rect(f'imatge:capa{k}', ix + 18 + k * 2, iy + 14 + k * 9, 26 - k * 4, 6, 'secundari', radi=3, z=2)
-    text('imatge:text', ix + 58, iy + ih / 2, 'imatge nginx:1.27', 21, codi=True, ancora='lm', z=2)
-    dx, dy, dw, dh = DOCKER
-    rect('docker', dx, dy, dw, dh, 'accent_suau', radi=18, z=1)
-    text('docker:text', dx + 24, dy + 34, 'Docker', 22, 'accent', pes='negreta', ancora='lm', z=2)
-    ct = e.get('contenidor')
-    if not ct:
+    if not e.get('registre'):
+        # Sense registre, l’ordinador ocupa també la franja de dalt.
+        oy, oh = REGISTRE[1], oh + oy - REGISTRE[1]
+    rect('ordinador', ox, oy, ow, oh, 'fons', radi=18, vora='vora', gruix=2, durada=.8, corba='suau')
+    text('ordinador:text', ox + 28, ORDINADOR[1] + 36, e.get('ordinador', 'El teu ordinador'), 24,
+         pes='negreta', ancora='lm', z=1)
+
+    entra_salt = dict(corba='rebot', entra={'escala': .6, 'dy': 0})
+    for client in e.get('clients', []):
+        cx, cy, cw, ch = p[client['id']]
+        rect(f'client:{client["id"]}', cx, cy, cw, ch, 'panell', radi=14, vora='vora', gruix=2, z=2, **entra_salt)
+        text(f'client:{client["id"]}:text', cx + cw / 2, cy + ch / 2, client['text'], 24,
+             codi=client.get('codi', True), pes='negreta', ancora='mm', z=3, **entra_salt)
+        if client.get('insignia'):
+            pastilla(f'client:{client["id"]}:insignia', cx, cy + ch + 12, client['insignia'], 'accent', 18, z=3,
+                     **entra_salt)
+    if e.get('resposta') and e.get('clients'):
+        cx, cy, cw, ch = p[e['clients'][0]['id']]
+        rx, rw = cx + cw + 16, 280
+        rect('resposta', rx, cy, rw, ch, 'en_marxa', radi=14, z=4, corba='rebot', entra={'dx': -30, 'dy': 0})
+        o.append(obj('resposta:marca', 'marca', x=rx + 28, y=cy + ch / 2, mida=9, ok=True, color='#FFFFFF',
+                     gruix=3, z=5, entra={'dx': -30, 'dy': 0}))
+        text('resposta:text', rx + 50, cy + ch / 2, e['resposta'], 21, '#FFFFFF', pes='mitja', ancora='lm', z=5,
+             entra={'dx': -30, 'dy': 0})
+
+    for im in e.get('imatges', []):
+        ix, iy, iw, ih = p[f'imatge:{im}']
+        rect(f'imatge:{im}', ix, iy, iw, ih, 'panell', radi=12, vora='vora', gruix=2, z=2, **entra_salt)
+        for k in range(3):
+            rect(f'imatge:{im}:capa{k}', ix + 18 + k * 2, iy + 13 + k * 9, 26 - k * 4, 6, 'secundari', radi=3, z=3,
+                 **entra_salt)
+        text(f'imatge:{im}:text', ix + 58, iy + ih / 2, im, 21, codi=True, ancora='lm', z=3, **entra_salt)
+    if not e.get('imatges'):
+        ix, iy, iw, ih = p['imatges']
+        text('imatges:buit', ix + iw - 8, iy + ih / 2, 'cap imatge', 20, 'secundari', ancora='rm', z=2)
+
+    for port in e.get('ports_host', []):
+        px, py, pw, ph = p[f'port:{port}']
+        rect(f'port:{port}', px, py, pw, ph, 'panell', radi=12, vora='accent', gruix=2, z=2, **entra_salt)
+        text(f'port:{port}:text', px + pw / 2, py + ph / 2, f':{port}', 24, 'accent', codi=True, pes='negreta',
+             ancora='mm', z=3, **entra_salt)
+        text(f'port:{port}:nota', px, py + ph + 28, 'port de', 19, 'secundari', ancora='lm', z=2)
+        text(f'port:{port}:nota2', px, py + ph + 54, 'l’ordinador', 19, 'secundari', ancora='lm', z=2)
+
+    dx, dy, dw, dh = p['docker']
+    rect('docker', dx, dy, dw, dh, 'accent_suau', radi=18, z=1, durada=.8, corba='suau')
+    text('docker:text', dx + 24, dy + 34, 'Docker', 22, 'accent', pes='negreta', ancora='lm', z=2, durada=.8,
+         corba='suau')
+    cts = e.get('contenidors', [])
+    if not cts:
         text('docker:buit', dx + dw / 2, dy + dh / 2 + 10, 'cap contenidor', 22, 'secundari', ancora='mm', z=2)
-    else:
-        cx, cy, cw, chh = CONTENIDOR
-        estil = dict(corba='rebot', durada=.8, grup='contenidor', entra={'escala': .55, 'dy': 0},
+    for ct in cts:
+        nom = ct['nom']
+        cx, cy, cw, ch = p[f'ct:{nom}']
+        estil = dict(corba='rebot', durada=.8, grup=f'ct:{nom}', entra={'escala': .55, 'dy': 0},
                      surt={'escala': .85, 'opacitat': 0})
-        o.append(obj('ct:origen', 'linia', x1=ix + iw / 2, y1=iy + ih + 8, x2=cx + cw / 2 + 40, y2=cy - 10,
-                     color=c['secundari'], gruix=3, discontinua=True, fletxa=True, z=2, durada=.6))
-        marxa = ct['estat'] == 'marxa'
-        rect('ct', cx, cy, cw, chh, 'panell', vora='en_marxa' if marxa else 'vora', gruix=3, radi=20, ombra=True,
-             z=3, **estil)
-        text('ct:nom', cx + 24, cy + 36, f'contenidor {ct["nom"]}', 23, pes='negreta', ancora='lm', z=4, **estil)
-        text('ct:imatge', cx + 24, cy + 70, 'servidor web nginx', 20, 'secundari', ancora='lm', z=4, **estil)
-        px, py, pw, ph = PORT_CT
-        rect('ct:port', px, py, pw, ph, 'accent_suau', radi=12, vora='accent', gruix=2, z=4, **estil)
-        text('ct:port:text', px + pw / 2, py + ph / 2, ':80', 24, 'accent', codi=True, pes='negreta', ancora='mm',
-             z=5, **estil)
-        text('ct:port:nota', px + pw + 16, py + ph / 2, 'nginx escolta aquí', 19, 'secundari', ancora='lm', z=4,
-             **estil)
-        punt = obj('ct:estat:punt', 'punt', x=cx + 34, y=cy + chh - 32, r=8,
-                   color=c['en_marxa' if marxa else 'aturat'], z=4, **estil)
+        etiqueta, color_text, color_punt = ESTATS[ct.get('estat', 'creat')]
+        marxa = ct.get('estat') == 'marxa'
+        rect(f'ct:{nom}', cx, cy, cw, ch, 'panell', vora='en_marxa' if marxa else 'vora', gruix=3, radi=20,
+             ombra=True, z=3, **estil)
+        text(f'ct:{nom}:nom', cx + 22, cy + 36, ct.get('titol', f'contenidor {nom}'), 23 if cw > 300 else 21,
+             pes='negreta',
+             ancora='lm', z=4, **estil)
+        if ct.get('desc'):
+            text(f'ct:{nom}:desc', cx + 22, cy + 70, ct['desc'], 20, 'secundari', ancora='lm', z=4, **estil)
+        if ct.get('port'):
+            px, py, pw, ph = p[f'ct:{nom}:port']
+            rect(f'ct:{nom}:port', px, py, pw, ph, 'accent_suau', radi=12, vora='accent', gruix=2, z=4, **estil)
+            text(f'ct:{nom}:port:text', px + pw / 2, py + ph / 2, f':{ct["port"]}', 24, 'accent', codi=True,
+                 pes='negreta', ancora='mm', z=5, **estil)
+            if cw > 300:
+                text(f'ct:{nom}:port:nota', px + pw + 16, py + ph / 2, 'escolta aquí', 19, 'secundari', ancora='lm',
+                     z=4, **estil)
+        for k, linia in enumerate(ct.get('registres', [])[-3:]):
+            text(f'ct:{nom}:log:{linia}', cx + 22, cy + 120 + k * 30, linia, 18, 'secundari', codi=True,
+                 ancora='lm', z=4, entra={'dy': 8})
+        punt = obj(f'ct:{nom}:estat:punt', 'punt', x=cx + 32, y=cy + ch - 32, r=8, color=c[color_punt], z=4,
+                   **estil)
         if ct.get('pols') is not None:
             punt['pols_des_de'] = ct['pols']
         o.append(punt)
-        text('ct:estat', cx + 54, cy + chh - 32, {'marxa': 'en marxa', 'aturat': 'aturat'}.get(ct['estat'], 'creat'), 21,
-             'en_marxa' if marxa else 'secundari', pes='mitja', ancora='lm', z=4, **estil)
-    if ct and e.get('nota_ct'):
-        cx, cy, cw, chh = CONTENIDOR
-        fn = tema.font(20, 'mitja')
-        nw = fn.getlength(e['nota_ct']) + 36
-        rect('ct:nota', cx + cw - nw, cy - 50, nw, 40, 'avis', radi=20, z=6, corba='rebot', entra={'escala': .7, 'dy': 10})
-        text('ct:nota:text', cx + cw - nw / 2, cy - 30, e['nota_ct'], 20, '#FFFFFF', pes='mitja', ancora='mm', z=7,
-             corba='rebot', entra={'escala': .7, 'dy': 10})
-    if e.get('port_host'):
-        px, py, pw, ph = PORT_HOST
-        rect('host:port', px, py, pw, ph, 'panell', radi=12, vora='accent', gruix=2, z=2, corba='rebot',
-             entra={'escala': .6, 'dy': 0})
-        text('host:port:text', px + pw / 2, py + ph / 2, ':8080', 24, 'accent', codi=True, pes='negreta',
-             ancora='mm', z=3, corba='rebot', entra={'escala': .6, 'dy': 0})
-        text('host:port:nota', px, py + ph + 28, 'port de', 19, 'secundari', ancora='lm', z=2)
-        text('host:port:nota2', px, py + ph + 54, 'l’ordinador', 19, 'secundari', ancora='lm', z=2)
-    if ct and ct.get('publicat'):
-        hx, hy, hw, hh = PORT_HOST
-        px, py, pw, ph = PORT_CT
-        o.append(obj('enllac', 'linia', x1=hx + hw + 6, y1=hy + hh / 2, x2=px - 10, y2=py + ph / 2,
-                     color=c['accent'], gruix=4, fletxa=True, z=6, durada=.6))
-        rect('enllac:fons', hx + hw + 8, hy - 44, tema.font(22, 'negreta', True).getlength('-p 8080:80') + 20, 40,
-             'panell', radi=10, vora='accent', gruix=2, z=6)
-        text('enllac:text', hx + hw + 18, hy - 24, '-p 8080:80', 22, 'accent', codi=True, pes='negreta',
-             ancora='lm', z=7)
-    if e.get('curl'):
-        cx, cy, cw, chh = CURL
-        rect('curl', cx, cy, cw, chh, 'panell', radi=14, vora='vora', gruix=2, z=2, corba='rebot',
-             entra={'escala': .6, 'dy': 0})
-        text('curl:text', cx + cw / 2, cy + chh / 2, 'curl', 24, codi=True, pes='negreta', ancora='mm', z=3,
-             corba='rebot', entra={'escala': .6, 'dy': 0})
+        text(f'ct:{nom}:estat', cx + 52, cy + ch - 32, ct.get('etiqueta', etiqueta), 21, color_text, pes='mitja',
+             ancora='lm', z=4, **estil)
+        if ct.get('it'):
+            # La terminal de la dreta queda connectada al procés del contenidor.
+            fy = cy + ch / 2 + 20
+            o.append(obj(f'ct:{nom}:it', 'linia', x1=DIAGRAMA[0] + DIAGRAMA[2] - 4, y1=fy, x2=cx + cw + 8, y2=fy,
+                         color=c['accent'], gruix=4, fletxa=True, z=6, durada=.6))
+            pastilla(f'ct:{nom}:it:nota', cx + cw - 230, cy - 50, ct['it'] if isinstance(ct['it'], str)
+                     else 'terminal connectada', 'accent', 19, z=6, corba='rebot', entra={'escala': .7, 'dy': 10})
+        if ct.get('nota'):
+            ample = tema.font(20, 'mitja').getlength(ct['nota']) + 36
+            pastilla(f'ct:{nom}:nota', min(cx + cw - ample, DIAGRAMA[0] + DIAGRAMA[2] - 24 - ample), cy - 50,
+                     ct['nota'], 'avis', 20, z=6, corba='rebot', entra={'escala': .7, 'dy': 10})
+        if ct.get('publicat'):
+            hx, hy, hw, hh = p[f'port:{ct["publicat"]}']
+            px, py, pw, ph = p[f'ct:{nom}:port']
+            o.append(obj(f'enllac:{nom}', 'linia', x1=hx + hw + 6, y1=hy + hh / 2, x2=px - 10, y2=py + ph / 2,
+                         color=c['accent'], gruix=4, fletxa=True, z=6, durada=.6))
+            etiqueta_p = f'-p {ct["publicat"]}:{ct["port"]}'
+            rect(f'enllac:{nom}:fons', hx, hy + hh + 84,
+                 tema.font(22, 'negreta', True).getlength(etiqueta_p) + 20, 40, 'panell', radi=10, vora='accent',
+                 gruix=2, z=6)
+            text(f'enllac:{nom}:text', hx + 10, hy + hh + 104, etiqueta_p, 22, 'accent', codi=True, pes='negreta',
+                 ancora='lm', z=7)
+
     f = e.get('flux')
     if f:
-        cx, cy, cw, chh = CURL
-        hx, hy, hw, hh = PORT_HOST
-        o.append(obj('flux:1', 'flux', x1=cx + cw / 2, y1=cy + chh + 8, x2=hx + hw / 2, y2=hy - 8, des_de=f['des_de'],
-                     ok=f['ok'], atura=.9, periode=1.4, color=c['en_marxa' if f['ok'] else 'accent'],
-                     guia=c['vora'], z=6, durada=.3))
-        if f['ok']:
-            px, py, pw, ph = PORT_CT
-            o.append(obj('flux:2', 'flux', x1=hx + hw + 6, y1=hy + hh / 2 + 16, x2=px - 10, y2=py + ph / 2 + 16,
-                         des_de=f['des_de'] + .8, ok=True, periode=1.4, color=c['en_marxa'], guia='#00000000',
-                         z=6, durada=.3))
-        else:
-            text('flux:nota', hx + hw / 2 + 18, hy - 128, 'ningú escolta', 21, 'error', pes='mitja', ancora='lm', z=6)
-            text('flux:nota2', hx + hw / 2 + 18, hy - 100, 'al 8080', 21, 'error', pes='mitja', ancora='lm', z=6)
-    if e.get('resposta'):
-        rx, ry, rw, rh = RESPOSTA
-        rect('resposta', rx, ry, rw, rh, 'en_marxa', radi=14, z=4, corba='rebot', entra={'dx': -30, 'dy': 0})
-        o.append(obj('resposta:marca', 'marca', x=rx + 30, y=ry + rh / 2, mida=9, ok=True, color='#FFFFFF',
-                     gruix=3, z=5, entra={'dx': -30, 'dy': 0}))
-        text('resposta:text', rx + 52, ry + rh / 2, 'Welcome to nginx!', 22, '#FFFFFF', pes='mitja', ancora='lm',
-             z=5, entra={'dx': -30, 'dy': 0})
+        # Camí de peticions o descàrregues: cada tram comença quan arriba l’anterior.
+        punts = []
+        for nom in f['cami']:
+            caixa = p.get(nom) or p.get(f'ct:{nom}')
+            punts.append(caixa)
+        for k, (a, b) in enumerate(zip(punts, punts[1:])):
+            ok = f['ok'] or k < len(punts) - 2
+            ax, ay = centre(a)
+            bx, by = centre(b)
+            if abs(by - ay) > abs(bx - ax):          # tram vertical: de vora a vora
+                ay, by = (a[1] + a[3] + 8, b[1] - 8) if by > ay else (a[1] - 8, b[1] + b[3] + 8)
+                bx = ax = ax if abs(bx - ax) < 60 else ax
+            else:                                     # tram horitzontal
+                ax, bx = (a[0] + a[2] + 6, b[0] - 10) if bx > ax else (a[0] - 6, b[0] + b[2] + 10)
+                ay, by = ay + 16, by + 16
+            o.append(obj(f'flux:{k}', 'flux', x1=ax, y1=ay, x2=bx, y2=by, des_de=f['des_de'] + k * .8,
+                         ok=ok, atura=.9, periode=1.4, color=c['en_marxa' if f['ok'] else 'accent'],
+                         guia=c['vora'] if k == 0 else '#00000000', z=6, durada=.3))
+        if not f['ok'] and f.get('nota'):
+            a = punts[-2]
+            nx, ny = centre(a)
+            text('flux:nota', nx + 18, a[1] + a[3] + 70, f['nota'], 21, 'error', pes='mitja', ancora='lm', z=6)
 
-    # Franja dels subtítols: tapa el que hi entri quan la càmera s’apropa.
-    rect('subtitol:franja', 0, FRANJA, W, H - FRANJA, 'fons', radi=0, fix=True, z=59)
-    if e.get('subtitol'):
-        text(f'subtitol:{e["subtitol"]}', W / 2, 1006, e['subtitol'], 31, ancora='mm', fix=True, z=60,
-             entra={'dy': 8}, durada=.3)
 
-    # Pantalla de pas: tot el que hi havia surt i, amb la pantalla neta, apareixen el número
-    # del pas, el títol i el text. Quan s’acaba, l’esquema i la terminal tornen a entrar.
-    if e.get('targeta'):
-        t = e['targeta']
-        o[:] = [x for x in o if x['id'].startswith('subtitol')]
-        estil = dict(corba='rebot', durada=.9, retard=.55, entra={'escala': .92, 'dy': 50})
-        etiqueta = f'PAS {t["n"]} DE {t["total"]}'
-        amplada = tema.font(26, 'negreta').getlength(etiqueta) + 56
-        rect('pas:pill', W / 2 - amplada / 2, 300, amplada, 56, 'accent', radi=28, **estil)
-        text('pas:etiqueta', W / 2, 328, etiqueta, 26, '#FFFFFF', pes='negreta', ancora='mm', z=1, **estil)
-        text('pas:titol', W / 2, 452, t['titol'], 84, pes='negreta', ancora='mm', **{**estil, 'retard': .7})
-        text('pas:objectiu', W / 2, 566, t['objectiu'], 36, 'secundari', ancora='mm', **{**estil, 'retard': .85})
+def concepte(o, k, tema, text, rect, pastilla):
+    """Dibuixos de les lliçons sense ordres, a tota l’amplada, per fases."""
+    c = tema.colors
+    fase = k.get('fase', 1)
+    x, y, w, h = CONCEPTE
+    rect('concepte', x, y, w, h, vora='vora', gruix=1, ombra=True, radi=18)
+    salt = dict(corba='rebot', durada=.8, entra={'escala': .85, 'dy': 30})
 
-    camera = e.get('camera') or (W / 2, H / 2, 1)
-    o.append(obj('_camera', 'camera', cx=camera[0], cy=camera[1], zoom=camera[2], durada=1.4, corba='suau'))
-    return o
+    def caixa(id, bx, by, bw, bh, titol, fons='fons', vora='vora', **extra):
+        rect(id, bx, by, bw, bh, fons, radi=18, vora=vora, gruix=2, **{**salt, **extra})
+        text(f'{id}:titol', bx + 28, by + 38, titol, 26, pes='negreta', ancora='lm', z=1, **{**salt, **extra})
+
+    def bloc(id, bx, by, bw, bh, etiqueta, fons, color='text', **extra):
+        z = extra.pop('z', 2)
+        rect(id, bx, by, bw, bh, fons, radi=12, z=z, **{**salt, **extra})
+        text(f'{id}:text', bx + bw / 2, by + bh / 2, etiqueta, 22, color, pes='mitja', ancora='mm', z=z + 1,
+             **{**salt, **extra})
+
+    def resultat(id, bx, by, ok, etiqueta, **extra):
+        color = 'en_marxa' if ok else 'error'
+        o.append(obj(f'{id}:cercle', 'punt', x=bx, y=by, r=22, color=c[color], z=3, **{**salt, **extra}))
+        o.append(obj(f'{id}:marca', 'marca', x=bx, y=by, mida=10, ok=ok, color='#FFFFFF', gruix=4, z=4,
+                     **{**salt, **extra}))
+        text(f'{id}:text', bx + 40, by, etiqueta, 26, color, pes='negreta', ancora='lm', z=3, **{**salt, **extra})
+
+    nom = k['nom']
+    if nom == 'problema':
+        # Al teu ordinador funciona; en un altre, no. El contenidor s’hi emporta tot.
+        for lloc, bx, titol in (('a', 200, 'El teu ordinador'), ('b', 1060, 'Un altre ordinador')):
+            if lloc == 'b' and fase < 2:
+                continue
+            caixa(f'ord:{lloc}', bx, 190, 660, 560, titol)
+        app_a = dict(bx=260, by=280)
+        dins = fase >= 3
+        if dins:
+            rect('ct:a', 240, 262, 580, 330, 'accent_suau', radi=18, vora='accent', gruix=3, z=1, **salt)
+            pastilla('ct:a:nom', 260, 230, 'contenidor', 'accent', 20, z=4, **salt)
+        bloc('app:a', app_a['bx'], app_a['by'], 540, 64, 'helloDocker.py', 'panell', z=2)
+        bloc('dep:a:1', 260, 360, 262, 56, 'Python 3.12', 'accent_suau' if dins else 'panell', 'accent' if dins else 'text')
+        bloc('dep:a:2', 538, 360, 262, 56, 'Flask 3.0', 'accent_suau' if dins else 'panell', 'accent' if dins else 'text')
+        bloc('dep:a:3', 260, 432, 540, 56, 'llibreries del sistema', 'accent_suau' if dins else 'panell',
+             'accent' if dins else 'text')
+        resultat('res:a', 300, 680, True, 'Funciona')
+        if 2 <= fase < 4:
+            bloc('app:b', 1120, 280, 540, 64, 'helloDocker.py', 'panell')
+            bloc('dep:b:1', 1120, 360, 262, 56, 'Python 3.9', 'panell', 'error')
+            bloc('dep:b:2', 1398, 360, 262, 56, 'sense Flask', 'panell', 'error')
+            resultat('res:b', 1160, 680, False, 'No funciona')
+        if fase >= 4:
+            rect('ct:b', 1100, 262, 580, 330, 'accent_suau', radi=18, vora='accent', gruix=3, z=1,
+                 corba='suau', durada=1.0, entra={'dx': -860, 'dy': 0, 'opacitat': 1, 'escala': 1})
+            pastilla('ct:b:nom', 1120, 230, 'contenidor', 'accent', 20, z=4, corba='suau', durada=1.0,
+                     entra={'dx': -860, 'dy': 0})
+            for i, (etiq, bx, by, bw) in enumerate((('helloDocker.py', 1120, 280, 540), ('Python 3.12', 1120, 360, 262),
+                                                    ('Flask 3.0', 1398, 360, 262),
+                                                    ('llibreries del sistema', 1120, 432, 540))):
+                bloc(f'ct:b:{i}', bx, by, bw, 64 if i == 0 else 56, etiq, 'panell' if i == 0 else 'accent_suau',
+                     'text' if i == 0 else 'accent', corba='suau', durada=1.0, entra={'dx': -860, 'dy': 0})
+            resultat('res:b:ok', 1160, 680, True, 'Ara també funciona')
+    elif nom == 'vm':
+        # Màquines virtuals: cada una porta un sistema sencer. Contenidors: comparteixen el sistema.
+        columnes = (('vm', 200, 'Màquines virtuals'), ('ct', 1060, 'Contenidors'))
+        for col, bx, titol in columnes:
+            if col == 'ct' and fase < 2:
+                continue
+            caixa(f'{col}', bx, 150, 660, 640, titol)
+            base = [('Maquinari', 'vora', 'text'), ('Sistema operatiu', 'panell', 'text')]
+            pisos = base + ([('Hipervisor', 'accent_suau', 'accent')] if col == 'vm'
+                            else [('Docker', 'accent', '#FFFFFF')])
+            for i, (etiq, fons, color) in enumerate(pisos):
+                bloc(f'{col}:pis{i}', bx + 40, 690 - i * 76, 580, 62, etiq, fons, color,
+                     retard=i * .15)
+            if col == 'vm':
+                for j in range(2):
+                    bloc(f'vm:so{j}', bx + 40 + j * 296, 462, 284, 62, 'Sistema convidat', 'avis', '#FFFFFF',
+                         retard=.5 + j * .1)
+                    bloc(f'vm:app{j}', bx + 40 + j * 296, 386, 284, 62, f'Aplicació {"AB"[j]}', 'en_marxa', '#FFFFFF',
+                         retard=.7 + j * .1)
+            else:
+                for j in range(3):
+                    bloc(f'ct:app{j}', bx + 40 + j * 197, 462, 186, 62, f'App {"ABC"[j]}', 'en_marxa', '#FFFFFF',
+                         retard=.5 + j * .1)
+        if fase >= 3:
+            pastilla('vm:nota', 240, 250, 'un sistema sencer per a cada una: GB i minuts', 'secundari', 22, z=4,
+                     **salt)
+            pastilla('ct:nota', 1100, 250, 'comparteixen el sistema: MB i segons', 'en_marxa', 22, z=4, **salt)
+    elif nom == 'imatge':
+        # Recepta → motlle → el que en surt.
+        caixa('recepta', 140, 220, 440, 420, 'Dockerfile')
+        text('recepta:sub', 168, 300, 'la recepta', 24, 'accent', pes='mitja', ancora='lm', z=1, **salt)
+        for i, linia in enumerate(('FROM python:3.12', 'COPY . /app', 'CMD python app.py')):
+            text(f'recepta:l{i}', 168, 372 + i * 52, linia, 23, codi=True, ancora='lm', z=1, **salt)
+        if fase >= 2:
+            o.append(obj('fletxa:build', 'linia', x1=600, y1=430, x2=720, y2=430, color=c['accent'], gruix=5,
+                         fletxa=True, z=2, durada=.6))
+            text('fletxa:build:text', 660, 395, 'build', 22, 'accent', codi=True, pes='negreta', ancora='mm', z=2)
+            caixa('imatge', 740, 220, 440, 420, 'Imatge')
+            text('imatge:sub', 768, 300, 'el motlle', 24, 'accent', pes='mitja', ancora='lm', z=1, **salt)
+            for i in range(4):
+                rect(f'imatge:capa{i}', 780, 540 - i * 54, 360 - i * 30, 40, 'accent_suau', radi=10, vora='accent',
+                     gruix=2, z=2, **{**salt, 'retard': .3 + i * .12})
+        if fase >= 3:
+            o.append(obj('fletxa:run', 'linia', x1=1200, y1=430, x2=1320, y2=430, color=c['accent'], gruix=5,
+                         fletxa=True, z=2, durada=.6))
+            text('fletxa:run:text', 1260, 395, 'run', 22, 'accent', codi=True, pes='negreta', ancora='mm', z=2)
+            for i in range(3 if fase >= 4 else 1):
+                rect(f'ct{i}', 1340, 230 + i * 140, 400, 120, 'panell', radi=18, vora='en_marxa', gruix=3, z=2,
+                     **{**salt, 'retard': i * .2})
+                text(f'ct{i}:text', 1370, 270 + i * 140, f'contenidor {i + 1}', 24, pes='negreta', ancora='lm', z=3,
+                     **{**salt, 'retard': i * .2})
+                o.append(obj(f'ct{i}:punt', 'punt', x=1378, y=316 + i * 140, r=8, color=c['en_marxa'], z=3,
+                             **{**salt, 'retard': i * .2}))
+                text(f'ct{i}:estat', 1398, 316 + i * 140, 'en marxa', 20, 'en_marxa', pes='mitja', ancora='lm', z=3,
+                     **{**salt, 'retard': i * .2})
+            text('ct:sub', 1340, 680, 'el que en surt', 24, 'accent', pes='mitja', ancora='lm', z=1, **salt)
+        if fase >= 4:
+            pastilla('imatge:nota', 560, 730, 'una imatge, tants contenidors com en vulguem', 'en_marxa', 24, z=4,
+                     **salt)

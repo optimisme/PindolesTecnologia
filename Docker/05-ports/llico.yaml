@@ -1,0 +1,110 @@
+titol: Ports
+capcalera: [Ports, Connecta el contenidor amb el teu ordinador]
+estat:
+  imatges: [nginx:1.27]
+inici_parlat: Docker està en marxa i la imatge nginx ja és a l’ordinador. Encara no hi ha cap contenidor.
+
+passos:
+  - titol: Engeguem nginx
+    objectiu: Un servidor web dins d’un contenidor.
+    parlat: "Pas u: engeguem un servidor web dins d’un contenidor."
+    accions:
+      - ordre: docker run -d --name web nginx:1.27
+        parts:
+          - [docker run, crea un contenidor i l’engega, Amb docker run creem un contenidor a partir d’una imatge i l’engeguem.]
+          - [-d, en segon pla, Guionet de el deixa en segon pla i ens torna la terminal.]
+          - [--name web, el nom del contenidor, "Doble guionet [[name]] li dona el nom web."]
+          - [nginx:1.27, "la imatge: un servidor web", "nginx és la imatge: un servidor web, amb la versió fixada."]
+        sortida: [bd2dbd61a50ac75df68cf40567fbe41ce22055738fd9d95c4e3de4000f289bf1]
+        resultat: Docker ens torna l’identificador. El contenidor ja és dins de Docker.
+        estat: {contenidor: {nom: web, desc: servidor web nginx, port: '80', estat: creat}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: docker ps
+        presenta: Comprovem què hi ha en marxa amb docker ps.
+        sortida:
+          - {text: "NAMES     IMAGE        STATUS         PORTS", etiqueta: columnes retallades}
+          - "web       nginx:1.27   Up 9 seconds"
+        resultat: "El contenidor web està en marxa. La columna [[PORTS]] és buida."
+      - diu: Sense ports publicats, el servidor només és accessible des de dins de Docker.
+
+  - titol: Connectem amb el servidor
+    objectiu: No podem connectar amb el servidor que hi ha dins del contenidor.
+    parlat: "Pas dos: provem de connectar amb el servidor des de l’ordinador."
+    accions:
+      - ordre: curl localhost:8080
+        presenta: Amb curl fem una petició web des de la terminal.
+        parts:
+          - [localhost, el teu ordinador, localhost és el nostre propi ordinador.]
+          - ['8080', el port on truquem, I 8080 és el port de l’ordinador on fem la petició.]
+        abans: {client: {id: curl, text: curl}, port_host: '8080',
+                flux: {cami: [curl, port:8080], ok: false, nota: ningú hi escolta}}
+        espera: 2.2
+        sortida:
+          - {text: "curl: (7) Failed to connect to localhost port 8080 after 0 ms: Couldn't connect to server", tipus: error}
+        resultat: "La connexió falla: al port 8080 de l’ordinador no hi escolta ningú."
+      - diu: nginx escolta al port 80, però dins del contenidor. Des de l’ordinador no s’hi pot arribar.
+        estat: {camera: {a: ct:web, zoom: 1.45}}
+      - estat: {camera: null, flux: null}
+        espera: 1.2
+
+  - titol: Publiquem el port
+    objectiu: Connectem el port 8080 de l’ordinador amb el 80 del contenidor.
+    parlat: "Pas tres: publiquem el port."
+    accions:
+      - ordre: docker restart web
+        presenta: Podríem pensar que n’hi ha prou de reiniciar el contenidor.
+        parts:
+          - [docker restart, l’atura i el torna a engegar, Amb docker restart l’aturem i el tornem a engegar.]
+        sortida: [web]
+        estat: {contenidor: {nom: web, estat: aturat}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: docker ps
+        presenta: Mirem-ne els ports.
+        sortida:
+          - {text: "NAMES     IMAGE        STATUS         PORTS", etiqueta: columnes retallades}
+          - "web       nginx:1.27   Up 2 seconds"
+        resultat: "La columna [[PORTS]] continua buida. Reiniciar no canvia la configuració."
+      - diu: Els ports es decideixen quan es crea el contenidor. Per canviar-los, n’hem de crear un de nou.
+        estat: {contenidor: {nom: web, nota: els ports es fixen en crear-lo}, camera: {a: ct:web, zoom: 1.4}}
+      - estat: {camera: null}
+        espera: 1.2
+      - ordre: docker rm -f web
+        presenta: Per això, primer esborrem el contenidor que ja tenim.
+        parts:
+          - [-f, l’atura abans d’esborrar-lo, Guionet efa l’atura abans d’esborrar-lo.]
+        sortida: [web]
+        resultat: "El contenidor ja no hi és. La imatge, sí: en podem crear un altre amb el mateix nom."
+        estat: {contenidor: {nom: web, esborra: true}}
+      - ordre: docker run -d --name web -p 8080:80 nginx:1.27
+        presenta: Tornem a crear-lo, ara amb un port publicat.
+        parts:
+          - [-p, publica un port, Guionet pe publica un port.]
+          - ['8080:80', 'ordinador : contenidor', 'A l’esquerra, el port de l’ordinador; a la dreta, el port del contenidor.']
+        sortida: [4822a7bc41f997533b55ab0c7d24963d4c686fde2a22210b134a02ffac2b8795]
+        resultat: Docker connecta el port 8080 de l’ordinador amb el 80 del contenidor.
+        estat: {contenidor: {nom: web, desc: servidor web nginx, port: '80', publicat: '8080', estat: creat}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: docker ps
+        presenta: Ho comprovem amb docker ps.
+        sortida:
+          - {text: "NAMES     IMAGE        STATUS         PORTS", etiqueta: columnes retallades}
+          - "web       nginx:1.27   Up 1 second    0.0.0.0:8080->80/tcp"
+        resultat: "Ara la columna [[PORTS]] mostra la connexió: del 8080 cap al 80."
+      - ordre: curl localhost:8080
+        presenta: Tornem a fer la petició.
+        abans: {flux: {cami: [curl, port:8080, web], ok: true}}
+        espera: 2.4
+        sortida:
+          - {text: "<title>Welcome to nginx!</title>", tipus: ok}
+        resultat: "Ara sí: la petició arriba a nginx i ens respon la pàgina de benvinguda."
+        estat: {resposta: Welcome to nginx!}
+      - diu: Un contenidor només és accessible des de fora pels ports que publiquem amb guionet pe.
+        estat: {camera: {x: 480, y: 600, zoom: 1.25}}
+      - estat: {camera: null, flux: null}
+        espera: 1.2
+
+resum:
+  - Un contenidor no és accessible des de fora si no en publiquem cap port.
+  - Guionet pe connecta un port de l’ordinador amb un del contenidor.
+  - Els ports es fixen en crear el contenidor; per canviar-los, cal crear-ne un de nou.
+practica: publica nginx al port 9090 i comprova-ho amb curl.

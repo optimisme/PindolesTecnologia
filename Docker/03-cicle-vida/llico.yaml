@@ -1,0 +1,89 @@
+titol: Cicle de vida
+capcalera: [Cicle de vida, "Crea, engega, atura i esborra contenidors"]
+estat:
+  imatges: ["alpine:3.20"]
+inici_parlat: "Un contenidor passa per diversos estats: creat, en marxa i aturat. Els recorrerem tots amb un servidor web."
+
+passos:
+  - titol: Creem el contenidor
+    objectiu: "Un contenidor creat encara no s’executa."
+    parlat: "Pas u: creem el contenidor."
+    accions:
+      - ordre: docker create --name web nginx:1.27
+        parts:
+          - ["docker create", "crea sense engegar", "Amb docker create creem un contenidor, però no l’engeguem."]
+          - ["--name web", "el nom del contenidor", "Doble guionet [[name]] li dona el nom web. Així no caldrà fer servir l’identificador."]
+          - ["nginx:1.27", "un servidor web", "nginx és un servidor web. L’etiqueta fixa la versió."]
+        abans: {registre: true, flux: {cami: [registre, imatges], ok: true}}
+        espera: 2.4
+        sortida:
+          - "Unable to find image 'nginx:1.27' locally"
+          - "1.27: Pulling from library/nginx"
+          - {text: "34ef2a75627f: Pull complete", etiqueta: "i sis capes més"}
+          - "Digest: sha256:6784fb0834aa7dbbe12e3d7471e69c290df3e6ba810dc38b34ae33d3c1c05f7d"
+          - "Status: Downloaded newer image for nginx:1.27"
+          - "4822a7bc41f997533b55ab0c7d24963d4c686fde2a22210b134a02ffac2b8795"
+        resultat: "Docker descarrega la imatge i crea el contenidor, però no l’engega."
+        estat: {flux: null, imatge: "nginx:1.27", contenidor: {nom: web, desc: servidor web nginx, estat: creat}}
+      - ordre: docker ps
+        presenta: "docker ps mostra els contenidors en marxa."
+        sortida: ["CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES"]
+        resultat: "No n’hi ha cap: el contenidor web encara no s’executa."
+        estat: {registre: null}
+      - ordre: docker ps -a
+        presenta: "Amb guionet a els veiem tots."
+        sortida:
+          - {text: "NAMES     IMAGE        STATUS", etiqueta: columnes retallades}
+          - "web       nginx:1.27   Created"
+        resultat: "Aquí sí que hi és: web, en estat [[Created]], creat."
+
+  - titol: L’engeguem i l’aturem
+    objectiu: "start i stop canvien l’estat del mateix contenidor."
+    parlat: "Pas dos: l’engeguem i l’aturem."
+    accions:
+      - ordre: docker start web
+        parts:
+          - ["docker start", "engega un contenidor", "docker start engega un contenidor que ja existeix."]
+        sortida: [web]
+        resultat: "Docker respon amb el nom. El contenidor ja està en marxa."
+        estat: {contenidor: {nom: web, estat: marxa}}
+      - ordre: docker ps
+        presenta: "Mirem-ho amb docker ps."
+        sortida:
+          - {text: "NAMES     IMAGE        STATUS", etiqueta: columnes retallades}
+          - "web       nginx:1.27   Up 2 seconds"
+        resultat: "Ara sí que surt a docker ps. [[Up]] vol dir en marxa."
+      - ordre: docker stop web
+        parts:
+          - ["docker stop", "atura el contenidor", "docker stop demana al programa que s’aturi i n’espera el final."]
+        sortida: [web]
+        resultat: "El contenidor s’atura, però no desapareix."
+        estat: {contenidor: {nom: web, estat: aturat}}
+      - ordre: docker ps -a
+        presenta: "Ho comprovem amb guionet a."
+        sortida:
+          - {text: "NAMES     IMAGE        STATUS", etiqueta: columnes retallades}
+          - "web       nginx:1.27   Exited (0) Less than a second ago"
+        resultat: "L’estat ara és [[Exited]], aturat. El podríem tornar a engegar amb docker start."
+
+  - titol: L’esborrem
+    objectiu: "rm esborra un contenidor aturat."
+    parlat: "Pas tres: l’esborrem."
+    accions:
+      - ordre: docker rm web
+        parts:
+          - ["docker rm", "esborra un contenidor", "docker rm esborra un contenidor aturat."]
+        sortida: [web]
+        resultat: "El contenidor ja no hi és. La imatge nginx, sí."
+        estat: {contenidor: {nom: web, esborra: true}}
+      - ordre: docker ps -a
+        presenta: "Ho comprovem."
+        sortida: ["CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES"]
+        resultat: "La llista és buida."
+      - diu: "Si intentem esborrar un contenidor en marxa, Docker s’hi nega. Primer cal aturar-lo."
+
+resum:
+  - "docker create crea un contenidor sense engegar-lo."
+  - "docker start i docker stop l’engeguen i l’aturen sense esborrar-lo."
+  - "docker rm l’esborra; docker ps guionet a els mostra tots."
+practica: "crea un contenidor amb un altre nom i fes-lo passar per tots els estats."

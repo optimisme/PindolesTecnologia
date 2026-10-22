@@ -1,0 +1,86 @@
+titol: Executar un contenidor
+capcalera: [Executar un contenidor, Entra en un contenidor i mira què hi ha a dins]
+estat:
+  imatges: ["hello-world:latest"]
+inici_parlat: "Tenim Docker instal·lat. Ara entrarem dins d’un contenidor per veure com és per dins."
+
+passos:
+  - titol: Entrem en un contenidor
+    objectiu: "Obrim una terminal dins d’un contenidor Alpine."
+    parlat: "Pas u: entrem en un contenidor."
+    accions:
+      - ordre: docker run -it --rm alpine:3.20 sh
+        parts:
+          - ["-it", "teclat i pantalla", "Guionet i te connecta el nostre teclat i la nostra pantalla al contenidor."]
+          - ["--rm", "s’esborra en sortir", "Doble guionet [[rm]] l’esborra quan s’aturi."]
+          - ["alpine:3.20", "un Linux molt petit", "alpine és un sistema Linux molt petit, de pocs megabytes."]
+          - ["sh", "el programa de dins", "I sh és el programa que s’executarà a dins: un intèrpret d’ordres."]
+        abans: {registre: true, flux: {cami: [registre, imatges], ok: true}}
+        espera: 2.4
+        sortida:
+          - "Unable to find image 'alpine:3.20' locally"
+          - "3.20: Pulling from library/alpine"
+          - "3f26bc2dec0b: Pull complete"
+          - "Digest: sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc"
+          - "Status: Downloaded newer image for alpine:3.20"
+        resultat: "Docker descarrega alpine, crea el contenidor i ens hi obre una terminal. Ara el símbol de la terminal és una barra i un coixinet."
+        estat: {flux: null, imatge: "alpine:3.20",
+                contenidor: {nom: alpine, titol: contenidor alpine, desc: "procés: sh", estat: marxa, it: "la teva terminal, a dins"}}
+      - estat: {registre: null}
+        espera: .4
+
+  - titol: Mirem a dins
+    objectiu: "Un sistema de fitxers i uns processos propis."
+    parlat: "Pas dos: mirem què hi ha dins del contenidor."
+    accions:
+      - ordre: cat /etc/os-release
+        simbol: "/ #"
+        presenta: "Mirem quin sistema hi ha."
+        parts:
+          - ["cat", "mostra un fitxer", "[[cat]] mostra el contingut d’un fitxer."]
+        sortida:
+          - 'NAME="Alpine Linux"'
+          - "ID=alpine"
+          - "VERSION_ID=3.20.10"
+          - 'PRETTY_NAME="Alpine Linux v3.20"'
+          - 'HOME_URL="https://alpinelinux.org/"'
+          - 'BUG_REPORT_URL="https://gitlab.alpinelinux.org/alpine/aports/-/issues"'
+        resultat: "Dins del contenidor hi ha Alpine Linux, encara que el nostre ordinador tingui un altre sistema."
+      - ordre: ls /
+        simbol: "/ #"
+        presenta: "Llistem les carpetes de l’arrel."
+        sortida:
+          - "bin    home   mnt    root   srv    usr"
+          - "dev    lib    opt    run    sys    var"
+          - "etc    media  proc   sbin   tmp"
+        resultat: "Té les seves pròpies carpetes, separades de les del nostre ordinador."
+      - ordre: ps
+        simbol: "/ #"
+        presenta: "I mirem quins programes s’hi executen."
+        sortida:
+          - "PID   USER     TIME  COMMAND"
+          - "    1 root      0:00 sh"
+          - "    7 root      0:00 ps"
+        resultat: "Només n’hi ha dos: sh, amb el número u, i el mateix ps. El contenidor no veu els programes de l’ordinador."
+
+  - titol: Sortim del contenidor
+    objectiu: "Quan el procés principal acaba, el contenidor s’atura."
+    parlat: "Pas tres: sortim del contenidor."
+    accions:
+      - ordre: exit
+        simbol: "/ #"
+        parts:
+          - ["exit", "tanca sh", "exit tanca l’intèrpret sh, el procés principal del contenidor."]
+        resultat: "En acabar sh, el contenidor s’atura. I, per doble guionet [[rm]], s’esborra."
+        estat: {contenidor: {nom: alpine, estat: aturat, it: null}}
+        despres: {contenidor: {nom: alpine, esborra: true}}
+      - ordre: docker ps -a
+        presenta: "Ho comprovem amb docker ps guionet a."
+        sortida: ["CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES"]
+        resultat: "La llista és buida: el contenidor ja no existeix. La imatge, en canvi, continua a l’ordinador."
+
+resum:
+  - "Guionet i te connecta la teva terminal amb el programa del contenidor."
+  - "Un contenidor té les seves carpetes i els seus processos, separats de l’ordinador."
+  - "Quan el procés principal acaba, el contenidor s’atura; amb doble guionet rm, s’esborra."
+practica: "entra en un contenidor alpine, crea un fitxer amb touch, surt i torna a entrar: el fitxer ja no hi és."

@@ -102,6 +102,10 @@ def targeta(tema, numero, titol, subtitol, sortida=None):
             caixes.append(obj(f'intro:caixa{i}:ratlla{j}', 'rect', x=x + 28 + j * 40, y=y + 28, w=16, h=74, radi=8,
                               fons=c['accent_suau'] if color == '#FFFFFF' else '#FFFFFF44', z=82, corba='rebot', durada=.7,
                               grup=f'caixa{i}', entra={'dy': -420, 'escala': 1, 'opacitat': 1}))
+    # Els títols llargs es redueixen fins que hi caben.
+    mida = 124
+    while mida > 60 and tema.font(mida, 'negreta').getlength(titol) > W - 836 - 96:
+        mida -= 2
     textos = [
         obj('intro:serie', 'text', x=840, y=380, text='PÍNDOLES DE DOCKER', mida=30, pes='negreta',
             color='#D6E3FD', z=81, entra={'dx': 40, 'dy': 0}),
@@ -109,7 +113,7 @@ def targeta(tema, numero, titol, subtitol, sortida=None):
             corba='rebot', entra={'escala': .5, 'dy': 0}),
         obj('intro:numero', 'text', x=928, y=460, text=f'LLIÇÓ {numero:02}', mida=24, pes='negreta',
             color=c['accent'], ancora='mm', z=82, corba='rebot', entra={'escala': .5, 'dy': 0}),
-        obj('intro:titol', 'text', x=836, y=510, text=titol, mida=124, pes='negreta', color='#FFFFFF', z=81,
+        obj('intro:titol', 'text', x=836, y=510 + (124 - mida) * .6, text=titol, mida=mida, pes='negreta', color='#FFFFFF', z=81,
             corba='rebot', entra={'dx': 60, 'dy': 0}),
         obj('intro:subtitol', 'text', x=840, y=666, text=subtitol, mida=36, color='#E6EEFE', z=81,
             entra={'dx': 60, 'dy': 0}),

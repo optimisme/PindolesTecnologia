@@ -6,24 +6,37 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 
 ## Estat
 
-- **Pla de 33 lliçons**, numerades del 0 al 32. Encara no hi ha cap carpeta `NN-nom` ni
-  cap `llico.yaml`.
-- **Prototip de la lliçó 5 (Ports)**, model de la [guia d’estil](#guia-destil):
-  [eines/prototip_ports.py](eines/prototip_ports.py) produeix un vídeo complet de
-  3 min 41 s, amb sintonia i veu d’Azure (1920×1080, 30 fps), a
-  `output/prototip-05-ports.mp4` i un full de contacte. La veu es desa a `audio/` i es
-  reaprofita mentre el text no canviï. Les vistes són a [eines/vistes.py](eines/vistes.py); el tema i la
-  capa d’animació, a [motor/tema.py](../motor/tema.py) i [motor/animacio.py](../motor/animacio.py).
+- **Pla de 33 lliçons**, numerades del 0 al 32. L’ordre és a [serie.yaml](serie.yaml).
+- **Lliçons 0 a 5 escrites** (`NN-nom/llico.yaml`), amb sortides reals de Docker. Els vídeos
+  es generen **sense veu** per revisar-los amb subtítols; la locució es genera quan
+  s’aproven.
 
-  ```bash
-  .venv/bin/python Docker/eines/prototip_ports.py          # vídeo i full de contacte
-  .venv/bin/python Docker/eines/prototip_ports.py --fotos  # només el full de contacte
-  .venv/bin/python Docker/eines/prototip_ports.py --sense-veu  # sense Azure, temps estimats
-  ```
+| Lliçó | Tema | Guió |
+| ---: | --- | --- |
+| 0 | Introducció a Docker | [llico.yaml](00-introduccio/llico.yaml) |
+| 1 | Instal·lació (inclou el grup docker a Linux) | [llico.yaml](01-installacio/llico.yaml) |
+| 2 | Executar un contenidor | [llico.yaml](02-executar/llico.yaml) |
+| 3 | Cicle de vida | [llico.yaml](03-cicle-vida/llico.yaml) |
+| 4 | Segon pla i registres | [llico.yaml](04-segon-pla/llico.yaml) |
+| 5 | Ports (model de la [guia d’estil](#guia-destil)) | [llico.yaml](05-ports/llico.yaml) |
 
-- Falta: la repetició amb Docker real i escriure els guions a `llico.yaml` en lloc de
-  codi Python. La sortida de `docker ps` del prototip només
-  conserva les columnes que la lliçó comenta (la real és més ampla que la terminal). Vegeu [Reptes de producció](#reptes-de-producció).
+### Produir un vídeo
+
+[eines/llico.py](eines/llico.py) llegeix el `llico.yaml` (el format és al principi del
+fitxer) i produeix `output/NN-nom.mp4` i `NN-nom/output/full-de-contacte.jpg`. Les vistes
+són a [eines/vistes.py](eines/vistes.py); el tema i la capa d’animació, a
+[motor/tema.py](../motor/tema.py) i [motor/animacio.py](../motor/animacio.py).
+
+```bash
+.venv/bin/python Docker/eines/llico.py Docker/05-ports          # revisió: subtítols, sense veu
+.venv/bin/python Docker/eines/llico.py Docker/05-ports --fotos  # només el full de contacte
+.venv/bin/python Docker/eines/llico.py Docker/05-ports --veu    # versió final amb la veu d’Azure
+.venv/bin/python Docker/eines/llico.py Docker                   # totes les lliçons
+```
+
+Flux de treball: escriure el `llico.yaml` amb sortides reals → revisar el full de contacte
+→ revisar el vídeo sense veu → generar la veu (`--veu`). La veu es desa a `NN-nom/audio/`
+i es reaprofita mentre el text de cada frase no canviï.
 
 ## Exemple comú
 
@@ -42,10 +55,10 @@ enllacen amb `.dockerignore` i amb les variables d’entorn.
 | Bloc | Lliçó | Tema | Objectiu |
 | --- | ---: | --- | --- |
 | Preparació | 0 | Introducció a Docker | «Al meu ordinador funciona»; contenidor i màquina virtual; imatge i contenidor |
-| | 1 | Instal·lació i comprovació | Docker Desktop o Docker Engine, `docker version`, `docker run hello-world` i què ha passat a cada pas (pull, creació, execució i sortida) |
+| | 1 | Instal·lació i comprovació | Docker Desktop o Docker Engine, `docker --version`; a Linux, el grup docker per no haver de fer servir `sudo` (`usermod -aG docker $USER`, `newgrp`); `docker run hello-world` i què ha passat (descàrrega, creació, execució i sortida) |
 | Contenidors | 2 | Executar un contenidor | `run -it --rm alpine sh`: un sistema de fitxers i uns processos separats |
-| | 3 | Cicle de vida | `ps`, `ps -a`, `--name`, `stop`, `start` i `rm`; estats creat, en marxa i aturat |
-| | 4 | Segon pla i registres | `-d`, `logs`, `logs -f` i `exec` |
+| | 3 | Cicle de vida | `create --name`, `ps`, `ps -a`, `start`, `stop` i `rm`; estats creat, en marxa i aturat |
+| | 4 | Segon pla i registres | `run -d`, `logs`, `logs --tail` i `exec -it`; en sortir d’`exec` el contenidor continua en marxa |
 | | 5 | Ports | `-p 8080:80` amb nginx; host i contenidor; `docker ps` per veure els ports. `restart` no els canvia: es fixen en crear el contenidor, i per això cal esborrar-lo i crear-ne un de nou. Errors habituals: port ocupat i `localhost` dins del contenidor |
 | | 6 | Variables d’entorn | `-e` i `--env-file`; el fitxer `.env` no entra mai a Git |
 | | 7 | Quan un contenidor s’atura sol | Codi de sortida, `logs` i `inspect`; el contenidor viu mentre viu el seu procés principal |
@@ -77,9 +90,9 @@ enllacen amb `.dockerignore` i amb les variables d’entorn.
 
 ## Guia d’estil
 
-Guia acordada per a totes les lliçons de Docker. El model de referència és el prototip de
-la lliçó 5 ([eines/prototip_ports.py](eines/prototip_ports.py)): una lliçó nova ha de
-semblar-hi en estructura, aspecte i ritme. Del [Git](../Git/README.md#guia-destil) es
+Guia acordada per a totes les lliçons de Docker. El model de referència és la lliçó 5
+([05-ports/llico.yaml](05-ports/llico.yaml)): una lliçó nova ha de semblar-hi en
+estructura, aspecte i ritme. Del [Git](../Git/README.md#guia-destil) es
 mantenen un sol objectiu per vídeo, sortides reals, cap pregunta a la locució, tres
 idees finals i una acció de pràctica.
 
@@ -236,13 +249,16 @@ estable i el motor anima sol el que entra, canvia o surt. Regles:
    - esperar que els serveis estiguin a punt (MySQL triga uns segons);
    - comprovar noves afirmacions (`comprova`): estat dels contenidors, imatges, volums,
      resposta HTTP, registres, files d’una consulta SQL i fitxers dins d’un contenidor.
+
+   Mentrestant, les sortides de les lliçons 0 a 5 s’han capturat a mà amb Docker Desktop
+   4.16 (Engine 20.10.22, arm64). Si s’actualitza Docker, cal tornar-les a capturar
+   (sobretot `docker --version`).
 2. ~~Tema configurable al motor~~ i ~~capa d’animació~~: fets
    ([motor/tema.py](../motor/tema.py), [motor/animacio.py](../motor/animacio.py)).
 3. **Passos a `llico.yaml`:** el compilador ha d’entendre `passos`, numerar-los a la
    locució, generar `guia.md` i fer-los servir com a capítols.
-4. **Guions a partir de `llico.yaml`:** avui el guió del prototip és codi Python; cal que
-   les vistes ([eines/vistes.py](eines/vistes.py)) llegeixin els passos de cada lliçó i
-   que els temps vinguin de les marques de paraula de la veu.
+4. ~~Guions a partir de `llico.yaml`~~: fet ([eines/llico.py](eines/llico.py)). Queda
+   ancorar cada canvi a la paraula exacta de la veu, no només a l’inici de la frase.
 
 ## Fonts del contingut
 

@@ -1,0 +1,98 @@
+titol: Segon pla i registres
+capcalera: [Segon pla i registres, Deixa contenidors en marxa i mira què hi passa]
+estat:
+  imatges: ["nginx:1.27", "alpine:3.20"]
+inici_parlat: "Fins ara, el contenidor ocupava la terminal o l’engegàvem en dos passos. Ara ho farem d’una vegada, en segon pla."
+
+passos:
+  - titol: Engeguem en segon pla
+    objectiu: "El contenidor treballa i la terminal queda lliure."
+    parlat: "Pas u: engeguem el servidor en segon pla."
+    accions:
+      - ordre: docker run -d --name web nginx:1.27
+        parts:
+          - ["-d", "en segon pla", "Guionet de l’engega en segon pla: el contenidor continua funcionant i la terminal queda lliure."]
+          - ["--name web", "el nom del contenidor", "Doble guionet [[name]] li dona el nom web."]
+        sortida: [bd2dbd61a50ac75df68cf40567fbe41ce22055738fd9d95c4e3de4000f289bf1]
+        resultat: "Docker ens torna l’identificador del contenidor i ens deixa la terminal."
+        estat: {contenidor: {nom: web, desc: servidor web nginx, estat: creat}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: docker ps
+        presenta: "Comprovem que funciona."
+        sortida:
+          - {text: "NAMES     IMAGE        STATUS", etiqueta: columnes retallades}
+          - "web       nginx:1.27   Up 2 seconds"
+        resultat: "El contenidor web és en marxa, en segon pla."
+
+  - titol: Llegim els registres
+    objectiu: "El que escriu el programa queda guardat."
+    parlat: "Pas dos: llegim els registres del contenidor."
+    accions:
+      - ordre: docker logs web
+        parts:
+          - ["docker logs", "el que ha escrit el programa", "docker logs mostra el que ha escrit el programa del contenidor."]
+        sortida:
+          - "/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh"
+          - "/docker-entrypoint.sh: Configuration complete; ready for start up"
+          - "2026/10/22 14:52:02 [notice] 1#1: using the \"epoll\" event method"
+          - "2026/10/22 14:52:02 [notice] 1#1: nginx/1.27.5"
+          - "2026/10/22 14:52:02 [notice] 1#1: built by gcc 12.2.0 (Debian 12.2.0-14)"
+          - "2026/10/22 14:52:02 [notice] 1#1: OS: Linux 5.15.49-linuxkit"
+          - "2026/10/22 14:52:02 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576"
+          - "2026/10/22 14:52:02 [notice] 1#1: start worker processes"
+          - "2026/10/22 14:52:02 [notice] 1#1: start worker process 29"
+          - "2026/10/22 14:52:02 [notice] 1#1: start worker process 30"
+          - "2026/10/22 14:52:02 [notice] 1#1: start worker process 31"
+          - "2026/10/22 14:52:02 [notice] 1#1: start worker process 32"
+        resultat: "Hi veiem com s’ha engegat nginx: la configuració, la versió i els processos que atendran les peticions."
+        estat: {contenidor: {nom: web, registres: ["ready for start up", "nginx/1.27.5", "start worker processes"]}}
+      - ordre: docker logs --tail 3 web
+        presenta: "Quan n’hi ha molts, podem demanar només els últims."
+        parts:
+          - ["--tail 3", "només les tres últimes", "Doble guionet [[tail]] tres mostra només les tres últimes línies."]
+        sortida:
+          - "2026/10/22 14:52:02 [notice] 1#1: start worker process 30"
+          - "2026/10/22 14:52:02 [notice] 1#1: start worker process 31"
+          - "2026/10/22 14:52:02 [notice] 1#1: start worker process 32"
+        resultat: "És la manera més ràpida de veure què ha passat al final."
+
+  - titol: Entrem al contenidor
+    objectiu: "exec executa un programa dins d’un contenidor que ja funciona."
+    parlat: "Pas tres: entrem en un contenidor que ja és en marxa."
+    accions:
+      - ordre: docker exec -it web sh
+        parts:
+          - ["docker exec", "executa dins del contenidor", "docker exec executa un programa nou dins d’un contenidor en marxa."]
+          - ["-it", "teclat i pantalla", "Guionet i te ens hi connecta, com amb docker run."]
+          - ["sh", "un intèrpret d’ordres", "I sh és el programa que hi executem: un intèrpret d’ordres."]
+        resultat: "Ara som dins del contenidor web, mentre nginx continua treballant."
+        estat: {contenidor: {nom: web, it: "sh, amb docker exec"}}
+      - ordre: ls /usr/share/nginx/html
+        simbol: "#"
+        presenta: "Mirem on guarda nginx les pàgines."
+        sortida: ["50x.html  index.html"]
+        resultat: "index.html és la pàgina de benvinguda que serveix nginx."
+      - ordre: exit
+        simbol: "#"
+        presenta: "Sortim de sh."
+        resultat: "Aquesta vegada el contenidor no s’atura: el seu procés principal és nginx, no sh."
+        estat: {contenidor: {nom: web, it: null}}
+      - ordre: docker ps
+        presenta: "Ho comprovem."
+        sortida:
+          - {text: "NAMES     IMAGE        STATUS", etiqueta: columnes retallades}
+          - "web       nginx:1.27   Up 2 minutes"
+        resultat: "Continua en marxa."
+      - ordre: docker rm -f web
+        presenta: "Per acabar, l’esborrem."
+        parts:
+          - ["-f", "l’atura i l’esborra", "Guionet efa l’atura i l’esborra d’una vegada."]
+        sortida: [web]
+        resultat: "Ja hem fet net."
+        estat: {contenidor: {nom: web, esborra: true}}
+
+resum:
+  - "Guionet de engega el contenidor en segon pla i deixa la terminal lliure."
+  - "docker logs mostra el que ha escrit el programa del contenidor."
+  - "docker exec executa un altre programa dins d’un contenidor en marxa."
+practica: "engega nginx en segon pla, entra-hi amb docker exec i mostra index.html amb cat."
