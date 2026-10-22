@@ -1,0 +1,244 @@
+# Sèrie «Píndoles de Docker». L’ordre de `llicons` determina la numeració dels vídeos,
+# la capçalera i la presentació parlada. Després de reordenar, executeu
+# `python -m motor.serie Docker --renumera` perquè les carpetes NN-nom coincideixin.
+# Pla inicial: encara no hi ha cap carpeta NN-nom ni cap llico.yaml (vegeu README.md).
+nom: Píndoles de Docker
+etiqueta_curta: Docker
+fps: 30
+veu:
+  nom: en-US-AndrewMultilingualNeural
+  velocitats: {ca-ES: "+5%", en-US: "+0%"}
+  pausa_canvi_idioma_ms: 250
+  endpoint: https://optimisme-6938-resource.cognitiveservices.azure.com/
+# Carpeta dels vídeos finals (MP4), relativa a la carpeta de la sèrie. La resta de
+# fitxers produïts de cada lliçó queden a NN-nom/output/.
+videos: output
+# URL pública de la carpeta de la sèrie (per exemple, a GitHub). Si és buida,
+# les descripcions de YouTube indiquen el camí relatiu dels scripts de pràctica.
+web: ""
+# Aspecte visual: tema clar, llegit per motor/tema.py (les sèries sense `tema` fan servir
+# el fosc de Git). Sense logotips ni marques. Vegeu README.md, «Aspecte visual».
+tema:
+  nom: clar
+  resolucio: [1920, 1080]
+  colors:
+    fons: "#F4F6F9"          # fons general
+    panell: "#FFFFFF"        # targetes, taula i barra lateral
+    vora: "#E2E6EC"
+    ombra: "#1B263B14"       # ombra suau de les targetes (amb transparència)
+    text: "#1A1F29"
+    secundari: "#5F6B7D"
+    accent: "#2563EB"        # blau: selecció, pas actiu, subratllat de l’ordre
+    accent_suau: "#E8F0FE"
+    en_marxa: "#1F9D55"      # ▶ en marxa
+    aturat: "#8892A0"        # ■ aturat
+    error: "#D93636"         # ✕ error habitual
+    avis: "#E08A1E"
+    terminal_fons: "#FBFCFD"
+    terminal_capcalera: "#EEF1F5"
+  fonts: {text: Inter, codi: JetBrains Mono}
+youtube:
+  llista: Píndoles de Docker
+  etiquetes: [docker, contenidors, docker compose, programació, català, tutorial]
+
+llicons:
+  # Preparació
+  - introduccio
+  - installacio
+  # Contenidors
+  - executar
+  - cicle-vida
+  - segon-pla
+  - ports
+  - variables-entorn
+  - aturada
+  # Imatges
+  - imatges
+  - capes
+  - dockerfile
+  - aplicacio-web
+  - memoria-cau
+  - dockerignore
+  - cmd-entrypoint
+  - imatges-petites
+  - publicar
+  # Dades
+  - volums
+  - bind-mounts
+  - emmagatzematge
+  - mysql
+  # Xarxes
+  - xarxes
+  - redis-a-ma
+  # Compose
+  - compose
+  - compose-build
+  - compose-volums
+  - compose-desenvolupar
+  - compose-perfils
+  # Manteniment
+  - neteja
+  - reinici-salut
+  - seguretat
+  - depurar
+  # Pont amb Git
+  - github-actions
+
+# Termes que la veu ha de llegir en anglès. També es poden marcar amb [[...]].
+# «Contenidor», «imatge», «volum», «xarxa» i «etiqueta» es diuen en català.
+termes_angles:
+  - docker system prune
+  - docker system df
+  - docker compose
+  - docker network
+  - docker volume
+  - docker inspect
+  - docker history
+  - docker images
+  - docker build
+  - docker login
+  - docker restart
+  - docker start
+  - docker stop
+  - docker logs
+  - docker exec
+  - docker pull
+  - docker push
+  - docker run
+  - docker rmi
+  - docker tag
+  - docker ps
+  - docker rm
+  - Docker Desktop
+  - Docker Engine
+  - Docker Hub
+  - Docker
+  - Dockerfile
+  - dockerignore
+  - compose.override.yaml
+  - compose.yaml
+  - Compose
+  - GitHub Actions
+  - GitHub
+  - Git
+  - helloDocker.py
+  - requirements.txt
+  - hello-world
+  - Apple Silicon
+  - bind mounts
+  - bind mount
+  - multi-stage
+  - healthcheck
+  - depends_on
+  - profiles
+  - override
+  - watch
+  - prune
+  - build
+  - push
+  - pull
+  - tag
+  - latest
+  - digest
+  - slim
+  - alpine
+  - nginx
+  - Redis
+  - MySQL
+  - mysql
+  - Flask
+  - Python
+  - FROM
+  - WORKDIR
+  - COPY
+  - RUN
+  - CMD
+  - ENTRYPOINT
+  - EXPOSE
+  - ENV
+  - USER
+  - HEALTHCHECK
+  - localhost
+  - curl
+  - engine x
+  - root
+  - shell
+
+# Identificadors escrits sense accent a les ordres que la veu llegeix en català.
+formes_parlades:
+  nginx: engine x
+  salutacio: salutació
+  salutacions: salutacions
+
+# Plantilles d’ordres habituals (esborrany). Una etapa amb `plantilla:` hereta
+# aquests camps i pot sobreescriure’n qualsevol. Les versions «-breu» s’usen quan
+# l’ordre ja s’ha explicat en lliçons anteriors.
+plantilles:
+  run-interactiu:
+    ordre: docker run -it --rm {imatge} {ordre_contenidor}
+    text: Amb [[docker run]] creem un contenidor a partir d’una imatge i l’engeguem.
+    parts:
+      - -it: Guionet i te connecta el teclat i la pantalla al contenidor.
+      - --rm: Doble guionet erra ema esborra el contenidor quan s’atura.
+      - "{imatge}": És la imatge de partida.
+      - "{ordre_contenidor}": És el programa que s’executa dins del contenidor.
+    visual: Copiar la imatge al panell CONTENIDORS amb l’estat ▶ en marxa.
+  run-segon-pla:
+    ordre: docker run -d --name {nom} {imatge}
+    text: Engeguem el contenidor en segon pla.
+    parts:
+      - -d: Guionet de el deixa funcionant sense ocupar la terminal.
+      - --name: Doble guionet [[name]] li dona un nom per referir-nos-hi després.
+      - "{imatge}": És la imatge de partida.
+    visual: Contenidor nou amb el nom visible i l’estat ▶ en marxa.
+  run-breu:
+    ordre: docker run -d --name {nom} {imatge}
+    text: Engeguem el contenidor {nom} en segon pla.
+    parts: []
+    visual: Contenidor nou amb l’estat ▶ en marxa.
+  ps:
+    ordre: docker ps -a
+    text: Amb [[docker ps]] llistem els contenidors.
+    parts:
+      - -a: Guionet a hi afegeix els aturats; sense l’opció, només surten els que estan en marxa.
+    visual: Ressaltar la columna STATUS i el nom de cada contenidor.
+  ps-breu:
+    ordre: docker ps -a
+    text: Llistem els contenidors amb [[docker ps]].
+    parts: []
+    visual: Ressaltar la columna STATUS.
+  logs:
+    ordre: docker logs {nom}
+    text: Amb [[docker logs]] llegim el que ha escrit el programa del contenidor.
+    parts:
+      - "{nom}": És el nom del contenidor que consultem.
+    visual: Sortida real al costat del panell del contenidor.
+  build:
+    ordre: docker build -t {etiqueta} .
+    text: Amb [[docker build]] construïm una imatge seguint el [[Dockerfile]].
+    parts:
+      - -t: Guionet te dona un nom i una etiqueta a la imatge.
+      - .: El punt indica la carpeta de context, la que s’envia a la construcció.
+    visual: Apilar una capa per instrucció al panell IMATGES.
+  build-breu:
+    ordre: docker build -t {etiqueta} .
+    text: Tornem a construir la imatge amb [[docker build]].
+    parts: []
+    visual: Marcar les capes reaprofitades de la memòria cau.
+  compose-up:
+    ordre: docker compose up -d
+    text: Amb [[docker compose]] engeguem tots els serveis del fitxer [[compose.yaml]].
+    parts:
+      - up: Crea el que falta i engega els serveis.
+      - -d: Guionet de els deixa en segon pla.
+    visual: Un contenidor per servei, connectats a la xarxa del projecte.
+  compose-down:
+    ordre: docker compose down
+    text: Aturem i esborrem els contenidors i la xarxa del projecte.
+    parts: []
+    visual: Els contenidors i la xarxa desapareixen; els volums es queden.
+  prova-web:
+    ordre: curl localhost:{port}
+    text: Comprovem que l’aplicació respon.
+    parts: []
+    visual: Mostrar la resposta real al costat del panell HOST, amb la fletxa del port.

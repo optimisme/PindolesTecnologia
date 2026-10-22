@@ -5,10 +5,13 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 from motor.alineacio import original_words
+from motor.tema import DEFECTE
 
-W, H = 1280, 720
-BG, PANEL, BORDER = "#0D1422", "#151F31", "#2C3A50"
-WHITE, MUTED, ORANGE, MINT, PURPLE = "#F5F7FC", "#AAB8CD", "#FF845E", "#71E2B6", "#B8A0FF"
+# Paleta fosca de la sèrie de Git; és el tema per defecte de motor/tema.py.
+W, H = DEFECTE.mida
+_c = DEFECTE.colors
+BG, PANEL, BORDER = _c["fons"], _c["panell"], _c["vora"]
+WHITE, MUTED, ORANGE, MINT, PURPLE = _c["text"], _c["secundari"], _c["accent"], _c["en_marxa"], _c["destacat"]
 FONT_DIR = Path("/System/Library/Fonts/Supplemental")
 
 

@@ -1,0 +1,260 @@
+# Píndoles de Docker
+
+Lliçons curtes de Docker en català, amb el mateix motor i la mateixa veu que la sèrie de
+[Git](../Git/README.md), però amb format de **guia pas a pas** i un **aspecte clar** propi.
+L’ordre de les lliçons és a [serie.yaml](serie.yaml).
+
+## Estat
+
+- **Pla de 33 lliçons**, numerades del 0 al 32. Encara no hi ha cap carpeta `NN-nom` ni
+  cap `llico.yaml`.
+- **Prototip de la lliçó 5 (Ports)**, model de la [guia d’estil](#guia-destil):
+  [eines/prototip_ports.py](eines/prototip_ports.py) produeix un vídeo complet de
+  3 min 41 s, amb sintonia i veu d’Azure (1920×1080, 30 fps), a
+  `output/prototip-05-ports.mp4` i un full de contacte. La veu es desa a `audio/` i es
+  reaprofita mentre el text no canviï. Les vistes són a [eines/vistes.py](eines/vistes.py); el tema i la
+  capa d’animació, a [motor/tema.py](../motor/tema.py) i [motor/animacio.py](../motor/animacio.py).
+
+  ```bash
+  .venv/bin/python Docker/eines/prototip_ports.py          # vídeo i full de contacte
+  .venv/bin/python Docker/eines/prototip_ports.py --fotos  # només el full de contacte
+  .venv/bin/python Docker/eines/prototip_ports.py --sense-veu  # sense Azure, temps estimats
+  ```
+
+- Falta: la repetició amb Docker real i escriure els guions a `llico.yaml` en lloc de
+  codi Python. La sortida de `docker ps` del prototip només
+  conserva les columnes que la lliçó comenta (la real és més ampla que la terminal). Vegeu [Reptes de producció](#reptes-de-producció).
+
+## Exemple comú
+
+Una carpeta `HelloDocker`, amb autoria `Ermessenda Carcassona`, que creix al llarg de la sèrie:
+
+1. `helloDocker.py` escriu una salutació (lliçó 10).
+2. Es converteix en una petita aplicació web amb Flask (des de la lliçó 11).
+3. Les salutacions es desen en una base de dades MySQL (lliçó 20) i, més endavant, un
+   servei Redis compta les visites (des de la lliçó 22).
+
+Qui vingui de la sèrie de Git reconeixerà el projecte, i els fitxers `.gitignore` i `.env`
+enllacen amb `.dockerignore` i amb les variables d’entorn.
+
+## Lliçons
+
+| Bloc | Lliçó | Tema | Objectiu |
+| --- | ---: | --- | --- |
+| Preparació | 0 | Introducció a Docker | «Al meu ordinador funciona»; contenidor i màquina virtual; imatge i contenidor |
+| | 1 | Instal·lació i comprovació | Docker Desktop o Docker Engine, `docker version`, `docker run hello-world` i què ha passat a cada pas (pull, creació, execució i sortida) |
+| Contenidors | 2 | Executar un contenidor | `run -it --rm alpine sh`: un sistema de fitxers i uns processos separats |
+| | 3 | Cicle de vida | `ps`, `ps -a`, `--name`, `stop`, `start` i `rm`; estats creat, en marxa i aturat |
+| | 4 | Segon pla i registres | `-d`, `logs`, `logs -f` i `exec` |
+| | 5 | Ports | `-p 8080:80` amb nginx; host i contenidor; `docker ps` per veure els ports. `restart` no els canvia: es fixen en crear el contenidor, i per això cal esborrar-lo i crear-ne un de nou. Errors habituals: port ocupat i `localhost` dins del contenidor |
+| | 6 | Variables d’entorn | `-e` i `--env-file`; el fitxer `.env` no entra mai a Git |
+| | 7 | Quan un contenidor s’atura sol | Codi de sortida, `logs` i `inspect`; el contenidor viu mentre viu el seu procés principal |
+| Imatges | 8 | Imatges i etiquetes | `pull`, `images`, etiquetes, la trampa de `latest`, digests i `rmi` |
+| | 9 | Capes | `history`, capes compartides; per què es perden els canvis fets dins d’un contenidor |
+| | 10 | El primer Dockerfile | `FROM`, `WORKDIR`, `COPY`, `CMD` i `build -t`; empaquetar `helloDocker.py` |
+| | 11 | Una aplicació web | `RUN pip install`, `requirements.txt` i `EXPOSE` |
+| | 12 | Memòria cau de construcció | L’ordre de les instruccions; una construcció que perd la memòria cau |
+| | 13 | .dockerignore | El context de construcció; deixar `.env` i `.git` fora de la imatge |
+| | 14 | CMD i ENTRYPOINT | Ordre per defecte i ordre fixa amb arguments |
+| | 15 | Imatges petites | Imatges `-slim`, construcció multietapa i comparació de mides |
+| | 16 | Publicar una imatge | `tag`, `login`, `push` i `pull` des d’una altra màquina |
+| Dades | 17 | Volums | Dades perdudes amb `rm`; `-v nom:/ruta` i `volume ls` |
+| | 18 | Bind mounts per desenvolupar | Editar el codi sense reconstruir la imatge |
+| | 19 | Quin emmagatzematge triar | Repàs sense ordres noves: esquema de decisió |
+| | 20 | MySQL en un contenidor | Engegar `mysql:8.4` amb contrasenya i base de dades per variables d’entorn, un volum per a les dades i el port 3306; esperar «ready for connections» als registres; entrar-hi amb `exec` i el client `mysql`; crear la taula de salutacions; esborrar i recrear el contenidor amb el mateix volum i veure que les dades hi són; scripts d’inici a `/docker-entrypoint-initdb.d` |
+| Xarxes | 21 | Xarxes | Xarxa per defecte i xarxa pròpia; l’aplicació troba MySQL pel nom del contenidor |
+| | 22 | Aplicació, MySQL i Redis a mà | Funciona, però amb moltes ordres: motiva Compose |
+| Compose | 23 | El primer compose.yaml | `services`, `up -d`, `ps`, `logs` i `down` |
+| | 24 | Compose amb build i .env | `build`, `ports` i `environment` |
+| | 25 | Volums i dependències | `volumes`, `depends_on` i `healthcheck` (MySQL a punt abans de l’aplicació) |
+| | 26 | Compose per desenvolupar | Bind mounts o `compose watch`, `exec` i `run` |
+| | 27 | Fitxers d’override i perfils | `compose.override.yaml` i `--profile` (avançat) |
+| Manteniment | 28 | Neteja | `system df` i les variants de `prune`; què es pot esborrar sense perill |
+| | 29 | Reiniciar i comprovar la salut | `--restart` i `HEALTHCHECK` |
+| | 30 | Seguretat bàsica | `USER` sense privilegis de root, secrets visibles a `history`, versions fixades |
+| | 31 | Quan alguna cosa falla | Repàs: esquema de decisió entre `logs`, `exec`, `inspect` i la xarxa |
+| Pont amb Git | 32 | Construir amb GitHub Actions | Construir i publicar la imatge a cada `push` |
+
+## Guia d’estil
+
+Guia acordada per a totes les lliçons de Docker. El model de referència és el prototip de
+la lliçó 5 ([eines/prototip_ports.py](eines/prototip_ports.py)): una lliçó nova ha de
+semblar-hi en estructura, aspecte i ritme. Del [Git](../Git/README.md#guia-destil) es
+mantenen un sol objectiu per vídeo, sortides reals, cap pregunta a la locució, tres
+idees finals i una acció de pràctica.
+
+### 1. Què ensenyem: Docker des de la línia d’ordres
+
+- Tot passa a la **terminal**. No s’imita cap aplicació d’escriptori (ni taules de
+  recursos, ni barres laterals, ni navegadors falsos).
+- Cada ordre ha de deixar clar **què canvia** i **com es comprova**. Després de crear,
+  aturar, reiniciar o esborrar contenidors, `docker ps` (o l’ordre de consulta que toqui:
+  `images`, `volume ls`, `network ls`) mostra l’estat real.
+- Quan una idea raonable no funciona, **es demostra i s’explica el perquè** abans de la
+  solució bona. Exemple de Ports: `docker restart` no canvia els ports perquè es fixen en
+  crear el contenidor; per això cal `docker rm -f` i un `docker run` nou.
+
+### 2. Estructura: guia pas a pas
+
+- Cada lliçó té **3 a 7 passos numerats**. Un pas és una fita que es pot fer i comprovar
+  pel propi compte, no una ordre aïllada.
+- Ordre d’una lliçó: capçalera → frase del punt de partida → passos → resum de tres idees.
+- **Pantalla de pas:** tot el que hi ha a la pantalla s’esvaeix; amb el fons net apareixen,
+  centrats, «PAS N DE M», el títol (curt, en imperatiu de primera persona del plural:
+  «Publiquem el port») i una frase que diu què farem o què passarà. Després l’esquema i la
+  terminal tornen a entrar tal com eren. Mai una finestra emergent damunt del contingut.
+- **Quan alguna cosa falla** (error habitual), és un pas normal, amb la mateixa pantalla i
+  el mateix color que els altres. El títol diu què fem («Connectem amb el servidor») i la
+  frase, què passarà («No podem connectar amb el servidor que hi ha dins del contenidor.»).
+  El vermell i la ✕ només surten on es veu el problema: la sortida de la terminal i l’esquema.
+- Els passos són també els capítols de YouTube i, més endavant, `NN-nom/guia.md`.
+
+### 3. Pantalla
+
+```text
+ Docker: Lliçó 5 · Ports                                Pas 2 de 3  ━━━━━━━──────
+┌───────────────────────────────┐ ┌──────────────────────────────────────────────┐
+│ QUÈ PASSA                     │ │ ● ● ●          Terminal · HelloDocker        │
+│ ┌ El teu ordinador ─────────┐ │ │ $ docker run -d --name web nginx:1.27        │
+│ │ curl        imatge nginx  │ │ │ 3f2a9c1d8e7b                                 │
+│ │   ┊            ┊          │ │ │ $ docker ps                                  │
+│ │   ✕   ┌ Docker ┊────────┐ │ │ │ NAMES   IMAGE        STATUS        PORTS     │
+│ │ :8080 │ ┌ contenidor ┐  │ │ │ │ web     nginx:1.27   Up 9 seconds            │
+│ │       │ │ :80  nginx │  │ │ │ │ $ curl localhost:8080                        │
+│ │       │ └────────────┘  │ │ │ │   ‾‾‾‾‾‾‾‾‾                                  │
+│ │       └─────────────────┘ │ │ │   [ el teu ordinador ]                       │
+│ └───────────────────────────┘ │ │                                              │
+└───────────────────────────────┘ └──────────────────────────────────────────────┘
+                    (franja reservada als subtítols)
+```
+
+- **Només dues zones.** A l’esquerra, **Què passa**; a la dreta, la **terminal** amb tota
+  l’alçada. Res més.
+- **Línia superior** sense panell: «Docker: Lliçó N · Títol» a l’esquerra; a la dreta,
+  «Pas N de M» i una sola barra de progrés contínua de tota la lliçó (sense segments).
+- **Què passa** dibuixa l’arquitectura de l’exemple: el teu ordinador; a dins, les imatges,
+  els clients (`curl`), els ports de l’ordinador i la zona **Docker**; dins de Docker, els
+  contenidors amb el seu nom, què hi corre, els seus ports i l’estat (● en marxa, gris
+  aturat o creat). Hi apareix només el que la lliçó ha presentat, i cada element entra
+  quan la veu el nomena. Fletxes discontínues per a «es crea a partir de» (imatge →
+  contenidor) i paquets que circulen per a les peticions.
+- **Notes de l’esquema:** etiquetes curtes en forma de pastilla (per exemple, taronja
+  «els ports es fixen en crear-lo») damunt de l’element que expliquen, amb un apropament
+  de càmera quan la idea és la clau del pas.
+- **Subtítols** a la franja inferior, sempre visibles i mai tapats; quan la càmera
+  s’apropa, la franja tapa el contingut que hi entraria.
+- **Tema clar** de [serie.yaml](serie.yaml) (`tema`): fons gris molt clar, targetes blanques
+  amb ombra suau, blau per a l’acció i les notes, verd per a «en marxa» i «correcte»,
+  vermell només per als errors reals, taronja per a les notes d’atenció. Sense logotips,
+  balenes ni noms de producte. 1920×1080 a 30 fps.
+
+### 4. Ordres a la terminal
+
+Cada ordre segueix sempre el mateix patró:
+
+1. La veu presenta què farem mentre l’ordre **s’escriu** amb el cursor (16 caràcters per
+   segon).
+2. **S’explica cada part** abans d’executar: la part se subratlla en blau i a sota apareix
+   una nota curta en una pastilla blava («en segon pla», «ordinador : contenidor») mentre
+   la veu ho explica. Una part per frase.
+3. **S’executa** i apareix la sortida; la veu en diu el sentit. Els errors de la sortida
+   es veuen en vermell; les respostes correctes, en verd.
+
+- Cada opció s’explica la primera vegada que apareix a la sèrie; després, només la frase
+  de presentació (per exemple, `docker ps` o el segon `curl`).
+- Formes curtes i coherents (`docker ps`, `docker images`); la forma llarga
+  (`docker container ls`) s’esmenta una sola vegada. `docker compose`, mai `docker-compose`.
+- Imatges sempre amb versió (`nginx:1.27`, `mysql:8.4`). Contenidors sempre amb `--name`.
+- Les contrasenyes són de prova i es llegeixen d’un fitxer `.env`; la veu no les diu mai.
+- Si una sortida real no hi cap (`docker ps` fa més de 100 caràcters), es fa servir
+  `--format` un cop explicat o es mostren les columnes que la lliçó comenta, marcades com
+  a sortida de mostra.
+
+### 5. Veu i ritme
+
+- Veu **en-US-AndrewMultilingualNeural** amb SSML: català +5 %, anglès +0 % i una pausa de
+  **250 ms** en cada canvi d’idioma (a Git és de 500 ms).
+- Es llegeixen en anglès les ordres i els termes de `termes_angles` (`docker run`, `curl`,
+  `localhost`…) i el que va entre `[[ ]]` (per exemple, `[[PORTS]]`, `doble guionet
+  [[name]]`). Les paraules catalanes que coincideixen amb un terme anglès (com «ports») no
+  s’afegeixen a la llista: es marquen a mà. `nginx` es llegeix «engine x» (`formes_parlades`).
+- Les opcions es diuen en català: «guionet de», «guionet pe», «doble guionet [[name]]».
+  Els números de port es llegeixen tal com s’escriuen.
+- **Cada moment dura el que dura la frase real** més 0,8 s de silenci. Les pantalles de pas
+  duren com a mínim 3,6 s. Mai dues frases a la vegada.
+- Català correcte i natural: «contenidor» (no «contenedor»), «l’ordinador», frases curtes
+  i en primera persona del plural.
+
+### 6. Capçalera
+
+4,5 segons sobre fons blau: tres contenidors cauen i s’apilen amb un petit rebot; entren
+«PÍNDOLES DE DOCKER», el número, el títol i el subtítol de la lliçó. Sintonia original,
+alegre i diferent de la de Git (Fa major a 140 pulsacions, marimba, acords en contratemps,
+palmes i acord final de campanes; [eines/capcalera.py](eines/capcalera.py)). Després la
+veu anuncia «Cinquena lliçó. Ports.» amb la targeta encara a la pantalla, i la targeta es
+dissol cap a la primera escena.
+
+### 7. Animació
+
+Es fa amb [motor/animacio.py](../motor/animacio.py): cada element té un identificador
+estable i el motor anima sol el que entra, canvia o surt. Regles:
+
+- **Moviment amb significat:** un contenidor nou entra amb un rebot; en esborrar-lo s’encongeix
+  i s’esvaeix; en canviar d’estat el punt canvia de color amb un pols; les peticions són
+  paquets que recorren el camí i s’aturen amb una ✕ si no hi ha res a l’altra banda.
+- **Transicions suaus i curtes** (0,5–0,9 s) i entrades escalonades quan entren diversos
+  elements. Res no apareix de cop.
+- **Càmera:** com a màxim un o dos apropaments per pas, a l’esquema, quan la idea és la clau.
+- Els temps venen de la veu: cada canvi comença quan comença la frase que l’explica.
+
+### 8. Contingut de la sèrie
+
+- **Una sola metàfora:** el Dockerfile és la recepta, la imatge és el motlle i el
+  contenidor és el que en surt. Es presenta a la lliçó 0 i no se’n fa servir cap altra.
+- **Resultats que es veuen:** sempre que hi ha un port, la resposta de `curl` apareix a la
+  terminal i a l’esquema.
+- **Errors habituals de la sèrie:** el contenidor s’atura de seguida, el port ja és ocupat,
+  `localhost` no arriba a la base de dades, MySQL encara no accepta connexions, els canvis
+  no apareixen i les dades desapareixen en esborrar el contenidor.
+- **Lliçons de repàs** (19, 28 i 31): sense ordres noves, amb un esquema de decisió.
+- **Vocabulari:** en català contenidor, imatge, volum, xarxa, etiqueta, capa; en anglès
+  Dockerfile, Compose, bind mount, build, tag, push, pull, digest i les instruccions del
+  Dockerfile.
+- **Plataformes:** Docker Desktop, Docker Engine i Apple Silicon (`--platform`) s’esmenten
+  en una frase on calgui, no en una lliçó pròpia.
+
+## Reptes de producció
+
+1. **Repetició reproduïble.** La sèrie de Git es basa en sortides reproduïbles; Docker no
+   ho és per defecte. `Docker/eines/repeticio.py` haurà de:
+   - donar sempre `--name` als contenidors i fixar les imatges per etiqueta i digest;
+   - fer servir un registre local (`registry:2`) en lloc de Docker Hub, perquè la
+     repetició no depengui de la xarxa;
+   - construir amb `--progress=plain` i desactivar els suggeriments de la línia d’ordres;
+   - normalitzar identificadors, dates i barres de progrés, o marcar la sortida com a
+     «sortida de mostra»;
+   - esperar que els serveis estiguin a punt (MySQL triga uns segons);
+   - comprovar noves afirmacions (`comprova`): estat dels contenidors, imatges, volums,
+     resposta HTTP, registres, files d’una consulta SQL i fitxers dins d’un contenidor.
+2. ~~Tema configurable al motor~~ i ~~capa d’animació~~: fets
+   ([motor/tema.py](../motor/tema.py), [motor/animacio.py](../motor/animacio.py)).
+3. **Passos a `llico.yaml`:** el compilador ha d’entendre `passos`, numerar-los a la
+   locució, generar `guia.md` i fer-los servir com a capítols.
+4. **Guions a partir de `llico.yaml`:** avui el guió del prototip és codi Python; cal que
+   les vistes ([eines/vistes.py](eines/vistes.py)) llegeixin els passos de cada lliçó i
+   que els temps vinguin de les marques de paraula de la veu.
+
+## Fonts del contingut
+
+- [Documentació de Docker](https://docs.docker.com/):
+  [conceptes](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/),
+  [referència de la línia d’ordres](https://docs.docker.com/reference/cli/docker/),
+  [referència del Dockerfile](https://docs.docker.com/reference/dockerfile/),
+  [memòria cau de construcció](https://docs.docker.com/build/cache/),
+  [construcció multietapa](https://docs.docker.com/build/building/multi-stage/),
+  [emmagatzematge](https://docs.docker.com/engine/storage/),
+  [xarxes](https://docs.docker.com/engine/network/),
+  [Compose](https://docs.docker.com/compose/) i
+  [GitHub Actions](https://docs.docker.com/build/ci/github-actions/)
+- [Imatge oficial de MySQL](https://hub.docker.com/_/mysql) (variables d’entorn, volum de
+  dades i scripts d’inici)

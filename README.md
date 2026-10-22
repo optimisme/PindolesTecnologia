@@ -7,7 +7,7 @@ que en produeix la veu, les animacions i els subtítols.
 | Sèrie | Estat |
 | --- | --- |
 | [Git](Git/README.md) | 38 lliçons amb guió revisat i exemples comprovats; vídeos pendents de produir |
-| Docker | Carpeta reservada |
+| [Docker](Docker/README.md) | Pla de 33 lliçons (guies pas a pas, tema clar) i ordre de la sèrie; guions pendents |
 | HTML-CSS | Carpeta reservada |
 
 ## Organització
@@ -18,6 +18,8 @@ motor/                 Motor comú de totes les sèries
   guions.py            llico.yaml → guio.json + guio.md, amb revisió del text
   veu.py, credencials.py, alineacio.py   Veu Azure amb SSML, marques temporals
   subtitols.py, dibuix.py, capcalera.py, obertura.py, muntatge.py
+  tema.py              Tema de cada sèrie (mida, paleta i fonts); per defecte, el fosc de Git
+  animacio.py          Escenes d’objectes amb transicions automàtiques entre moments
   youtube.py           Fitxes de publicació (títol, descripció, capítols)
   proves/              Proves unitàries
 Git/                   Sèrie de Git (contingut, eines pròpies i arxiu)
