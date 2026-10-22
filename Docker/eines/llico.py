@@ -50,6 +50,7 @@ en porta. La resta de claus se substitueixen tal qual (`null` les treu).
 """
 import argparse
 import hashlib
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -61,7 +62,8 @@ ARREL = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ARREL))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from motor.animacio import Linia, Pintor, renderitza  # noqa: E402
-from motor.guions import Language, plain  # noqa: E402
+from motor.guions import Language  # noqa: E402
+from motor.guions import plain as _plain  # noqa: E402
 from motor.serie import spoken_number  # noqa: E402
 from motor.tema import Tema  # noqa: E402
 import capcalera  # noqa: E402
@@ -70,6 +72,11 @@ import vistes  # noqa: E402
 CPS = 16          # caràcters per segon en escriure una ordre
 LECTURA = 15      # caràcters per segon estimats quan no hi ha veu
 PAUSA = .8        # silenci després de cada frase
+
+
+def plain(text):
+    """Text dels subtítols: «punt [[env]]» es llegeix així però s’escriu «.env»."""
+    return _plain(re.sub(r'\b[Pp]unt \[\[([^\]]+)\]\]', r'.\1', text))
 
 
 class Veu:

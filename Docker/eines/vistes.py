@@ -18,9 +18,11 @@ Estat de l’esquema (claus de `estat`):
     registre: true                    franja de Docker Hub a dalt
     imatges: [nginx:1.27, ...]        imatges descarregades (a la dreta)
     clients: [{id: curl, text: curl, insignia: ...}]   qui fa peticions (a l’esquerra)
+    fitxers: [.env, Dockerfile]       fitxers del projecte, al costat dels clients
     ports_host: ['8080']              ports de l’ordinador
     contenidors: [{nom, desc, estat: creat|marxa|aturat, etiqueta, port, publicat,
-                   it, registres: [...], nota, pols}]
+                   it, registres: [...], variables: [...], nota, pols}]
+    destaca: {text: 'FROM python', nota: ...}   ressalta una línia de la terminal
     flux: {cami: [curl, port:8080, ct:web], ok: true, des_de: t, nota: ...}
     resposta: Welcome to nginx!       resposta al costat del primer client
     camera: {a: ct:web, zoom: 1.4}    apropament a un element
@@ -55,22 +57,30 @@ def disposicio(e):
     p['registre'] = REGISTRE
     for i, c in enumerate(e.get('clients', [])):
         p[c['id']] = (128 + i * (CLIENT_W + 16), CLIENT_Y, CLIENT_W, CLIENT_H)
+    x = 128 + len(e.get('clients', [])) * (CLIENT_W + 16)
+    for f in e.get('fitxers', []):
+        ample = 66 + 12.1 * len(f)           # 20 px de lletra monoespaiada
+        p[f'fitxer:{f}'] = (x, CLIENT_Y, ample, CLIENT_H)
+        x += ample + 16
     for i, im in enumerate(e.get('imatges', [])):
         p[f'imatge:{im}'] = (IMATGE_X, CLIENT_Y + i * 60, IMATGE_W, 50)
     p['imatges'] = (IMATGE_X, CLIENT_Y, IMATGE_W, 50)
     for i, port in enumerate(e.get('ports_host', [])):
         p[f'port:{port}'] = (PORT_HOST_X, PORT_HOST_Y + i * 120, 150, 56)
     dx = 312 if e.get('ports_host') else 128
-    p['docker'] = (dx, DOCKER_Y, ox + ow - 32 - dx, DOCKER_H)
+    # Amb moltes imatges, la zona de Docker baixa perquè no s’hi superposin.
+    dy = max(DOCKER_Y, CLIENT_Y + len(e.get('imatges', [])) * 60 + 20)
+    p['docker'] = (dx, dy, ox + ow - 32 - dx, DOCKER_Y + DOCKER_H - dy)
     cts = e.get('contenidors', [])
     if cts:
         zx, zy, zw, zh = p['docker']
         w = min(420, (zw - 48 - (len(cts) - 1) * 16) / len(cts))
+        h = min(CT_H, zh - 96)
         x0 = zx + (zw - len(cts) * w - (len(cts) - 1) * 16) / 2
         for i, ct in enumerate(cts):
             x = x0 + i * (w + 16)
-            p[f'ct:{ct["nom"]}'] = (x, CT_Y, w, CT_H)
-            p[f'ct:{ct["nom"]}:port'] = (x + 22, CT_Y + 112, 104, 50)
+            p[f'ct:{ct["nom"]}'] = (x, zy + 74, w, h)
+            p[f'ct:{ct["nom"]}:port'] = (x + 22, zy + 74 + 112, 104, 50)
     return p
 
 
@@ -159,8 +169,17 @@ def objectes(e, tema):
     # Franja dels subtítols: tapa el que hi entri quan la càmera s’apropa.
     rect('subtitol:franja', 0, FRANJA, W, H - FRANJA, 'fons', radi=0, fix=True, z=59)
     if e.get('subtitol'):
-        text(f'subtitol:{e["subtitol"]}', W / 2, 1006, e['subtitol'], 31, ancora='mm', fix=True, z=60,
-             entra={'dy': 8}, durada=.3)
+        # Els subtítols llargs es parteixen en dues línies equilibrades.
+        linies, fs = [e['subtitol']], tema.font(31)
+        if fs.getlength(e['subtitol']) > W - 160:
+            paraules = e['subtitol'].split()
+            tall = min(range(1, len(paraules)), key=lambda k: abs(fs.getlength(' '.join(paraules[:k]))
+                                                                  - fs.getlength(' '.join(paraules[k:]))))
+            linies = [' '.join(paraules[:tall]), ' '.join(paraules[tall:])]
+        for k, linia in enumerate(linies):
+            y = 1006 + (k - (len(linies) - 1) / 2) * 42
+            text(f'subtitol:{e["subtitol"]}:{k}', W / 2, y, linia, 31, ancora='mm', fix=True, z=60,
+                 entra={'dy': 8}, durada=.3)
 
     cx, cy, zoom = W / 2, H / 2, 1
     if e.get('camera'):
@@ -185,9 +204,13 @@ def terminal(o, e, tema, text, rect):
     linies = e.get('terminal', [])[-LINIES_MAX:]
     for i, l in enumerate(linies):
         ly = y + 84 + i * LINIA_H
+        mida = CODI
         if l['tipus'] == 'ordre':
+            # Les ordres llargues es redueixen una mica perquè hi càpiguen senceres.
+            while mida > 21 and tema.font(mida, codi=True).getlength(f"{l.get('simbol', '$')} {l['text']}") > w - 64:
+                mida -= 1
             o.append(obj(l['id'], 'ordre', x=x + 32, y=ly, text=l['text'], inici=l['inici'], cps=l['cps'],
-                         mida=CODI, color=c['text'], prompt=c['accent'], cursor=l is linies[-1], z=1,
+                         mida=mida, color=c['text'], prompt=c['accent'], cursor=l is linies[-1], z=1,
                          simbol=l.get('simbol', '$'), entra={'dy': 0}))
         else:
             color = {'error': 'error', 'ok': 'en_marxa', 'text': 'text'}.get(l['tipus'], 'secundari')
@@ -200,9 +223,27 @@ def terminal(o, e, tema, text, rect):
             text(l['id'], x + 32, ly, contingut, SORTIDA, color, codi=True, z=1, entra={'dy': 10})
             if l.get('etiqueta'):
                 text(f'{l["id"]}:etiqueta', x + w - 28, ly + 12, l['etiqueta'], 16, 'secundari', ancora='rm', z=1)
+        d = e.get('destaca')
+        if d and l['tipus'] != 'ordre' and d['text'] in l['text'] and l is [m for m in linies
+                                                                             if d['text'] in m['text']][-1]:
+            # Ressalta una línia de la sortida (per exemple, una instrucció del Dockerfile).
+            fs = tema.font(SORTIDA, codi=True)
+            ini = x + 32 + fs.getlength(l['text'][:l['text'].find(d['text'])])
+            ample = fs.getlength(d['text'])
+            rect(f'destaca:{d["text"]}', ini - 8, ly - 6, ample + 16, SORTIDA + 14, 'accent_suau', radi=8, z=0,
+                 entra={'dy': 0, 'escala': .9})
+            if d.get('nota'):
+                fn = tema.font(22, 'mitja')
+                bw = fn.getlength(d['nota']) + 36
+                rect('destaca:nota', min(ini + ample + 24, x + w - 24 - bw), ly - 10, bw, 46, 'accent', radi=14,
+                     z=3, durada=.45, corba='suau', entra={'dx': -14, 'dy': 0})
+                text(f'destaca:nota:{d["nota"]}', min(ini + ample + 24, x + w - 24 - bw) + 18, ly + 13, d['nota'],
+                     22, '#FFFFFF', pes='mitja', ancora='lm', z=4, durada=.45, corba='suau',
+                     entra={'dx': -14, 'dy': 0})
         if l is linies[-1] and e.get('nota'):
             # Explicació d’una part de l’ordre: subratllat i bafarada a sota.
             part, nota = e['nota']['part'], e['nota']['text']
+            font = tema.font(mida, codi=True)
             inici = (x + 32 + font.getlength(l.get('simbol', '$') + ' ')
                      + font.getlength(l['text'][:l['text'].find(part)]))
             ample = font.getlength(part)
@@ -246,6 +287,12 @@ def esquema(o, e, tema, text, rect, pastilla):
         if client.get('insignia'):
             pastilla(f'client:{client["id"]}:insignia', cx, cy + ch + 12, client['insignia'], 'accent', 18, z=3,
                      **entra_salt)
+    for f in e.get('fitxers', []):
+        fx, fy, fw, fh = p[f'fitxer:{f}']
+        rect(f'fitxer:{f}', fx, fy, fw, fh, 'panell', radi=12, vora='vora', gruix=2, z=2, **entra_salt)
+        rect(f'fitxer:{f}:icona', fx + 16, fy + 15, 20, 26, 'fons', radi=3, vora='secundari', gruix=2, z=3,
+             **entra_salt)
+        text(f'fitxer:{f}:text', fx + 46, fy + fh / 2, f, 20, codi=True, ancora='lm', z=3, **entra_salt)
     if e.get('resposta') and e.get('clients'):
         cx, cy, cw, ch = p[e['clients'][0]['id']]
         rx, rw = cx + cw + 16, 280
@@ -261,7 +308,10 @@ def esquema(o, e, tema, text, rect, pastilla):
         for k in range(3):
             rect(f'imatge:{im}:capa{k}', ix + 18 + k * 2, iy + 13 + k * 9, 26 - k * 4, 6, 'secundari', radi=3, z=3,
                  **entra_salt)
-        text(f'imatge:{im}:text', ix + 58, iy + ih / 2, im, 21, codi=True, ancora='lm', z=3, **entra_salt)
+        mida = 21
+        while mida > 15 and tema.font(mida, codi=True).getlength(im) > iw - 72:
+            mida -= 1
+        text(f'imatge:{im}:text', ix + 58, iy + ih / 2, im, mida, codi=True, ancora='lm', z=3, **entra_salt)
     if not e.get('imatges'):
         ix, iy, iw, ih = p['imatges']
         text('imatges:buit', ix + iw - 8, iy + ih / 2, 'cap imatge', 20, 'secundari', ancora='rm', z=2)
@@ -290,8 +340,8 @@ def esquema(o, e, tema, text, rect, pastilla):
         marxa = ct.get('estat') == 'marxa'
         rect(f'ct:{nom}', cx, cy, cw, ch, 'panell', vora='en_marxa' if marxa else 'vora', gruix=3, radi=20,
              ombra=True, z=3, **estil)
-        text(f'ct:{nom}:nom', cx + 22, cy + 36, ct.get('titol', f'contenidor {nom}'), 23 if cw > 300 else 21,
-             pes='negreta',
+        text(f'ct:{nom}:nom', cx + 22, cy + 36, ct.get('titol', f'contenidor {nom}' if cw > 260 else nom),
+             23 if cw > 300 else 21, pes='negreta',
              ancora='lm', z=4, **estil)
         if ct.get('desc'):
             text(f'ct:{nom}:desc', cx + 22, cy + 70, ct['desc'], 20, 'secundari', ancora='lm', z=4, **estil)
@@ -303,6 +353,9 @@ def esquema(o, e, tema, text, rect, pastilla):
             if cw > 300:
                 text(f'ct:{nom}:port:nota', px + pw + 16, py + ph / 2, 'escolta aquí', 19, 'secundari', ancora='lm',
                      z=4, **estil)
+        for k, var in enumerate(ct.get('variables', [])[:3]):
+            text(f'ct:{nom}:var:{var}', cx + 22, cy + 120 + k * 30, var, 19, 'accent', codi=True, pes='mitja',
+                 ancora='lm', z=4, corba='rebot', entra={'escala': .7, 'dy': 0})
         for k, linia in enumerate(ct.get('registres', [])[-3:]):
             text(f'ct:{nom}:log:{linia}', cx + 22, cy + 120 + k * 30, linia, 18, 'secundari', codi=True,
                  ancora='lm', z=4, entra={'dy': 8})

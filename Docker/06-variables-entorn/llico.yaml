@@ -1,0 +1,72 @@
+titol: Variables d’entorn
+capcalera: [Variables d’entorn, Configura un contenidor sense tocar-ne la imatge]
+estat:
+  imatges: ["alpine:3.20", "nginx:1.27"]
+inici_parlat: "Moltes aplicacions es configuren amb variables d’entorn: noms, adreces o contrasenyes. Veurem com passar-les a un contenidor."
+
+passos:
+  - titol: Passem una variable
+    objectiu: "Amb guionet e, el contenidor rep un valor."
+    parlat: "Pas u: passem una variable a un contenidor."
+    accions:
+      - ordre: docker run --rm -e NOM=Ermessenda alpine:3.20 printenv NOM
+        parts:
+          - ["-e", "una variable d’entorn", "Guionet e defineix una variable d’entorn dins del contenidor."]
+          - ["NOM=Ermessenda", "nom i valor", "A l’esquerra de l’igual hi ha el nom; a la dreta, el valor."]
+          - ["printenv NOM", "mostra la variable", "printenv mostra el valor d’una variable."]
+        sortida: [{text: Ermessenda, tipus: text}]
+        resultat: "El programa de dins del contenidor ha llegit la variable."
+        estat: {contenidor: {nom: alpine, titol: contenidor alpine, desc: "procés: printenv", estat: marxa,
+                             variables: [NOM=Ermessenda]}}
+        despres: {contenidor: {nom: alpine, esborra: true}}
+      - diu: "La variable només existeix dins d’aquest contenidor. L’ordinador i els altres contenidors no la veuen."
+
+  - titol: Moltes variables en un fitxer
+    objectiu: "Un fitxer .env les agrupa totes."
+    parlat: "Pas dos: posem les variables en un fitxer."
+    accions:
+      - ordre: cat .env
+        presenta: "Tenim un fitxer punt [[env]] amb dues variables."
+        estat: {fitxers: [.env]}
+        sortida: ["NOM=Ermessenda", "CIUTAT=Girona"]
+        resultat: "Una variable per línia, amb el format nom, igual, valor."
+      - ordre: docker run --rm --env-file .env alpine:3.20 env
+        parts:
+          - ["--env-file .env", "llegeix el fitxer", "Doble guionet [[env-file]] llegeix les variables d’aquest fitxer."]
+          - ["env", "mostra totes les variables", "I [[env]] mostra totes les variables del contenidor."]
+        abans: {contenidor: {nom: alpine, titol: contenidor alpine, desc: "procés: env", estat: marxa,
+                             variables: [NOM=Ermessenda, CIUTAT=Girona]},
+                flux: {cami: ["fitxer:.env", alpine], ok: true}}
+        espera: 1.8
+        sortida:
+          - "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+          - "HOSTNAME=121cc5d7ae4b"
+          - {text: "NOM=Ermessenda", tipus: text}
+          - {text: "CIUTAT=Girona", tipus: text}
+          - "HOME=/root"
+        resultat: "Hi són totes dues, al costat de les que Docker afegeix: [[PATH]], [[HOSTNAME]] i [[HOME]]."
+        estat: {flux: null}
+        despres: {contenidor: {nom: alpine, esborra: true}}
+
+  - titol: El fitxer .env, fora de Git
+    objectiu: "Les contrasenyes no han d’arribar mai al repositori."
+    parlat: "Pas tres: mantenim el fitxer fora de Git."
+    accions:
+      - diu: "Sovint, el fitxer punt [[env]] guarda contrasenyes. No l’hem de compartir."
+      - ordre: cat .gitignore
+        presenta: "Mirem el fitxer punt [[gitignore]] del projecte."
+        estat: {fitxers: [.env, .gitignore]}
+        sortida: [".env"]
+        resultat: "Hi ha una regla per a punt [[env]]: Git no en farà cas."
+      - ordre: git check-ignore .env
+        parts:
+          - ["git check-ignore", "comprova si s’ignora", "git check-ignore ens diu si Git ignora un fitxer."]
+        sortida: [".env"]
+        resultat: "Git l’ignora: el fitxer es queda només al nostre ordinador."
+      - diu: "Així, cada persona té el seu punt [[env]] i al repositori no hi arriba cap secret."
+
+resum:
+  - "Guionet e passa una variable d’entorn al contenidor."
+  - "Doble guionet env-file les llegeix totes d’un fitxer."
+  - "El fitxer .env no entra mai a Git: el protegeix el .gitignore."
+practica: "crea un .env amb la teva ciutat i mostra-la amb printenv dins d’un contenidor."

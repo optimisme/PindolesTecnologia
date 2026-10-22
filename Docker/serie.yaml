@@ -99,6 +99,9 @@ termes_angles:
   - docker login
   - docker restart
   - docker start
+  - docker inspect
+  - docker diff
+  - git check-ignore
   - docker create
   - docker stop
   - docker logs
@@ -160,6 +163,12 @@ termes_angles:
   - USER
   - HEALTHCHECK
   - localhost
+  - printenv
+  - python3
+  - hellodocker
+  - sleep
+  - touch
+  - Already exists
   - usermod
   - newgrp
   - sudo

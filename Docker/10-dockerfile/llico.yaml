@@ -1,0 +1,88 @@
+titol: El primer Dockerfile
+capcalera: [El primer Dockerfile, Empaqueta el teu programa en una imatge]
+estat:
+  imatges: ["alpine:3.20", "nginx:1.27"]
+  fitxers: [helloDocker.py]
+inici_parlat: "Fins ara hem fet servir imatges d’altres. Ara en construirem una de pròpia, amb el nostre programa, helloDocker.py."
+
+passos:
+  - titol: El nostre programa
+    objectiu: "Un programa de Python que saluda."
+    parlat: "Pas u: el programa que empaquetarem."
+    accions:
+      - ordre: cat helloDocker.py
+        presenta: "Mirem el programa."
+        sortida: ['print("Hola, Ermessenda!")']
+        resultat: "Una sola línia que escriu una salutació."
+      - ordre: python3 helloDocker.py
+        presenta: "L’executem a l’ordinador."
+        sortida: [{text: "Hola, Ermessenda!", tipus: text}]
+        resultat: "Funciona perquè l’ordinador té Python. La imatge portarà el seu propi Python."
+
+  - titol: La recepta
+    objectiu: "Un Dockerfile diu com es construeix la imatge."
+    parlat: "Pas dos: escrivim la recepta."
+    accions:
+      - ordre: cat Dockerfile
+        presenta: "Hem escrit aquest fitxer, que es diu Dockerfile, a la mateixa carpeta."
+        estat: {fitxers: [helloDocker.py, Dockerfile]}
+        sortida:
+          - "FROM python:3.12-slim"
+          - "WORKDIR /app"
+          - "COPY helloDocker.py ."
+          - 'CMD ["python", "helloDocker.py"]'
+        resultat: "Quatre instruccions, una per línia. Les mirem una a una."
+      - diu: "[[FROM]] tria la imatge de partida: Python 3.12, en la versió [[slim]], més petita."
+        estat: {destaca: {text: "FROM python:3.12-slim", nota: imatge de partida}}
+      - diu: "[[WORKDIR]] crea la carpeta app i hi treballarà a partir d’ara."
+        estat: {destaca: {text: "WORKDIR /app", nota: carpeta de treball}}
+      - diu: "[[COPY]] copia el nostre programa de l’ordinador a la imatge."
+        estat: {destaca: {text: "COPY helloDocker.py .", nota: copia el programa}}
+      - diu: "I [[CMD]] diu quina ordre s’executa quan engeguem un contenidor."
+        estat: {destaca: {text: 'CMD ["python", "helloDocker.py"]', nota: ordre per defecte}}
+      - estat: {destaca: null}
+        espera: .6
+
+  - titol: Construïm la imatge
+    objectiu: "docker build segueix la recepta."
+    parlat: "Pas tres: construïm la imatge."
+    accions:
+      - ordre: docker build -t hellodocker:1.0 .
+        parts:
+          - ["docker build", "construeix una imatge", "docker build construeix una imatge seguint el Dockerfile."]
+          - ["-t hellodocker:1.0", "nom i etiqueta", "Guionet te li dona un nom i una etiqueta: hellodocker, versió u punt zero."]
+          - [" .", "la carpeta del projecte", "I el punt indica la carpeta on són el Dockerfile i el programa."]
+        abans: {registre: true, flux: {cami: ["fitxer:Dockerfile", imatges], ok: true}}
+        espera: 2.4
+        sortida:
+          - {text: "[+] Building 9.6s (8/8) FINISHED", etiqueta: sortida resumida}
+          - " => [1/3] FROM docker.io/library/python:3.12-slim"
+          - " => [2/3] WORKDIR /app"
+          - " => [3/3] COPY helloDocker.py ."
+          - " => exporting to image"
+          - " => => naming to docker.io/library/hellodocker:1.0"
+        resultat: "Docker descarrega la imatge de partida i hi afegeix una capa per a cada instrucció. El resultat és la imatge hellodocker."
+        estat: {flux: null, registre: null, imatge: "hellodocker:1.0"}
+      - ordre: docker images hellodocker
+        presenta: "La busquem a la llista."
+        sortida:
+          - {text: "REPOSITORY    TAG       IMAGE ID       SIZE", etiqueta: columnes retallades}
+          - "hellodocker   1.0       426a24cc98ab   145MB"
+        resultat: "Ocupa cent quaranta-cinc megabytes: gairebé tot és Python."
+
+  - titol: L’executem
+    objectiu: "Un contenidor a partir de la nostra imatge."
+    parlat: "Pas quatre: executem la nostra imatge."
+    accions:
+      - ordre: docker run --rm hellodocker:1.0
+        sortida: [{text: "Hola, Ermessenda!", tipus: text}]
+        resultat: "El contenidor executa el programa amb el Python de la imatge, escriu la salutació i s’atura."
+        estat: {contenidor: {nom: hello, titol: contenidor hellodocker, desc: "procés: python", estat: marxa}}
+        despres: {contenidor: {nom: hello, esborra: true}}
+      - diu: "Ara aquesta imatge funciona igual a qualsevol ordinador amb Docker, encara que no tingui Python."
+
+resum:
+  - "Un Dockerfile és la recepta: FROM, WORKDIR, COPY i CMD."
+  - "docker build guionet te construeix la imatge i li dona nom i etiqueta."
+  - "La imatge porta el programa i tot el que necessita per funcionar."
+practica: "canvia la salutació, construeix la versió 1.1 i executa-la."

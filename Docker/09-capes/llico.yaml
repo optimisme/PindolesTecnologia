@@ -1,0 +1,101 @@
+titol: Capes
+capcalera: [Capes, Com s’organitzen les imatges per dins]
+estat:
+  imatges: ["alpine:3.20", "nginx:1.27"]
+inici_parlat: "Una imatge no és un sol bloc: és una pila de capes. Això explica per què algunes descàrregues són ràpides i per què es perden els canvis dels contenidors."
+
+passos:
+  - titol: Les capes d’una imatge
+    objectiu: "docker history en mostra cada capa."
+    parlat: "Pas u: mirem les capes d’una imatge."
+    accions:
+      - ordre: docker history alpine:3.20
+        parts:
+          - ["docker history", "les capes de la imatge", "docker history mostra les capes d’una imatge, de la més nova a la més antiga."]
+        sortida:
+          - {text: "IMAGE          CREATED BY                   SIZE", etiqueta: columnes retallades}
+          - 'ab3fe4defd29   CMD ["/bin/sh"]              0B'
+          - "<missing>      ADD alpine-minirootfs-3.2…   8.82MB"
+        resultat: "alpine en té dues: el sistema de fitxers, d’uns nou megabytes, i l’ordre per defecte, que no ocupa res."
+      - ordre: docker history nginx:1.27
+        presenta: "nginx en té moltes més."
+        sortida:
+          - {text: "IMAGE          CREATED BY                   SIZE", etiqueta: columnes retallades}
+          - '7791402a0bf5   CMD ["nginx" "-g" "daemon…   0B'
+          - "<missing>      STOPSIGNAL SIGQUIT           0B"
+          - "<missing>      EXPOSE map[80/tcp:{}]        0B"
+          - '<missing>      ENTRYPOINT ["/docker-entr…   0B'
+          - "…"
+        resultat: "Cada instrucció de la recepta afegeix una capa damunt de l’anterior."
+
+  - titol: Capes compartides
+    objectiu: "Les capes que ja tenim no es tornen a descarregar."
+    parlat: "Pas dos: les imatges comparteixen capes."
+    accions:
+      - ordre: docker pull nginx:1.27-alpine-slim
+        presenta: "Descarreguem una versió petita de nginx."
+        abans: {registre: true, flux: {cami: [registre, imatges], ok: true}}
+        espera: 2.2
+        sortida:
+          - "1.27-alpine-slim: Pulling from library/nginx"
+          - "6e771e15690e: Pull complete"
+          - "c60e446e49a0: Pull complete"
+          - "e6557c42ebea: Pull complete"
+          - "d3282d7e6b76: Pull complete"
+          - "a4ce1202d746: Pull complete"
+          - "1ab010a06338: Pull complete"
+          - "37aca2470cda: Pull complete"
+          - "Status: Downloaded newer image for nginx:1.27-alpine-slim"
+        resultat: "Descarrega set capes."
+        estat: {flux: null, imatge: "nginx:1.27-alpine-slim"}
+      - ordre: docker pull nginx:1.27-alpine
+        presenta: "Ara, una versió que parteix de l’anterior."
+        abans: {flux: {cami: [registre, imatges], ok: true}}
+        espera: 1.6
+        sortida:
+          - "1.27-alpine: Pulling from library/nginx"
+          - {text: "6e771e15690e: Already exists", tipus: ok}
+          - {text: "c60e446e49a0: Already exists", tipus: ok}
+          - {text: "e6557c42ebea: Already exists", tipus: ok}
+          - {text: "d3282d7e6b76: Already exists", tipus: ok}
+          - {text: "a4ce1202d746: Already exists", tipus: ok}
+          - {text: "1ab010a06338: Already exists", tipus: ok}
+          - {text: "37aca2470cda: Already exists", tipus: ok}
+          - "9994ea1088e3: Pull complete"
+          - "Status: Downloaded newer image for nginx:1.27-alpine"
+        resultat: "Set capes ja hi eren: [[Already exists]]. Només en descarrega una de nova."
+        estat: {flux: null, imatge: "nginx:1.27-alpine"}
+      - diu: "Les dues imatges comparteixen aquelles set capes al disc. Així ocupen menys i es descarreguen més de pressa."
+        estat: {registre: null}
+
+  - titol: La capa del contenidor
+    objectiu: "Els canvis d’un contenidor van a una capa pròpia."
+    parlat: "Pas tres: on van els canvis que fem dins d’un contenidor."
+    accions:
+      - ordre: docker run --name prova alpine:3.20 touch /hola.txt
+        parts:
+          - ["touch /hola.txt", "crea un fitxer buit", "touch crea un fitxer buit dins del contenidor."]
+        resultat: "El contenidor crea el fitxer i s’atura."
+        estat: {contenidor: {nom: prova, desc: "procés: touch", estat: marxa}}
+        despres: {contenidor: {nom: prova, estat: aturat}}
+      - ordre: docker diff prova
+        parts:
+          - ["docker diff", "què ha canviat", "docker diff mostra què ha canviat respecte de la imatge."]
+        sortida: ["A /hola.txt"]
+        resultat: "La A vol dir afegit. El fitxer és a la capa del contenidor, no a la imatge."
+        estat: {contenidor: {nom: prova, registres: ["A /hola.txt"], nota: capa pròpia del contenidor}}
+      - ordre: docker rm prova
+        presenta: "Esborrem el contenidor."
+        sortida: [prova]
+        estat: {contenidor: {nom: prova, esborra: true}}
+      - ordre: docker run --rm alpine:3.20 cat /hola.txt
+        presenta: "I busquem el fitxer en un contenidor nou."
+        tipus: error
+        sortida: ["cat: can't open '/hola.txt': No such file or directory"]
+        resultat: "No hi és. La capa del contenidor ha desaparegut amb ell, i un contenidor nou parteix de la imatge."
+
+resum:
+  - "Una imatge és una pila de capes, una per instrucció."
+  - "Les imatges comparteixen les capes iguals: ocupen menys i es descarreguen abans."
+  - "Els canvis d’un contenidor van a la seva capa i es perden quan l’esborrem."
+practica: "crea un fitxer dins d’un contenidor i mira’l amb docker diff abans d’esborrar-lo."

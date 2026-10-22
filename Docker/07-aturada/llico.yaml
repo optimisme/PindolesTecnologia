@@ -1,0 +1,102 @@
+titol: Quan un contenidor s’atura sol
+capcalera: [S’atura sol, Esbrina per què un contenidor s’ha aturat]
+presentacio: Quan un contenidor s’atura sol
+estat:
+  imatges: ["alpine:3.20", "nginx:1.27"]
+inici_parlat: "De vegades engeguem un contenidor i, al cap d’un moment, ja no hi és. Veurem per què passa i com ho podem investigar."
+
+passos:
+  - titol: Un contenidor que s’atura
+    objectiu: "L’engeguem en segon pla i desapareix de la llista."
+    parlat: "Pas u: un contenidor que s’atura de seguida."
+    accions:
+      - ordre: docker run -d --name prova alpine:3.20
+        presenta: "Engeguem alpine en segon pla, amb el nom prova."
+        sortida: [8cd1b03ae10c7058fd34cfca795979e7b1623dbebf99fe0fb3c4edd63af6fcaf]
+        resultat: "Docker ens torna l’identificador, com sempre."
+        estat: {contenidor: {nom: prova, desc: "procés: sh", estat: marxa}}
+      - ordre: docker ps
+        presenta: "Mirem si és en marxa."
+        abans: {contenidor: {nom: prova, estat: aturat}}
+        sortida: ["CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES"]
+        resultat: "La llista és buida. El contenidor ja s’ha aturat."
+      - ordre: docker ps -a
+        presenta: "Amb guionet a el trobem."
+        sortida:
+          - {text: "NAMES     IMAGE         STATUS", etiqueta: columnes retallades}
+          - "prova     alpine:3.20   Exited (0) 4 seconds ago"
+        resultat: "Hi és, aturat, amb codi de sortida zero: ha acabat sense cap error."
+        estat: {contenidor: {nom: prova, etiqueta: "aturat · codi 0"}}
+
+  - titol: Investiguem què ha passat
+    objectiu: "Els registres i la configuració del contenidor."
+    parlat: "Pas dos: investiguem què ha passat."
+    accions:
+      - ordre: docker logs prova
+        presenta: "Primer mirem què ha escrit."
+        resultat: "No ha escrit res. Aquesta vegada, els registres no ens ajuden."
+      - ordre: docker inspect --format '{{.Config.Cmd}}' prova
+        parts:
+          - ["docker inspect", "tota la configuració", "docker inspect mostra tota la configuració d’un contenidor."]
+          - ["--format '{{.Config.Cmd}}'", "el programa que executa", "Amb doble guionet [[format]] en triem una part: el programa que executa."]
+        sortida: ["[/bin/sh]"]
+        resultat: "El programa és sh, un intèrpret d’ordres."
+      - diu: "sh espera ordres del teclat. Sense guionet i te no en té, així que acaba de seguida. I quan acaba el procés principal, el contenidor s’atura."
+        estat: {contenidor: {nom: prova, nota: el procés principal ha acabat}, camera: {a: ct:prova, zoom: 1.4}}
+      - estat: {camera: null, contenidor: {nom: prova, nota: null}}
+        espera: 1
+
+  - titol: Un error de veritat
+    objectiu: "El codi de sortida diu si ha anat bé."
+    parlat: "Pas tres: un programa que falla."
+    accions:
+      - ordre: docker run --name error alpine:3.20 ls /no-existeix
+        parts:
+          - ["ls /no-existeix", "una carpeta que no existeix", "Li demanem que llisti una carpeta que no existeix."]
+        tipus: error
+        sortida: ["ls: /no-existeix: No such file or directory"]
+        resultat: "El programa falla i escriu l’error."
+        estat: {contenidor: {nom: error, desc: "procés: ls", estat: marxa}}
+        despres: {contenidor: {nom: error, estat: aturat, etiqueta: "aturat · codi 1"}}
+      - ordre: docker ps -a
+        presenta: "Comparem els dos contenidors."
+        sortida:
+          - {text: "NAMES     IMAGE         STATUS", etiqueta: columnes retallades}
+          - "error     alpine:3.20   Exited (1) 5 seconds ago"
+          - "prova     alpine:3.20   Exited (0) 2 minutes ago"
+        resultat: "El codi u indica un error. Zero vol dir que tot ha anat bé."
+      - ordre: docker logs error
+        presenta: "I mirem-ne els registres."
+        tipus: error
+        sortida: ["ls: /no-existeix: No such file or directory"]
+        resultat: "docker logs ens guarda el missatge, encara que el contenidor ja estigui aturat."
+
+  - titol: Un procés que no acaba
+    objectiu: "El contenidor viu mentre viu el seu procés."
+    parlat: "Pas quatre: un contenidor que es queda en marxa."
+    accions:
+      - ordre: docker run -d --name espera alpine:3.20 sleep 300
+        parts:
+          - ["sleep 300", "espera cinc minuts", "sleep tres-cents espera tres-cents segons abans d’acabar."]
+        sortida: [52efad205526050d006fe29c8b2be1b178cb33bc60f13d3301f990decbaf5205]
+        resultat: "Aquest contenidor té feina per a cinc minuts."
+        estat: {contenidor: {nom: espera, desc: "procés: sleep", estat: creat}}
+        despres: {contenidor: {nom: espera, estat: marxa}}
+      - ordre: docker ps
+        presenta: "Ho comprovem."
+        sortida:
+          - {text: "NAMES     IMAGE         STATUS", etiqueta: columnes retallades}
+          - "espera    alpine:3.20   Up 3 seconds"
+        resultat: "Aquest sí que continua en marxa, perquè el seu programa encara no ha acabat."
+      - ordre: docker rm -f prova error espera
+        presenta: "Per acabar, fem net."
+        parts:
+          - ["prova error espera", "diversos contenidors", "docker rm accepta diversos noms d’una vegada."]
+        sortida: [prova, error, espera]
+        estat: {contenidor: [{nom: prova, esborra: true}, {nom: error, esborra: true}, {nom: espera, esborra: true}]}
+
+resum:
+  - "Un contenidor viu mentre viu el seu procés principal."
+  - "docker ps guionet a mostra el codi de sortida: zero vol dir que tot ha anat bé."
+  - "docker logs i docker inspect ajuden a esbrinar per què s’ha aturat."
+practica: "engega alpine amb guionet de i sense; compara què passa amb docker ps guionet a."

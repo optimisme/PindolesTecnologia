@@ -1,0 +1,116 @@
+titol: Imatges i etiquetes
+capcalera: [Imatges i etiquetes, Descarrega i ordena les teves imatges]
+estat:
+  imatges: ["alpine:3.20", "hello-world:latest", "nginx:1.27"]
+inici_parlat: "Les imatges són el punt de partida de tots els contenidors. Veurem com es llisten, com es descarreguen i què volen dir les etiquetes."
+
+passos:
+  - titol: Llistem les imatges
+    objectiu: "Cada imatge té un nom, una etiqueta i un identificador."
+    parlat: "Pas u: llistem les imatges que tenim."
+    accions:
+      - ordre: docker images
+        parts:
+          - ["docker images", "les imatges de l’ordinador", "docker images llista les imatges que tenim a l’ordinador."]
+        sortida:
+          - {text: "REPOSITORY    TAG       IMAGE ID       SIZE", etiqueta: columnes retallades}
+          - "alpine        3.20      ab3fe4defd29   8.82MB"
+          - "hello-world   latest    eb84fdc6f2a3   5.2kB"
+          - "nginx         1.27      7791402a0bf5   198MB"
+        resultat: "Cada fila és una imatge: el repositori, l’etiqueta, l’identificador i quant ocupa."
+      - diu: "L’etiqueta va després dels dos punts i sol indicar la versió. Un mateix repositori pot tenir moltes etiquetes."
+
+  - titol: Descarreguem una altra versió
+    objectiu: "docker pull porta una imatge sense crear cap contenidor."
+    parlat: "Pas dos: descarreguem una altra versió d’alpine."
+    accions:
+      - ordre: docker pull alpine:3.21
+        parts:
+          - ["docker pull", "descarrega una imatge", "docker pull descarrega una imatge del registre, sense crear cap contenidor."]
+        abans: {registre: true, flux: {cami: [registre, imatges], ok: true}}
+        espera: 2.2
+        sortida:
+          - "3.21: Pulling from library/alpine"
+          - "7d46ac86a55c: Pull complete"
+          - "Digest: sha256:bbfcd601d7cd20d35bb0b8b866ad1a8a0d107ca3e1c20870c75c5ce2c1186d30"
+          - "Status: Downloaded newer image for alpine:3.21"
+          - "docker.io/library/alpine:3.21"
+        resultat: "Docker ha descarregat la versió 3.21."
+        estat: {flux: null, imatge: "alpine:3.21"}
+      - ordre: docker images alpine
+        parts:
+          - ["alpine", "només aquest repositori", "Si hi afegim un nom, només en mostra les imatges."]
+        sortida:
+          - {text: "REPOSITORY    TAG       IMAGE ID       SIZE", etiqueta: columnes retallades}
+          - "alpine        3.21      02b841411a42   8.13MB"
+          - "alpine        3.20      ab3fe4defd29   8.82MB"
+        resultat: "Ara tenim dues versions d’alpine, cadascuna amb el seu identificador."
+
+  - titol: La trampa de latest
+    objectiu: "Sense etiqueta, Docker fa servir latest, que canvia amb el temps."
+    parlat: "Pas tres: la trampa de l’etiqueta latest."
+    accions:
+      - ordre: docker pull alpine
+        presenta: "Ara la descarreguem sense cap etiqueta."
+        abans: {flux: {cami: [registre, imatges], ok: true}}
+        espera: 2.2
+        sortida:
+          - {text: "Using default tag: latest", tipus: text}
+          - "latest: Pulling from library/alpine"
+          - "d3531b7a4f21: Pull complete"
+          - "Digest: sha256:71e9b7bae160ba167fa17414401b94cbcdaf3c32feeab9298bd794a2a0614c35"
+          - "Status: Downloaded newer image for alpine:latest"
+        resultat: "Docker fa servir l’etiqueta latest."
+        estat: {flux: null, imatge: "alpine:latest"}
+      - diu: "La línia [[Digest]] identifica exactament el contingut que hem descarregat."
+        estat: {destaca: {text: "Digest:", nota: el contingut exacte}}
+      - ordre: docker images alpine
+        presenta: "Comparem les tres."
+        estat: {destaca: null}
+        sortida:
+          - {text: "REPOSITORY    TAG       IMAGE ID       SIZE", etiqueta: columnes retallades}
+          - "alpine        latest    f7bbaec1bd03   8.66MB"
+          - "alpine        3.21      02b841411a42   8.13MB"
+          - "alpine        3.20      ab3fe4defd29   8.82MB"
+        resultat: "latest no és ni la 3.20 ni la 3.21: té un altre identificador. És la que els autors marquen avui com a última."
+      - diu: "Demà latest pot ser una altra versió, i el mateix projecte funcionaria diferent. Per això fixem sempre l’etiqueta."
+        estat: {registre: null}
+
+  - titol: Esborrem imatges
+    objectiu: "docker rmi esborra una imatge si cap contenidor no la fa servir."
+    parlat: "Pas quatre: esborrem imatges."
+    accions:
+      - ordre: docker rmi alpine:latest
+        parts:
+          - ["docker rmi", "esborra una imatge", "docker rmi esborra una imatge."]
+        sortida:
+          - "Untagged: alpine:latest"
+          - "Untagged: alpine@sha256:71e9b7bae160ba167fa17414401b94cbcdaf3c32feeab9298bd794a2a0614c35"
+          - "Deleted: sha256:f7bbaec1bd0330a8dba26f03e05f421bb3c8b807bb41873df3c3b0c3d1083d8f"
+          - "Deleted: sha256:a278e6f39431cd0ed74238a3d377893ad0d905d68b676bf9a65529080669756b"
+        resultat: "Docker treu l’etiqueta i esborra les capes que ja no fa servir cap altra imatge."
+        estat: {treu_imatge: "alpine:latest"}
+      - ordre: docker create --name web nginx:1.27
+        presenta: "Ara creem un contenidor a partir de nginx."
+        sortida: [c9831ef656640e8c2cfe0e84275737921a00b674cc3196bf22a0829a620b32ff]
+        estat: {contenidor: {nom: web, desc: servidor web nginx, estat: creat}}
+      - ordre: docker rmi nginx:1.27
+        presenta: "I provem d’esborrar-ne la imatge."
+        tipus: error
+        sortida:
+          - "Error response from daemon: conflict: unable to remove"
+          - "repository reference \"nginx:1.27\" (must force) - container"
+          - "c9831ef65664 is using its referenced image 7791402a0bf5"
+        resultat: "Docker s’hi nega: el contenidor web encara fa servir aquesta imatge."
+        estat: {contenidor: {nom: web, nota: fa servir nginx:1.27}}
+      - ordre: docker rm web
+        presenta: "Primer caldria esborrar el contenidor."
+        sortida: [web]
+        resultat: "Sense cap contenidor que la faci servir, ja podríem esborrar la imatge. Aquesta, però, la conservem."
+        estat: {contenidor: {nom: web, esborra: true}}
+
+resum:
+  - "docker images llista les imatges; docker pull en descarrega sense crear contenidors."
+  - "L’etiqueta indica la versió; latest canvia amb el temps, per això la fixem."
+  - "docker rmi esborra una imatge, si cap contenidor no la fa servir."
+practica: "descarrega dues etiquetes de nginx i compara’n la mida amb docker images."

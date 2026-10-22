@@ -7,9 +7,9 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 ## Estat
 
 - **Pla de 33 lliçons**, numerades del 0 al 32. L’ordre és a [serie.yaml](serie.yaml).
-- **Lliçons 0 a 5 escrites** (`NN-nom/llico.yaml`), amb sortides reals de Docker. Els vídeos
-  es generen **sense veu** per revisar-los amb subtítols; la locució es genera quan
-  s’aproven.
+- **Lliçons 0 a 10 produïdes** (`NN-nom/llico.yaml`), amb sortides reals de Docker i veu.
+  Les lliçons noves es revisen primer **sense veu**, amb subtítols, i la locució es genera
+  quan s’aproven.
 
 | Lliçó | Tema | Guió |
 | ---: | --- | --- |
@@ -19,6 +19,11 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 | 3 | Cicle de vida | [llico.yaml](03-cicle-vida/llico.yaml) |
 | 4 | Segon pla i registres | [llico.yaml](04-segon-pla/llico.yaml) |
 | 5 | Ports (model de la [guia d’estil](#guia-destil)) | [llico.yaml](05-ports/llico.yaml) |
+| 6 | Variables d’entorn | [llico.yaml](06-variables-entorn/llico.yaml) |
+| 7 | Quan un contenidor s’atura sol | [llico.yaml](07-aturada/llico.yaml) |
+| 8 | Imatges i etiquetes | [llico.yaml](08-imatges/llico.yaml) |
+| 9 | Capes | [llico.yaml](09-capes/llico.yaml) |
+| 10 | El primer Dockerfile | [llico.yaml](10-dockerfile/llico.yaml) |
 
 ### Produir un vídeo
 
@@ -61,9 +66,9 @@ enllacen amb `.dockerignore` i amb les variables d’entorn.
 | | 4 | Segon pla i registres | `run -d`, `logs`, `logs --tail` i `exec -it`; en sortir d’`exec` el contenidor continua en marxa |
 | | 5 | Ports | `-p 8080:80` amb nginx; host i contenidor; `docker ps` per veure els ports. `restart` no els canvia: es fixen en crear el contenidor, i per això cal esborrar-lo i crear-ne un de nou. Errors habituals: port ocupat i `localhost` dins del contenidor |
 | | 6 | Variables d’entorn | `-e` i `--env-file`; el fitxer `.env` no entra mai a Git |
-| | 7 | Quan un contenidor s’atura sol | Codi de sortida, `logs` i `inspect`; el contenidor viu mentre viu el seu procés principal |
+| | 7 | Quan un contenidor s’atura sol | Codi de sortida, `logs` i `inspect --format`; el contenidor viu mentre viu el seu procés principal (`sleep`) |
 | Imatges | 8 | Imatges i etiquetes | `pull`, `images`, etiquetes, la trampa de `latest`, digests i `rmi` |
-| | 9 | Capes | `history`, capes compartides; per què es perden els canvis fets dins d’un contenidor |
+| | 9 | Capes | `history`, capes compartides (`Already exists`), la capa del contenidor amb `diff`; per què es perden els canvis fets dins d’un contenidor |
 | | 10 | El primer Dockerfile | `FROM`, `WORKDIR`, `COPY`, `CMD` i `build -t`; empaquetar `helloDocker.py` |
 | | 11 | Una aplicació web | `RUN pip install`, `requirements.txt` i `EXPOSE` |
 | | 12 | Memòria cau de construcció | L’ordre de les instruccions; una construcció que perd la memòria cau |
@@ -250,7 +255,7 @@ estable i el motor anima sol el que entra, canvia o surt. Regles:
    - comprovar noves afirmacions (`comprova`): estat dels contenidors, imatges, volums,
      resposta HTTP, registres, files d’una consulta SQL i fitxers dins d’un contenidor.
 
-   Mentrestant, les sortides de les lliçons 0 a 5 s’han capturat a mà amb Docker Desktop
+   Mentrestant, les sortides de les lliçons 0 a 10 s’han capturat a mà amb Docker Desktop
    4.16 (Engine 20.10.22, arm64). Si s’actualitza Docker, cal tornar-les a capturar
    (sobretot `docker --version`).
 2. ~~Tema configurable al motor~~ i ~~capa d’animació~~: fets
