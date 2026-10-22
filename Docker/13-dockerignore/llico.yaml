@@ -1,0 +1,81 @@
+titol: .dockerignore
+capcalera: [.dockerignore, Deixa fora de la imatge el que no hi ha de ser]
+presentacio: "Punt [[dockerignore]]"
+estat:
+  imatges: ["hellodocker:2.0"]
+  fitxers: [helloDocker.py, requirements.txt, Dockerfile, .env]
+inici_parlat: "Quan construïm una imatge, Docker rep una còpia de la carpeta del projecte. Si no hi posem límits, a la imatge hi poden acabar fitxers que no hi volem."
+
+passos:
+  - titol: Tot el projecte va a la imatge
+    objectiu: "COPY . . ho copia tot, també els secrets."
+    parlat: "Pas u: què arriba a la imatge."
+    accions:
+      - ordre: ls -a
+        presenta: "Mirem tot el que hi ha a la carpeta."
+        sortida:
+          - ".     .env  .gitignore  helloDocker.py"
+          - "..    .git  Dockerfile  requirements.txt"
+        resultat: "Hi ha el fitxer punt [[env]], amb una contrasenya, i la carpeta punt [[git]], amb tot l’historial."
+      - ordre: grep COPY Dockerfile
+        presenta: "I mirem què copia el Dockerfile."
+        sortida: ["COPY requirements.txt .", "COPY . ."]
+        resultat: "La segona còpia ho copia tot."
+        estat: {destaca: {text: "COPY . .", nota: tota la carpeta}}
+      - ordre: docker build -t hellodocker:2.2 .
+        presenta: "Construïm la imatge."
+        abans: {destaca: null, flux: {cami: ["fitxer:.env", imatges], ok: true}}
+        espera: 1.8
+        sortida:
+          - {text: "[+] Building 1.9s (10/10) FINISHED", etiqueta: sortida resumida}
+          - " => [internal] load build context"
+          - " => => transferring context: 33.08kB"
+          - " => [5/5] COPY . ."
+          - " => => naming to docker.io/library/hellodocker:2.2"
+        resultat: "Docker ha rebut trenta-tres kilobytes: tota la carpeta, amb l’historial de Git."
+        estat: {flux: null, imatge: "hellodocker:2.2", destaca: {text: "transferring context: 33.08kB", nota: tota la carpeta}}
+      - ordre: docker run --rm hellodocker:2.2 cat .env
+        presenta: "Busquem el fitxer punt [[env]] dins de la imatge."
+        abans: {destaca: null}
+        sortida: [{text: "CONTRASENYA=secret-de-prova", tipus: error}]
+        resultat: "La contrasenya és dins de la imatge. Qualsevol persona que tingui la imatge la pot llegir."
+
+  - titol: El fitxer .dockerignore
+    objectiu: "Diu què no s’ha d’enviar a la construcció."
+    parlat: "Pas dos: deixem fitxers fora amb punt [[dockerignore]]."
+    accions:
+      - ordre: cat .dockerignore
+        presenta: "Hem creat un fitxer punt [[dockerignore]]."
+        estat: {fitxers: [helloDocker.py, requirements.txt, Dockerfile, .env, .dockerignore]}
+        sortida: [".env", ".git", "__pycache__"]
+        resultat: "Funciona com el punt [[gitignore]]: un patró per línia. Hi posem el secret, l’historial i els fitxers temporals de Python."
+      - ordre: docker build -t hellodocker:2.3 .
+        presenta: "Tornem a construir."
+        abans: {flux: {cami: ["fitxer:Dockerfile", imatges], ok: true}}
+        espera: 1.8
+        sortida:
+          - {text: "[+] Building 1.8s (10/10) FINISHED", etiqueta: sortida resumida}
+          - " => [internal] load build context"
+          - " => => transferring context: 346B"
+          - " => [5/5] COPY . ."
+          - " => => naming to docker.io/library/hellodocker:2.3"
+        resultat: "Ara Docker només rep tres-cents quaranta-sis bytes."
+        estat: {flux: null, imatge: "hellodocker:2.3", destaca: {text: "transferring context: 346B", nota: només el que cal}}
+      - ordre: docker run --rm hellodocker:2.3 cat .env
+        presenta: "Tornem a buscar el secret."
+        abans: {destaca: null}
+        tipus: error
+        sortida: ["cat: .env: No such file or directory"]
+        resultat: "El secret ja no és a la imatge."
+      - ordre: docker run --rm hellodocker:2.3 ls -a
+        presenta: "I mirem què hi ha a la carpeta de l’aplicació."
+        sortida:
+          - ".     .dockerignore  Dockerfile      requirements.txt"
+          - "..    .gitignore     helloDocker.py"
+        resultat: "Tampoc no hi ha l’historial de Git. Només hi ha el que cal."
+
+resum:
+  - "Docker envia tota la carpeta del projecte a la construcció."
+  - "El .dockerignore deixa fora secrets, l’historial i fitxers temporals."
+  - "Una imatge amb secrets els comparteix amb tothom que la tingui."
+practica: "afegeix un fitxer de notes al .dockerignore i comprova que no arriba a la imatge."

@@ -1,0 +1,87 @@
+titol: Memòria cau de construcció
+capcalera: [Memòria cau, Construeix més de pressa amb l’ordre correcte]
+presentacio: Memòria cau de construcció
+estat:
+  imatges: ["hellodocker:2.0"]
+  fitxers: [helloDocker.py, requirements.txt, Dockerfile]
+inici_parlat: "Cada vegada que canviem el codi, tornem a construir la imatge. Veurem com Docker aprofita la feina ja feta, i per què hi importa l’ordre de les instruccions."
+
+passos:
+  - titol: Canviem el codi
+    objectiu: "Una salutació nova i una construcció nova."
+    parlat: "Pas u: canviem el codi i tornem a construir."
+    accions:
+      - diu: "Hem canviat la salutació de l’aplicació: ara diu bon dia."
+      - ordre: grep return helloDocker.py
+        parts:
+          - ["grep return", "busca una paraula", "[[grep]] mostra les línies d’un fitxer que contenen una paraula."]
+        sortida: ['    return "Bon dia, Ermessenda!\n"']
+        resultat: "El canvi és aquí."
+      - ordre: docker build -t hellodocker:2.1 .
+        presenta: "Construïm la versió 2.1."
+        abans: {flux: {cami: ["fitxer:Dockerfile", imatges], ok: true}}
+        espera: 1.4
+        sortida:
+          - {text: "[+] Building 1.6s (10/10) FINISHED", etiqueta: sortida resumida}
+          - " => [1/5] FROM docker.io/library/python:3.12-slim"
+          - " => CACHED [2/5] WORKDIR /app"
+          - " => CACHED [3/5] COPY requirements.txt ."
+          - " => CACHED [4/5] RUN pip install -r requirements.txt"
+          - " => [5/5] COPY helloDocker.py ."
+          - " => => naming to docker.io/library/hellodocker:2.1"
+        resultat: "Ha trigat menys de dos segons. Docker ha reaprofitat les capes que no han canviat: [[CACHED]]."
+        estat: {flux: null, imatge: "hellodocker:2.1"}
+      - diu: "La instal·lació de Flask, la més lenta, no s’ha tornat a fer."
+        estat: {destaca: {text: "CACHED [4/5] RUN pip install", nota: no reinstal·la Flask}}
+      - estat: {destaca: null}
+        espera: .4
+
+  - titol: Com funciona la memòria cau
+    objectiu: "Una capa es reaprofita si no ha canviat res fins aquí."
+    parlat: "Pas dos: com decideix Docker què reaprofita."
+    accions:
+      - diu: "Docker revisa les instruccions en ordre. Si ni la instrucció ni els fitxers que copia han canviat, reaprofita la capa que ja tenia."
+        estat: {destaca: {text: "CACHED [3/5] COPY requirements.txt", nota: requirements.txt no ha canviat}}
+      - diu: "La primera capa que canvia, i totes les que venen després, es tornen a construir."
+        estat: {destaca: {text: "[5/5] COPY helloDocker.py", nota: el codi sí que ha canviat}}
+      - estat: {destaca: null}
+        espera: .4
+
+  - titol: L’ordre equivocat
+    objectiu: "Si copiem el codi abans d’instal·lar, ho perdem."
+    parlat: "Pas tres: què passa amb l’ordre equivocat."
+    accions:
+      - ordre: cat Dockerfile
+        presenta: "Provem un Dockerfile que primer ho copia tot."
+        sortida:
+          - "FROM python:3.12-slim"
+          - "WORKDIR /app"
+          - "COPY . ."
+          - "RUN pip install -r requirements.txt"
+          - "ENV FLASK_APP=helloDocker"
+          - "EXPOSE 5000"
+          - 'CMD ["flask", "run", "--host", "0.0.0.0"]'
+        resultat: "COPY punt punt copia tot el projecte abans d’instal·lar."
+        estat: {destaca: {text: "COPY . .", nota: copia tot el projecte}}
+      - diu: "Ara, qualsevol canvi al codi canvia aquesta capa, i la instal·lació que ve després s’ha de repetir."
+      - diu: "Hem tornat a canviar la salutació. Construïm amb aquest Dockerfile."
+        estat: {destaca: null}
+      - ordre: docker build -t hellodocker:lent .
+        abans: {flux: {cami: ["fitxer:Dockerfile", imatges], ok: true}}
+        espera: 2.4
+        sortida:
+          - {text: "[+] Building 5.3s (9/9) FINISHED", etiqueta: sortida resumida}
+          - " => [1/4] FROM docker.io/library/python:3.12-slim"
+          - " => CACHED [2/4] WORKDIR /app"
+          - " => [3/4] COPY . ."
+          - " => [4/4] RUN pip install -r requirements.txt     3.2s"
+          - " => => naming to docker.io/library/hellodocker:lent"
+        resultat: "Amb un sol canvi al codi, pip install torna a executar-se. Aquí són uns segons; en un projecte gran poden ser minuts."
+        estat: {flux: null, imatge: "hellodocker:lent"}
+      - diu: "Per això, primer copiem i instal·lem les dependències, que canvien poc, i al final el codi, que canvia sovint."
+
+resum:
+  - "Docker reaprofita les capes que no han canviat."
+  - "Quan una capa canvia, totes les de després es tornen a construir."
+  - "Primer les dependències, que canvien poc; al final, el codi."
+practica: "canvia el codi dues vegades i compara el temps de construcció amb els dos ordres."

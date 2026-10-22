@@ -55,13 +55,18 @@ def disposicio(e):
     p = {}
     ox, oy, ow, oh = ORDINADOR
     p['registre'] = REGISTRE
-    for i, c in enumerate(e.get('clients', [])):
-        p[c['id']] = (128 + i * (CLIENT_W + 16), CLIENT_Y, CLIENT_W, CLIENT_H)
-    x = 128 + len(e.get('clients', [])) * (CLIENT_W + 16)
-    for f in e.get('fitxers', []):
-        ample = 66 + 12.1 * len(f)           # 20 px de lletra monoespaiada
-        p[f'fitxer:{f}'] = (x, CLIENT_Y, ample, CLIENT_H)
+    # Clients i fitxers en fila; si no hi caben, continuen a la fila de sota.
+    elements = [(c['id'], CLIENT_W) for c in e.get('clients', [])]
+    if e.get('resposta') and e.get('clients'):
+        elements.append(('resposta', 76 + 10.4 * len(e['resposta'])))          # 21 px proporcional
+    elements += [(f'fitxer:{f}', 56 + 10.9 * len(f)) for f in e.get('fitxers', [])]   # 18 px monoespaiat
+    x, y, baix = 128, CLIENT_Y, CLIENT_Y
+    for id, ample in elements:
+        if x > 128 and x + ample > IMATGE_X - 16:
+            x, y = 128, y + CLIENT_H + 12
+        p[id] = (x, y, ample, CLIENT_H)
         x += ample + 16
+        baix = y + CLIENT_H
     for i, im in enumerate(e.get('imatges', [])):
         p[f'imatge:{im}'] = (IMATGE_X, CLIENT_Y + i * 60, IMATGE_W, 50)
     p['imatges'] = (IMATGE_X, CLIENT_Y, IMATGE_W, 50)
@@ -69,7 +74,7 @@ def disposicio(e):
         p[f'port:{port}'] = (PORT_HOST_X, PORT_HOST_Y + i * 120, 150, 56)
     dx = 312 if e.get('ports_host') else 128
     # Amb moltes imatges, la zona de Docker baixa perquè no s’hi superposin.
-    dy = max(DOCKER_Y, CLIENT_Y + len(e.get('imatges', [])) * 60 + 20)
+    dy = max(DOCKER_Y, CLIENT_Y + len(e.get('imatges', [])) * 60 + 20, baix + 30)
     p['docker'] = (dx, dy, ox + ow - 32 - dx, DOCKER_Y + DOCKER_H - dy)
     cts = e.get('contenidors', [])
     if cts:
@@ -216,8 +221,10 @@ def terminal(o, e, tema, text, rect):
             color = {'error': 'error', 'ok': 'en_marxa', 'text': 'text'}.get(l['tipus'], 'secundari')
             # Les línies més amples que la terminal es tallen amb «…».
             contingut, fs = l['text'], tema.font(SORTIDA, codi=True)
-            if fs.getlength(contingut) > w - 64:
-                while fs.getlength(contingut + '…') > w - 64:
+            # Si la línia porta etiqueta, se li deixa espai a la dreta.
+            lloc = w - 64 - (tema.font(16).getlength(l['etiqueta']) + 24 if l.get('etiqueta') else 0)
+            if fs.getlength(contingut) > lloc:
+                while fs.getlength(contingut + '…') > lloc:
                     contingut = contingut[:-1]
                 contingut += '…'
             text(l['id'], x + 32, ly, contingut, SORTIDA, color, codi=True, z=1, entra={'dy': 10})
@@ -290,12 +297,11 @@ def esquema(o, e, tema, text, rect, pastilla):
     for f in e.get('fitxers', []):
         fx, fy, fw, fh = p[f'fitxer:{f}']
         rect(f'fitxer:{f}', fx, fy, fw, fh, 'panell', radi=12, vora='vora', gruix=2, z=2, **entra_salt)
-        rect(f'fitxer:{f}:icona', fx + 16, fy + 15, 20, 26, 'fons', radi=3, vora='secundari', gruix=2, z=3,
+        rect(f'fitxer:{f}:icona', fx + 14, fy + 16, 18, 24, 'fons', radi=3, vora='secundari', gruix=2, z=3,
              **entra_salt)
-        text(f'fitxer:{f}:text', fx + 46, fy + fh / 2, f, 20, codi=True, ancora='lm', z=3, **entra_salt)
+        text(f'fitxer:{f}:text', fx + 42, fy + fh / 2, f, 18, codi=True, ancora='lm', z=3, **entra_salt)
     if e.get('resposta') and e.get('clients'):
-        cx, cy, cw, ch = p[e['clients'][0]['id']]
-        rx, rw = cx + cw + 16, 280
+        rx, cy, rw, ch = p['resposta']
         rect('resposta', rx, cy, rw, ch, 'en_marxa', radi=14, z=4, corba='rebot', entra={'dx': -30, 'dy': 0})
         o.append(obj('resposta:marca', 'marca', x=rx + 28, y=cy + ch / 2, mida=9, ok=True, color='#FFFFFF',
                      gruix=3, z=5, entra={'dx': -30, 'dy': 0}))

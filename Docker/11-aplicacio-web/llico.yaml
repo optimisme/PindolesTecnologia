@@ -1,0 +1,115 @@
+titol: Una aplicació web
+capcalera: [Una aplicació web, Empaqueta una aplicació Flask i obre-la al navegador]
+estat:
+  imatges: ["hellodocker:1.0", "alpine:3.20"]
+  fitxers: [helloDocker.py, requirements.txt, Dockerfile]
+inici_parlat: "El nostre programa ara serà una petita aplicació web amb Flask. L’empaquetarem en una imatge i hi accedirem des de l’ordinador."
+
+passos:
+  - titol: L’aplicació
+    objectiu: "Flask respon a les peticions web."
+    parlat: "Pas u: l’aplicació web."
+    accions:
+      - ordre: cat helloDocker.py
+        presenta: "Mirem el programa nou."
+        sortida:
+          - "from flask import Flask"
+          - ""
+          - "app = Flask(__name__)"
+          - ""
+          - ""
+          - '@app.route("/")'
+          - "def salutacio():"
+          - '    return "Hola, Ermessenda!\n"'
+        resultat: "Quan algú visita l’adreça principal, l’aplicació respon amb la salutació."
+      - ordre: cat requirements.txt
+        presenta: "I les llibreries que necessita."
+        sortida: ["flask==3.0.3"]
+        resultat: "requirements.txt diu de quines llibreries depèn: Flask, amb la versió fixada."
+
+  - titol: La recepta
+    objectiu: "Instal·lem les dependències i preparem el port."
+    parlat: "Pas dos: la recepta de la imatge."
+    accions:
+      - ordre: cat Dockerfile
+        presenta: "Mirem el Dockerfile."
+        sortida:
+          - "FROM python:3.12-slim"
+          - "WORKDIR /app"
+          - "COPY requirements.txt ."
+          - "RUN pip install -r requirements.txt"
+          - "COPY helloDocker.py ."
+          - "ENV FLASK_APP=helloDocker"
+          - "EXPOSE 5000"
+          - 'CMD ["flask", "run", "--host", "0.0.0.0"]'
+        resultat: "Respecte de la lliçó anterior, hi ha instruccions noves. Les mirem una a una."
+      - diu: "[[RUN]] executa una ordre durant la construcció. Aquí, pip install instal·la Flask dins de la imatge."
+        estat: {destaca: {text: "RUN pip install -r requirements.txt", nota: instal·la Flask}}
+      - diu: "[[ENV]] defineix una variable d’entorn. Així Flask sap quina aplicació ha d’engegar."
+        estat: {destaca: {text: "ENV FLASK_APP=helloDocker", nota: variable per a Flask}}
+      - diu: "[[EXPOSE]] indica que l’aplicació escolta al port 5000. No el publica: això ho fa guionet pe."
+        estat: {destaca: {text: "EXPOSE 5000", nota: el port de l’aplicació}}
+      - diu: "I [[CMD]] engega Flask escoltant a totes les adreces del contenidor. Sense doble guionet [[host]], només acceptaria peticions de dins."
+        estat: {destaca: {text: 'CMD ["flask", "run", "--host", "0.0.0.0"]', nota: totes les adreces}}
+      - estat: {destaca: null}
+        espera: .6
+
+  - titol: Construïm la imatge
+    objectiu: "pip install s’executa durant la construcció."
+    parlat: "Pas tres: construïm la versió 2.0."
+    accions:
+      - ordre: docker build -t hellodocker:2.0 .
+        presenta: "Construïm la imatge amb l’etiqueta 2.0."
+        abans: {flux: {cami: ["fitxer:Dockerfile", imatges], ok: true}}
+        espera: 2.4
+        sortida:
+          - {text: "[+] Building 11.2s (10/10) FINISHED", etiqueta: sortida resumida}
+          - " => [1/5] FROM docker.io/library/python:3.12-slim"
+          - " => [2/5] WORKDIR /app"
+          - " => [3/5] COPY requirements.txt ."
+          - " => [4/5] RUN pip install -r requirements.txt     7.0s"
+          - " => [5/5] COPY helloDocker.py ."
+          - " => => naming to docker.io/library/hellodocker:2.0"
+        resultat: "El pas més llarg és pip install, que descarrega Flask i les llibreries de què depèn."
+        estat: {flux: null, imatge: "hellodocker:2.0"}
+
+  - titol: Hi accedim des de l’ordinador
+    objectiu: "Publiquem el port i fem una petició."
+    parlat: "Pas quatre: obrim l’aplicació des de l’ordinador."
+    accions:
+      - ordre: docker run -d --name web -p 8000:5000 hellodocker:2.0
+        parts:
+          - ["8000:5000", "ordinador : contenidor", "Publiquem el port 5000 del contenidor al port 8000 de l’ordinador."]
+        sortida: [a1429d9fae7fe378b61277a2705669e713987ca74c767d5afbb12edb913132c1]
+        resultat: "L’aplicació ja s’executa en segon pla."
+        estat: {port_host: "8000", fitxers: null,
+                contenidor: {nom: web, desc: aplicació Flask, port: "5000", publicat: "8000", estat: creat}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: curl localhost:8000
+        presenta: "Hi fem una petició."
+        abans: {client: {id: curl, text: curl}, flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "Hola, Ermessenda!", tipus: ok}]
+        resultat: "L’aplicació respon des del contenidor."
+        estat: {resposta: "Hola, Ermessenda!"}
+      - ordre: docker logs web
+        presenta: "Mirem què ha escrit Flask."
+        sortida:
+          - " * Serving Flask app 'helloDocker'"
+          - " * Debug mode: off"
+          - " * Running on all addresses (0.0.0.0)"
+          - " * Running on http://127.0.0.1:5000"
+          - " * Running on http://172.17.0.2:5000"
+          - "Press CTRL+C to quit"
+          - '172.17.0.1 - - [22/Oct/2026 18:21:04] "GET / HTTP/1.1" 200 -'
+        resultat: "Flask escolta a totes les adreces, i la darrera línia és la nostra petició."
+      - ordre: docker rm -f web
+        presenta: "Per acabar, l’aturem i l’esborrem."
+        sortida: [web]
+        estat: {flux: null, resposta: null, contenidor: {nom: web, esborra: true}}
+
+resum:
+  - "RUN executa ordres durant la construcció, com pip install."
+  - "EXPOSE indica el port de l’aplicació; guionet pe el publica."
+  - "L’aplicació ha d’escoltar a totes les adreces per rebre peticions de fora."
+practica: "afegeix una ruta nova a l’aplicació, construeix la versió 2.1 i prova-la amb curl."

@@ -1,0 +1,106 @@
+titol: Imatges petites
+capcalera: [Imatges petites, Redueix la mida amb slim i amb diverses etapes]
+estat:
+  imatges: ["hellodocker:2.3", "saluda:2.0"]
+  fitxers: [helloDocker.py, requirements.txt, Dockerfile]
+inici_parlat: "Una imatge petita es descarrega abans, ocupa menys i porta menys programes que puguin fallar. Veurem com en podem reduir la mida."
+
+passos:
+  - titol: La imatge de partida
+    objectiu: "La completa o la slim."
+    parlat: "Pas u: la imatge de partida."
+    accions:
+      - diu: "Fins ara hem partit de python 3.12 [[slim]]. Provem la mateixa aplicació a partir de la imatge completa, python 3.12."
+      - ordre: docker build -t hellodocker:gran .
+        presenta: "Hem canviat la primera línia del Dockerfile per [[FROM]] python 3.12."
+        abans: {flux: {cami: ["fitxer:Dockerfile", imatges], ok: true}}
+        espera: 2.4
+        sortida:
+          - {text: " => [1/5] FROM docker.io/library/python:3.12", etiqueta: sortida resumida}
+          - " => => naming to docker.io/library/hellodocker:gran"
+        estat: {flux: null, imatge: "hellodocker:gran"}
+      - ordre: docker images hellodocker
+        presenta: "Comparem-ne la mida."
+        sortida:
+          - {text: "REPOSITORY    TAG       IMAGE ID       SIZE", etiqueta: columnes retallades}
+          - "hellodocker   gran      cf0f4eb439f1   1.14GB"
+          - "hellodocker   2.3       6ccfc416c3b9   159MB"
+        resultat: "La completa ocupa més d’un gigabyte; la [[slim]], cent cinquanta-nou megabytes."
+        estat: {destaca: {text: "1.14GB"}}
+      - diu: "La completa porta compiladors i eines per construir programes. Per executar l’aplicació, no calen."
+        estat: {destaca: null}
+
+  - titol: Construcció multietapa
+    objectiu: "Una etapa per construir i una altra per executar."
+    parlat: "Pas dos: una construcció en dues etapes."
+    accions:
+      - ordre: cat Dockerfile
+        presenta: "Ara el Dockerfile té dues etapes."
+        sortida:
+          - "FROM python:3.12 AS construccio"
+          - "WORKDIR /app"
+          - "COPY requirements.txt ."
+          - "RUN pip wheel -r requirements.txt -w /wheels"
+          - ""
+          - "FROM python:3.12-slim"
+          - "WORKDIR /app"
+          - "COPY --from=construccio /wheels /wheels"
+          - "RUN pip install --no-cache-dir /wheels/* && rm -rf /wheels"
+          - "COPY helloDocker.py ."
+          - "ENV FLASK_APP=helloDocker"
+          - 'CMD ["flask", "run", "--host", "0.0.0.0"]'
+        resultat: "Hi ha dues instruccions [[FROM]]: cadascuna comença una etapa."
+      - diu: "La primera parteix de la imatge completa i hi prepara les llibreries. Amb [[AS]] li donem un nom."
+        estat: {destaca: {text: "FROM python:3.12 AS construccio", nota: etapa de construcció}}
+      - diu: "La segona parteix de la imatge [[slim]]. És la que serà la imatge final."
+        estat: {destaca: {text: "FROM python:3.12-slim", nota: imatge final}}
+      - diu: "I [[COPY]] doble guionet [[from]] n’agafa només el resultat de la primera etapa. Les eines de construir no hi arriben."
+        estat: {destaca: {text: "COPY --from=construccio /wheels /wheels", nota: només el resultat}}
+      - ordre: docker build -t hellodocker:3.0 .
+        presenta: "Construïm la versió 3.0."
+        abans: {destaca: null, flux: {cami: ["fitxer:Dockerfile", imatges], ok: true}}
+        espera: 2.4
+        sortida:
+          - {text: " => [construccio 4/4] RUN pip wheel -r requirements.txt", etiqueta: sortida resumida}
+          - " => [stage-1 3/6] COPY --from=construccio /wheels /wheels"
+          - " => [stage-1 4/6] RUN pip install --no-cache-dir /wheels/*"
+          - " => => naming to docker.io/library/hellodocker:3.0"
+        resultat: "Docker construeix les dues etapes, però la imatge només conté la segona."
+        estat: {flux: null, imatge: "hellodocker:3.0"}
+      - ordre: docker images hellodocker
+        presenta: "Tornem a comparar."
+        sortida:
+          - {text: "REPOSITORY    TAG       IMAGE ID       SIZE", etiqueta: columnes retallades}
+          - "hellodocker   3.0       c8aee849e1d0   158MB"
+          - "hellodocker   gran      cf0f4eb439f1   1.14GB"
+          - "hellodocker   2.3       6ccfc416c3b9   159MB"
+        resultat: "La versió 3.0 ocupa cent cinquanta-vuit megabytes, encara que s’ha construït amb la imatge completa."
+      - diu: "En aquesta aplicació, la [[slim]] ja era petita. La multietapa llueix sobretot quan cal compilar: els compiladors es queden a la primera etapa."
+
+  - titol: Comprovem que funciona
+    objectiu: "La imatge petita fa el mateix."
+    parlat: "Pas tres: comprovem que la imatge petita funciona."
+    accions:
+      - ordre: docker run -d --name web -p 8000:5000 hellodocker:3.0
+        presenta: "L’engeguem amb el port publicat."
+        sortida: [03ff1b3a03f3586a435619cda77ee0cd4324a44862bea044f9f7adcac5c48d20]
+        estat: {port_host: "8000", fitxers: null,
+                contenidor: {nom: web, desc: aplicació Flask, port: "5000", publicat: "8000", estat: creat}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: curl localhost:8000
+        presenta: "Hi fem una petició."
+        abans: {client: {id: curl, text: curl}, flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "Hola, Ermessenda!", tipus: ok}]
+        resultat: "Respon igual que abans, amb una imatge set vegades més petita que la completa."
+        estat: {resposta: "Hola, Ermessenda!"}
+      - ordre: docker rm -f web
+        presenta: "Fem net."
+        sortida: [web]
+        estat: {flux: null, resposta: null, contenidor: {nom: web, esborra: true}}
+
+resum:
+  - "Les variants slim són molt més petites que la imatge completa."
+  - "Una construcció multietapa separa les eines de construir de la imatge final."
+  - "COPY doble guionet from porta només el resultat d’una etapa anterior."
+practica: "construeix l’aplicació amb python:3.12-alpine i compara’n la mida."

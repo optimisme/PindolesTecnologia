@@ -7,7 +7,7 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 ## Estat
 
 - **Pla de 33 lliçons**, numerades del 0 al 32. L’ordre és a [serie.yaml](serie.yaml).
-- **Lliçons 0 a 10 produïdes** (`NN-nom/llico.yaml`), amb sortides reals de Docker i veu.
+- **Lliçons 0 a 15 produïdes** (`NN-nom/llico.yaml`), amb sortides reals de Docker i veu.
   Les lliçons noves es revisen primer **sense veu**, amb subtítols, i la locució es genera
   quan s’aproven.
 
@@ -24,6 +24,11 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 | 8 | Imatges i etiquetes | [llico.yaml](08-imatges/llico.yaml) |
 | 9 | Capes | [llico.yaml](09-capes/llico.yaml) |
 | 10 | El primer Dockerfile | [llico.yaml](10-dockerfile/llico.yaml) |
+| 11 | Una aplicació web | [llico.yaml](11-aplicacio-web/llico.yaml) |
+| 12 | Memòria cau de construcció | [llico.yaml](12-memoria-cau/llico.yaml) |
+| 13 | .dockerignore | [llico.yaml](13-dockerignore/llico.yaml) |
+| 14 | CMD i ENTRYPOINT | [llico.yaml](14-cmd-entrypoint/llico.yaml) |
+| 15 | Imatges petites | [llico.yaml](15-imatges-petites/llico.yaml) |
 
 ### Produir un vídeo
 
@@ -70,11 +75,11 @@ enllacen amb `.dockerignore` i amb les variables d’entorn.
 | Imatges | 8 | Imatges i etiquetes | `pull`, `images`, etiquetes, la trampa de `latest`, digests i `rmi` |
 | | 9 | Capes | `history`, capes compartides (`Already exists`), la capa del contenidor amb `diff`; per què es perden els canvis fets dins d’un contenidor |
 | | 10 | El primer Dockerfile | `FROM`, `WORKDIR`, `COPY`, `CMD` i `build -t`; empaquetar `helloDocker.py` |
-| | 11 | Una aplicació web | `RUN pip install`, `requirements.txt` i `EXPOSE` |
+| | 11 | Una aplicació web | Flask, `requirements.txt`, `RUN pip install`, `ENV`, `EXPOSE` i `--host 0.0.0.0`; `-p 8000:5000` (el port 5000 de macOS és d’AirPlay) |
 | | 12 | Memòria cau de construcció | L’ordre de les instruccions; una construcció que perd la memòria cau |
 | | 13 | .dockerignore | El context de construcció; deixar `.env` i `.git` fora de la imatge |
-| | 14 | CMD i ENTRYPOINT | Ordre per defecte i ordre fixa amb arguments |
-| | 15 | Imatges petites | Imatges `-slim`, construcció multietapa i comparació de mides |
+| | 14 | CMD i ENTRYPOINT | `saluda.py` amb arguments: substituir `CMD` (i l’error en passar només un nom), i `ENTRYPOINT` + `CMD` com a arguments per defecte |
+| | 15 | Imatges petites | `python:3.12` (1,14 GB) i `-slim` (159 MB); construcció multietapa amb `AS` i `COPY --from` |
 | | 16 | Publicar una imatge | `tag`, `login`, `push` i `pull` des d’una altra màquina |
 | Dades | 17 | Volums | Dades perdudes amb `rm`; `-v nom:/ruta` i `volume ls` |
 | | 18 | Bind mounts per desenvolupar | Editar el codi sense reconstruir la imatge |
@@ -255,7 +260,7 @@ estable i el motor anima sol el que entra, canvia o surt. Regles:
    - comprovar noves afirmacions (`comprova`): estat dels contenidors, imatges, volums,
      resposta HTTP, registres, files d’una consulta SQL i fitxers dins d’un contenidor.
 
-   Mentrestant, les sortides de les lliçons 0 a 10 s’han capturat a mà amb Docker Desktop
+   Mentrestant, les sortides de les lliçons 0 a 15 s’han capturat a mà amb Docker Desktop
    4.16 (Engine 20.10.22, arm64). Si s’actualitza Docker, cal tornar-les a capturar
    (sobretot `docker --version`).
 2. ~~Tema configurable al motor~~ i ~~capa d’animació~~: fets

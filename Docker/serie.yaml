@@ -163,6 +163,13 @@ termes_angles:
   - USER
   - HEALTHCHECK
   - localhost
+  - grep
+  - pip install
+  - pip
+  - saluda.py
+  - CACHED
+  - wheels
+  - wheel
   - printenv
   - python3
   - hellodocker
@@ -184,6 +191,7 @@ termes_angles:
 
 # Identificadors escrits sense accent a les ordres que la veu llegeix en català.
 formes_parlades:
+  construccio: construcció
   nginx: engine x
   salutacio: salutació
   salutacions: salutacions

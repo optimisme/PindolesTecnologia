@@ -1,0 +1,101 @@
+titol: CMD i ENTRYPOINT
+capcalera: [CMD i ENTRYPOINT, L’ordre per defecte i l’ordre fixa]
+presentacio: "[[CMD]] i [[ENTRYPOINT]]"
+estat:
+  carpeta: Saluda
+  imatges: ["hellodocker:2.3"]
+  fitxers: [saluda.py, Dockerfile]
+inici_parlat: "Una imatge porta una ordre per defecte. Veurem com la podem canviar en engegar el contenidor, i com en podem fixar una part amb [[ENTRYPOINT]]."
+
+passos:
+  - titol: Un programa amb arguments
+    objectiu: "saluda.py saluda el nom que li passem."
+    parlat: "Pas u: un programa que rep arguments."
+    accions:
+      - ordre: cat saluda.py
+        presenta: "Mirem el programa."
+        sortida:
+          - "import sys"
+          - ""
+          - 'nom = sys.argv[1] if len(sys.argv) > 1 else "món"'
+          - 'print(f"Hola, {nom}!")'
+        resultat: "Si li passem un nom, el saluda. Si no, saluda el món."
+      - ordre: cat Dockerfile
+        presenta: "I la recepta."
+        sortida:
+          - "FROM python:3.12-slim"
+          - "WORKDIR /app"
+          - "COPY saluda.py ."
+          - 'CMD ["python", "saluda.py", "Ermessenda"]'
+        resultat: "L’ordre per defecte executa el programa amb el nom Ermessenda."
+        estat: {destaca: {text: 'CMD ["python", "saluda.py", "Ermessenda"]', nota: ordre per defecte}}
+      - ordre: docker build -t saluda:1.0 .
+        presenta: "Construïm la imatge."
+        abans: {destaca: null, flux: {cami: ["fitxer:Dockerfile", imatges], ok: true}}
+        espera: 1.4
+        sortida:
+          - {text: "[+] Building 1.1s (8/8) FINISHED", etiqueta: sortida resumida}
+          - " => => naming to docker.io/library/saluda:1.0"
+        estat: {flux: null, imatge: "saluda:1.0"}
+
+  - titol: CMD es pot substituir
+    objectiu: "El que escrivim després de la imatge substitueix CMD."
+    parlat: "Pas dos: substituïm l’ordre per defecte."
+    accions:
+      - ordre: docker run --rm saluda:1.0
+        presenta: "Primer, sense res més."
+        sortida: [{text: "Hola, Ermessenda!", tipus: text}]
+        resultat: "S’executa l’ordre per defecte."
+      - ordre: docker run --rm saluda:1.0 Jaume
+        presenta: "Ara hi afegim un nom."
+        tipus: error
+        sortida:
+          - "docker: Error response from daemon: failed to create"
+          - "shim task: OCI runtime create failed: runc create failed:"
+          - "unable to start container process: exec: \"Jaume\":"
+          - "executable file not found in $PATH: unknown."
+        resultat: "Error. El nom ha substituït tota l’ordre per defecte, i Docker ha buscat un programa que es diu Jaume."
+      - ordre: docker run --rm saluda:1.0 python saluda.py Jaume
+        presenta: "Hauríem d’escriure tota l’ordre."
+        sortida: [{text: "Hola, Jaume!", tipus: text}]
+        resultat: "Funciona, però és incòmode."
+
+  - titol: ENTRYPOINT fixa el programa
+    objectiu: "CMD queda com a arguments per defecte."
+    parlat: "Pas tres: fixem el programa amb [[ENTRYPOINT]]."
+    accions:
+      - ordre: cat Dockerfile
+        presenta: "Canviem el final del Dockerfile."
+        sortida:
+          - "FROM python:3.12-slim"
+          - "WORKDIR /app"
+          - "COPY saluda.py ."
+          - 'ENTRYPOINT ["python", "saluda.py"]'
+          - 'CMD ["Ermessenda"]'
+        resultat: "Ara hi ha dues instruccions."
+      - diu: "[[ENTRYPOINT]] és el programa que s’executa sempre."
+        estat: {destaca: {text: 'ENTRYPOINT ["python", "saluda.py"]', nota: s’executa sempre}}
+      - diu: "I [[CMD]] passa a ser l’argument per defecte, que podem substituir."
+        estat: {destaca: {text: 'CMD ["Ermessenda"]', nota: argument per defecte}}
+      - ordre: docker build -t saluda:2.0 .
+        presenta: "Construïm la versió 2.0."
+        abans: {destaca: null, flux: {cami: ["fitxer:Dockerfile", imatges], ok: true}}
+        espera: 1.4
+        sortida:
+          - {text: "[+] Building 1.0s (8/8) FINISHED", etiqueta: sortida resumida}
+          - " => => naming to docker.io/library/saluda:2.0"
+        estat: {flux: null, imatge: "saluda:2.0"}
+      - ordre: docker run --rm saluda:2.0
+        presenta: "Sense arguments."
+        sortida: [{text: "Hola, Ermessenda!", tipus: text}]
+        resultat: "Fa servir l’argument per defecte."
+      - ordre: docker run --rm saluda:2.0 Jaume
+        presenta: "I amb un nom."
+        sortida: [{text: "Hola, Jaume!", tipus: text}]
+        resultat: "Ara el nom només substitueix [[CMD]] i arriba al programa com a argument."
+
+resum:
+  - "CMD és l’ordre per defecte i es pot substituir en engegar el contenidor."
+  - "ENTRYPOINT fixa el programa que s’executa sempre."
+  - "Amb tots dos, CMD dona els arguments per defecte."
+practica: "fes que la imatge saludi en anglès per defecte i prova-la amb el teu nom."
