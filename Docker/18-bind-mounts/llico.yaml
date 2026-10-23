@@ -1,0 +1,122 @@
+titol: Bind mounts per desenvolupar
+presentacio: "[[Bind mounts]] per desenvolupar"
+capcalera: [Bind mounts per desenvolupar, Edita el codi sense reconstruir la imatge]
+estat:
+  imatges: ["hellodocker:2.0"]
+  fitxers: [helloDocker.py, Dockerfile]
+inici_parlat: "Mentre desenvolupem, canviem el codi sovint. Veurem per què els canvis no arriben al contenidor i com fer que hi arribin sense reconstruir la imatge."
+
+passos:
+  - titol: Engeguem l’aplicació
+    objectiu: "L’aplicació Flask, com a la lliçó 11."
+    parlat: "Pas u: engeguem l’aplicació web."
+    accions:
+      - ordre: docker run -d --name web -p 8000:5000 hellodocker:2.0
+        presenta: "Engeguem l’aplicació en segon pla, amb el port publicat."
+        sortida: [e58014110a15676bfd726e9039fa6741bf1f703a28a96b6163b929ac14feb976]
+        estat: {port_host: "8000", contenidor: {nom: web, desc: aplicació Flask, port: "5000", publicat: "8000",
+                                                estat: creat}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: curl localhost:8000
+        presenta: "Hi fem una petició."
+        abans: {client: {id: curl, text: curl}, flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "Hola, Ermessenda!", tipus: ok}]
+        resultat: "Respon amb la salutació."
+        estat: {resposta: "Hola, Ermessenda!", flux: null}
+
+  - titol: Canviem el codi
+    objectiu: "El canvi no arriba al contenidor."
+    parlat: "Pas dos: canviem la salutació."
+    accions:
+      - diu: "A l’editor, canviem la salutació: en lloc de Hola, Bon dia."
+        estat: {resposta: null}
+      - ordre: grep return helloDocker.py
+        presenta: "Comprovem el canvi al fitxer."
+        parts:
+          - ["grep return", "busca una paraula", "grep mostra les línies del fitxer que contenen la paraula return."]
+        sortida: [{text: '    return "Bon dia, Ermessenda!\n"', tipus: text}]
+        resultat: "El fitxer ja diu Bon dia."
+      - ordre: curl localhost:8000
+        presenta: "Tornem a fer la petició."
+        abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "Hola, Ermessenda!", tipus: text}]
+        resultat: "Però l’aplicació continua dient Hola."
+        estat: {resposta: "Hola, Ermessenda!", flux: null}
+      - diu: "En construir la imatge, [[COPY]] hi va posar una còpia del fitxer. El contenidor fa servir aquesta còpia, no el fitxer de l’ordinador."
+        estat: {contenidor: {nom: web, nota: "una còpia feta en el build"}, camera: {a: "ct:web", zoom: 1.4}}
+      - diu: "Podríem tornar a construir la imatge a cada canvi, però és lent. Hi ha una manera millor."
+        estat: {camera: null, contenidor: {nom: web, nota: null}}
+
+  - titol: Muntem la carpeta del projecte
+    objectiu: "El contenidor veu els fitxers de l’ordinador."
+    parlat: "Pas tres: muntem la carpeta del projecte dins del contenidor."
+    accions:
+      - ordre: docker rm -f web
+        presenta: "Primer esborrem el contenidor."
+        sortida: [web]
+        estat: {resposta: null, contenidor: {nom: web, esborra: true}}
+      - ordre: ["docker run -d --name web -p 8000:5000 \\", '-e FLASK_DEBUG=1 -v "$(pwd)":/app hellodocker:2.0']
+        presenta: "I el tornem a crear, ara amb dues opcions noves."
+        parts:
+          - ['-v "$(pwd)":/app', "carpeta : carpeta del contenidor", "Guionet ve, ara amb una carpeta de l’ordinador a l’esquerra. És un [[bind mount]]."]
+          - ['"$(pwd)"', "la carpeta actual", "[[pwd]] és la carpeta on som, la del projecte, i les cometes protegeixen els espais."]
+          - ["/app", "on apareix", "Dins del contenidor apareix a barra [[app]], on la imatge tenia el codi."]
+          - ["-e FLASK_DEBUG=1", "torna a carregar el codi", "Guionet e activa el mode de depuració de Flask, que torna a carregar el codi quan canvia."]
+        sortida: [1f4cd36e07cc049598600367a529a0b57256a4ac2db5ccf735ec03df5c529fbe]
+        estat: {volums: [{nom: HelloDocker, tipus: carpeta}], fitxers: null,
+                contenidor: {nom: web, desc: aplicació Flask, port: "5000", publicat: "8000", estat: creat,
+                             munta: "HelloDocker:/app"}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: docker ps
+        presenta: "Ho comprovem amb docker ps."
+        sortida:
+          - {text: "NAMES   STATUS         PORTS", etiqueta: columnes retallades}
+          - "web     Up 3 seconds   0.0.0.0:8000->5000/tcp"
+        resultat: "L’aplicació torna a estar en marxa."
+      - ordre: curl localhost:8000
+        presenta: "Hi fem una petició."
+        abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "Bon dia, Ermessenda!", tipus: ok}]
+        resultat: "Ara respon Bon dia: fa servir el codi de la carpeta de l’ordinador."
+        estat: {resposta: "Bon dia, Ermessenda!", flux: null}
+
+  - titol: Editem sense reconstruir
+    objectiu: "Els canvis apareixen al moment."
+    parlat: "Pas quatre: editem el codi amb el contenidor en marxa."
+    accions:
+      - diu: "Tornem a canviar la salutació a l’editor: ara, Bona tarda."
+        estat: {resposta: null}
+      - ordre: grep return helloDocker.py
+        presenta: "Comprovem el fitxer."
+        sortida: [{text: '    return "Bona tarda, Ermessenda!\n"', tipus: text}]
+      - ordre: curl localhost:8000
+        presenta: "I fem la petició."
+        abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "Bona tarda, Ermessenda!", tipus: ok}]
+        resultat: "El canvi ja hi és, sense reconstruir la imatge ni reiniciar el contenidor."
+        estat: {resposta: "Bona tarda, Ermessenda!", flux: null}
+      - ordre: docker logs --tail 5 web
+        presenta: "Mirem què ha passat als registres."
+        sortida:
+          - " * Detected change in '/app/helloDocker.py', reloading"
+          - " * Restarting with stat"
+          - " * Debugger is active!"
+          - " * Debugger PIN: 417-014-493"
+          - '172.17.0.1 - - [23/Oct/2026 14:20:43] "GET / HTTP/1.1" 200 -'
+        resultat: "Flask ha detectat el canvi del fitxer i ha tornat a carregar el codi."
+      - diu: "Els [[bind mounts]] són per desenvolupar. Per publicar l’aplicació, el codi ha d’anar dins de la imatge, i cal tornar a construir-la."
+      - ordre: docker rm -f web
+        presenta: "Per acabar, esborrem el contenidor."
+        sortida: [web]
+        resultat: "La carpeta continua a l’ordinador, amb els nostres canvis."
+        estat: {resposta: null, contenidor: {nom: web, esborra: true}}
+
+resum:
+  - "La imatge guarda una còpia del codi feta en el build."
+  - "Un bind mount fa que el contenidor vegi una carpeta de l’ordinador."
+  - "Per desenvolupar, el bind mount evita reconstruir la imatge a cada canvi."
+practica: "munta la carpeta del projecte, canvia la ruta principal i comprova el canvi amb curl."

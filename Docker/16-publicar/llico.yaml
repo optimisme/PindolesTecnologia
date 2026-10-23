@@ -1,0 +1,125 @@
+titol: Publicar una imatge
+capcalera: [Publicar una imatge, Puja la teva imatge a un registre i baixa-la on calgui]
+estat:
+  imatges: ["hellodocker:2.0", "registry:2"]
+inici_parlat: "Tenim la imatge de l’aplicació, hellodocker 2.0, i també la imatge d’un registre. Un registre guarda imatges perquè altres màquines les puguin descarregar."
+
+passos:
+  - titol: Engeguem un registre
+    objectiu: "Un registre propi, dins d’un contenidor."
+    parlat: "Pas u: engeguem un registre a l’ordinador."
+    accions:
+      - diu: "El registre més conegut és [[Docker Hub]]. Per provar-ho sense compte ni internet, en farem servir un de propi."
+      - ordre: docker run -d --name registre -p 5001:5000 registry:2
+        parts:
+          - ["registry:2", "la imatge d’un registre", "registry 2 és la imatge oficial d’un registre d’imatges."]
+          - ["-p 5001:5000", "ordinador : contenidor", "El registre escolta al port 5000. El publiquem al 5001 de l’ordinador."]
+        sortida: [feb506f2a0692ccb144b0574294820723a0505aa7b4dcc68f5472f9d3f4efcf7]
+        resultat: "El registre ja s’executa en segon pla."
+        estat: {port_host: "5001", contenidor: {nom: registre, desc: "registre d’imatges", port: "5000",
+                                                publicat: "5001", estat: creat}}
+        despres: {contenidor: {nom: registre, estat: marxa}}
+      - ordre: docker ps
+        presenta: "Ho comprovem amb docker ps."
+        sortida:
+          - {text: "NAMES      STATUS         PORTS", etiqueta: columnes retallades}
+          - "registre   Up 2 seconds   0.0.0.0:5001->5000/tcp"
+        resultat: "El registre escolta al port 5001 de l’ordinador."
+
+  - titol: Posem-li l’adreça del registre
+    objectiu: "El nom de la imatge diu a quin registre va."
+    parlat: "Pas dos: posem a la imatge un nom amb l’adreça del registre."
+    accions:
+      - ordre: docker tag hellodocker:2.0 localhost:5001/hello:2.0
+        parts:
+          - ["docker tag", "un nom nou per a la imatge", "docker tag dona un nom nou a una imatge que ja tenim."]
+          - ["localhost:5001", "l’adreça del registre", "La primera part del nom és l’adreça del registre."]
+          - ["hello:2.0", "repositori i etiqueta", "Després hi ha el repositori i l’etiqueta. Aquí, hello, versió 2.0."]
+        sortida: []
+        resultat: "No diu res, però la imatge ja té un segon nom."
+        estat: {imatge: "localhost:5001/hello:2.0"}
+      - ordre: docker images
+        presenta: "Llistem les imatges."
+        sortida:
+          - {text: "REPOSITORY             TAG   IMAGE ID       SIZE", etiqueta: sortida resumida}
+          - "hellodocker            2.0   c69e99f5fd61   159MB"
+          - "localhost:5001/hello   2.0   c69e99f5fd61   159MB"
+          - "registry               2     33eeff39e0aa   25MB"
+        resultat: "Els dos noms tenen el mateix identificador: és la mateixa imatge."
+      - diu: "Amb [[Docker Hub]] és igual: primer entrem amb docker login, i el nom de la imatge comença pel nostre usuari en lloc de l’adreça."
+
+  - titol: Pugem la imatge
+    objectiu: "docker push envia les capes al registre."
+    parlat: "Pas tres: pugem la imatge al registre."
+    accions:
+      - ordre: docker push localhost:5001/hello:2.0
+        parts:
+          - ["docker push", "puja la imatge", "docker push puja la imatge al registre que indica el nom."]
+        abans: {flux: {cami: ["imatge:localhost:5001/hello:2.0", registre], ok: true}}
+        espera: 2.4
+        sortida:
+          - {text: "The push refers to repository [localhost:5001/hello]", etiqueta: sortida resumida}
+          - "6d3e475d6b1c: Pushed"
+          - "3b70d47819cb: Pushed"
+          - "0722d7ca62aa: Pushed"
+          - "e5593b7179d1: Pushed"
+          - "2.0: digest: sha256:eea005bd0a7541d35de756d3eff4573b4acec7e102b8ecf537ba52ce56c16df0 size: 1990"
+        resultat: "Docker puja les capes una a una i, al final, ens dona el digest de la imatge."
+        estat: {flux: null, contenidor: {nom: registre, desc: "guarda hello:2.0"}}
+      - ordre: curl localhost:5001/v2/_catalog
+        presenta: "Preguntem al registre quines imatges guarda."
+        parts:
+          - ["/v2/_catalog", "la llista de repositoris", "Aquesta adreça del registre torna la llista de repositoris."]
+        abans: {client: {id: curl, text: curl}, flux: {cami: [curl, "port:5001", registre], ok: true}}
+        espera: 2.4
+        sortida: [{text: '{"repositories":["hello"]}', tipus: ok}]
+        resultat: "El registre ja guarda el repositori hello."
+        estat: {flux: null}
+
+  - titol: La baixem en una altra màquina
+    objectiu: "Sense la imatge local, docker pull la porta del registre."
+    parlat: "Pas quatre: fem com si fóssim en una altra màquina."
+    accions:
+      - ordre: ["docker rmi localhost:5001/hello:2.0 \\", "hellodocker:2.0"]
+        presenta: "Primer esborrem els dos noms de la imatge local."
+        sortida:
+          - {text: "Untagged: localhost:5001/hello:2.0", etiqueta: sortida resumida}
+          - "Untagged: hellodocker:2.0"
+          - "Deleted: sha256:c69e99f5fd61e070c10c1cb255d1093f1467e4c7a19fc5d522d7ac8a8af4000e"
+        resultat: "Ara la imatge només és al registre."
+        estat: {client: {id: curl, esborra: true}, treu_imatge: "hellodocker:2.0"}
+        despres: {treu_imatge: "localhost:5001/hello:2.0"}
+      - ordre: docker pull localhost:5001/hello:2.0
+        presenta: "La baixem del registre amb docker pull."
+        abans: {imatge: "localhost:5001/hello:2.0", flux: {cami: [registre, "imatge:localhost:5001/hello:2.0"], ok: true}}
+        espera: 2.4
+        sortida:
+          - {text: "2.0: Pulling from hello", etiqueta: sortida resumida}
+          - "6fd9d00df009: Pull complete"
+          - "d2bbc075e3cb: Pull complete"
+          - "2f7e26221888: Pull complete"
+          - "Digest: sha256:eea005bd0a7541d35de756d3eff4573b4acec7e102b8ecf537ba52ce56c16df0"
+          - "Status: Downloaded newer image for localhost:5001/hello:2.0"
+        resultat: "Les capes baixen del registre, i el digest és el mateix que en pujar-la."
+        estat: {flux: null}
+      - ordre: ["docker run -d --name web -p 8000:5000 \\", "localhost:5001/hello:2.0"]
+        presenta: "Engeguem l’aplicació a partir de la imatge baixada."
+        sortida: [dd4263550dbc2ad88f5de645e0e1296b7681be2e88c2f0e17de003c9652b8403]
+        estat: {port_host: "8000", contenidor: {nom: web, desc: aplicació Flask, port: "5000", publicat: "8000",
+                                                estat: creat}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: curl localhost:8000
+        presenta: "Hi fem una petició."
+        abans: {client: {id: curl, text: curl}, flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "Hola, Ermessenda!", tipus: ok}]
+        resultat: "L’aplicació funciona igual que abans de pujar-la."
+        estat: {resposta: "Hola, Ermessenda!"}
+      - diu: "En una altra màquina, el nom portaria l’adreça del servidor del registre. La resta, docker pull i docker run, és igual."
+        estat: {flux: null}
+
+resum:
+  - "El nom d’una imatge diu a quin registre va: registre, repositori i etiqueta."
+  - "docker tag hi posa un nom nou, i docker push la puja."
+  - "Qualsevol màquina amb accés al registre la baixa amb docker pull."
+practica: "puja la imatge amb l’etiqueta 2.1 al registre local i comprova-ho a /v2/hello/tags/list."

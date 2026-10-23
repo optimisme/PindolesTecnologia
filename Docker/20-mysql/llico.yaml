@@ -1,0 +1,214 @@
+titol: MySQL en un contenidor
+capcalera: [MySQL en un contenidor, Una base de dades amb les dades en un volum]
+estat:
+  imatges: ["mysql:8.4"]
+  fitxers: [.env, init.sql, Dockerfile]
+inici_parlat: "Les salutacions de l’aplicació aniran a una base de dades MySQL. La imatge mysql 8.4 ja és a l’ordinador, i tenim tres fitxers per preparar-la."
+
+passos:
+  - titol: Preparem la imatge
+    objectiu: "Contrasenyes al .env, taula a init.sql."
+    parlat: "Pas u: preparem la imatge de la base de dades."
+    accions:
+      - ordre: cat .env
+        presenta: "Mirem el fitxer punt [[env]]."
+        sortida:
+          - "MYSQL_ROOT_PASSWORD=prova-root-123"
+          - "MYSQL_DATABASE=salutacions"
+          - "MYSQL_USER=ermessenda"
+          - "MYSQL_PASSWORD=prova-123"
+        resultat: "La contrasenya de l’administrador, el nom de la base de dades i un usuari amb la seva contrasenya. Són de prova."
+      - diu: "La imatge de MySQL llegeix aquestes variables la primera vegada que arrenca. El fitxer no entra mai a Git ni a la imatge."
+      - ordre: cat init.sql
+        presenta: "Ara, el fitxer init.sql."
+        sortida:
+          - "CREATE TABLE salutacions ("
+          - "  id INT AUTO_INCREMENT PRIMARY KEY,"
+          - "  text VARCHAR(100) NOT NULL"
+          - ");"
+          - "INSERT INTO salutacions (text) VALUES ('Hola, Ermessenda!');"
+        resultat: "Crea la taula de salutacions i hi afegeix la primera."
+      - ordre: cat Dockerfile
+        presenta: "I el Dockerfile."
+        sortida:
+          - "FROM mysql:8.4"
+          - "COPY init.sql /docker-entrypoint-initdb.d/"
+          - "EXPOSE 3306"
+        resultat: "Parteix de mysql 8.4 i hi copia init.sql. Les contrasenyes no hi són."
+      - diu: "La imatge de MySQL executa els fitxers d’aquesta carpeta la primera vegada que arrenca, quan encara no hi ha dades."
+        estat: {destaca: {text: "COPY init.sql /docker-entrypoint-initdb.d/", nota: s’executa en arrencar}}
+      - ordre: docker build -t salutacions-db:1.0 .
+        presenta: "Construïm la imatge."
+        abans: {destaca: null, flux: {cami: ["fitxer:Dockerfile", imatges], ok: true}}
+        espera: 1.6
+        sortida:
+          - {text: "[+] Building 0.1s (7/7) FINISHED", etiqueta: sortida resumida}
+          - " => CACHED [1/2] FROM docker.io/library/mysql:8.4"
+          - " => [2/2] COPY init.sql /docker-entrypoint-initdb.d/"
+          - " => => naming to docker.io/library/salutacions-db:1.0"
+        resultat: "La imatge de la base de dades ja és a punt."
+        estat: {flux: null, imatge: "salutacions-db:1.0"}
+
+  - titol: Engeguem MySQL
+    objectiu: "Un volum per a les dades i el port 3306."
+    parlat: "Pas dos: engeguem la base de dades."
+    accions:
+      - ordre: docker volume create dades-mysql
+        presenta: "Creem un volum per a les dades."
+        sortida: [dades-mysql]
+        estat: {volums: [dades-mysql]}
+      - ordre: ["docker run -d --name bd --env-file .env \\", "-p 3306:3306 -v dades-mysql:/var/lib/mysql \\", "salutacions-db:1.0"]
+        presenta: "Engeguem el contenidor. L’ordre és llarga i l’escrivim en tres línies."
+        parts:
+          - ["--env-file .env", "usuari i contrasenyes", "Doble guionet [[env-file]] li passa les variables del fitxer punt [[env]]."]
+          - ["-p 3306:3306", "el port de MySQL", "Guionet pe publica el port 3306, el de MySQL."]
+          - ["-v dades-mysql:/var/lib/mysql", "volum : dades de MySQL", "I guionet ve munta el volum a la carpeta on MySQL desa les dades."]
+        sortida: [8301c58e304a764f129b46650c750c322f714d55d06d00575417f42ee050fea8]
+        estat: {port_host: "3306", contenidor: {nom: bd, desc: MySQL 8.4, port: "3306", publicat: "3306",
+                                                estat: creat, munta: "dades-mysql:/var/lib/mysql"}}
+        despres: {contenidor: {nom: bd, estat: marxa}}
+      - ordre: docker ps
+        presenta: "Ho comprovem amb docker ps."
+        sortida:
+          - {text: "NAMES   STATUS        PORTS", etiqueta: columnes retallades}
+          - "bd      Up 1 second   0.0.0.0:3306->3306/tcp, 33060/tcp"
+        resultat: "El contenidor bd està en marxa."
+      - ordre: docker exec -it bd mysql -u ermessenda -p salutacions
+        presenta: "Hi entrem amb el client de MySQL que porta la imatge."
+        parts:
+          - ["mysql", "el client de MySQL", "mysql és el client, el programa per fer consultes."]
+          - ["-u ermessenda", "l’usuari", "Guionet u indica l’usuari."]
+          - ["-p", "demana la contrasenya", "Guionet pe, aquí, fa que ens demani la contrasenya."]
+          - ["salutacions", "la base de dades", "I salutacions és la base de dades."]
+        sortida:
+          - "Enter password:"
+          - {text: "ERROR 2002 (HY000): Can't connect to local MySQL server th", tipus: error}
+          - {text: "rough socket '/var/run/mysqld/mysqld.sock' (2)", tipus: error}
+        resultat: "No ens podem connectar: MySQL encara arrenca."
+      - ordre: docker logs --tail 1 bd
+        presenta: "Esperem uns segons i mirem l’última línia dels registres."
+        sortida:
+          - {text: "[Server] /usr/sbin/mysqld: ready for connections.", tipus: ok, etiqueta: sortida resumida}
+          - "socket: '/var/run/mysqld/mysqld.sock'  port: 3306"
+        resultat: "ready for connections: ara sí que accepta connexions."
+      - diu: "La primera vegada triga uns segons més, perquè crea la base de dades i executa init.sql."
+
+  - titol: Les dades sobreviuen
+    objectiu: "Esborrem el contenidor i les salutacions hi continuen."
+    parlat: "Pas tres: afegim una salutació i recreem el contenidor."
+    accions:
+      - ordre: docker exec -it bd mysql -u ermessenda -p salutacions
+        presenta: "Hi tornem a entrar i escrivim la contrasenya, que no es veu."
+        sortida:
+          - "Enter password:"
+          - {text: "Welcome to the MySQL monitor.  Commands end with ; or \\g.", etiqueta: sortida resumida}
+        estat: {contenidor: {nom: bd, it: client mysql connectat}}
+      - ordre: SELECT * FROM salutacions;
+        simbol: 'mysql>'
+        presenta: "Consultem la taula."
+        sortida:
+          - "+----+-------------------+"
+          - "| id | text              |"
+          - "+----+-------------------+"
+          - {text: "|  1 | Hola, Ermessenda! |", tipus: text}
+          - "+----+-------------------+"
+          - "1 row in set (0.02 sec)"
+        resultat: "Hi ha la salutació que ha creat init.sql."
+      - ordre: ["INSERT INTO salutacions (text)", "VALUES ('Bon dia, Ermessenda!');"]
+        simbol: 'mysql>'
+        continua: '->'
+        presenta: "Hi afegim una salutació nova."
+        sortida: [{text: "Query OK, 1 row affected (0.00 sec)", tipus: ok}]
+      - ordre: exit
+        simbol: 'mysql>'
+        sortida: ["Bye"]
+        estat: {contenidor: {nom: bd, it: null}}
+      - ordre: docker rm -f bd
+        presenta: "Ara esborrem el contenidor."
+        sortida: [bd]
+        estat: {contenidor: {nom: bd, esborra: true}}
+      - ordre: docker volume ls
+        presenta: "Mirem els volums."
+        sortida:
+          - "DRIVER    VOLUME NAME"
+          - "local     dades-mysql"
+        resultat: "El contenidor ja no hi és, però el volum sí."
+      - ordre: ["docker run -d --name bd --env-file .env \\", "-p 3306:3306 -v dades-mysql:/var/lib/mysql \\", "salutacions-db:1.0"]
+        presenta: "Creem un contenidor nou amb el mateix volum."
+        sortida: [60347ef624d69a98b131a5d82ab9b4088973baa80f8e14f4bf27b5cca73a2c6f]
+        estat: {contenidor: {nom: bd, desc: MySQL 8.4, port: "3306", publicat: "3306", estat: creat,
+                             munta: "dades-mysql:/var/lib/mysql"}}
+        despres: {contenidor: {nom: bd, estat: marxa}}
+      - diu: "Aquest cop arrenca de seguida: el volum ja té dades, i init.sql no es torna a executar."
+      - ordre: docker exec -it bd mysql -u ermessenda -p salutacions
+        presenta: "Hi entrem de nou."
+        sortida:
+          - "Enter password:"
+          - {text: "Welcome to the MySQL monitor.  Commands end with ; or \\g.", etiqueta: sortida resumida}
+        estat: {contenidor: {nom: bd, it: client mysql connectat}}
+      - ordre: SELECT * FROM salutacions;
+        simbol: 'mysql>'
+        sortida:
+          - "+----+----------------------+"
+          - "| id | text                 |"
+          - "+----+----------------------+"
+          - {text: "|  1 | Hola, Ermessenda!    |", tipus: ok}
+          - {text: "|  2 | Bon dia, Ermessenda! |", tipus: ok}
+          - "+----+----------------------+"
+          - "2 rows in set (0.02 sec)"
+        resultat: "Les dues salutacions hi són: les dades eren al volum."
+      - ordre: exit
+        simbol: 'mysql>'
+        sortida: ["Bye"]
+        estat: {contenidor: {nom: bd, it: null}}
+
+  - titol: Una segona base de dades
+    objectiu: "El port 3306 ja és ocupat."
+    parlat: "Pas quatre: engeguem una segona base de dades per fer proves."
+    accions:
+      - ordre: ["docker run -d --name proves --env-file .env \\", "-p 3306:3306 salutacions-db:1.0"]
+        presenta: "Volem una base de dades buida per fer proves, amb el mateix port."
+        sortida:
+          - d8d22a517783717362e6803092036fd8c49830dd793faaa49954db55f8b464c9
+          - {text: "docker: Error response from daemon: driver failed programm", tipus: error}
+          - {text: "ing external connectivity on endpoint proves (15fff5ed0b67", tipus: error}
+          - {text: "33d0e11a808d806500f30d93c35be65688893f2b55c00b1773e6): Bin", tipus: error}
+          - {text: "d for 0.0.0.0:3306 failed: port is already allocated.", tipus: error}
+        resultat: "Error: el port 3306 de l’ordinador ja l’ocupa el contenidor bd."
+        estat: {contenidor: {nom: proves, desc: MySQL 8.4, port: "3306", estat: creat, etiqueta: "creat, sense port"},
+                flux: {cami: ["port:3306", proves], ok: false}}
+      - ordre: docker ps -a
+        presenta: "Mirem tots els contenidors."
+        sortida:
+          - {text: "NAMES    STATUS          PORTS", etiqueta: columnes retallades}
+          - "proves   Created"
+          - "bd       Up 41 seconds   0.0.0.0:3306->3306/tcp, 33060/tcp"
+        resultat: "El contenidor proves s’ha creat, però no s’ha pogut engegar."
+      - diu: "Cada port de l’ordinador només el pot fer servir un contenidor alhora."
+        estat: {flux: null}
+      - ordre: docker rm proves
+        presenta: "Esborrem el contenidor que no ha arrencat."
+        sortida: [proves]
+        estat: {contenidor: {nom: proves, esborra: true}}
+      - ordre: ["docker run -d --name proves --env-file .env \\", "-p 3307:3306 salutacions-db:1.0"]
+        presenta: "I el tornem a crear amb un altre port."
+        parts:
+          - ["3307:3306", "un altre port de l’ordinador", "Només canviem el número de l’esquerra. Dins del contenidor, MySQL continua al 3306."]
+        sortida: [b7134be78ea9554010ab8f256cc68979a0766e6c2617519f1941430f5b27e4de]
+        estat: {port_host: "3307", contenidor: {nom: proves, desc: MySQL 8.4, port: "3306", publicat: "3307",
+                                                estat: creat, etiqueta: null}}
+        despres: {contenidor: {nom: proves, estat: marxa}}
+      - ordre: docker ps
+        presenta: "Ho comprovem amb docker ps."
+        sortida:
+          - {text: "NAMES    STATUS          PORTS", etiqueta: columnes retallades}
+          - "proves   Up 2 seconds    33060/tcp, 0.0.0.0:3307->3306/tcp"
+          - "bd       Up 45 seconds   0.0.0.0:3306->3306/tcp, 33060/tcp"
+        resultat: "Ara tenim les dues bases de dades: una al 3306 i l’altra al 3307."
+      - diu: "Si el 3306 ja és ocupat, fem servir un altre port de l’ordinador. Els programes s’hi connecten pel port nou."
+
+resum:
+  - "Les contrasenyes van al fitxer punt [[env]], mai al Dockerfile."
+  - "Les dades de MySQL van en un volum i sobreviuen al contenidor."
+  - "Si el port és ocupat, en publiquem un altre: guionet pe 3307:3306."
+practica: "afegeix una altra salutació, recrea el contenidor bd i comprova que encara hi és."

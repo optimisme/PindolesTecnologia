@@ -21,7 +21,9 @@ Estat de l’esquema (claus de `estat`):
     fitxers: [.env, Dockerfile]       fitxers del projecte, al costat dels clients
     ports_host: ['8080']              ports de l’ordinador
     contenidors: [{nom, desc, estat: creat|marxa|aturat, etiqueta, port, publicat,
-                   it, registres: [...], variables: [...], nota, pols}]
+                   it, registres: [...], variables: [...], nota, pols, munta: 'dades:/ruta'}]
+    volums: [dades, {nom: ./app, tipus: carpeta}]   fora de Docker, a sota; es queden
+                                      quan s’esborra el contenidor que els munta
     destaca: {text: 'FROM python', nota: ...}   ressalta una línia de la terminal
     flux: {cami: [curl, port:8080, ct:web], ok: true, des_de: t, nota: ...}
     resposta: Welcome to nginx!       resposta al costat del primer client
@@ -44,6 +46,7 @@ IMATGE_X, IMATGE_W = 588, 272
 PORT_HOST_X, PORT_HOST_Y = 128, 640
 DOCKER_Y, DOCKER_H = 430, 446
 CT_Y, CT_H = 504, 290
+VOL_Y, VOL_H = 818, 64                   # volums i carpetes muntades, sota la zona de Docker
 CODI, SORTIDA, LINIA_H, LINIES_MAX = 27, 23, 46, 13
 FRANJA = 944
 ESTATS = {'creat': ('creat', 'secundari', 'aturat'), 'marxa': ('en marxa', 'en_marxa', 'en_marxa'),
@@ -75,7 +78,16 @@ def disposicio(e):
     dx = 312 if e.get('ports_host') else 128
     # Amb moltes imatges, la zona de Docker baixa perquè no s’hi superposin.
     dy = max(DOCKER_Y, CLIENT_Y + len(e.get('imatges', [])) * 60 + 20, baix + 30)
-    p['docker'] = (dx, dy, ox + ow - 32 - dx, DOCKER_Y + DOCKER_H - dy)
+    # Els volums són fora de Docker, en una fila a sota: la zona de Docker s’escurça.
+    volums = [v if isinstance(v, dict) else {'nom': v} for v in e.get('volums', [])]
+    p['docker'] = (dx, dy, ox + ow - 32 - dx, (VOL_Y - 18 if volums else DOCKER_Y + DOCKER_H) - dy)
+    # Centrats sota la zona de Docker, de manera que un sol volum queda sota el contenidor.
+    amples = [76 + max(11.6 * len(v['nom']), 10.6 * max((len(r) + 2 for r in rutes(e, v['nom'])), default=0))
+              for v in volums]
+    x = dx + (ox + ow - 32 - dx - sum(amples) - 20 * (len(amples) - 1)) / 2
+    for v, ample in zip(volums, amples):
+        p[f'vol:{v["nom"]}'] = (x, VOL_Y, ample, VOL_H)
+        x += ample + 20
     cts = e.get('contenidors', [])
     if cts:
         zx, zy, zw, zh = p['docker']
@@ -87,6 +99,12 @@ def disposicio(e):
             p[f'ct:{ct["nom"]}'] = (x, zy + 74, w, h)
             p[f'ct:{ct["nom"]}:port'] = (x + 22, zy + 74 + 112, 104, 50)
     return p
+
+
+def rutes(e, volum):
+    """Rutes on els contenidors munten un volum (`munta: 'volum:/ruta'`)."""
+    return [ct['munta'].split(':', 1)[1] for ct in e.get('contenidors', [])
+            if ct.get('munta', '').split(':', 1)[0] == volum]
 
 
 def centre(caixa):
@@ -207,6 +225,14 @@ def terminal(o, e, tema, text, rect):
          ancora='mm')
     font = tema.font(CODI, codi=True)
     linies = e.get('terminal', [])[-LINIES_MAX:]
+    # La nota d’una part va a la línia de l’ordre actual que la conté (una ordre pot ocupar-ne diverses).
+    amb_nota = None
+    for m in reversed(linies if e.get('nota') else []):
+        if m['tipus'] != 'ordre':
+            break
+        if e['nota']['part'] in m['text']:
+            amb_nota = m
+            break
     for i, l in enumerate(linies):
         ly = y + 84 + i * LINIA_H
         mida = CODI
@@ -247,7 +273,7 @@ def terminal(o, e, tema, text, rect):
                 text(f'destaca:nota:{d["nota"]}', min(ini + ample + 24, x + w - 24 - bw) + 18, ly + 13, d['nota'],
                      22, '#FFFFFF', pes='mitja', ancora='lm', z=4, durada=.45, corba='suau',
                      entra={'dx': -14, 'dy': 0})
-        if l is linies[-1] and e.get('nota'):
+        if l is amb_nota:
             # Explicació d’una part de l’ordre: subratllat i bafarada a sota.
             part, nota = e['nota']['part'], e['nota']['text']
             font = tema.font(mida, codi=True)
@@ -327,8 +353,9 @@ def esquema(o, e, tema, text, rect, pastilla):
         rect(f'port:{port}', px, py, pw, ph, 'panell', radi=12, vora='accent', gruix=2, z=2, **entra_salt)
         text(f'port:{port}:text', px + pw / 2, py + ph / 2, f':{port}', 24, 'accent', codi=True, pes='negreta',
              ancora='mm', z=3, **entra_salt)
-        text(f'port:{port}:nota', px, py + ph + 28, 'port de', 19, 'secundari', ancora='lm', z=2)
-        text(f'port:{port}:nota2', px, py + ph + 54, 'l’ordinador', 19, 'secundari', ancora='lm', z=2)
+        if len(e['ports_host']) == 1:
+            text(f'port:{port}:nota', px, py + ph + 28, 'port de', 19, 'secundari', ancora='lm', z=2)
+            text(f'port:{port}:nota2', px, py + ph + 54, 'l’ordinador', 19, 'secundari', ancora='lm', z=2)
 
     dx, dy, dw, dh = p['docker']
     rect('docker', dx, dy, dw, dh, 'accent_suau', radi=18, z=1, durada=.8, corba='suau')
@@ -389,11 +416,45 @@ def esquema(o, e, tema, text, rect, pastilla):
             o.append(obj(f'enllac:{nom}', 'linia', x1=hx + hw + 6, y1=hy + hh / 2, x2=px - 10, y2=py + ph / 2,
                          color=c['accent'], gruix=4, fletxa=True, z=6, durada=.6))
             etiqueta_p = f'-p {ct["publicat"]}:{ct["port"]}'
-            rect(f'enllac:{nom}:fons', hx, hy + hh + 84,
+            # Amb un sol port, l’etiqueta va sota la nota «port de l’ordinador»; amb més, just a sota del port.
+            ey = hy + hh + (84 if len(e.get('ports_host', [])) == 1 else 10)
+            rect(f'enllac:{nom}:fons', hx, ey,
                  tema.font(22, 'negreta', True).getlength(etiqueta_p) + 20, 40, 'panell', radi=10, vora='accent',
                  gruix=2, z=6)
-            text(f'enllac:{nom}:text', hx + 10, hy + hh + 104, etiqueta_p, 22, 'accent', codi=True, pes='negreta',
+            text(f'enllac:{nom}:text', hx + 10, ey + 20, etiqueta_p, 22, 'accent', codi=True, pes='negreta',
                  ancora='lm', z=7)
+
+    for v in e.get('volums', []):
+        v = v if isinstance(v, dict) else {'nom': v}
+        nom = v['nom']
+        vx, vy, vw, vh = p[f'vol:{nom}']
+        rect(f'vol:{nom}', vx, vy, vw, vh, 'panell', radi=14, vora='vora', gruix=2, z=2, **entra_salt)
+        if v.get('tipus') == 'carpeta':
+            # Carpeta de l’ordinador (bind mount): una carpeta amb pestanya.
+            rect(f'vol:{nom}:pestanya', vx + 16, vy + 15, 14, 8, 'accent', radi=3, z=3, **entra_salt)
+            rect(f'vol:{nom}:icona', vx + 16, vy + 20, 34, 26, 'accent_suau', radi=5, vora='accent', gruix=2, z=3,
+                 **entra_salt)
+        else:
+            # Volum: un cilindre.
+            rect(f'vol:{nom}:icona', vx + 18, vy + 20, 30, 30, 'accent_suau', radi=6, vora='accent', gruix=2, z=3,
+                 **entra_salt)
+            rect(f'vol:{nom}:tapa', vx + 18, vy + 13, 30, 14, 'panell', radi=7, vora='accent', gruix=2, z=4,
+                 **entra_salt)
+        llocs = rutes(e, nom)
+        text(f'vol:{nom}:text', vx + 62, vy + (21 if llocs else vh / 2), nom, 20, codi=True, pes='negreta',
+             ancora='lm', z=3, **entra_salt)
+        if llocs:
+            text(f'vol:{nom}:ruta:{llocs[0]}', vx + 62, vy + 45, f'→ {llocs[0]}', 17, 'accent', codi=True,
+                 ancora='lm', z=3, entra={'dy': 6})
+        for ct in e.get('contenidors', []):
+            if ct.get('munta', '').split(':', 1)[0] != nom:
+                continue
+            # Fletxa del volum cap al contenidor que el munta.
+            cx, cy, cw, ch = p[f'ct:{ct["nom"]}']
+            ax = min(max(vx + vw / 2, cx + 30), cx + cw - 30)
+            o.append(obj(f'munta:{ct["nom"]}:{nom}', 'linia', x1=ax if vx < ax < vx + vw else vx + vw / 2,
+                         y1=vy - 6, x2=ax, y2=cy + ch + 8,
+                         color=c['accent'], gruix=4, fletxa=True, z=6, durada=.6))
 
     f = e.get('flux')
     if f:
@@ -457,11 +518,11 @@ def concepte(o, k, tema, text, rect, pastilla):
         dins = fase >= 3
         if dins:
             rect('ct:a', 240, 262, 580, 330, 'accent_suau', radi=18, vora='accent', gruix=3, z=1, **salt)
-            pastilla('ct:a:nom', 260, 230, 'contenidor', 'accent', 20, z=4, **salt)
-        bloc('app:a', app_a['bx'], app_a['by'], 540, 64, 'helloDocker.py', 'panell', z=2)
-        bloc('dep:a:1', 260, 360, 262, 56, 'Python 3.12', 'accent_suau' if dins else 'panell', 'accent' if dins else 'text')
-        bloc('dep:a:2', 538, 360, 262, 56, 'Flask 3.0', 'accent_suau' if dins else 'panell', 'accent' if dins else 'text')
-        bloc('dep:a:3', 260, 432, 540, 56, 'llibreries del sistema', 'accent_suau' if dins else 'panell',
+            pastilla('ct:a:nom', 660, 241, 'contenidor', 'accent', 20, z=4, **salt)
+        bloc('app:a', app_a['bx'], app_a['by'] + 10, 540, 64, 'helloDocker.py', 'panell', z=2)
+        bloc('dep:a:1', 260, 370, 262, 56, 'Python 3.12', 'accent_suau' if dins else 'panell', 'accent' if dins else 'text')
+        bloc('dep:a:2', 538, 370, 262, 56, 'Flask 3.0', 'accent_suau' if dins else 'panell', 'accent' if dins else 'text')
+        bloc('dep:a:3', 260, 442, 540, 56, 'llibreries del sistema', 'accent_suau' if dins else 'panell',
              'accent' if dins else 'text')
         resultat('res:a', 300, 680, True, 'Funciona')
         if 2 <= fase < 4:
@@ -472,11 +533,11 @@ def concepte(o, k, tema, text, rect, pastilla):
         if fase >= 4:
             rect('ct:b', 1100, 262, 580, 330, 'accent_suau', radi=18, vora='accent', gruix=3, z=1,
                  corba='suau', durada=1.0, entra={'dx': -860, 'dy': 0, 'opacitat': 1, 'escala': 1})
-            pastilla('ct:b:nom', 1120, 230, 'contenidor', 'accent', 20, z=4, corba='suau', durada=1.0,
+            pastilla('ct:b:nom', 1520, 241, 'contenidor', 'accent', 20, z=4, corba='suau', durada=1.0,
                      entra={'dx': -860, 'dy': 0})
-            for i, (etiq, bx, by, bw) in enumerate((('helloDocker.py', 1120, 280, 540), ('Python 3.12', 1120, 360, 262),
-                                                    ('Flask 3.0', 1398, 360, 262),
-                                                    ('llibreries del sistema', 1120, 432, 540))):
+            for i, (etiq, bx, by, bw) in enumerate((('helloDocker.py', 1120, 290, 540), ('Python 3.12', 1120, 370, 262),
+                                                    ('Flask 3.0', 1398, 370, 262),
+                                                    ('llibreries del sistema', 1120, 442, 540))):
                 bloc(f'ct:b:{i}', bx, by, bw, 64 if i == 0 else 56, etiq, 'panell' if i == 0 else 'accent_suau',
                      'text' if i == 0 else 'accent', corba='suau', durada=1.0, entra={'dx': -860, 'dy': 0})
             resultat('res:b:ok', 1160, 680, True, 'Ara també funciona')
@@ -539,3 +600,68 @@ def concepte(o, k, tema, text, rect, pastilla):
         if fase >= 4:
             pastilla('imatge:nota', 560, 730, 'una imatge, tants contenidors com en vulguem', 'en_marxa', 24, z=4,
                      **salt)
+    elif nom == 'llocs':
+        # Tres llocs per a les dades: la capa del contenidor, un volum i una carpeta de l’ordinador.
+        llocs = (('capa', 'Capa del contenidor', 'dins del contenidor', 'es crea i s’esborra amb ell', None,
+                  False, 'Es perd amb docker rm'),
+                 ('volum', 'Volum', 'el gestiona Docker', 'per a dades de l’aplicació', '-v dades:/ruta',
+                  True, 'Es conserva'),
+                 ('bind', 'Bind mount', 'una carpeta de l’ordinador', 'la veus i l’edites des de fora',
+                  '-v "$(pwd)":/app', True, 'Es conserva'))
+        for i, (id, titol, l1, l2, opcio, ok, res) in enumerate(llocs[:fase]):
+            bx = 150 + i * 560
+            caixa(id, bx, 170, 500, 620, titol)
+            # Icona: una capa sobre el contenidor, un cilindre o una carpeta.
+            if id == 'capa':
+                rect(f'{id}:ct', bx + 170, 250, 160, 120, 'panell', radi=16, vora='en_marxa', gruix=3, z=1, **salt)
+                rect(f'{id}:icona', bx + 190, 330, 120, 22, 'avis', radi=6, z=2, **salt)
+            elif id == 'volum':
+                rect(f'{id}:icona', bx + 200, 272, 100, 92, 'accent_suau', radi=14, vora='accent', gruix=3, z=1,
+                     **salt)
+                rect(f'{id}:tapa', bx + 200, 254, 100, 38, 'panell', radi=19, vora='accent', gruix=3, z=2, **salt)
+            else:
+                rect(f'{id}:pestanya', bx + 190, 262, 50, 26, 'accent', radi=6, z=1, **salt)
+                rect(f'{id}:icona', bx + 190, 276, 120, 88, 'accent_suau', radi=12, vora='accent', gruix=3, z=2,
+                     **salt)
+            text(f'{id}:l1', bx + 250, 430, l1, 26, pes='mitja', ancora='mm', z=1, **salt)
+            text(f'{id}:l2', bx + 250, 472, l2, 22, 'secundari', ancora='mm', z=1, **salt)
+            if opcio:
+                text(f'{id}:opcio', bx + 250, 540, opcio, 24, 'accent', codi=True, pes='negreta', ancora='mm', z=1,
+                     **salt)
+            resultat(f'{id}:res', bx + 60, 700, ok, res)
+    elif nom == 'decisio':
+        # Esquema de decisió: dues preguntes porten als tres llocs.
+        def pregunta(id, bx, by, bw, linies):
+            rect(id, bx, by, bw, 116, 'panell', radi=18, vora='accent', gruix=3, z=1, **salt)
+            for j, linia in enumerate(linies):
+                text(f'{id}:{j}', bx + bw / 2, by + 40 + j * 38, linia, 27, pes='mitja', ancora='mm', z=2, **salt)
+
+        def fulla(id, bx, by, titol, sub, fons='accent_suau', color='accent'):
+            rect(id, bx, by, 400, 104, fons, radi=18, vora=color, gruix=2, z=1, **salt)
+            text(f'{id}:titol', bx + 200, by + 38, titol, 28, color, pes='negreta', ancora='mm', z=2, **salt)
+            text(f'{id}:sub', bx + 200, by + 76, sub, 21, 'secundari', codi=sub.startswith('-'), ancora='mm', z=2,
+                 **salt)
+
+        def branca(id, x1, y1, x2, y2, etiqueta):
+            o.append(obj(id, 'linia', x1=x1, y1=y1, x2=x2, y2=y2, color=c['accent'], gruix=4, fletxa=True, z=2,
+                         durada=.6))
+            pastilla(f'{id}:text', (x1 + x2) / 2 - 30, (y1 + y2) / 2 - 22, etiqueta, 'accent', 22, z=3, **salt)
+
+        pregunta('q1', 560, 160, 800, ['Les dades s’han de conservar', 'quan esborres el contenidor?'])
+        if fase >= 2:
+            branca('q1:no', 700, 284, 420, 420, 'no')
+            fulla('capa', 220, 430, 'Capa del contenidor', 'es perd amb docker rm', 'panell', 'secundari')
+        if fase >= 3:
+            branca('q1:si', 1220, 284, 1420, 400, 'sí')
+            pregunta('q2', 1040, 410, 760, ['Les has d’editar', 'des de l’ordinador?'])
+        if fase >= 4:
+            branca('q2:si', 1260, 534, 1140, 650, 'sí')
+            fulla('bind', 940, 660, 'Bind mount', '-v "$(pwd)":/app')
+            branca('q2:no', 1580, 534, 1640, 650, 'no')
+            fulla('volum', 1400, 660, 'Volum', '-v dades:/ruta')
+        if fase >= 5:
+            for id, cx, cy, exemple, fons in (('capa', 420, 556, 'fitxers temporals', 'secundari'),
+                                              ('bind', 1140, 786, 'el codi, mentre el desenvolupem', 'en_marxa'),
+                                              ('volum', 1600, 786, 'la base de dades', 'en_marxa')):
+                ample = tema.font(21, 'mitja').getlength(exemple) + 36
+                pastilla(f'{id}:ex', cx - ample / 2, cy, exemple, fons, 21, z=3, **salt)

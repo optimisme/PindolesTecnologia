@@ -1,0 +1,120 @@
+titol: Volums
+capcalera: [Volums, Guarda les dades fora del contenidor]
+estat:
+  imatges: ["alpine:3.20"]
+inici_parlat: "Quan esborrem un contenidor, tot el que hi ha escrit desapareix amb ell. Veurem com guardar les dades en un volum perquè sobrevisquin."
+
+passos:
+  - titol: Desem un fitxer al contenidor
+    objectiu: "Escrivim una nota dins d’un contenidor."
+    parlat: "Pas u: desem un fitxer dins d’un contenidor."
+    accions:
+      - ordre: docker run -it --rm alpine:3.20 sh
+        presenta: "Engeguem un contenidor amb un terminal, com a la lliçó dos."
+        parts:
+          - ["--rm", "s’esborra en sortir", "Recordem que doble guionet [[rm]] esborra el contenidor quan en sortim."]
+        sortida: []
+        estat: {contenidor: {nom: alpine, titol: contenidor alpine, desc: "procés: sh", estat: marxa, it: true}}
+      - ordre: echo Hola > /dades.txt
+        simbol: '/ #'
+        presenta: "Escrivim una salutació en un fitxer."
+        sortida: []
+      - ordre: cat /dades.txt
+        simbol: '/ #'
+        presenta: "I la llegim."
+        sortida: [{text: Hola, tipus: text}]
+        resultat: "El fitxer és dins del contenidor."
+      - ordre: exit
+        simbol: '/ #'
+        presenta: "Sortim del contenidor."
+        sortida: []
+        resultat: "En sortir, el contenidor s’esborra."
+        estat: {contenidor: {nom: alpine, esborra: true}}
+
+  - titol: Hi tornem
+    objectiu: "Un contenidor nou no té la nota."
+    parlat: "Pas dos: tornem a engegar un contenidor."
+    accions:
+      - ordre: docker run -it --rm alpine:3.20 sh
+        presenta: "Creem un contenidor nou a partir de la mateixa imatge."
+        sortida: []
+        estat: {contenidor: {nom: alpine, titol: contenidor alpine, desc: "procés: sh", estat: marxa, it: true}}
+      - ordre: cat /dades.txt
+        simbol: '/ #'
+        presenta: "Busquem la nota."
+        sortida: [{text: "cat: can't open '/dades.txt': No such file or directory", tipus: error}]
+        resultat: "El fitxer no hi és."
+      - diu: "La nota era a la capa del contenidor, i s’ha esborrat amb ell. El contenidor nou parteix de la imatge, que no ha canviat."
+        estat: {contenidor: {nom: alpine, it: null, nota: "una capa nova, buida"}, camera: {a: "ct:alpine", zoom: 1.4}}
+      - ordre: exit
+        simbol: '/ #'
+        sortida: []
+        estat: {camera: null, contenidor: {nom: alpine, esborra: true}}
+
+  - titol: Creem un volum
+    objectiu: "Un espai per a dades, fora dels contenidors."
+    parlat: "Pas tres: creem un volum."
+    accions:
+      - ordre: docker volume create dades
+        parts:
+          - ["docker volume create", "crea un volum", "docker volume create crea un volum: un espai per a dades que gestiona Docker."]
+          - ["dades", "el nom del volum", "dades és el nom que li donem."]
+        sortida: [dades]
+        resultat: "El volum ja existeix, fora de qualsevol contenidor."
+        estat: {volums: [dades]}
+      - ordre: docker volume ls
+        parts:
+          - ["docker volume ls", "llista els volums", "docker volume ls llista els volums, com docker ps llista els contenidors."]
+        sortida:
+          - "DRIVER    VOLUME NAME"
+          - "local     dades"
+        resultat: "Hi és, encara que cap contenidor no el faci servir."
+
+  - titol: Hi desem les dades
+    objectiu: "La nota sobreviu quan esborrem el contenidor."
+    parlat: "Pas quatre: desem la nota al volum."
+    accions:
+      - ordre: docker run -it --rm -v dades:/dades alpine:3.20 sh
+        parts:
+          - ["-v", "munta un volum", "Guionet ve munta un volum dins del contenidor."]
+          - ["dades:/dades", "volum : carpeta del contenidor", "A l’esquerra, el volum; a la dreta, la carpeta on apareix dins del contenidor."]
+        sortida: []
+        estat: {contenidor: {nom: alpine, titol: contenidor alpine, desc: "procés: sh", estat: marxa, it: true,
+                             munta: "dades:/dades"}}
+      - ordre: echo Hola > /dades/nota.txt
+        simbol: '/ #'
+        presenta: "Escrivim la nota dins de la carpeta del volum."
+        sortida: []
+      - ordre: exit
+        simbol: '/ #'
+        sortida: []
+        resultat: "El contenidor s’esborra."
+        estat: {contenidor: {nom: alpine, esborra: true}}
+      - ordre: docker ps -a
+        presenta: "Ho comprovem amb docker ps."
+        sortida: [{text: "CONTAINER ID   IMAGE     COMMAND   CREATED", etiqueta: columnes retallades}]
+        resultat: "No queda cap contenidor. El volum, sí."
+      - ordre: docker run -it --rm -v dades:/dades alpine:3.20 sh
+        presenta: "Creem un contenidor nou amb el mateix volum."
+        sortida: []
+        estat: {contenidor: {nom: alpine, titol: contenidor alpine, desc: "procés: sh", estat: marxa, it: true,
+                             munta: "dades:/dades"}}
+      - ordre: cat /dades/nota.txt
+        simbol: '/ #'
+        sortida: [{text: Hola, tipus: ok}]
+        resultat: "Ara sí: la nota hi és, perquè era al volum."
+      - ordre: exit
+        simbol: '/ #'
+        sortida: []
+        estat: {contenidor: {nom: alpine, esborra: true}}
+      - ordre: docker volume rm dades
+        presenta: "Les dades només s’esborren si esborrem el volum."
+        sortida: [dades]
+        estat: {volums: null}
+      - diu: "Sense volum, les dades viuen i moren amb el contenidor. Amb un volum, sobreviuen fins que l’esborrem."
+
+resum:
+  - "Les dades de la capa del contenidor es perden quan l’esborrem."
+  - "Guionet ve munta un volum: nom del volum i carpeta del contenidor."
+  - "Un volum es conserva fins que l’esborrem amb docker volume rm."
+practica: "crea un volum notes, desa-hi un fitxer des d’un contenidor i llegeix-lo des d’un altre."

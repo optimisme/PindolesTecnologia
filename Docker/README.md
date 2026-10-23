@@ -7,7 +7,7 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 ## Estat
 
 - **Pla de 33 lliçons**, numerades del 0 al 32. L’ordre és a [serie.yaml](serie.yaml).
-- **Lliçons 0 a 15 produïdes** (`NN-nom/llico.yaml`), amb sortides reals de Docker i veu.
+- **Lliçons 0 a 20 produïdes** (`NN-nom/llico.yaml`), amb sortides reals de Docker i veu.
   Les lliçons noves es revisen primer **sense veu**, amb subtítols, i la locució es genera
   quan s’aproven.
 
@@ -29,11 +29,17 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 | 13 | .dockerignore | [llico.yaml](13-dockerignore/llico.yaml) |
 | 14 | CMD i ENTRYPOINT | [llico.yaml](14-cmd-entrypoint/llico.yaml) |
 | 15 | Imatges petites | [llico.yaml](15-imatges-petites/llico.yaml) |
+| 16 | Publicar una imatge (registre local) | [llico.yaml](16-publicar/llico.yaml) |
+| 17 | Volums | [llico.yaml](17-volums/llico.yaml) |
+| 18 | Bind mounts per desenvolupar | [llico.yaml](18-bind-mounts/llico.yaml) |
+| 19 | Quin emmagatzematge triar (repàs) | [llico.yaml](19-emmagatzematge/llico.yaml) |
+| 20 | MySQL en un contenidor | [llico.yaml](20-mysql/llico.yaml) |
 
 ### Produir un vídeo
 
 [eines/llico.py](eines/llico.py) llegeix el `llico.yaml` (el format és al principi del
-fitxer) i produeix `output/NN-nom.mp4` i `NN-nom/output/full-de-contacte.jpg`. Les vistes
+fitxer) i produeix `output/NN-nom.mp4`, `NN-nom/output/full-de-contacte.jpg` i
+`NN-nom/output/miniatura.jpg`, la miniatura de YouTube. Les vistes
 són a [eines/vistes.py](eines/vistes.py); el tema i la capa d’animació, a
 [motor/tema.py](../motor/tema.py) i [motor/animacio.py](../motor/animacio.py).
 
@@ -80,11 +86,11 @@ enllacen amb `.dockerignore` i amb les variables d’entorn.
 | | 13 | .dockerignore | El context de construcció; deixar `.env` i `.git` fora de la imatge |
 | | 14 | CMD i ENTRYPOINT | `saluda.py` amb arguments: substituir `CMD` (i l’error en passar només un nom), i `ENTRYPOINT` + `CMD` com a arguments per defecte |
 | | 15 | Imatges petites | `python:3.12` (1,14 GB) i `-slim` (159 MB); construcció multietapa amb `AS` i `COPY --from` |
-| | 16 | Publicar una imatge | `tag`, `login`, `push` i `pull` des d’una altra màquina |
-| Dades | 17 | Volums | Dades perdudes amb `rm`; `-v nom:/ruta` i `volume ls` |
-| | 18 | Bind mounts per desenvolupar | Editar el codi sense reconstruir la imatge |
+| | 16 | Publicar una imatge | Un registre local (`registry:2` a `localhost:5001`), `tag`, `push` i `pull` com des d’una altra màquina; `login` per a Docker Hub, en una frase |
+| Dades | 17 | Volums | Dades perdudes amb `rm`; `volume create`, `-v nom:/ruta`, `volume ls` i `volume rm` |
+| | 18 | Bind mounts per desenvolupar | Els canvis no apareixen (la imatge té una còpia); `-v "$(pwd)":/app` i `FLASK_DEBUG=1` per editar el codi sense reconstruir la imatge |
 | | 19 | Quin emmagatzematge triar | Repàs sense ordres noves: esquema de decisió |
-| | 20 | MySQL en un contenidor | Engegar `mysql:8.4` amb contrasenya i base de dades per variables d’entorn, un volum per a les dades i el port 3306; esperar «ready for connections» als registres; entrar-hi amb `exec` i el client `mysql`; crear la taula de salutacions; esborrar i recrear el contenidor amb el mateix volum i veure que les dades hi són; scripts d’inici a `/docker-entrypoint-initdb.d` |
+| | 20 | MySQL en un contenidor | Engegar `mysql:8.4` amb contrasenya i base de dades per variables d’entorn, un volum per a les dades i el port 3306; esperar «ready for connections» als registres; entrar-hi amb `exec` i el client `mysql`; crear la taula de salutacions; esborrar i recrear el contenidor amb el mateix volum i veure que les dades hi són; scripts d’inici a `/docker-entrypoint-initdb.d`; el port 3306 ja ocupat per un altre contenidor i `-p 3307:3306` |
 | Xarxes | 21 | Xarxes | Xarxa per defecte i xarxa pròpia; l’aplicació troba MySQL pel nom del contenidor |
 | | 22 | Aplicació, MySQL i Redis a mà | Funciona, però amb moltes ordres: motiva Compose |
 | Compose | 23 | El primer compose.yaml | `services`, `up -d`, `ps`, `logs` i `down` |
@@ -161,6 +167,9 @@ idees finals i una acció de pràctica.
   aturat o creat). Hi apareix només el que la lliçó ha presentat, i cada element entra
   quan la veu el nomena. Fletxes discontínues per a «es crea a partir de» (imatge →
   contenidor) i paquets que circulen per a les peticions.
+- **Volums i bind mounts** es dibuixen fora de la zona Docker, en una fila a sota: un
+  cilindre per a un volum i una carpeta per a un bind mount, amb la ruta on es munten i una
+  fletxa cap al contenidor. Es queden a l’esquema quan s’esborra el contenidor.
 - **Notes de l’esquema:** etiquetes curtes en forma de pastilla (per exemple, taronja
   «els ports es fixen en crear-lo») damunt de l’element que expliquen, amb un apropament
   de càmera quan la idea és la clau del pas.
@@ -189,6 +198,9 @@ Cada ordre segueix sempre el mateix patró:
   (`docker container ls`) s’esmenta una sola vegada. `docker compose`, mai `docker-compose`.
 - Imatges sempre amb versió (`nginx:1.27`, `mysql:8.4`). Contenidors sempre amb `--name`.
 - Les contrasenyes són de prova i es llegeixen d’un fitxer `.env`; la veu no les diu mai.
+- Les ordres han de tenir menys de 50 caràcters. Si una ordre real no hi cap, s’escriu en
+  diverses línies acabades en ` \`, com a la terminal (`ordre: [línia 1, línia 2]`); les
+  línies següents comencen amb `>` (o `->` dins del client de MySQL).
 - Si una sortida real no hi cap (`docker ps` fa més de 100 caràcters), es fa servir
   `--format` un cop explicat o es mostren les columnes que la lliçó comenta, marcades com
   a sortida de mostra.
@@ -216,6 +228,10 @@ alegre i diferent de la de Git (Fa major a 140 pulsacions, marimba, acords en co
 palmes i acord final de campanes; [eines/capcalera.py](eines/capcalera.py)). Després la
 veu anuncia «Cinquena lliçó. Ports.» amb la targeta encara a la pantalla, i la targeta es
 dissol cap a la primera escena.
+
+**Miniatura de YouTube:** és el fotograma de la targeta completa, just abans que comenci la
+veu (sense subtítols), a 1280×720. `llico.py` la desa a `NN-nom/output/miniatura.jpg` cada
+vegada que produeix el vídeo o el full de contacte, i es puja a YouTube amb el vídeo.
 
 ### 7. Animació
 
@@ -260,7 +276,7 @@ estable i el motor anima sol el que entra, canvia o surt. Regles:
    - comprovar noves afirmacions (`comprova`): estat dels contenidors, imatges, volums,
      resposta HTTP, registres, files d’una consulta SQL i fitxers dins d’un contenidor.
 
-   Mentrestant, les sortides de les lliçons 0 a 15 s’han capturat a mà amb Docker Desktop
+   Mentrestant, les sortides de les lliçons 0 a 20 s’han capturat a mà amb Docker Desktop
    4.16 (Engine 20.10.22, arm64). Si s’actualitza Docker, cal tornar-les a capturar
    (sobretot `docker --version`).
 2. ~~Tema configurable al motor~~ i ~~capa d’animació~~: fets

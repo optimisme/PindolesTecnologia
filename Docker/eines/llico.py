@@ -12,8 +12,8 @@ la frase que el narra.
     python Docker/eines/llico.py Docker                     # totes les lliçons amb llico.yaml
 
 Sense `--veu` no es fa cap crida a Azure: el vídeo porta la sintonia i els subtítols, per
-revisar-lo abans de generar la locució. El vídeo queda a Docker/output/NN-nom.mp4 i el full
-de contacte, a NN-nom/output/.
+revisar-lo abans de generar la locució. El vídeo queda a Docker/output/NN-nom.mp4; el full
+de contacte i la miniatura de YouTube (la targeta del títol, 1280×720), a NN-nom/output/.
 
 Format de `llico.yaml`:
 
@@ -26,7 +26,7 @@ Format de `llico.yaml`:
         objectiu: Un servidor web dins d’un contenidor.
         parlat: "Pas u: engeguem un servidor web."
         accions:
-          - ordre: docker run -d --name web nginx:1.27
+          - ordre: docker run -d --name web nginx:1.27   # o una llista de línies acabades en « \»
             presenta: Frase mentre s’escriu (opcional).
             parts: [[-d, en segon pla, Guionet de el deixa en segon pla.]]
             abans: {flux: {cami: [curl, port:8080]}}   # en prémer Retorn (opcional)
@@ -37,6 +37,7 @@ Format de `llico.yaml`:
             estat: {contenidor: {nom: web, estat: creat}}
             despres: {contenidor: {nom: web, estat: marxa}}
             simbol: '/ #'                               # ordre dins d’un contenidor
+            continua: '->'                              # indicador de les línies següents
           - diu: Frase sense ordre.
             estat: {camera: {a: ct:web, zoom: 1.4}}
           - estat: {camera: null}
@@ -164,12 +165,23 @@ class Guio:
         self.linies += 1
         self.e['terminal'] = self.e.get('terminal', []) + [{'id': f'l{self.linies}', **linia}]
 
-    def escriu(self, ordre, text=None, simbol='$'):
-        """Escriu l’ordre mentre la veu, si n’hi ha, presenta què farem."""
-        self._linia(tipus='ordre', text=ordre, inici=self.t + .3, cps=CPS, simbol=simbol)
+    def escriu(self, ordre, text=None, simbol='$', continua='>'):
+        """Escriu l’ordre mentre la veu, si n’hi ha, presenta què farem.
+
+        Una ordre llarga pot ser una llista de línies: les següents continuen amb `continua`."""
+        linies = ordre if isinstance(ordre, list) else [ordre]
+        t0, inici = self.t, self.t + .3
+        self._linia(tipus='ordre', text=linies[0], inici=inici, cps=CPS, simbol=simbol)
         self.clau(nota=None, **({'subtitol': plain(text)} if text else {}))
         parla = self.veu.diu(self.t + .2, text) + .2 + .5 if text else 0
-        self.t += max(.3 + len(ordre) / CPS + .7, parla)
+        # Cada línia següent apareix quan s’acaba d’escriure l’anterior, com en prémer Retorn.
+        for linia in linies[1:]:
+            inici += len(self.e['terminal'][-1]['text']) / CPS + .3
+            self.t = inici - .1
+            self._linia(tipus='ordre', text=linia, inici=inici, cps=CPS, simbol=continua)
+            self.clau()
+        inici += len(linies[-1]) / CPS
+        self.t = t0 + max(inici - t0 + .7, parla)
 
     def explica(self, part, nota, text):
         self.diu(text, nota={'part': part, 'text': nota})
@@ -195,7 +207,7 @@ class Guio:
 
     def accio(self, a):
         if 'ordre' in a:
-            self.escriu(a['ordre'], a.get('presenta'), a.get('simbol', '$'))
+            self.escriu(a['ordre'], a.get('presenta'), a.get('simbol', '$'), a.get('continua', '>'))
             for part in a.get('parts', []):
                 if len(part) != 3:
                     raise ValueError(f'«{a["ordre"]}»: cada part ha de tenir [part, nota, frase]; '
@@ -288,6 +300,9 @@ def produeix(carpeta, config, tema, args):
                         '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart',
                         video], check=True)
         print(f'{video} ({durada // 60:.0f} min {durada % 60:02.0f} s, {"amb" if args.veu else "sense"} veu)')
+    # Miniatura de YouTube: la targeta del títol, completa i encara sense subtítols.
+    miniatura = pintor.fotograma(linia.en(capcalera.DURADA - .05), capcalera.DURADA - .05)
+    miniatura.convert('RGB').resize((1280, 720), Image.LANCZOS).save(sortida/'miniatura.jpg', quality=92)
     w, h = 960, 540
     full = Image.new('RGB', (2 * w, (len(captures) + 1) // 2 * h), 'white')
     for i, im in enumerate(captures.values()):
