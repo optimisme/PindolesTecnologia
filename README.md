@@ -7,7 +7,7 @@ que en produeix la veu, les animacions i els subtítols.
 | Sèrie | Estat |
 | --- | --- |
 | [Git](Git/README.md) | 38 lliçons amb guió revisat i exemples comprovats; vídeos pendents de produir |
-| [Docker](Docker/README.md) | Pla de 34 lliçons; lliçons 0 a 30 produïdes amb veu |
+| [Docker](Docker/README.md) | 34 lliçons, de la 0 a la 33, produïdes amb veu |
 | HTML-CSS | Carpeta reservada |
 
 ## Organització

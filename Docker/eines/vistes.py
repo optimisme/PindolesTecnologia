@@ -683,3 +683,40 @@ def concepte(o, k, tema, text, rect, pastilla):
                                               ('volum', 1600, 786, 'la base de dades', 'en_marxa')):
                 ample = tema.font(21, 'mitja').getlength(exemple) + 36
                 pastilla(f'{id}:ex', cx - ample / 2, cy, exemple, fons, 21, z=3, **salt)
+    elif nom == 'depurar':
+        # Quan alguna cosa falla: tres preguntes en columna; cada «no» porta a les ordres que cal.
+        preguntes = (('q1', 'El contenidor està en marxa?', 'logs', 'Per què s’ha aturat',
+                      'docker logs  ·  docker inspect', 'lliçons 4 i 7'),
+                     ('q2', 'Respon des de l’ordinador?', 'ports', 'Els ports i les adreces',
+                      'docker ps  ·  -p  ·  --host 0.0.0.0', 'lliçons 5 i 11'),
+                     ('q3', 'Arriba als altres serveis?', 'xarxa', 'La xarxa i els noms',
+                      'mateixa xarxa  ·  nom del servei', 'lliçons 21 i 25'))
+        for i, (id, pregunta, fulla, titol, ordres, llicons) in enumerate(preguntes):
+            if fase < 1 + i * 2:
+                break
+            y = 150 + i * 220
+            rect(id, 150, y, 640, 104, 'panell', radi=18, vora='accent', gruix=3, z=1, **salt)
+            text(f'{id}:text', 470, y + 52, pregunta, 30, pes='mitja', ancora='mm', z=2, **salt)
+            if i:
+                o.append(obj(f'{id}:si', 'linia', x1=470, y1=y - 108, x2=470, y2=y - 10, color=c['en_marxa'],
+                             gruix=4, fletxa=True, z=2, durada=.6))
+                pastilla(f'{id}:si:text', 490, y - 80, 'sí', 'en_marxa', 22, z=3, **salt)
+            if fase >= 2 + i * 2:
+                o.append(obj(f'{id}:no', 'linia', x1=800, y1=y + 52, x2=930, y2=y + 52, color=c['accent'],
+                             gruix=4, fletxa=True, z=2, durada=.6))
+                pastilla(f'{id}:no:text', 830, y + 6, 'no', 'accent', 22, z=3, **salt)
+                rect(fulla, 940, y - 8, 820, 120, 'accent_suau', radi=18, vora='accent', gruix=2, z=1, **salt)
+                text(f'{fulla}:titol', 970, y + 26, titol, 28, 'accent', pes='negreta', ancora='lm', z=2, **salt)
+                text(f'{fulla}:ordres', 970, y + 70, ordres, 24, codi=True, ancora='lm', z=2, **salt)
+                text(f'{fulla}:llicons', 1740, y + 26, llicons, 20, 'secundari', ancora='rm', z=2, **salt)
+        if fase >= 7:
+            o.append(obj('final:si', 'linia', x1=470, y1=150 + 2 * 220 + 112, x2=470, y2=150 + 3 * 220 - 30,
+                         color=c['en_marxa'], gruix=4, fletxa=True, z=2, durada=.6))
+            pastilla('final:si:text', 490, 150 + 2 * 220 + 128, 'sí', 'en_marxa', 22, z=3, **salt)
+            rect('final', 150, 150 + 3 * 220 - 20, 1610, 110, 'en_marxa', radi=18, z=1, **salt)
+            text('final:titol', 190, 150 + 3 * 220 + 35, 'Mirem-hi a dins', 30, '#FFFFFF', pes='negreta', ancora='lm',
+                 z=2, **salt)
+            text('final:ordres', 520, 150 + 3 * 220 + 35, 'docker exec  ·  printenv  ·  ls  ·  cat', 26, '#FFFFFF',
+                 codi=True, ancora='lm', z=2, **salt)
+            text('final:llicons', 1720, 150 + 3 * 220 + 35, 'lliçons 4 i 26', 20, '#FFFFFF', ancora='rm', z=2,
+                 **salt)

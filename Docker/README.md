@@ -7,11 +7,9 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 ## Estat
 
 - **Pla de 34 lliçons**, numerades del 0 al 33. L’ordre és a [serie.yaml](serie.yaml).
-- **Lliçons 0 a 30 produïdes** (`NN-nom/llico.yaml`), amb sortides reals de Docker i veu.
+- **Totes les lliçons produïdes, de la 0 a la 33** (`NN-nom/llico.yaml`), amb sortides reals de Docker i veu.
   Les lliçons noves es revisen primer **sense veu**, amb subtítols, i la locució es genera
   quan s’aproven.
-- **Pendents:** 31 Seguretat bàsica, 32 Quan alguna cosa falla (repàs) i 33 Construir amb
-  GitHub Actions.
 
 | Lliçó | Tema | Guió |
 | ---: | --- | --- |
@@ -46,6 +44,9 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 | 28 | Node.js i PostgreSQL (exemple) | [llico.yaml](28-node-postgres/llico.yaml) |
 | 29 | Neteja | [llico.yaml](29-neteja/llico.yaml) |
 | 30 | Reiniciar i comprovar la salut | [llico.yaml](30-reinici-salut/llico.yaml) |
+| 31 | Seguretat bàsica | [llico.yaml](31-seguretat/llico.yaml) |
+| 32 | Quan alguna cosa falla (repàs) | [llico.yaml](32-depurar/llico.yaml) |
+| 33 | Construir amb GitHub Actions | [llico.yaml](33-github-actions/llico.yaml) |
 
 ### Produir un vídeo
 
@@ -118,9 +119,9 @@ enllacen amb `.dockerignore` i amb les variables d’entorn.
 | Exemple | 28 | Node.js i PostgreSQL | La mateixa recepta amb una altra tecnologia, amb Compose: Dockerfile de Node (`node:22-slim`, `COPY package*.json` i `npm ci` abans del codi, `node_modules` al `.dockerignore`), `postgres` amb `POSTGRES_PASSWORD` al `.env`, un volum a `/var/lib/postgresql/data` i `healthcheck` amb `pg_isready`; en una frase, Bun (`oven/bun:1` i `bun install`) |
 | Manteniment | 29 | Neteja | `system df`; `container`, `image`, `volume` i `builder prune`; `system prune -a`; els volums, amb compte |
 | | 30 | Reiniciar i comprovar la salut | `--restart on-failure:3` i `unless-stopped`; `HEALTHCHECK` amb una ruta `/salut` que consulta la base de dades (`healthy` i `unhealthy`) |
-| | 31 | Seguretat bàsica | `USER` sense privilegis de root, secrets visibles a `history`, versions fixades |
-| | 32 | Quan alguna cosa falla | Repàs: esquema de decisió entre `logs`, `exec`, `inspect` i la xarxa |
-| Pont amb Git | 33 | Construir amb GitHub Actions | Construir i publicar la imatge a cada `push` |
+| | 31 | Seguretat bàsica | `whoami` i `id`: root per defecte; `useradd` i `USER`; una contrasenya a `ENV` visible a `history`; versions fixades amb el digest (`images --digests`) |
+| | 32 | Quan alguna cosa falla | Repàs sense ordres noves: està en marxa (`logs`, `inspect`), respon des de fora (ports, `--host`), troba els altres serveis (xarxa i noms) i, si tot sembla bé, `exec` |
+| Pont amb Git | 33 | Construir amb GitHub Actions | `.github/workflows/imatge.yml`: `on: push`, `runs-on`, `permissions`, `checkout`, `login-action` amb `GITHUB_TOKEN` i `build-push-action` cap a `ghcr.io`, amb el commit com a etiqueta; commit i construcció local |
 
 ## Guia d’estil
 
@@ -302,10 +303,12 @@ estable i el motor anima sol el que entra, canvia o surt. Regles:
    - comprovar noves afirmacions (`comprova`): estat dels contenidors, imatges, volums,
      resposta HTTP, registres, files d’una consulta SQL i fitxers dins d’un contenidor.
 
-   Mentrestant, les sortides de les lliçons 0 a 30 s’han capturat a mà amb Docker Desktop
+   Mentrestant, les sortides de les lliçons 0 a 33 s’han capturat a mà amb Docker Desktop
    4.16 (Engine 20.10.22, arm64). Si s’actualitza Docker, cal tornar-les a capturar
    (sobretot `docker --version`). Les ordres de neteja de la lliçó 29 es van capturar en un Docker
-   aïllat (docker-in-docker, Engine 20.10.24) per no esborrar res de l’ordinador.
+   aïllat (docker-in-docker, Engine 20.10.24) per no esborrar res de l’ordinador. La lliçó 33
+   mostra el fitxer del flux, el commit i la construcció a l’ordinador, però no cap execució
+   real a GitHub: per capturar-ne una cal un repositori on fer push.
 2. ~~Tema configurable al motor~~ i ~~capa d’animació~~: fets
    ([motor/tema.py](../motor/tema.py), [motor/animacio.py](../motor/animacio.py)).
 3. **Passos a `llico.yaml`:** ~~el compilador entén els `passos`, amb la seva pantalla i la

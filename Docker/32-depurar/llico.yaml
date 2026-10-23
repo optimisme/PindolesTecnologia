@@ -1,0 +1,54 @@
+titol: Quan alguna cosa falla
+capcalera: [Quan alguna cosa falla, Tres preguntes per trobar el problema]
+estat:
+  concepte: {nom: depurar, fase: 1}
+inici_parlat: "Al llarg de la sèrie hem vist molts errors. En aquesta lliçó de repàs no hi ha ordres noves: ordenarem el que ja sabem en tres preguntes, per trobar on és el problema."
+
+passos:
+  - titol: Està en marxa
+    objectiu: "Si s’ha aturat, els registres diuen per què."
+    parlat: "Pas u: el contenidor està en marxa."
+    accions:
+      - diu: "La primera pregunta és si el contenidor està en marxa. Ho veiem amb docker ps, i amb docker ps guionet a si s’ha aturat."
+        estat: {concepte: {nom: depurar, fase: 1}}
+      - diu: "Si s’ha aturat, docker logs ens diu què ha escrit el programa abans d’acabar."
+        estat: {concepte: {nom: depurar, fase: 2}}
+      - diu: "I docker inspect ens dona el codi de sortida. Recordem que un contenidor viu mentre viu el seu procés principal."
+      - diu: "Si es reinicia una vegada i una altra, també són els registres els que ens diuen per què falla."
+
+  - titol: Respon des de fora
+    objectiu: "Els ports i les adreces on escolta l’aplicació."
+    parlat: "Pas dos: l’aplicació respon des de l’ordinador."
+    accions:
+      - diu: "Si està en marxa però no respon des de l’ordinador, mirem els ports."
+        estat: {concepte: {nom: depurar, fase: 3}}
+      - diu: "La columna [[PORTS]] de docker ps diu si el port està publicat amb guionet pe, i a quin port de l’ordinador."
+        estat: {concepte: {nom: depurar, fase: 4}}
+      - diu: "Els ports es fixen en crear el contenidor: per canviar-los, cal crear-ne un de nou."
+      - diu: "I l’aplicació ha d’escoltar a totes les adreces del contenidor, no només a localhost. Per això Flask necessitava doble guionet [[host]] zero punt zero punt zero punt zero."
+      - diu: "Si el port de l’ordinador ja és ocupat, en publiquem un altre, com el 3307 de la lliçó de MySQL."
+
+  - titol: Troba els altres serveis
+    objectiu: "La mateixa xarxa i el nom del servei."
+    parlat: "Pas tres: l’aplicació arriba als altres serveis."
+    accions:
+      - diu: "Si respon però falla quan parla amb la base de dades, la pregunta és si arriba als altres serveis."
+        estat: {concepte: {nom: depurar, fase: 5}}
+      - diu: "Els contenidors s’han de trobar a la mateixa xarxa, i es parlen pel nom del servei. Mai per localhost, que és el mateix contenidor."
+        estat: {concepte: {nom: depurar, fase: 6}}
+      - diu: "I potser el servei encara no està a punt. Una comprovació de salut i una dependència fan que l’aplicació l’esperi."
+
+  - titol: Mirem-hi a dins
+    objectiu: "Quan tot sembla bé, docker exec."
+    parlat: "Pas quatre: si tot sembla correcte, mirem dins del contenidor."
+    accions:
+      - diu: "Si les tres respostes són que sí i encara no funciona, entrem al contenidor amb docker exec."
+        estat: {concepte: {nom: depurar, fase: 7}}
+      - diu: "A dins podem comprovar les variables d’entorn amb printenv, i quins fitxers hi ha amb ls i cat."
+      - diu: "Així veiem el que veu l’aplicació: potser falta una variable, o el fitxer no és el que esperàvem, com quan els canvis no apareixien."
+
+resum:
+  - "Si el contenidor s’ha aturat, docker logs diu per què."
+  - "Si no respon des de fora, mirem els ports i on escolta l’aplicació."
+  - "Si no troba els altres serveis, mirem la xarxa i els noms, mai localhost."
+practica: "atura la base de dades del projecte i segueix les tres preguntes fins a trobar el problema."

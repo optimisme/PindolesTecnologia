@@ -1,0 +1,113 @@
+titol: Seguretat bàsica
+capcalera: [Seguretat bàsica, "Sense root, sense secrets a la imatge i amb versions fixades"]
+estat:
+  imatges: ["hellodocker:3.0"]
+  fitxers: [app/Dockerfile]
+inici_parlat: "La nostra imatge funciona, però té tres punts febles habituals: s’executa com a administrador, podria guardar contrasenyes i depèn de versions que canvien. Els veurem un per un."
+
+passos:
+  - titol: Qui hi ha dins
+    objectiu: "Per defecte, el procés és root."
+    parlat: "Pas u: mirem amb quin usuari s’executa l’aplicació."
+    accions:
+      - ordre: docker run --rm hellodocker:3.0 whoami
+        parts:
+          - ["whoami", "quin usuari soc", "whoami mostra amb quin usuari s’executa el procés."]
+        abans: {contenidor: {nom: prova, titol: contenidor hellodocker, desc: "procés: whoami", estat: marxa}}
+        sortida: [{text: root, tipus: text}]
+        resultat: "És root, l’administrador."
+        estat: {contenidor: {nom: prova, esborra: true}}
+      - ordre: docker run --rm hellodocker:3.0 id
+        presenta: "Amb id en veiem el número."
+        sortida: ["uid=0(root) gid=0(root) groups=0(root)"]
+      - ordre: docker run --rm hellodocker:3.0 touch /etc/prova
+        presenta: "Provem d’escriure a la carpeta de configuració del sistema."
+        abans: {contenidor: {nom: prova, titol: contenidor hellodocker, desc: "usuari: root", estat: marxa, nota: pot fer de tot}}
+        sortida: []
+        resultat: "No dona cap error: com a root, pot modificar qualsevol fitxer del contenidor."
+        estat: {contenidor: {nom: prova, esborra: true}}
+      - diu: "Si algú aprofita una errada de l’aplicació, tindrà tots els permisos dins del contenidor. Com menys permisos, menys mal pot fer."
+
+  - titol: Un usuari sense privilegis
+    objectiu: "La instrucció USER."
+    parlat: "Pas dos: fem que l’aplicació s’executi amb un usuari normal."
+    accions:
+      - ordre: grep -E "useradd|^USER" app/Dockerfile
+        presenta: "Hem afegit dues línies al Dockerfile."
+        sortida: ["RUN useradd --create-home app", "USER app"]
+        resultat: "La primera crea un usuari que es diu app. La segona fa que tot el que ve després s’executi amb aquest usuari."
+      - ordre: docker build -t hellodocker:3.1 app
+        presenta: "Construïm la versió 3.1."
+        abans: {flux: {cami: ["fitxer:app/Dockerfile", imatges], ok: true}}
+        espera: 1.6
+        sortida:
+          - {text: "#9 [5/6] RUN useradd --create-home app", etiqueta: sortida resumida}
+          - "#10 [6/6] COPY helloDocker.py salut.py ./"
+        estat: {flux: null, imatge: "hellodocker:3.1"}
+      - ordre: docker run --rm hellodocker:3.1 id
+        presenta: "Tornem a mirar l’usuari."
+        abans: {contenidor: {nom: prova, titol: contenidor hellodocker, desc: "usuari: app", estat: marxa}}
+        sortida: [{text: "uid=1000(app) gid=1000(app) groups=1000(app)", tipus: ok}]
+        resultat: "Ara és app, un usuari normal."
+        estat: {contenidor: {nom: prova, esborra: true}}
+      - ordre: docker run --rm hellodocker:3.1 touch /etc/prova
+        presenta: "I provem d’escriure a la mateixa carpeta."
+        abans: {contenidor: {nom: prova, titol: contenidor hellodocker, desc: "usuari: app", estat: marxa}}
+        sortida: [{text: "touch: cannot touch '/etc/prova': Permission denied", tipus: error}]
+        resultat: "No té permís: és exactament el que volíem."
+        estat: {contenidor: {nom: prova, esborra: true}}
+      - diu: "L’aplicació funciona igual, perquè només necessita llegir el seu codi i escoltar al port 5000."
+
+  - titol: Els secrets es queden a la imatge
+    objectiu: "Una contrasenya al Dockerfile la pot llegir qualsevol."
+    parlat: "Pas tres: què passa si posem una contrasenya al Dockerfile."
+    accions:
+      - ordre: cat malament/Dockerfile
+        presenta: "Mirem aquest Dockerfile, que fa el que no s’ha de fer."
+        sortida: ["FROM hellodocker:3.1", "ENV MYSQL_PASSWORD=prova-123"]
+        resultat: "Hi ha la contrasenya de MySQL en una variable d’entorn."
+      - ordre: docker build -q -t hellodocker:malament malament
+        parts:
+          - ["-q", "només l’identificador", "Guionet cu fa que la construcció només escrigui l’identificador de la imatge."]
+        sortida: ["sha256:380f4ccce6298ae7fcfe29516386902e82393d3c536b2d5fc536138503304530"]
+        estat: {imatge: "hellodocker:malament"}
+      - ordre: docker history hellodocker:malament
+        presenta: "Mirem-ne la història, com a la lliçó de les capes."
+        sortida:
+          - {text: "IMAGE          CREATED BY", etiqueta: columnes retallades}
+          - {text: "380f4ccce629   ENV MYSQL_PASSWORD=prova-123", tipus: error}
+          - '<missing>      CMD ["flask" "run" "--host" "0.0.0.0"]'
+        resultat: "La contrasenya hi és, a la vista de qualsevol que tingui la imatge."
+      - diu: "I si copiem un fitxer amb secrets i l’esborrem en una instrucció posterior, continua dins de la capa anterior."
+      - diu: "Les contrasenyes no van mai a la imatge: es passen en engegar el contenidor, amb doble guionet [[env-file]] o amb Compose, com hem fet amb MySQL."
+
+  - titol: Versions fixades
+    objectiu: "L’etiqueta pot canviar; el digest, no."
+    parlat: "Pas quatre: fixem les versions de les imatges."
+    accions:
+      - ordre: docker pull python:3.12-slim
+        presenta: "Baixem la imatge de partida de l’aplicació."
+        abans: {registre: true, flux: {cami: [registre, imatges], ok: true}}
+        espera: 2
+        sortida:
+          - {text: "3.12-slim: Pulling from library/python", etiqueta: sortida resumida}
+          - "Digest: sha256:a0f57064cbdcd6285fa45f51237ab0b35ea8ebaed06a1f5973e89e19dfb86704"
+          - "Status: Downloaded newer image for python:3.12-slim"
+        resultat: "L’etiqueta és 3.12-slim, però la imatge concreta té un digest."
+        estat: {flux: null, imatge: "python:3.12-slim"}
+      - ordre: docker images --digests python
+        parts:
+          - ["--digests", "mostra el digest", "Doble guionet [[digests]] afegeix la columna del digest."]
+        sortida:
+          - {text: "TAG         DIGEST", etiqueta: columnes retallades}
+          - "3.12-slim   sha256:a0f57064cbdcd6285fa45f51237ab0b35ea8ebaed06a1f5973e89e19dfb86704"
+        resultat: "L’etiqueta 3.12-slim es va actualitzant amb correccions. El digest identifica sempre la mateixa imatge."
+        estat: {registre: null}
+      - diu: "Com a mínim, fem servir etiquetes amb versió i mai [[latest]]. Si volem que la construcció sigui sempre idèntica, hi afegim el digest al [[FROM]], després d’una arrova."
+      - diu: "El contrapunt és que llavors no rebem les correccions de seguretat sols: hem d’actualitzar el digest de tant en tant."
+
+resum:
+  - "USER fa que l’aplicació no s’executi com a root."
+  - "Les contrasenyes es passen en engegar, mai al Dockerfile."
+  - "Les imatges, amb versió fixada: una etiqueta concreta o, millor encara, el digest."
+practica: "afegeix un usuari sense privilegis a la imatge de Node.js i comprova’l amb whoami."

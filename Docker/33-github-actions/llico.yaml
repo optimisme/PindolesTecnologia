@@ -1,0 +1,113 @@
+titol: Construir amb GitHub Actions
+presentacio: "Construir amb [[GitHub Actions]]"
+capcalera: [Construir amb GitHub Actions, La imatge es construeix i es publica a cada push]
+estat:
+  imatges: ["hellodocker:3.1"]
+  fitxers: [.github/workflows/imatge.yml]
+inici_parlat: "Fins ara hem construït les imatges al nostre ordinador. Ara farem que [[GitHub]] la construeixi i la publiqui sola cada vegada que fem push, com a la sèrie de Git."
+
+passos:
+  - titol: El flux de treball
+    objectiu: "Un fitxer YAML diu quan i on s’executa."
+    parlat: "Pas u: el fitxer del flux de treball."
+    accions:
+      - ordre: head -11 .github/workflows/imatge.yml
+        presenta: "[[GitHub Actions]] llegeix els fitxers de la carpeta punt [[github]] barra [[workflows]]."
+        sortida:
+          - "name: Imatge"
+          - "on:"
+          - "  push:"
+          - "    branches: [main]"
+          - "env:"
+          - "  IMATGE: ghcr.io/ermessenda/hellodocker"
+          - "jobs:"
+          - "  imatge:"
+          - "    runs-on: ubuntu-latest"
+          - "    permissions:"
+          - "      packages: write"
+        resultat: "És un fitxer YAML, com el compose.yaml."
+      - diu: "[[on push]] diu quan s’executa: cada vegada que pugem canvis a la branca [[main]]."
+        estat: {destaca: {text: "branches: [main]", nota: a cada push a main}}
+      - diu: "IMATGE és el nom de la imatge: el registre de GitHub, [[ghcr.io]], el nostre usuari i el repositori."
+        estat: {destaca: {text: "IMATGE: ghcr.io/ermessenda/hellodocker", nota: on es publica}}
+      - diu: "[[runs-on]] tria la màquina: un Linux que GitHub engega per a nosaltres, amb Docker instal·lat."
+        estat: {destaca: {text: "runs-on: ubuntu-latest", nota: una màquina de GitHub}}
+      - diu: "I el permís [[packages write]] li deixa publicar imatges al registre."
+        estat: {destaca: {text: "packages: write", nota: pot publicar}}
+
+  - titol: Els passos
+    objectiu: "Baixar el codi, entrar al registre, construir i pujar."
+    parlat: "Pas dos: els passos que s’executen."
+    accions:
+      - ordre: tail -12 .github/workflows/imatge.yml
+        presenta: "Mirem els passos."
+        abans: {destaca: null}
+        sortida:
+          - "    steps:"
+          - "      - uses: actions/checkout@v4"
+          - "      - uses: docker/login-action@v3"
+          - "        with:"
+          - "          registry: ghcr.io"
+          - "          username: ${{ github.actor }}"
+          - "          password: ${{ secrets.GITHUB_TOKEN }}"
+          - "      - uses: docker/build-push-action@v6"
+          - "        with:"
+          - "          context: ./app"
+          - "          push: true"
+          - "          tags: ${{ env.IMATGE }}:${{ github.sha }}"
+        resultat: "Són tres accions ja fetes, amb la seva versió fixada."
+      - diu: "La primera baixa el codi del repositori a la màquina de GitHub."
+        estat: {destaca: {text: "uses: actions/checkout@v4", nota: baixa el codi}}
+      - diu: "La segona entra al registre. La contrasenya és un secret que GitHub crea per a cada execució: no l’escrivim enlloc."
+        estat: {destaca: {text: "password: ${{ secrets.GITHUB_TOKEN }}", nota: un secret, no una contrasenya}}
+      - diu: "I la tercera fa el mateix que docker build i docker push, amb la carpeta app com a context."
+        estat: {destaca: {text: "uses: docker/build-push-action@v6", nota: build i push}}
+      - diu: "L’etiqueta és l’identificador del commit. Així cada imatge diu exactament de quin codi surt, sense fer servir [[latest]]."
+        estat: {destaca: {text: "tags: ${{ env.IMATGE }}:${{ github.sha }}", nota: l’identificador del commit}}
+
+  - titol: Ho provem a l’ordinador
+    objectiu: "La mateixa construcció, amb l’etiqueta del commit."
+    parlat: "Pas tres: desem el fitxer amb Git i provem la construcció a l’ordinador."
+    accions:
+      - ordre: git add .github/workflows/imatge.yml
+        presenta: "Afegim el fitxer a Git."
+        abans: {destaca: null}
+        sortida: []
+      - ordre: git commit -m "Construeix la imatge a GitHub Actions"
+        presenta: "I en fem un commit."
+        sortida:
+          - "[main ce50aa8] Construeix la imatge a GitHub Actions"
+          - " 1 file changed, 23 insertions(+)"
+          - " create mode 100644 .github/workflows/imatge.yml"
+        resultat: "Git li ha donat un identificador curt: el farem servir com a etiqueta de la imatge."
+      - ordre: docker build -t hellodocker:ce50aa8 app
+        presenta: "Abans de pujar-ho, fem a l’ordinador la mateixa construcció, amb el commit com a etiqueta."
+        abans: {flux: {cami: ["fitxer:.github/workflows/imatge.yml", imatges], ok: true}}
+        espera: 1.6
+        sortida:
+          - {text: "[+] Building 0.1s (11/11) FINISHED", etiqueta: sortida resumida}
+          - " => => naming to docker.io/library/hellodocker:ce50aa8"
+        resultat: "Funciona: si es construeix aquí, també es construirà a GitHub."
+        estat: {flux: null, imatge: "hellodocker:ce50aa8"}
+      - ordre: docker images hellodocker
+        presenta: "Mirem-ne les etiquetes."
+        sortida:
+          - {text: "REPOSITORY    TAG       IMAGE ID", etiqueta: columnes retallades}
+          - "hellodocker   3.1       1dac3beb077b"
+          - "hellodocker   ce50aa8   1dac3beb077b"
+        resultat: "És la mateixa imatge que la 3.1, ara amb l’etiqueta del commit."
+
+  - titol: I ara, git push
+    objectiu: "GitHub fa la resta."
+    parlat: "Pas quatre: què passa quan fem push."
+    accions:
+      - diu: "Quan fem git push a la branca [[main]], GitHub engega una màquina, executa els tres passos i publica la imatge a [[ghcr.io]]."
+      - diu: "A la pestanya [[Actions]] del repositori podem seguir cada execució, i si la construcció falla, ens ho diu."
+      - diu: "Després, qualsevol ordinador amb accés al registre la baixa amb docker pull, com a la lliçó de publicar una imatge."
+      - diu: "Amb aquest pas, el codi, la imatge i el registre queden connectats: cada canvi que pugem a Git es converteix en una imatge nova."
+
+resum:
+  - "Un flux de GitHub Actions és un fitxer YAML dins del repositori."
+  - "A cada push, GitHub construeix la imatge i la publica al registre."
+  - "Etiquetar amb el commit diu exactament de quin codi surt cada imatge."
+practica: "puja el projecte a un repositori teu de GitHub i segueix la primera execució a la pestanya Actions."
