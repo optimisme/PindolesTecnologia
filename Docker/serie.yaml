@@ -69,13 +69,15 @@ llicons:
   - mysql
   # Xarxes
   - xarxes
-  - redis-a-ma
+  - aplicacio-a-ma
   # Compose
   - compose
   - compose-build
   - compose-volums
   - compose-desenvolupar
   - compose-perfils
+  # Exemple amb una altra tecnologia
+  - node-postgres
   # Manteniment
   - neteja
   - reinici-salut
@@ -151,7 +153,13 @@ termes_angles:
   - slim
   - alpine
   - nginx
-  - Redis
+  - Adminer
+  - Node.js
+  - PostgreSQL
+  - npm ci
+  - npm
+  - node_modules
+  - Bun
   - MySQL
   - mysql
   - Flask

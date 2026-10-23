@@ -6,7 +6,7 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 
 ## Estat
 
-- **Pla de 33 lliçons**, numerades del 0 al 32. L’ordre és a [serie.yaml](serie.yaml).
+- **Pla de 34 lliçons**, numerades del 0 al 33. L’ordre és a [serie.yaml](serie.yaml).
 - **Lliçons 0 a 20 produïdes** (`NN-nom/llico.yaml`), amb sortides reals de Docker i veu.
   Les lliçons noves es revisen primer **sense veu**, amb subtítols, i la locució es genera
   quan s’aproven.
@@ -60,8 +60,13 @@ Una carpeta `HelloDocker`, amb autoria `Ermessenda Carcassona`, que creix al lla
 
 1. `helloDocker.py` escriu una salutació (lliçó 10).
 2. Es converteix en una petita aplicació web amb Flask (des de la lliçó 11).
-3. Les salutacions es desen en una base de dades MySQL (lliçó 20) i, més endavant, un
-   servei Redis compta les visites (des de la lliçó 22).
+3. Les salutacions es desen en una base de dades MySQL (lliçó 20) i, des de la lliçó 22,
+   Adminer (`adminer:4`), una interfície web per a bases de dades, mostra la taula al
+   navegador. No porta codi ni cap llenguatge nou, i dona a Compose un segon servei que
+   depèn de MySQL.
+
+L’única excepció és la lliçó 28, un exemple amb una altra tecnologia (Node.js i PostgreSQL)
+per comprovar que el que hem après serveix igual.
 
 Qui vingui de la sèrie de Git reconeixerà el projecte, i els fitxers `.gitignore` i `.env`
 enllacen amb `.dockerignore` i amb les variables d’entorn.
@@ -92,17 +97,18 @@ enllacen amb `.dockerignore` i amb les variables d’entorn.
 | | 19 | Quin emmagatzematge triar | Repàs sense ordres noves: esquema de decisió |
 | | 20 | MySQL en un contenidor | Engegar `mysql:8.4` amb contrasenya i base de dades per variables d’entorn, un volum per a les dades i el port 3306; esperar «ready for connections» als registres; entrar-hi amb `exec` i el client `mysql`; crear la taula de salutacions; esborrar i recrear el contenidor amb el mateix volum i veure que les dades hi són; scripts d’inici a `/docker-entrypoint-initdb.d`; el port 3306 ja ocupat per un altre contenidor i `-p 3307:3306` |
 | Xarxes | 21 | Xarxes | Xarxa per defecte i xarxa pròpia; l’aplicació troba MySQL pel nom del contenidor |
-| | 22 | Aplicació, MySQL i Redis a mà | Funciona, però amb moltes ordres: motiva Compose |
+| | 22 | Aplicació, MySQL i Adminer a mà | L’aplicació desa salutacions a MySQL i Adminer mostra la taula; funciona, però amb moltes ordres: motiva Compose |
 | Compose | 23 | El primer compose.yaml | `services`, `up -d`, `ps`, `logs` i `down` |
 | | 24 | Compose amb build i .env | `build`, `ports` i `environment` |
-| | 25 | Volums i dependències | `volumes`, `depends_on` i `healthcheck` (MySQL a punt abans de l’aplicació) |
+| | 25 | Volums i dependències | `volumes`, `depends_on` i `healthcheck` (MySQL a punt abans de l’aplicació i d’Adminer) |
 | | 26 | Compose per desenvolupar | Bind mounts o `compose watch`, `exec` i `run` |
 | | 27 | Fitxers d’override i perfils | `compose.override.yaml` i `--profile` (avançat) |
-| Manteniment | 28 | Neteja | `system df` i les variants de `prune`; què es pot esborrar sense perill |
-| | 29 | Reiniciar i comprovar la salut | `--restart` i `HEALTHCHECK` |
-| | 30 | Seguretat bàsica | `USER` sense privilegis de root, secrets visibles a `history`, versions fixades |
-| | 31 | Quan alguna cosa falla | Repàs: esquema de decisió entre `logs`, `exec`, `inspect` i la xarxa |
-| Pont amb Git | 32 | Construir amb GitHub Actions | Construir i publicar la imatge a cada `push` |
+| Exemple | 28 | Node.js i PostgreSQL | La mateixa recepta amb una altra tecnologia, amb Compose: Dockerfile de Node (`node:22-slim`, `COPY package*.json` i `npm ci` abans del codi, `node_modules` al `.dockerignore`), `postgres` amb `POSTGRES_PASSWORD` al `.env`, un volum a `/var/lib/postgresql/data` i `healthcheck` amb `pg_isready`; en una frase, Bun (`oven/bun:1` i `bun install`) |
+| Manteniment | 29 | Neteja | `system df` i les variants de `prune`; què es pot esborrar sense perill |
+| | 30 | Reiniciar i comprovar la salut | `--restart` i `HEALTHCHECK` |
+| | 31 | Seguretat bàsica | `USER` sense privilegis de root, secrets visibles a `history`, versions fixades |
+| | 32 | Quan alguna cosa falla | Repàs: esquema de decisió entre `logs`, `exec`, `inspect` i la xarxa |
+| Pont amb Git | 33 | Construir amb GitHub Actions | Construir i publicar la imatge a cada `push` |
 
 ## Guia d’estil
 
@@ -255,7 +261,7 @@ estable i el motor anima sol el que entra, canvia o surt. Regles:
 - **Errors habituals de la sèrie:** el contenidor s’atura de seguida, el port ja és ocupat,
   `localhost` no arriba a la base de dades, MySQL encara no accepta connexions, els canvis
   no apareixen i les dades desapareixen en esborrar el contenidor.
-- **Lliçons de repàs** (19, 28 i 31): sense ordres noves, amb un esquema de decisió.
+- **Lliçons de repàs** (19, 29 i 32): sense ordres noves, amb un esquema de decisió.
 - **Vocabulari:** en català contenidor, imatge, volum, xarxa, etiqueta, capa; en anglès
   Dockerfile, Compose, bind mount, build, tag, push, pull, digest i les instruccions del
   Dockerfile.
