@@ -10,9 +10,9 @@ passos:
     objectiu: "La completa o la slim."
     parlat: "Pas u: la imatge de partida."
     accions:
-      - diu: "Fins ara hem partit de python 3.12 [[slim]]. Provem la mateixa aplicació a partir de la imatge completa, python 3.12."
+      - diu: "Fins ara hem partit de la versió [[slim]] de python:3.12. Provem la mateixa aplicació a partir de la imatge completa, python:3.12."
       - ordre: docker build -t hellodocker:gran .
-        presenta: "Hem canviat la primera línia del Dockerfile per [[FROM]] python 3.12."
+        presenta: "Hem canviat la primera línia del Dockerfile per [[FROM]] python:3.12."
         abans: {flux: {cami: ["fitxer:Dockerfile", imatges], ok: true}}
         espera: 2.4
         sortida:
@@ -103,4 +103,4 @@ resum:
   - "Les variants slim són molt més petites que la imatge completa."
   - "Una construcció multietapa separa les eines de construir de la imatge final."
   - "COPY doble guionet from porta només el resultat d’una etapa anterior."
-practica: "construeix l’aplicació amb python:3.12-alpine i compara’n la mida."
+practica: "construeix l’aplicació amb la versió [[alpine]] de python:3.12 i compara’n la mida."

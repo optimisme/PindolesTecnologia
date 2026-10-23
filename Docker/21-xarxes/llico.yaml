@@ -1,0 +1,170 @@
+titol: Xarxes
+capcalera: [Xarxes, Connecta l’aplicació amb la base de dades]
+estat:
+  imatges: ["salutacions-db:1.0"]
+  fitxers: [.env, helloDocker.py]
+  volums: [dades-mysql]
+  ports_host: ["3306"]
+  contenidors:
+    - {nom: bd, desc: MySQL 8.4, port: "3306", publicat: "3306", estat: marxa, munta: "dades-mysql:/var/lib/mysql"}
+inici_parlat: "MySQL està en marxa, amb les salutacions al volum. Ara l’aplicació web les llegirà de la base de dades, i per arribar-hi els contenidors han de compartir una xarxa."
+
+passos:
+  - titol: L’aplicació parla amb MySQL
+    objectiu: "Les dades de connexió arriben per variables d’entorn."
+    parlat: "Pas u: l’aplicació es connecta a MySQL."
+    accions:
+      - ordre: cat app/helloDocker.py
+        presenta: "Mirem com es connecta l’aplicació a la base de dades."
+        sortida:
+          - {text: "def connexio():", etiqueta: sortida resumida}
+          - "    return pymysql.connect("
+          - '        host=os.environ["DB_HOST"],'
+          - '        user=os.environ["MYSQL_USER"],'
+          - '        password=os.environ["MYSQL_PASSWORD"],'
+          - '        database=os.environ["MYSQL_DATABASE"],'
+          - "    )"
+          - ""
+          - '@app.get("/")'
+          - "def salutacions():"
+          - '        cursor.execute("SELECT text FROM salutacions")'
+        resultat: "L’aplicació llegeix les dades de connexió de variables d’entorn i torna totes les salutacions."
+      - diu: "L’usuari i la contrasenya són els del fitxer punt [[env]]. On és el servidor ho direm amb una variable a part."
+        estat: {destaca: {text: 'host=os.environ["DB_HOST"]', nota: on és MySQL}}
+      - ordre: cat app/requirements.txt
+        presenta: "I les llibreries."
+        abans: {destaca: null}
+        sortida: ["flask==3.0.3", "PyMySQL[rsa]==1.1.1"]
+        resultat: "PyMySQL és la llibreria que permet parlar amb MySQL des de Python."
+      - ordre: docker build -t hellodocker:3.0 app
+        presenta: "Construïm la versió 3.0."
+        parts:
+          - ["app", "la carpeta de l’aplicació", "Ara el context és la carpeta app, on hi ha el codi i el seu Dockerfile."]
+        abans: {flux: {cami: ["fitxer:helloDocker.py", imatges], ok: true}}
+        espera: 1.6
+        sortida:
+          - {text: " => [4/5] RUN pip install -r requirements.txt    4.5s", etiqueta: sortida resumida}
+          - " => [5/5] COPY helloDocker.py ."
+          - " => => naming to docker.io/library/hellodocker:3.0"
+        resultat: "La imatge nova ja porta Flask i PyMySQL."
+        estat: {flux: null, imatge: "hellodocker:3.0"}
+
+  - titol: Provem amb localhost
+    objectiu: "localhost no arriba a la base de dades."
+    parlat: "Pas dos: engeguem l’aplicació i li diem que MySQL és a localhost."
+    accions:
+      - ordre: ["docker run -d --name web -p 8000:5000 \\", "--env-file .env -e DB_HOST=localhost \\", "hellodocker:3.0"]
+        parts:
+          - ["--env-file .env", "usuari i contrasenya", "Doble guionet [[env-file]] li passa l’usuari i la contrasenya de MySQL."]
+          - ["-e DB_HOST=localhost", "on és MySQL", "I guionet e li diu on és el servidor. Provem amb localhost."]
+        sortida: [d180236396029d08d482c055913b4e988d7282bcf4aa7b03be2a3128f899682d]
+        estat: {port_host: "8000", contenidor: {nom: web, desc: aplicació Flask, port: "5000", publicat: "8000",
+                                                estat: creat}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: curl localhost:8000
+        presenta: "Hi fem una petició."
+        abans: {client: {id: curl, text: curl}, flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "<title>500 Internal Server Error</title>", tipus: error, etiqueta: sortida resumida}]
+        resultat: "L’aplicació respon amb un error intern."
+        estat: {flux: {cami: [web, bd], ok: false}}
+      - ordre: docker logs --tail 2 web
+        presenta: "Mirem els registres de l’aplicació."
+        sortida:
+          - {text: "pymysql.err.OperationalError: (2003, \"Can't connect to MyS", tipus: error}
+          - {text: "QL server on 'localhost' ([Errno 99] Cannot assign request", tipus: error}
+          - {text: "ed address)\")", tipus: error}
+          - '172.17.0.1 - - [23/Oct/2026 15:31:19] "GET / HTTP/1.1" 500 -'
+        resultat: "No es pot connectar amb MySQL a localhost."
+      - diu: "Dins d’un contenidor, localhost és el mateix contenidor. Aquí, localhost és web, i a web no hi ha cap MySQL."
+        estat: {contenidor: {nom: web, nota: localhost és web}, camera: {a: "ct:web", zoom: 1.35}}
+      - estat: {camera: null, flux: null, contenidor: {nom: web, nota: null}}
+        espera: 1
+
+  - titol: Provem amb el nom
+    objectiu: "A la xarxa per defecte, els noms no funcionen."
+    parlat: "Pas tres: ara li diem el nom del contenidor de MySQL."
+    accions:
+      - ordre: docker rm -f web
+        presenta: "Esborrem el contenidor de l’aplicació."
+        sortida: [web]
+        estat: {contenidor: {nom: web, esborra: true}}
+      - ordre: ["docker run -d --name web -p 8000:5000 \\", "--env-file .env -e DB_HOST=bd hellodocker:3.0"]
+        presenta: "I el tornem a crear, ara amb el nom del contenidor de MySQL: bd."
+        sortida: [b123a44000d4882b6e1d2b945e58476187756a1e2c1fa2a99906b41fe7146ac4]
+        estat: {contenidor: {nom: web, desc: aplicació Flask, port: "5000", publicat: "8000", estat: creat}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: curl localhost:8000
+        presenta: "Hi fem una petició."
+        abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "<title>500 Internal Server Error</title>", tipus: error, etiqueta: sortida resumida}]
+        resultat: "Continua fallant."
+        estat: {flux: null}
+      - ordre: docker exec web getent hosts bd
+        presenta: "Preguntem al contenidor web quina adreça té el nom bd."
+        parts:
+          - ["getent hosts bd", "quina adreça té bd", "getent hosts ens diu quina adreça correspon a un nom."]
+        sortida: [{text: "203.112.194.232 bd", tipus: text}]
+        resultat: "bd no és el nostre contenidor: és una adreça d’internet."
+        estat: {flux: {cami: [web, bd], ok: false, nota: "bd: una adreça d’internet"}}
+      - diu: "A la xarxa per defecte, Docker no coneix els noms dels contenidors. El nom bd s’ha buscat a internet, on és el domini de Bangladesh."
+      - estat: {flux: null}
+        espera: .6
+
+  - titol: Creem una xarxa pròpia
+    objectiu: "Dins d’una xarxa pròpia, els contenidors es troben pel nom."
+    parlat: "Pas quatre: creem una xarxa per als nostres contenidors."
+    accions:
+      - ordre: docker network create hellodocker
+        parts:
+          - ["docker network create", "crea una xarxa", "docker network create crea una xarxa nova."]
+        sortida: [db0eb7dbe6dbde02bf9a1ef714743aa7cfabbce3d38aecddb0f97df5b8b57992]
+      - ordre: docker network ls
+        parts:
+          - ["docker network ls", "llista les xarxes", "docker network ls llista les xarxes."]
+        sortida:
+          - {text: "NETWORK ID     NAME          DRIVER    SCOPE", etiqueta: sortida resumida}
+          - "598e4ceacd3f   bridge        bridge    local"
+          - "db0eb7dbe6db   hellodocker   bridge    local"
+          - "9759d3996846   host          host      local"
+          - "99e03fb68f8d   none          null      local"
+        resultat: "La xarxa [[bridge]] és la de per defecte. hellodocker és la nostra."
+      - ordre: docker network connect hellodocker bd
+        parts:
+          - ["docker network connect", "hi connecta un contenidor", "docker network connect hi connecta un contenidor que ja està en marxa."]
+        sortida: []
+        resultat: "El contenidor bd ja és a la xarxa hellodocker."
+        estat: {contenidor: {nom: bd, xarxes: [bridge, hellodocker]}}
+      - ordre: docker rm -f web
+        presenta: "Esborrem una altra vegada el contenidor de l’aplicació."
+        sortida: [web]
+        estat: {contenidor: {nom: web, esborra: true}}
+      - ordre: ["docker run -d --name web -p 8000:5000 \\", "--network hellodocker --env-file .env \\", "-e DB_HOST=bd hellodocker:3.0"]
+        presenta: "I el creem dins de la xarxa."
+        parts:
+          - ["--network hellodocker", "dins de la xarxa", "Doble guionet [[network]] el crea dins de la xarxa hellodocker."]
+        sortida: [ffa4fa7ee3874acc397bb160d2644a4220cee0e64b796c37c45d18dbdd85db46]
+        estat: {contenidor: {nom: web, desc: aplicació Flask, port: "5000", publicat: "8000", estat: creat,
+                             xarxes: [hellodocker]}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: docker exec web getent hosts bd
+        presenta: "Tornem a preguntar per bd."
+        sortida: [{text: "172.19.0.2      bd", tipus: ok}]
+        resultat: "Ara bd és l’adreça del contenidor de MySQL, dins de la xarxa."
+      - ordre: curl localhost:8000
+        presenta: "I fem la petició."
+        abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida:
+          - {text: "Hola, Ermessenda!", tipus: ok}
+          - {text: "Bon dia, Ermessenda!", tipus: ok}
+        resultat: "L’aplicació ja llegeix les salutacions de MySQL."
+        estat: {flux: {cami: [web, bd], ok: true}, resposta: "Hola, Ermessenda!"}
+      - diu: "En una xarxa pròpia, Docker resol els noms dels contenidors. Per això l’aplicació troba MySQL com a bd."
+
+resum:
+  - "Dins d’un contenidor, localhost és el mateix contenidor."
+  - "A la xarxa per defecte, els contenidors no es troben pel nom."
+  - "En una xarxa pròpia, cada contenidor arriba als altres pel seu nom."
+practica: "crea una xarxa nova, engega-hi dos contenidors alpine i comprova amb getent que es troben pel nom."

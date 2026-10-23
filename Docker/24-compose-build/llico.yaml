@@ -1,0 +1,148 @@
+titol: Compose amb build i .env
+presentacio: "[[Compose]] amb [[build]] i punt [[env]]"
+capcalera: [Compose amb build i .env, Construeix les imatges i configura el projecte]
+estat:
+  imatges: ["adminer:4"]
+  fitxers: [.env, compose.yaml]
+inici_parlat: "Fins ara, Compose feia servir imatges que havíem construït a mà. Ara les construirà ell, a partir de les carpetes del projecte, i llegirà part de la configuració del fitxer punt [[env]]."
+
+passos:
+  - titol: Construïm amb Compose
+    objectiu: "build en lloc d’image."
+    parlat: "Pas u: Compose construeix les imatges."
+    accions:
+      - ordre: cat compose.yaml
+        presenta: "Mirem el fitxer, que ha canviat."
+        sortida:
+          - "services:"
+          - "  bd:"
+          - "    build: ./bd"
+          - "    env_file: .env"
+          - "  web:"
+          - "    build: ./app"
+          - "    env_file: .env"
+          - "    environment:"
+          - "      DB_HOST: bd"
+          - '    ports: ["${PORT_WEB}:5000"]'
+          - "  adminer:"
+          - "    image: adminer:4"
+          - '    ports: ["8080:8080"]'
+        resultat: "bd i web ja no diuen quina imatge fan servir, sinó on és la seva recepta."
+      - diu: "[[build]] indica la carpeta amb el Dockerfile. Compose hi construeix la imatge abans de crear el contenidor."
+        estat: {destaca: {text: "build: ./app", nota: carpeta amb el Dockerfile}}
+      - ordre: docker compose up -d
+        presenta: "Engeguem el projecte."
+        abans: {destaca: null}
+        sortida:
+          - {text: "#13 naming to docker.io/library/hellodocker-bd done", etiqueta: sortida resumida}
+          - "#10 naming to docker.io/library/hellodocker-web done"
+          - "Network hellodocker_default  Created"
+          - "Container hellodocker-bd-1  Started"
+          - "Container hellodocker-web-1  Started"
+          - "Container hellodocker-adminer-1  Started"
+        resultat: "Primer construeix les dues imatges i després crea els contenidors."
+        estat: {imatge: hellodocker-bd, ports_host: ["8000", "8080"],
+                contenidor: [{nom: web, port: "5000", publicat: "8000", estat: creat, xarxes: [hellodocker_default]},
+                             {nom: adminer, port: "8080", publicat: "8080", estat: creat, xarxes: [hellodocker_default]},
+                             {nom: bd, port: "3306", estat: creat, xarxes: [hellodocker_default]}]}
+        despres: {imatge: hellodocker-web,
+                  contenidor: [{nom: web, estat: marxa}, {nom: adminer, estat: marxa}, {nom: bd, estat: marxa}]}
+      - ordre: docker compose images
+        presenta: "Mirem les imatges del projecte amb docker compose images."
+        sortida:
+          - {text: "REPOSITORY        TAG       SIZE", etiqueta: columnes retallades}
+          - "adminer           4         114MB"
+          - "hellodocker-bd    latest    809MB"
+          - "hellodocker-web   latest    181MB"
+        resultat: "Compose posa a cada imatge el nom del projecte i el del servei."
+
+  - titol: Canviem el codi
+    objectiu: "Sense doble guionet build, el canvi no arriba."
+    parlat: "Pas dos: canviem el codi de l’aplicació."
+    accions:
+      - diu: "A l’editor, fem que cada salutació comenci amb un guionet."
+      - ordre: grep join app/helloDocker.py
+        presenta: "Comprovem el canvi."
+        sortida: [{text: '        return "".join(f"- {text}\n" for (text,) in cursor)', tipus: text}]
+      - ordre: docker compose up -d
+        presenta: "Tornem a executar docker compose up."
+        sortida:
+          - "Container hellodocker-bd-1  Running"
+          - "Container hellodocker-adminer-1  Running"
+          - "Container hellodocker-web-1  Running"
+      - ordre: curl localhost:8000
+        presenta: "Hi fem una petició."
+        abans: {client: {id: curl, text: curl}, flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "Hola, Ermessenda!", tipus: text}]
+        resultat: "Res no ha canviat: Compose ja tenia la imatge i no l’ha tornada a construir."
+        estat: {flux: null}
+      - ordre: docker compose up -d --build
+        parts:
+          - ["--build", "torna a construir", "Doble guionet [[build]] torna a construir les imatges abans d’engegar."]
+        sortida:
+          - {text: "#13 naming to docker.io/library/hellodocker-web done", etiqueta: sortida resumida}
+          - "Container hellodocker-bd-1  Running"
+          - "Container hellodocker-adminer-1  Running"
+          - "Container hellodocker-web-1  Recreated"
+          - "Container hellodocker-web-1  Started"
+        resultat: "Només recrea web, l’únic servei que ha canviat."
+        estat: {contenidor: {nom: web, estat: creat}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: curl localhost:8000
+        presenta: "Tornem a fer la petició."
+        abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "- Hola, Ermessenda!", tipus: ok}]
+        resultat: "Ara sí, amb el guionet."
+        estat: {flux: null, resposta: "- Hola, Ermessenda!"}
+
+  - titol: La configuració al .env
+    objectiu: "Compose substitueix les variables del fitxer."
+    parlat: "Pas tres: llegim la configuració del fitxer punt [[env]]."
+    accions:
+      - ordre: grep PORT compose.yaml .env
+        presenta: "Busquem la paraula [[PORT]] als dos fitxers."
+        sortida:
+          - 'compose.yaml:    ports: ["${PORT_WEB}:5000"]'
+          - ".env:PORT_WEB=8000"
+        resultat: "Compose substitueix la variable [[PORT_WEB]] pel valor del fitxer punt [[env]]: 8000."
+        estat: {resposta: null}
+      - ordre: PORT_WEB=8888 docker compose up -d
+        presenta: "Per a una sola vegada, li podem donar un altre valor davant de l’ordre."
+        parts:
+          - ["PORT_WEB=8888", "un altre valor", "Una variable davant de l’ordre té preferència sobre el fitxer."]
+        sortida:
+          - "Container hellodocker-bd-1  Running"
+          - "Container hellodocker-adminer-1  Running"
+          - "Container hellodocker-web-1  Recreated"
+          - "Container hellodocker-web-1  Started"
+        resultat: "Com que el port de web ha canviat, Compose el recrea."
+        estat: {ports_host: ["8888", "8080"], contenidor: {nom: web, publicat: "8888", estat: creat}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: docker compose ps
+        presenta: "Ho comprovem."
+        sortida:
+          - {text: "SERVICE   STATUS                  PORTS", etiqueta: columnes retallades}
+          - "adminer   Up About a minute       0.0.0.0:8080->8080/tcp"
+          - "bd        Up 33 seconds           3306/tcp, 33060/tcp"
+          - "web       Up Less than a second   0.0.0.0:8888->5000/tcp"
+        resultat: "Ara web és al port 8888."
+      - ordre: curl localhost:8888
+        presenta: "Hi fem una petició."
+        abans: {flux: {cami: [curl, "port:8888", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "- Hola, Ermessenda!", tipus: ok}]
+        estat: {flux: null}
+      - ordre: docker compose down
+        presenta: "Per acabar, ho aturem tot."
+        sortida:
+          - {text: "Container hellodocker-web-1  Removed", etiqueta: sortida resumida}
+          - "Network hellodocker_default  Removed"
+        estat: {client: {id: curl, esborra: true}, ports_host: null, contenidors: null}
+
+resum:
+  - "build indica la carpeta del Dockerfile; Compose construeix la imatge."
+  - "Després de canviar el codi, cal docker compose up amb doble guionet build."
+  - "Compose substitueix les variables amb els valors del fitxer punt [[env]]."
+practica: "posa el port d’Adminer en una variable del fitxer punt [[env]] i canvia’l a 9080."

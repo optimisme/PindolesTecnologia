@@ -7,7 +7,7 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 ## Estat
 
 - **Pla de 34 lliçons**, numerades del 0 al 33. L’ordre és a [serie.yaml](serie.yaml).
-- **Lliçons 0 a 20 produïdes** (`NN-nom/llico.yaml`), amb sortides reals de Docker i veu.
+- **Lliçons 0 a 25 produïdes** (`NN-nom/llico.yaml`), amb sortides reals de Docker i veu.
   Les lliçons noves es revisen primer **sense veu**, amb subtítols, i la locució es genera
   quan s’aproven.
 
@@ -34,6 +34,11 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 | 18 | Bind mounts per desenvolupar | [llico.yaml](18-bind-mounts/llico.yaml) |
 | 19 | Quin emmagatzematge triar (repàs) | [llico.yaml](19-emmagatzematge/llico.yaml) |
 | 20 | MySQL en un contenidor | [llico.yaml](20-mysql/llico.yaml) |
+| 21 | Xarxes | [llico.yaml](21-xarxes/llico.yaml) |
+| 22 | Tot a mà (aplicació, MySQL i Adminer) | [llico.yaml](22-aplicacio-a-ma/llico.yaml) |
+| 23 | El primer compose.yaml | [llico.yaml](23-compose/llico.yaml) |
+| 24 | Compose amb build i .env | [llico.yaml](24-compose-build/llico.yaml) |
+| 25 | Volums i dependències | [llico.yaml](25-compose-volums/llico.yaml) |
 
 ### Produir un vídeo
 
@@ -96,11 +101,11 @@ enllacen amb `.dockerignore` i amb les variables d’entorn.
 | | 18 | Bind mounts per desenvolupar | Els canvis no apareixen (la imatge té una còpia); `-v "$(pwd)":/app` i `FLASK_DEBUG=1` per editar el codi sense reconstruir la imatge |
 | | 19 | Quin emmagatzematge triar | Repàs sense ordres noves: esquema de decisió |
 | | 20 | MySQL en un contenidor | Engegar `mysql:8.4` amb contrasenya i base de dades per variables d’entorn, un volum per a les dades i el port 3306; esperar «ready for connections» als registres; entrar-hi amb `exec` i el client `mysql`; crear la taula de salutacions; esborrar i recrear el contenidor amb el mateix volum i veure que les dades hi són; scripts d’inici a `/docker-entrypoint-initdb.d`; el port 3306 ja ocupat per un altre contenidor i `-p 3307:3306` |
-| Xarxes | 21 | Xarxes | Xarxa per defecte i xarxa pròpia; l’aplicació troba MySQL pel nom del contenidor |
+| Xarxes | 21 | Xarxes | L’aplicació llegeix MySQL (PyMySQL i `DB_HOST`); `localhost` és el mateix contenidor; a la xarxa per defecte el nom `bd` no resol el contenidor (`getent hosts`); `network create`, `network connect` i `--network` |
 | | 22 | Aplicació, MySQL i Adminer a mà | L’aplicació desa salutacions a MySQL i Adminer mostra la taula; funciona, però amb moltes ordres: motiva Compose |
-| Compose | 23 | El primer compose.yaml | `services`, `up -d`, `ps`, `logs` i `down` |
-| | 24 | Compose amb build i .env | `build`, `ports` i `environment` |
-| | 25 | Volums i dependències | `volumes`, `depends_on` i `healthcheck` (MySQL a punt abans de l’aplicació i d’Adminer) |
+| Compose | 23 | El primer compose.yaml | `services`, `image`, `env_file`, `environment` i `ports`; `up -d`, `ps`, `logs` i `down`; afegir un servei només crea el que falta |
+| | 24 | Compose amb build i .env | `build`, `up -d --build` després de canviar el codi i substitució de variables del `.env` (`${PORT_WEB}`) |
+| | 25 | Volums i dependències | Error 500 en arrencar i dades perdudes (volums sense nom); `volumes`, `healthcheck` amb `mysqladmin ping` i `depends_on` amb `service_healthy`; `down -v` |
 | | 26 | Compose per desenvolupar | Bind mounts o `compose watch`, `exec` i `run` |
 | | 27 | Fitxers d’override i perfils | `compose.override.yaml` i `--profile` (avançat) |
 | Exemple | 28 | Node.js i PostgreSQL | La mateixa recepta amb una altra tecnologia, amb Compose: Dockerfile de Node (`node:22-slim`, `COPY package*.json` i `npm ci` abans del codi, `node_modules` al `.dockerignore`), `postgres` amb `POSTGRES_PASSWORD` al `.env`, un volum a `/var/lib/postgresql/data` i `healthcheck` amb `pg_isready`; en una frase, Bun (`oven/bun:1` i `bun install`) |
@@ -173,6 +178,8 @@ idees finals i una acció de pràctica.
   aturat o creat). Hi apareix només el que la lliçó ha presentat, i cada element entra
   quan la veu el nomena. Fletxes discontínues per a «es crea a partir de» (imatge →
   contenidor) i paquets que circulen per a les peticions.
+- **Xarxes pròpies:** un requadre blau al voltant dels contenidors que hi són, amb el nom de
+  la xarxa a sota. La xarxa per defecte (`bridge`) no es dibuixa.
 - **Volums i bind mounts** es dibuixen fora de la zona Docker, en una fila a sota: un
   cilindre per a un volum i una carpeta per a un bind mount, amb la ruta on es munten i una
   fletxa cap al contenidor. Es queden a l’esquema quan s’esborra el contenidor.
@@ -221,6 +228,9 @@ Cada ordre segueix sempre el mateix patró:
   s’afegeixen a la llista: es marquen a mà. `nginx` es llegeix «engine x» (`formes_parlades`).
 - Les opcions es diuen en català: «guionet de», «guionet pe», «doble guionet [[name]]».
   Els números de port es llegeixen tal com s’escriuen.
+- Les imatges s’anomenen tal com s’escriuen (`mysql:8.4`) i les versions es llegeixen amb
+  «dos punts» i «punt» («mysql dos punts vuit punt quatre»), no com una hora
+  (`versions_parlades` a [serie.yaml](serie.yaml)). Els subtítols mostren el nom escrit.
 - **Cada moment dura el que dura la frase real** més 0,8 s de silenci. Les pantalles de pas
   duren com a mínim 3,6 s. Mai dues frases a la vegada.
 - Català correcte i natural: «contenidor» (no «contenedor»), «l’ordinador», frases curtes
@@ -282,7 +292,7 @@ estable i el motor anima sol el que entra, canvia o surt. Regles:
    - comprovar noves afirmacions (`comprova`): estat dels contenidors, imatges, volums,
      resposta HTTP, registres, files d’una consulta SQL i fitxers dins d’un contenidor.
 
-   Mentrestant, les sortides de les lliçons 0 a 20 s’han capturat a mà amb Docker Desktop
+   Mentrestant, les sortides de les lliçons 0 a 25 s’han capturat a mà amb Docker Desktop
    4.16 (Engine 20.10.22, arm64). Si s’actualitza Docker, cal tornar-les a capturar
    (sobretot `docker --version`).
 2. ~~Tema configurable al motor~~ i ~~capa d’animació~~: fets

@@ -3,7 +3,7 @@ capcalera: [MySQL en un contenidor, Una base de dades amb les dades en un volum]
 estat:
   imatges: ["mysql:8.4"]
   fitxers: [.env, init.sql, Dockerfile]
-inici_parlat: "Les salutacions de l’aplicació aniran a una base de dades MySQL. La imatge mysql 8.4 ja és a l’ordinador, i tenim tres fitxers per preparar-la."
+inici_parlat: "Les salutacions de l’aplicació aniran a una base de dades MySQL. La imatge mysql:8.4 ja és a l’ordinador, i tenim tres fitxers per preparar-la."
 
 passos:
   - titol: Preparem la imatge
@@ -34,7 +34,7 @@ passos:
           - "FROM mysql:8.4"
           - "COPY init.sql /docker-entrypoint-initdb.d/"
           - "EXPOSE 3306"
-        resultat: "Parteix de mysql 8.4 i hi copia init.sql. Les contrasenyes no hi són."
+        resultat: "Parteix de mysql:8.4 i hi copia init.sql. Les contrasenyes no hi són."
       - diu: "La imatge de MySQL executa els fitxers d’aquesta carpeta la primera vegada que arrenca, quan encara no hi ha dades."
         estat: {destaca: {text: "COPY init.sql /docker-entrypoint-initdb.d/", nota: s’executa en arrencar}}
       - ordre: docker build -t salutacions-db:1.0 .

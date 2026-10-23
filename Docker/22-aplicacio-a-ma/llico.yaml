@@ -1,0 +1,131 @@
+titol: Tot a mà
+presentacio: Tot a mà
+capcalera: [Tot a mà, "Aplicació, MySQL i Adminer amb docker run"]
+estat:
+  imatges: ["hellodocker:3.0", "salutacions-db:1.0", "adminer:4"]
+  fitxers: [.env]
+  volums: [dades-mysql]
+  ports_host: ["3306", "8000"]
+  contenidors:
+    - {nom: bd, desc: MySQL 8.4, port: "3306", publicat: "3306", estat: marxa, munta: "dades-mysql:/var/lib/mysql",
+       xarxes: [bridge, hellodocker]}
+    - {nom: web, desc: aplicació Flask, port: "5000", publicat: "8000", estat: marxa, xarxes: [hellodocker]}
+inici_parlat: "L’aplicació i MySQL ja es parlen per una xarxa. Hi afegirem Adminer, una pàgina web per consultar la base de dades, i ho muntarem tot des de zero, ordre per ordre."
+
+passos:
+  - titol: Comencem de zero
+    objectiu: "Esborrem els contenidors i la xarxa."
+    parlat: "Pas u: ho esborrem tot, com si comencéssim en un altre ordinador."
+    accions:
+      - ordre: docker rm -f web bd
+        presenta: "Esborrem els dos contenidors."
+        sortida: [web, bd]
+        estat: {ports_host: null, contenidors: null}
+      - ordre: docker network rm hellodocker
+        presenta: "I la xarxa, amb docker network rm."
+        sortida: [hellodocker]
+      - ordre: docker ps -a
+        presenta: "Ho comprovem amb docker ps."
+        sortida: [{text: "CONTAINER ID   IMAGE     COMMAND   CREATED", etiqueta: columnes retallades}]
+        resultat: "No queda cap contenidor. El volum amb les salutacions, sí."
+
+  - titol: La xarxa i la base de dades
+    objectiu: "MySQL dins de la xarxa, sense publicar cap port."
+    parlat: "Pas dos: creem la xarxa i engeguem MySQL."
+    accions:
+      - ordre: docker network create hellodocker
+        presenta: "Primer, la xarxa."
+        sortida: [4de4f4c64be33a69e5163320f41fd5db74c671ec5afbb08b0b6cf749240480b2]
+      - ordre: ["docker run -d --name bd --network hellodocker \\", "--env-file .env -v dades-mysql:/var/lib/mysql \\", "salutacions-db:1.0"]
+        presenta: "Després, MySQL, dins de la xarxa i amb el volum de les dades."
+        sortida: [86683fd068ace0e6244e991cf5ee872b9397c163fbc8b8f5899cba1bff6b7298]
+        estat: {contenidor: {nom: bd, desc: MySQL 8.4, port: "3306", estat: creat, munta: "dades-mysql:/var/lib/mysql",
+                             xarxes: [hellodocker]}}
+        despres: {contenidor: {nom: bd, estat: marxa}}
+      - diu: "Aquest cop no publiquem el port 3306. L’aplicació hi arriba per la xarxa, i des de fora no cal entrar-hi."
+
+  - titol: Engeguem l’aplicació
+    objectiu: "L’aplicació llegeix i desa salutacions."
+    parlat: "Pas tres: engeguem l’aplicació i hi desem una salutació."
+    accions:
+      - ordre: ["docker run -d --name web --network hellodocker \\", "-p 8000:5000 --env-file .env -e DB_HOST=bd \\", "hellodocker:3.0"]
+        presenta: "Engeguem l’aplicació a la mateixa xarxa, amb el port publicat."
+        sortida: [c74fc387fb825252eb83f5e70b9fce5eb10d4c6e8461db6ac1f396926e82da8e]
+        estat: {port_host: "8000",
+                contenidors: [{nom: web, desc: aplicació Flask, port: "5000", publicat: "8000", estat: creat,
+                               xarxes: [hellodocker]},
+                              {nom: bd, desc: MySQL 8.4, port: "3306", estat: marxa, munta: "dades-mysql:/var/lib/mysql",
+                               xarxes: [hellodocker]}]}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: curl localhost:8000
+        presenta: "Hi fem una petició."
+        abans: {client: {id: curl, text: curl}, flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida:
+          - {text: "Hola, Ermessenda!", tipus: ok}
+          - {text: "Bon dia, Ermessenda!", tipus: ok}
+        resultat: "Hi ha les dues salutacions del volum."
+        estat: {flux: null}
+      - ordre: curl -d "text=Bona nit, Ermessenda!" localhost:8000
+        presenta: "Ara n’hi enviem una de nova."
+        parts:
+          - ["-d", "envia dades", "Aquí, guionet de vol dir dades: el text de la salutació nova."]
+        abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "Desada", tipus: ok}]
+        resultat: "L’aplicació l’ha desada a MySQL."
+        estat: {flux: {cami: [web, bd], ok: true}}
+      - ordre: curl localhost:8000
+        presenta: "I tornem a llegir-les."
+        abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida:
+          - {text: "Hola, Ermessenda!", tipus: ok}
+          - {text: "Bon dia, Ermessenda!", tipus: ok}
+          - {text: "Bona nit, Ermessenda!", tipus: ok}
+        resultat: "Ja en són tres."
+        estat: {flux: null, resposta: "Bona nit, Ermessenda!"}
+
+  - titol: Hi afegim Adminer
+    objectiu: "Una pàgina web per veure la base de dades."
+    parlat: "Pas quatre: hi afegim Adminer."
+    accions:
+      - ordre: ["docker run -d --name adminer --network hellodocker \\", "-p 8080:8080 adminer:4"]
+        presenta: "Engeguem Adminer a la mateixa xarxa."
+        parts:
+          - ["adminer:4", "una pàgina per a bases de dades", "adminer 4 és la imatge oficial d’Adminer, a punt per fer servir."]
+        sortida: [17e3658eee481d33e2cf5650c0a5d69095ed3f8141fbd1c472efdad14c20ded0]
+        estat: {resposta: null, port_host: "8080",
+                contenidors: [{nom: web, desc: aplicació Flask, port: "5000", publicat: "8000", estat: marxa,
+                               xarxes: [hellodocker]},
+                              {nom: adminer, desc: Adminer, port: "8080", publicat: "8080", estat: creat,
+                               xarxes: [hellodocker]},
+                              {nom: bd, desc: MySQL 8.4, port: "3306", estat: marxa, munta: "dades-mysql:/var/lib/mysql",
+                               xarxes: [hellodocker]}]}
+        despres: {contenidor: {nom: adminer, estat: marxa}}
+      - ordre: curl -s localhost:8080 | grep title
+        presenta: "Comprovem que respon."
+        parts:
+          - ["| grep title", "només el títol", "Amb grep ens quedem només amb el títol de la pàgina."]
+        abans: {flux: {cami: [curl, "port:8080", adminer], ok: true}}
+        espera: 2.4
+        sortida: [{text: "<title>Login - Adminer</title>", tipus: ok}]
+        resultat: "És la pàgina d’entrada d’Adminer."
+        estat: {flux: null}
+      - diu: "Al navegador, a localhost 8080, hi entrem amb el servidor bd i l’usuari del fitxer punt [[env]], i veiem la taula de salutacions."
+      - ordre: docker ps
+        presenta: "Mirem què tenim en marxa."
+        sortida:
+          - {text: "NAMES     STATUS          PORTS", etiqueta: columnes retallades}
+          - "adminer   Up 2 seconds    0.0.0.0:8080->8080/tcp"
+          - "web       Up 4 seconds    0.0.0.0:8000->5000/tcp"
+          - "bd        Up 11 seconds   3306/tcp, 33060/tcp"
+        resultat: "Tres contenidors a la mateixa xarxa."
+      - diu: "Funciona, però hem necessitat una xarxa i tres ordres llargues, i per aturar-ho tot n’hauríem d’escriure unes quantes més."
+      - diu: "A la lliçó següent ho descriurem tot en un sol fitxer, i ho engegarem amb una sola ordre."
+
+resum:
+  - "Dins d’una xarxa pròpia, no cal publicar el port de la base de dades."
+  - "Cada servei és un docker run amb la seva xarxa, variables i ports."
+  - "Amb tres serveis, les ordres a mà ja són llargues i fàcils d’equivocar."
+practica: "engega-ho tot a mà, desa una salutació nova amb curl i busca-la a Adminer."

@@ -21,7 +21,9 @@ Estat de l’esquema (claus de `estat`):
     fitxers: [.env, Dockerfile]       fitxers del projecte, al costat dels clients
     ports_host: ['8080']              ports de l’ordinador
     contenidors: [{nom, desc, estat: creat|marxa|aturat, etiqueta, port, publicat,
-                   it, registres: [...], variables: [...], nota, pols, munta: 'dades:/ruta'}]
+                   it, registres: [...], variables: [...], nota, pols, munta: 'dades:/ruta',
+                   xarxes: [hellodocker]}]   les xarxes pròpies envolten els seus contenidors;
+                                      la xarxa per defecte (bridge) no es dibuixa
     volums: [dades, {nom: ./app, tipus: carpeta}]   fora de Docker, a sota; es queden
                                       quan s’esborra el contenidor que els munta
     destaca: {text: 'FROM python', nota: ...}   ressalta una línia de la terminal
@@ -97,7 +99,8 @@ def disposicio(e):
         for i, ct in enumerate(cts):
             x = x0 + i * (w + 16)
             p[f'ct:{ct["nom"]}'] = (x, zy + 74, w, h)
-            p[f'ct:{ct["nom"]}:port'] = (x + 22, zy + 74 + 112, 104, 50)
+            # En contenidors baixos, el port puja perquè no toqui l’estat.
+            p[f'ct:{ct["nom"]}:port'] = (x + 22, zy + 74 + min(112, h - 112), 104, 50)
     return p
 
 
@@ -364,6 +367,16 @@ def esquema(o, e, tema, text, rect, pastilla):
     cts = e.get('contenidors', [])
     if not cts:
         text('docker:buit', dx + dw / 2, dy + dh / 2 + 10, 'cap contenidor', 22, 'secundari', ancora='mm', z=2)
+    # Xarxes pròpies: un requadre al voltant dels contenidors que hi són, amb el nom a sota.
+    for xarxa in dict.fromkeys(x for ct in cts for x in ct.get('xarxes', []) if x != 'bridge'):
+        caixes = [p[f'ct:{ct["nom"]}'] for ct in cts if xarxa in ct.get('xarxes', [])]
+        x0, y0 = min(c[0] for c in caixes) - 12, min(c[1] for c in caixes) - 24
+        x1, y1 = max(c[0] + c[2] for c in caixes) + 12, max(c[1] + c[3] for c in caixes) + 14
+        rect(f'xarxa:{xarxa}', x0, y0, x1 - x0, y1 - y0, 'accent_suau', radi=24, vora='accent', gruix=2, z=2,
+             durada=.7, corba='suau', entra={'escala': .96, 'dy': 0})
+        ample = tema.font(18, 'mitja').getlength(f'xarxa {xarxa}') + 36
+        pastilla(f'xarxa:{xarxa}:nom', x1 - ample - 16, y1 - 20, f'xarxa {xarxa}', 'accent', 18, z=7,
+                 durada=.7, corba='suau', entra={'escala': .8, 'dy': 0})
     for ct in cts:
         nom = ct['nom']
         cx, cy, cw, ch = p[f'ct:{nom}']
@@ -479,7 +492,12 @@ def esquema(o, e, tema, text, rect, pastilla):
         if not f['ok'] and f.get('nota'):
             a = punts[-2]
             nx, ny = centre(a)
-            text('flux:nota', nx + 18, a[1] + a[3] + 70, f['nota'], 21, 'error', pes='mitja', ancora='lm', z=6)
+            if f['cami'][-2] in [ct['nom'] for ct in cts]:
+                # Entre dos contenidors, la nota va damunt del tram, dins de la zona de Docker.
+                bx, by = centre(punts[-1])
+                text('flux:nota', (nx + bx) / 2, a[1] - 40, f['nota'], 21, 'error', pes='mitja', ancora='mm', z=8)
+            else:
+                text('flux:nota', nx + 18, a[1] + a[3] + 70, f['nota'], 21, 'error', pes='mitja', ancora='lm', z=6)
 
 
 def concepte(o, k, tema, text, rect, pastilla):

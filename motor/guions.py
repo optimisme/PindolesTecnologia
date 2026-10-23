@@ -49,10 +49,15 @@ class Language:
         self.pattern = re.compile(r'(?<![\w/.-])(?:' + '|'.join(re.escape(t) for t in terms) +
                                   r')(?![\w/-])', re.I) if terms else None
         self.forms = config.get('formes_parlades', {})
+        self.versions = config.get('versions_parlades', False)
 
     def spoken(self, text):
         for written, spoken in self.forms.items():
             text = re.sub(r'(?<![\w-])'+re.escape(written)+r'(?![\w])', spoken, text)
+        if self.versions:
+            # «mysql:8.4» es llegeix «mysql dos punts vuit punt quatre», no com una hora.
+            text = re.sub(r'(?<=\w):(?=\d)', ' dos punts ', text)
+            text = re.sub(r'(?<![\d.])(\d+)\.(\d+)(?!\.?\d)', r'\1 punt \2', text)
         return text
 
     def segments(self, text, explicit_only=False):

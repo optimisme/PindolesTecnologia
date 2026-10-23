@@ -1,0 +1,203 @@
+titol: Volums i dependències
+capcalera: [Volums i dependències, Dades que es conserven i serveis que s’esperen]
+estat:
+  imatges: ["hellodocker-bd", "hellodocker-web", "adminer:4"]
+  fitxers: [.env, compose.yaml]
+inici_parlat: "El projecte de Compose funciona, però té dos problemes. Els veurem i els resoldrem amb dues opcions noves del fitxer."
+
+passos:
+  - titol: Dos problemes
+    objectiu: "L’aplicació no espera MySQL, i les dades es perden."
+    parlat: "Pas u: els dos problemes del projecte."
+    accions:
+      - ordre: docker compose up -d
+        presenta: "Engeguem el projecte."
+        sortida:
+          - {text: "Network hellodocker_default  Created", etiqueta: sortida resumida}
+          - "Container hellodocker-bd-1  Started"
+          - "Container hellodocker-adminer-1  Started"
+          - "Container hellodocker-web-1  Started"
+        estat: {ports_host: ["8000", "8080"],
+                contenidor: [{nom: web, port: "5000", publicat: "8000", estat: creat, xarxes: [hellodocker_default]},
+                             {nom: adminer, port: "8080", publicat: "8080", estat: creat, xarxes: [hellodocker_default]},
+                             {nom: bd, port: "3306", estat: creat, xarxes: [hellodocker_default]}]}
+        despres: {contenidor: [{nom: web, estat: marxa}, {nom: adminer, estat: marxa}, {nom: bd, estat: marxa}]}
+      - ordre: curl localhost:8000
+        presenta: "I de seguida fem una petició."
+        abans: {client: {id: curl, text: curl}, flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "<title>500 Internal Server Error</title>", tipus: error, etiqueta: sortida resumida}]
+        resultat: "Error: l’aplicació ja funciona, però MySQL encara arrenca."
+        estat: {flux: {cami: [web, bd], ok: false}}
+      - diu: "Compose ha engegat tots els serveis alhora, i l’aplicació no espera que la base de dades estigui a punt."
+        estat: {flux: null}
+      - ordre: curl -d "text=Bona tarda, Ermessenda!" localhost:8000
+        presenta: "Esperem uns segons i desem una salutació."
+        abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "Desada", tipus: ok}]
+        estat: {flux: null}
+      - ordre: docker compose down
+        presenta: "Ara ho aturem tot."
+        sortida:
+          - {text: "Container hellodocker-bd-1  Removed", etiqueta: sortida resumida}
+          - "Network hellodocker_default  Removed"
+        estat: {contenidors: null}
+      - ordre: docker compose up -d
+        presenta: "I ho tornem a engegar."
+        sortida:
+          - {text: "Container hellodocker-bd-1  Started", etiqueta: sortida resumida}
+          - "Container hellodocker-web-1  Started"
+        estat: {contenidor: [{nom: web, port: "5000", publicat: "8000", estat: marxa, xarxes: [hellodocker_default]},
+                             {nom: adminer, port: "8080", publicat: "8080", estat: marxa, xarxes: [hellodocker_default]},
+                             {nom: bd, port: "3306", estat: marxa, xarxes: [hellodocker_default]}]}
+      - ordre: curl localhost:8000
+        presenta: "Esperem que MySQL arrenqui i llegim les salutacions."
+        abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "- Hola, Ermessenda!", tipus: text}]
+        resultat: "La salutació nova ha desaparegut."
+        estat: {flux: null}
+      - ordre: docker volume ls
+        presenta: "Mirem els volums."
+        sortida:
+          - {text: "DRIVER    VOLUME NAME", etiqueta: sortida resumida}
+          - "local     8ab292c051d087222182fabaf90be225b669e861efd0c3850b8b91e9c4517ddb"
+          - "local     28f608e78285e87a1a2a265686bfd966ba961c29de4c87bb7383ac7975d4e37e"
+        resultat: "Cada contenidor de MySQL ha creat un volum sense nom. Les dades hi són, però ningú no les torna a fer servir."
+
+  - titol: Un volum per a MySQL
+    objectiu: "Les dades sobreviuen a down."
+    parlat: "Pas dos: afegim un volum amb nom."
+    accions:
+      - ordre: head -6 compose.yaml
+        presenta: "A l’editor, hem afegit un volum al servei bd."
+        sortida:
+          - "services:"
+          - "  bd:"
+          - "    build: ./bd"
+          - "    env_file: .env"
+          - "    volumes:"
+          - "      - dades:/var/lib/mysql"
+        resultat: "És com guionet ve: el volum dades, a la carpeta de MySQL."
+        estat: {destaca: {text: "- dades:/var/lib/mysql", nota: "volum : carpeta"}}
+      - ordre: tail -2 compose.yaml
+        presenta: "I al final del fitxer, la llista de volums del projecte."
+        abans: {destaca: null}
+        sortida: ["volumes:", "  dades:"]
+      - ordre: docker compose down
+        presenta: "Recreem el projecte."
+        sortida:
+          - {text: "Container hellodocker-bd-1  Removed", etiqueta: sortida resumida}
+          - "Network hellodocker_default  Removed"
+        estat: {contenidors: null}
+      - ordre: docker compose up -d
+        sortida:
+          - {text: "Volume \"hellodocker_dades\"  Created", etiqueta: sortida resumida}
+          - "Container hellodocker-bd-1  Started"
+          - "Container hellodocker-web-1  Started"
+        resultat: "Compose ha creat el volum abans dels contenidors."
+        estat: {volums: [hellodocker_dades],
+                contenidor: [{nom: web, port: "5000", publicat: "8000", estat: marxa, xarxes: [hellodocker_default]},
+                             {nom: adminer, port: "8080", publicat: "8080", estat: marxa, xarxes: [hellodocker_default]},
+                             {nom: bd, port: "3306", estat: marxa, xarxes: [hellodocker_default],
+                              munta: "hellodocker_dades:/var/lib/mysql"}]}
+      - ordre: docker volume ls
+        presenta: "Mirem els volums."
+        sortida:
+          - {text: "DRIVER    VOLUME NAME", etiqueta: sortida resumida}
+          - "local     dades-mysql"
+          - "local     hellodocker_dades"
+        resultat: "Compose hi posa davant el nom del projecte. És un volum nou: el de la lliçó 20 continua a part."
+      - ordre: curl -d "text=Bona tarda, Ermessenda!" localhost:8000
+        presenta: "Desem una salutació."
+        abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "Desada", tipus: ok}]
+        estat: {flux: null}
+      - ordre: docker compose down
+        presenta: "Ho aturem i ho tornem a engegar."
+        sortida:
+          - {text: "Container hellodocker-bd-1  Removed", etiqueta: sortida resumida}
+          - "Network hellodocker_default  Removed"
+        estat: {contenidors: null}
+      - ordre: docker compose up -d
+        sortida: [{text: "Container hellodocker-adminer-1  Started", etiqueta: sortida resumida}]
+        estat: {contenidor: [{nom: web, port: "5000", publicat: "8000", estat: marxa, xarxes: [hellodocker_default]},
+                             {nom: adminer, port: "8080", publicat: "8080", estat: marxa, xarxes: [hellodocker_default]},
+                             {nom: bd, port: "3306", estat: marxa, xarxes: [hellodocker_default],
+                              munta: "hellodocker_dades:/var/lib/mysql"}]}
+      - ordre: curl localhost:8000
+        presenta: "I llegim les salutacions."
+        abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida:
+          - {text: "- Hola, Ermessenda!", tipus: ok}
+          - {text: "- Bona tarda, Ermessenda!", tipus: ok}
+        resultat: "Ara la salutació nova continua al volum."
+        estat: {flux: null, resposta: "- Bona tarda, Ermessenda!"}
+
+  - titol: Esperem que MySQL estigui a punt
+    objectiu: "web no arrenca fins que bd respon."
+    parlat: "Pas tres: fem que l’aplicació esperi la base de dades."
+    accions:
+      - ordre: grep -A3 healthcheck compose.yaml
+        presenta: "Hem afegit una comprovació de salut al servei bd."
+        sortida:
+          - "    healthcheck:"
+          - '      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]'
+          - "      interval: 2s"
+          - "      retries: 30"
+        resultat: "Cada dos segons, Docker executa aquesta ordre dins del contenidor. Si MySQL respon, el servei està sa."
+        estat: {resposta: null}
+      - ordre: grep -A2 depends_on compose.yaml
+        presenta: "I al servei web, una dependència."
+        sortida:
+          - "    depends_on:"
+          - "      bd:"
+          - "        condition: service_healthy"
+        resultat: "web no s’engega fins que bd està sa."
+      - ordre: docker compose down -v
+        presenta: "Per veure-ho des de zero, ho esborrem tot, volum inclòs."
+        parts:
+          - ["-v", "també els volums", "Guionet ve esborra també els volums del projecte, amb les dades."]
+        sortida:
+          - {text: "Volume hellodocker_dades  Removed", etiqueta: sortida resumida}
+          - "Network hellodocker_default  Removed"
+        estat: {contenidors: null, volums: null}
+      - ordre: docker compose up -d
+        presenta: "I ho engeguem."
+        sortida:
+          - {text: "Volume \"hellodocker_dades\"  Created", etiqueta: sortida resumida}
+          - "Container hellodocker-bd-1  Started"
+          - "Container hellodocker-bd-1  Waiting"
+          - "Container hellodocker-bd-1  Healthy"
+          - "Container hellodocker-web-1  Starting"
+          - "Container hellodocker-web-1  Started"
+        resultat: "Compose espera que bd estigui sa, i després engega web."
+        estat: {volums: [hellodocker_dades],
+                contenidor: [{nom: web, port: "5000", publicat: "8000", estat: marxa, xarxes: [hellodocker_default]},
+                             {nom: adminer, port: "8080", publicat: "8080", estat: marxa, xarxes: [hellodocker_default]},
+                             {nom: bd, port: "3306", estat: marxa, etiqueta: sa, xarxes: [hellodocker_default],
+                              munta: "hellodocker_dades:/var/lib/mysql"}]}
+      - ordre: docker compose ps
+        presenta: "Ho comprovem."
+        sortida:
+          - {text: "SERVICE   STATUS                   PORTS", etiqueta: columnes retallades}
+          - "adminer   Up 9 seconds             0.0.0.0:8080->8080/tcp"
+          - "bd        Up 9 seconds (healthy)   3306/tcp, 33060/tcp"
+          - "web       Up Less than a second    0.0.0.0:8000->5000/tcp"
+        resultat: "bd surt com a [[healthy]], sa."
+      - ordre: curl localhost:8000
+        presenta: "I fem la primera petició."
+        abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "- Hola, Ermessenda!", tipus: ok}]
+        resultat: "Ara funciona a la primera."
+        estat: {flux: {cami: [web, bd], ok: true}}
+
+resum:
+  - "Sense volum, les dades de MySQL es perden en recrear el contenidor."
+  - "volumes desa les dades en un volum amb nom que sobreviu a down."
+  - "healthcheck i depends_on fan que l’aplicació esperi la base de dades."
+practica: "afegeix-hi una salutació, executa down i up, i comprova-la a Adminer."

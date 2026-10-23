@@ -32,6 +32,15 @@ class LanguageTest(unittest.TestCase):
         text, _ = self.language.segments('La branca salutacio.')
         self.assertEqual(text, 'La branca salutació.')
 
+    def test_versions_are_read_with_points_when_enabled(self):
+        language = Language({**CONFIG, 'termes_angles': ['mysql'], 'versions_parlades': True})
+        text, segments = language.segments('La imatge mysql:8.4 i Python 3.12, de 1,14 GB.')
+        self.assertEqual(text, 'La imatge mysql dos punts 8 punt 4 i Python 3 punt 12, de 1,14 GB.')
+        self.assertEqual([s['text'] for s in segments if s['lang'] == 'en-US'], ['mysql'])
+        self.assertEqual(language.spoken('Construïm la versió 3.0.'), 'Construïm la versió 3 punt 0.')
+        self.assertEqual(language.spoken('Adreça 172.19.0.2.'), 'Adreça 172.19.0.2.')
+        self.assertEqual(self.language.spoken('mysql:8.4'), 'mysql:8.4')
+
     def test_explicit_only_mode_keeps_approved_segments(self):
         _, segments = self.language.segments('Primer commit de [[Git]].', explicit_only=True)
         self.assertEqual([s['lang'] for s in segments], ['ca-ES', 'en-US', 'ca-ES'])

@@ -90,6 +90,15 @@ llicons:
 # «Contenidor», «imatge», «volum», «xarxa» i «etiqueta» es diuen en català.
 termes_angles:
   - ready for connections
+  - docker compose images
+  - docker compose down
+  - docker compose logs
+  - docker compose ps
+  - docker compose up
+  - docker network connect
+  - docker network create
+  - docker network ls
+  - docker network rm
   - docker volume create
   - docker volume ls
   - docker volume rm
@@ -182,6 +191,10 @@ termes_angles:
   - CACHED
   - wheels
   - registry
+  - PyMySQL
+  - getent hosts
+  - getent
+  - YAML
   - init.sql
   - SELECT
   - INSERT
@@ -205,6 +218,9 @@ termes_angles:
   - engine x
   - root
   - shell
+
+# Les versions es llegeixen amb «dos punts» i «punt» (mysql:8.4, Python 3.12), no com una hora.
+versions_parlades: true
 
 # Identificadors escrits sense accent a les ordres que la veu llegeix en català.
 formes_parlades:

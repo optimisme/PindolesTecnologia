@@ -1,0 +1,136 @@
+titol: El primer compose.yaml
+presentacio: "El primer fitxer de [[Compose]]"
+capcalera: [El primer compose.yaml, Descriu els serveis en un fitxer i engega’ls amb una ordre]
+estat:
+  imatges: ["hellodocker:3.0", "salutacions-db:1.0", "adminer:4"]
+  fitxers: [.env, compose.yaml]
+inici_parlat: "A la lliçó anterior vam engegar tres contenidors a mà, i ja els hem esborrat. Ara descriurem els serveis en un fitxer, compose.yaml, i [[Docker Compose]] els crearà per nosaltres."
+
+passos:
+  - titol: El fitxer compose.yaml
+    objectiu: "Cada servei, amb la seva imatge, variables i ports."
+    parlat: "Pas u: mirem el fitxer compose.yaml."
+    accions:
+      - ordre: cat compose.yaml
+        presenta: "Comencem amb dos serveis: la base de dades i l’aplicació."
+        sortida:
+          - "services:"
+          - "  bd:"
+          - "    image: salutacions-db:1.0"
+          - "    env_file: .env"
+          - "  web:"
+          - "    image: hellodocker:3.0"
+          - "    env_file: .env"
+          - "    environment:"
+          - "      DB_HOST: bd"
+          - '    ports: ["8000:5000"]'
+        resultat: "És un fitxer [[YAML]]: el sagnat indica què va dins de què."
+      - diu: "A [[services]] hi ha un apartat per a cada servei: bd i web. El nom del servei serà també el seu nom a la xarxa."
+        estat: {destaca: {text: "services:", nota: els serveis}}
+      - diu: "[[image]] és la imatge de partida, com a docker run."
+        estat: {destaca: {text: "image: hellodocker:3.0", nota: la imatge}}
+      - diu: "[[env_file]] fa el mateix que doble guionet [[env-file]]: passa les variables del fitxer punt [[env]]."
+        estat: {destaca: {text: "env_file: .env", nota: com --env-file}}
+      - diu: "[[environment]] defineix variables una a una, com guionet e. I [[ports]] publica ports, com guionet pe."
+        estat: {destaca: {text: "DB_HOST: bd", nota: com -e}}
+      - diu: "No hi ha cap xarxa: Compose en crea una per a tots els serveis del fitxer."
+        estat: {destaca: null}
+
+  - titol: Ho engeguem
+    objectiu: "Una sola ordre crea la xarxa i els contenidors."
+    parlat: "Pas dos: engeguem els serveis."
+    accions:
+      - ordre: docker compose up -d
+        parts:
+          - ["docker compose", "llegeix compose.yaml", "docker compose llegeix el fitxer compose.yaml de la carpeta on som."]
+          - ["up", "crea i engega", "[[up]] crea el que falta i ho engega."]
+          - ["-d", "en segon pla", "I guionet de ho deixa en segon pla."]
+        sortida:
+          - {text: "Network hellodocker_default  Created", etiqueta: sortida resumida}
+          - "Container hellodocker-bd-1  Created"
+          - "Container hellodocker-web-1  Created"
+          - "Container hellodocker-bd-1  Started"
+          - "Container hellodocker-web-1  Started"
+        resultat: "Compose ha creat una xarxa i dos contenidors. Els noms comencen pel nom de la carpeta: hellodocker."
+        estat: {port_host: "8000",
+                contenidor: [{nom: web, port: "5000", publicat: "8000", estat: creat, xarxes: [hellodocker_default]},
+                             {nom: bd, port: "3306", estat: creat, xarxes: [hellodocker_default]}]}
+        despres: {contenidor: [{nom: web, estat: marxa}, {nom: bd, estat: marxa}]}
+      - ordre: docker compose ps
+        presenta: "Amb docker compose ps veiem els contenidors del projecte."
+        sortida:
+          - {text: "SERVICE   STATUS                  PORTS", etiqueta: columnes retallades}
+          - "bd        Up Less than a second   3306/tcp, 33060/tcp"
+          - "web       Up Less than a second   0.0.0.0:8000->5000/tcp"
+        resultat: "Tots dos estan en marxa."
+      - ordre: docker compose logs --tail 1 bd
+        presenta: "Esperem uns segons i mirem l’última línia dels registres de bd."
+        sortida:
+          - {text: "hellodocker-bd-1  | … mysqld: ready for connections.", tipus: ok, etiqueta: sortida resumida}
+        resultat: "MySQL ja accepta connexions. Compose posa davant de cada línia el contenidor que l’ha escrita."
+      - ordre: curl localhost:8000
+        presenta: "Hi fem una petició."
+        abans: {client: {id: curl, text: curl}, flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "Hola, Ermessenda!", tipus: ok}]
+        resultat: "L’aplicació troba MySQL pel nom del servei, bd."
+        estat: {flux: {cami: [web, bd], ok: true}, resposta: "Hola, Ermessenda!"}
+      - diu: "Només hi ha la primera salutació: aquest MySQL encara no fa servir el volum. Ho arreglarem a la lliçó 25."
+        estat: {flux: null}
+
+  - titol: Hi afegim Adminer
+    objectiu: "Compose només crea el que falta."
+    parlat: "Pas tres: afegim Adminer al fitxer."
+    accions:
+      - ordre: tail -3 compose.yaml
+        presenta: "A l’editor, afegim el servei adminer al final del fitxer."
+        sortida:
+          - "  adminer:"
+          - "    image: adminer:4"
+          - '    ports: ["8080:8080"]'
+        estat: {resposta: null}
+      - ordre: docker compose up -d
+        presenta: "I tornem a executar docker compose up."
+        sortida:
+          - {text: "Container hellodocker-web-1  Running", etiqueta: sortida resumida}
+          - "Container hellodocker-bd-1  Running"
+          - "Container hellodocker-adminer-1  Started"
+        resultat: "Només ha creat Adminer: els altres dos ja estaven en marxa i no han canviat."
+        estat: {port_host: "8080",
+                contenidors: [{nom: web, port: "5000", publicat: "8000", estat: marxa, xarxes: [hellodocker_default]},
+                              {nom: adminer, port: "8080", publicat: "8080", estat: creat, xarxes: [hellodocker_default]},
+                              {nom: bd, port: "3306", estat: marxa, xarxes: [hellodocker_default]}]}
+        despres: {contenidor: {nom: adminer, estat: marxa}}
+      - ordre: docker compose ps
+        presenta: "Ho comprovem."
+        sortida:
+          - {text: "SERVICE   STATUS                  PORTS", etiqueta: columnes retallades}
+          - "adminer   Up Less than a second   0.0.0.0:8080->8080/tcp"
+          - "bd        Up 33 seconds           3306/tcp, 33060/tcp"
+          - "web       Up 33 seconds           0.0.0.0:8000->5000/tcp"
+        resultat: "Ara el projecte té tres serveis."
+
+  - titol: Ho aturem tot
+    objectiu: "Una ordre esborra els contenidors i la xarxa."
+    parlat: "Pas quatre: ho aturem i ho esborrem tot."
+    accions:
+      - ordre: docker compose down
+        parts:
+          - ["down", "atura i esborra", "[[down]] atura i esborra els contenidors i la xarxa del projecte."]
+        sortida:
+          - {text: "Container hellodocker-adminer-1  Removed", etiqueta: sortida resumida}
+          - "Container hellodocker-bd-1  Removed"
+          - "Container hellodocker-web-1  Removed"
+          - "Network hellodocker_default  Removed"
+        estat: {client: {id: curl, esborra: true}, ports_host: null, contenidors: null}
+      - ordre: docker compose ps
+        presenta: "Ho comprovem."
+        sortida: [{text: "NAME      SERVICE   STATUS    PORTS", etiqueta: columnes retallades}]
+        resultat: "No en queda cap."
+      - diu: "Una ordre per engegar-ho tot i una altra per aturar-ho. A la lliçó anterior en necessitàvem moltes més."
+
+resum:
+  - "compose.yaml descriu els serveis: imatge, variables i ports."
+  - "docker compose up crea la xarxa i els contenidors que falten."
+  - "docker compose down ho atura i ho esborra tot."
+practica: "afegeix-hi un servei nginx al port 9090, engega’l amb up i comprova’l amb curl."
