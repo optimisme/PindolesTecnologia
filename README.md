@@ -7,7 +7,7 @@ que en produeix la veu, les animacions i els subtítols.
 | Sèrie | Estat |
 | --- | --- |
 | [Git](Git/README.md) | 38 lliçons amb guió revisat i exemples comprovats; vídeos pendents de produir |
-| [Docker](Docker/README.md) | Pla de 34 lliçons; lliçons 0 a 25 produïdes amb veu |
+| [Docker](Docker/README.md) | Pla de 34 lliçons; lliçons 0 a 30 produïdes amb veu |
 | HTML-CSS | Carpeta reservada |
 
 ## Organització
@@ -24,7 +24,10 @@ motor/                 Motor comú de totes les sèries
   proves/              Proves unitàries
 Git/                   Sèrie de Git (contingut, eines pròpies i arxiu)
   output/              Vídeos finals del tema Git
-Docker/, HTML-CSS/     Temes futurs, cadascun amb la seva carpeta output/
+Docker/                Sèrie de Docker: serie.yaml, guia d’estil (README.md) i NN-nom/llico.yaml
+  eines/               llico.py (llico.yaml → vídeo), vistes.py (esquema «Què passa»), capcalera.py
+  output/              Vídeos finals del tema Docker
+HTML-CSS/              Tema futur
 assets/                Imatges de marca
 .github/workflows/     Comprovacions automàtiques
 ```
@@ -56,6 +59,11 @@ Copieu `.env.example` a `.env` i ompliu-hi la clau; `.env` no entra mai a Git.
 
 Els passos 2 a 5 no generen àudio ni vídeo i no necessiten credencials. Les mateixes
 comprovacions s’executen a cada `push` amb GitHub Actions.
+
+La sèrie de Docker té un flux més curt, descrit a [Docker/README.md](Docker/README.md):
+s’escriu el `llico.yaml` amb sortides reals, es revisa el full de contacte
+(`python Docker/eines/llico.py Docker/05-ports --fotos`), després el vídeo sense veu i,
+quan s’aprova, la versió final amb `--veu`.
 
 ## Vídeos i mitjans
 

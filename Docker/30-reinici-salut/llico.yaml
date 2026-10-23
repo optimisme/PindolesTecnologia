@@ -1,0 +1,157 @@
+titol: Reiniciar i comprovar la salut
+capcalera: [Reiniciar i comprovar la salut, Contenidors que tornen sols i que diuen si funcionen]
+estat:
+  imatges: ["alpine:3.20", "nginx:1.27"]
+inici_parlat: "Un servei de debò ha de tornar a funcionar sol si s’atura, i hem de poder saber si funciona bé. Ho farem amb les polítiques de reinici i amb les comprovacions de salut."
+
+passos:
+  - titol: Un contenidor que falla
+    objectiu: "Docker el torna a engegar, fins a un límit."
+    parlat: "Pas u: un contenidor que falla i es reinicia."
+    accions:
+      - ordre: ["docker run -d --name prova --restart on-failure:3 \\", "alpine:3.20 sh -c \"sleep 2; exit 1\""]
+        parts:
+          - ["--restart on-failure:3", "reinicia si falla, 3 cops", "Doble guionet [[restart]] diu què fa Docker quan el procés acaba. [[on-failure]] 3: el torna a engegar si falla, com a màxim tres vegades."]
+          - ["sh -c \"sleep 2; exit 1\"", "falla al cap de 2 segons", "El procés espera dos segons i acaba amb un error."]
+        sortida: [e714d07ed36dd39629f3e279973bc0baf46506705b9bd1ff856139b028e6f534]
+        estat: {contenidor: {nom: prova, desc: "sleep 2; exit 1", estat: creat}}
+        despres: {contenidor: {nom: prova, estat: marxa}}
+      - ordre: docker ps -a
+        presenta: "Mirem-ne l’estat."
+        sortida:
+          - {text: "NAMES     STATUS", etiqueta: columnes retallades}
+          - "prova     Up 1 second"
+        resultat: "Està en marxa. Quan falli, Docker el tornarà a engegar."
+      - ordre: docker ps -a
+        presenta: "Esperem uns segons i ho tornem a mirar."
+        sortida:
+          - {text: "NAMES     STATUS", etiqueta: columnes retallades}
+          - {text: "prova     Exited (1) 6 seconds ago", tipus: error}
+        resultat: "Ara està aturat, amb el codi d’error 1."
+        estat: {contenidor: {nom: prova, estat: aturat}}
+      - ordre: docker inspect --format '{{.RestartCount}}' prova
+        parts:
+          - ["{{.RestartCount}}", "quants reinicis", "Demanem el nombre de reinicis."]
+        sortida: [{text: "3", tipus: text}]
+        resultat: "L’ha reiniciat tres vegades i, com que continuava fallant, l’ha deixat aturat."
+        estat: {contenidor: {nom: prova, nota: 3 reinicis}}
+      - ordre: docker rm prova
+        presenta: "L’esborrem."
+        sortida: [prova]
+        estat: {contenidor: {nom: prova, esborra: true}}
+
+  - titol: Un servei que sempre torna
+    objectiu: "unless-stopped, tret que l’aturem nosaltres."
+    parlat: "Pas dos: un servidor que es reinicia sempre."
+    accions:
+      - ordre: ["docker run -d --name web \\", "--restart unless-stopped nginx:1.27"]
+        parts:
+          - ["unless-stopped", "sempre, si no l’aturem", "[[unless-stopped]] el torna a engegar sempre que s’atura, també quan es reinicia Docker, tret que l’haguem aturat nosaltres."]
+        sortida: [ad417c87042992c38888544d9b61400b831b95ae849b36a7f3257cca225dc887]
+        estat: {contenidor: {nom: web, desc: servidor web nginx, port: "80", estat: creat}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: docker exec web nginx -s quit
+        presenta: "Fem que nginx s’aturi des de dins, com si s’hagués tancat sol."
+        sortida: ["2026/10/23 17:56:29 [notice] 34#34: signal process started"]
+        estat: {contenidor: {nom: web, estat: aturat}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: docker ps
+        presenta: "Mirem-ho."
+        sortida:
+          - {text: "NAMES     STATUS", etiqueta: columnes retallades}
+          - "web       Up 2 seconds"
+        resultat: "Ja torna a estar en marxa."
+      - ordre: docker inspect --format '{{.RestartCount}}' web
+        presenta: "Comptem els reinicis."
+        sortida: [{text: "1", tipus: text}]
+      - ordre: docker stop web
+        presenta: "Ara l’aturem nosaltres."
+        sortida: [web]
+        estat: {contenidor: {nom: web, estat: aturat}}
+      - ordre: docker ps -a
+        presenta: "I ho comprovem."
+        sortida:
+          - {text: "NAMES     STATUS", etiqueta: columnes retallades}
+          - "web       Exited (0) 2 seconds ago"
+        resultat: "Es queda aturat: l’hem aturat nosaltres."
+      - diu: "A Compose és el mateix: la clau [[restart]] de cada servei, amb els mateixos valors."
+      - ordre: docker rm web
+        presenta: "L’esborrem."
+        sortida: [web]
+        estat: {contenidor: {nom: web, esborra: true}}
+
+  - titol: Comprovem la salut
+    objectiu: "Un contenidor en marxa no sempre funciona bé."
+    parlat: "Pas tres: una comprovació de salut a la imatge de l’aplicació."
+    accions:
+      - ordre: cat app/salut.py
+        presenta: "A l’aplicació hi hem afegit una adreça, barra salut, que consulta la base de dades. Aquest petit programa la crida."
+        sortida:
+          - "import urllib.request"
+          - ""
+          - 'urllib.request.urlopen("http://localhost:5000/salut")'
+        resultat: "Si la consulta falla, el programa acaba amb un error."
+        estat: {imatges: ["alpine:3.20", "nginx:1.27", "hellodocker-web", "hellodocker-bd"], fitxers: [compose.yaml, app/salut.py]}
+      - ordre: grep -A1 HEALTHCHECK app/Dockerfile
+        presenta: "I al Dockerfile, una instrucció nova."
+        sortida:
+          - "HEALTHCHECK --interval=5s --timeout=3s \\"
+          - '  CMD ["python", "salut.py"]'
+        resultat: "Cada cinc segons, Docker executa salut.py dins del contenidor. Si falla tres vegades seguides, el contenidor passa a no sa."
+      - ordre: docker compose up -d --build
+        presenta: "Construïm i engeguem el projecte."
+        sortida:
+          - {text: "Container hellodocker-bd-1  Healthy", etiqueta: sortida resumida}
+          - "Container hellodocker-web-1  Started"
+        estat: {ports_host: ["8000"],
+                contenidors: [{nom: web, port: "5000", publicat: "8000", estat: marxa, etiqueta: "comprovant", xarxes: [hellodocker_default]},
+                              {nom: bd, port: "3306", estat: marxa, etiqueta: sa, xarxes: [hellodocker_default]}]}
+      - ordre: docker compose ps
+        presenta: "Mirem-ne l’estat."
+        sortida:
+          - {text: "SERVICE   STATUS", etiqueta: columnes retallades}
+          - "bd        Up 9 seconds (healthy)"
+          - "web       Up Less than a second (health: starting)"
+        resultat: "web encara fa la primera comprovació."
+      - ordre: docker compose ps
+        presenta: "Al cap d’uns segons, hi tornem."
+        sortida:
+          - {text: "SERVICE   STATUS", etiqueta: columnes retallades}
+          - "bd        Up 17 seconds (healthy)"
+          - {text: "web       Up 8 seconds (healthy)", tipus: ok}
+        resultat: "Ara web també està sa."
+        estat: {contenidor: {nom: web, etiqueta: sa}}
+      - ordre: docker compose stop bd
+        presenta: "Aturem la base de dades."
+        sortida:
+          - "Container hellodocker-bd-1  Stopping"
+          - "Container hellodocker-bd-1  Stopped"
+        estat: {contenidor: {nom: bd, estat: aturat, etiqueta: null}}
+      - ordre: docker compose ps -a
+        presenta: "Esperem una mica i ho tornem a mirar."
+        sortida:
+          - {text: "SERVICE   STATUS", etiqueta: columnes retallades}
+          - "bd        Exited (0) 28 seconds ago"
+          - {text: "web       Up 38 seconds (unhealthy)", tipus: error}
+        resultat: "web continua en marxa, però ja no està sa: sense base de dades, no funciona bé."
+        estat: {contenidor: {nom: web, etiqueta: no sa}, flux: {cami: [web, bd], ok: false}}
+      - ordre: docker compose start bd
+        presenta: "Tornem a engegar la base de dades."
+        sortida:
+          - "Container hellodocker-bd-1  Starting"
+          - "Container hellodocker-bd-1  Started"
+        estat: {flux: null, contenidor: {nom: bd, estat: marxa, etiqueta: sa}}
+      - ordre: docker compose ps
+        presenta: "I ho comprovem."
+        sortida:
+          - {text: "SERVICE   STATUS", etiqueta: columnes retallades}
+          - "bd        Up 16 seconds (healthy)"
+          - {text: "web       Up 55 seconds (healthy)", tipus: ok}
+        resultat: "web torna a estar sa, sense que l’hàgim tocat."
+        estat: {contenidor: {nom: web, etiqueta: sa}}
+
+resum:
+  - "Doble guionet [[restart]] fa que Docker torni a engegar un contenidor que s’atura."
+  - "on-failure el reinicia si falla; unless-stopped, sempre, tret que l’aturem."
+  - "HEALTHCHECK comprova si l’aplicació funciona de debò, no només si està en marxa."
+practica: "afegeix una comprovació de salut a nginx que faci curl a localhost i mira-la amb docker ps."

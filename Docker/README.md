@@ -7,9 +7,11 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 ## Estat
 
 - **Pla de 34 lliçons**, numerades del 0 al 33. L’ordre és a [serie.yaml](serie.yaml).
-- **Lliçons 0 a 25 produïdes** (`NN-nom/llico.yaml`), amb sortides reals de Docker i veu.
+- **Lliçons 0 a 30 produïdes** (`NN-nom/llico.yaml`), amb sortides reals de Docker i veu.
   Les lliçons noves es revisen primer **sense veu**, amb subtítols, i la locució es genera
   quan s’aproven.
+- **Pendents:** 31 Seguretat bàsica, 32 Quan alguna cosa falla (repàs) i 33 Construir amb
+  GitHub Actions.
 
 | Lliçó | Tema | Guió |
 | ---: | --- | --- |
@@ -39,6 +41,11 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 | 23 | El primer compose.yaml | [llico.yaml](23-compose/llico.yaml) |
 | 24 | Compose amb build i .env | [llico.yaml](24-compose-build/llico.yaml) |
 | 25 | Volums i dependències | [llico.yaml](25-compose-volums/llico.yaml) |
+| 26 | Compose per desenvolupar | [llico.yaml](26-compose-desenvolupar/llico.yaml) |
+| 27 | Fitxers d’override i perfils | [llico.yaml](27-compose-perfils/llico.yaml) |
+| 28 | Node.js i PostgreSQL (exemple) | [llico.yaml](28-node-postgres/llico.yaml) |
+| 29 | Neteja | [llico.yaml](29-neteja/llico.yaml) |
+| 30 | Reiniciar i comprovar la salut | [llico.yaml](30-reinici-salut/llico.yaml) |
 
 ### Produir un vídeo
 
@@ -102,15 +109,15 @@ enllacen amb `.dockerignore` i amb les variables d’entorn.
 | | 19 | Quin emmagatzematge triar | Repàs sense ordres noves: esquema de decisió |
 | | 20 | MySQL en un contenidor | Engegar `mysql:8.4` amb contrasenya i base de dades per variables d’entorn, un volum per a les dades i el port 3306; esperar «ready for connections» als registres; entrar-hi amb `exec` i el client `mysql`; crear la taula de salutacions; esborrar i recrear el contenidor amb el mateix volum i veure que les dades hi són; scripts d’inici a `/docker-entrypoint-initdb.d`; el port 3306 ja ocupat per un altre contenidor i `-p 3307:3306` |
 | Xarxes | 21 | Xarxes | L’aplicació llegeix MySQL (PyMySQL i `DB_HOST`); `localhost` és el mateix contenidor; a la xarxa per defecte el nom `bd` no resol el contenidor (`getent hosts`); `network create`, `network connect` i `--network` |
-| | 22 | Aplicació, MySQL i Adminer a mà | L’aplicació desa salutacions a MySQL i Adminer mostra la taula; funciona, però amb moltes ordres: motiva Compose |
+| | 22 | Tot a mà | L’aplicació, MySQL i Adminer amb `docker run`: l’aplicació desa salutacions (`curl -d`) i Adminer mostra la taula; funciona, però amb moltes ordres: motiva Compose |
 | Compose | 23 | El primer compose.yaml | `services`, `image`, `env_file`, `environment` i `ports`; `up -d`, `ps`, `logs` i `down`; afegir un servei només crea el que falta |
 | | 24 | Compose amb build i .env | `build`, `up -d --build` després de canviar el codi i substitució de variables del `.env` (`${PORT_WEB}`) |
 | | 25 | Volums i dependències | Error 500 en arrencar i dades perdudes (volums sense nom); `volumes`, `healthcheck` amb `mysqladmin ping` i `depends_on` amb `service_healthy`; `down -v` |
-| | 26 | Compose per desenvolupar | Bind mounts o `compose watch`, `exec` i `run` |
-| | 27 | Fitxers d’override i perfils | `compose.override.yaml` i `--profile` (avançat) |
+| | 26 | Compose per desenvolupar | Bind mount del codi i `FLASK_DEBUG` (`compose watch`, en una frase: Compose 2.22 o posterior), `exec` i `run --rm` |
+| | 27 | Fitxers d’override i perfils | `compose.override.yaml` per desenvolupar i `-f compose.yaml` com en producció; `profiles` i `--profile`; error habitual: `down` sense el perfil deixa el servei en marxa |
 | Exemple | 28 | Node.js i PostgreSQL | La mateixa recepta amb una altra tecnologia, amb Compose: Dockerfile de Node (`node:22-slim`, `COPY package*.json` i `npm ci` abans del codi, `node_modules` al `.dockerignore`), `postgres` amb `POSTGRES_PASSWORD` al `.env`, un volum a `/var/lib/postgresql/data` i `healthcheck` amb `pg_isready`; en una frase, Bun (`oven/bun:1` i `bun install`) |
-| Manteniment | 29 | Neteja | `system df` i les variants de `prune`; què es pot esborrar sense perill |
-| | 30 | Reiniciar i comprovar la salut | `--restart` i `HEALTHCHECK` |
+| Manteniment | 29 | Neteja | `system df`; `container`, `image`, `volume` i `builder prune`; `system prune -a`; els volums, amb compte |
+| | 30 | Reiniciar i comprovar la salut | `--restart on-failure:3` i `unless-stopped`; `HEALTHCHECK` amb una ruta `/salut` que consulta la base de dades (`healthy` i `unhealthy`) |
 | | 31 | Seguretat bàsica | `USER` sense privilegis de root, secrets visibles a `history`, versions fixades |
 | | 32 | Quan alguna cosa falla | Repàs: esquema de decisió entre `logs`, `exec`, `inspect` i la xarxa |
 | Pont amb Git | 33 | Construir amb GitHub Actions | Construir i publicar la imatge a cada `push` |
@@ -214,9 +221,10 @@ Cada ordre segueix sempre el mateix patró:
 - Les ordres han de tenir menys de 50 caràcters. Si una ordre real no hi cap, s’escriu en
   diverses línies acabades en ` \`, com a la terminal (`ordre: [línia 1, línia 2]`); les
   línies següents comencen amb `>` (o `->` dins del client de MySQL).
-- Si una sortida real no hi cap (`docker ps` fa més de 100 caràcters), es fa servir
-  `--format` un cop explicat o es mostren les columnes que la lliçó comenta, marcades com
-  a sortida de mostra.
+- La sortida ha de cabre en unes 60 columnes. Si una sortida real no hi cap (`docker ps`,
+  `docker images`, `history`, `build`), es mostren només les columnes o les línies que la
+  lliçó comenta, i la primera línia porta l’etiqueta «columnes retallades» o «sortida
+  resumida». Les línies llargues d’un error es parteixen com ho faria la terminal.
 
 ### 5. Veu i ritme
 
@@ -231,6 +239,8 @@ Cada ordre segueix sempre el mateix patró:
 - Les imatges s’anomenen tal com s’escriuen (`mysql:8.4`) i les versions es llegeixen amb
   «dos punts» i «punt» («mysql dos punts vuit punt quatre»), no com una hora
   (`versions_parlades` a [serie.yaml](serie.yaml)). Els subtítols mostren el nom escrit.
+  A la locució, cap guió just després d’una versió (`python:3.12-slim`): la veu catalana el
+  podria llegir «menys». Es diu «la versió [[slim]] de python:3.12».
 - **Cada moment dura el que dura la frase real** més 0,8 s de silenci. Les pantalles de pas
   duren com a mínim 3,6 s. Mai dues frases a la vegada.
 - Català correcte i natural: «contenidor» (no «contenedor»), «l’ordinador», frases curtes
@@ -271,7 +281,7 @@ estable i el motor anima sol el que entra, canvia o surt. Regles:
 - **Errors habituals de la sèrie:** el contenidor s’atura de seguida, el port ja és ocupat,
   `localhost` no arriba a la base de dades, MySQL encara no accepta connexions, els canvis
   no apareixen i les dades desapareixen en esborrar el contenidor.
-- **Lliçons de repàs** (19, 29 i 32): sense ordres noves, amb un esquema de decisió.
+- **Lliçons de repàs** (19 i 32): sense ordres noves, amb un esquema de decisió.
 - **Vocabulari:** en català contenidor, imatge, volum, xarxa, etiqueta, capa; en anglès
   Dockerfile, Compose, bind mount, build, tag, push, pull, digest i les instruccions del
   Dockerfile.
@@ -292,13 +302,15 @@ estable i el motor anima sol el que entra, canvia o surt. Regles:
    - comprovar noves afirmacions (`comprova`): estat dels contenidors, imatges, volums,
      resposta HTTP, registres, files d’una consulta SQL i fitxers dins d’un contenidor.
 
-   Mentrestant, les sortides de les lliçons 0 a 25 s’han capturat a mà amb Docker Desktop
+   Mentrestant, les sortides de les lliçons 0 a 30 s’han capturat a mà amb Docker Desktop
    4.16 (Engine 20.10.22, arm64). Si s’actualitza Docker, cal tornar-les a capturar
-   (sobretot `docker --version`).
+   (sobretot `docker --version`). Les ordres de neteja de la lliçó 29 es van capturar en un Docker
+   aïllat (docker-in-docker, Engine 20.10.24) per no esborrar res de l’ordinador.
 2. ~~Tema configurable al motor~~ i ~~capa d’animació~~: fets
    ([motor/tema.py](../motor/tema.py), [motor/animacio.py](../motor/animacio.py)).
-3. **Passos a `llico.yaml`:** el compilador ha d’entendre `passos`, numerar-los a la
-   locució, generar `guia.md` i fer-los servir com a capítols.
+3. **Passos a `llico.yaml`:** ~~el compilador entén els `passos`, amb la seva pantalla i la
+   seva frase~~ (fet a [eines/llico.py](eines/llico.py)). Queda generar `NN-nom/guia.md` i
+   fer-los servir com a capítols de YouTube.
 4. ~~Guions a partir de `llico.yaml`~~: fet ([eines/llico.py](eines/llico.py)). Queda
    ancorar cada canvi a la paraula exacta de la veu, no només a l’inici de la frase.
 
@@ -314,5 +326,8 @@ estable i el motor anima sol el que entra, canvia o surt. Regles:
   [xarxes](https://docs.docker.com/engine/network/),
   [Compose](https://docs.docker.com/compose/) i
   [GitHub Actions](https://docs.docker.com/build/ci/github-actions/)
-- [Imatge oficial de MySQL](https://hub.docker.com/_/mysql) (variables d’entorn, volum de
-  dades i scripts d’inici)
+- Imatges oficials: [MySQL](https://hub.docker.com/_/mysql) i
+  [PostgreSQL](https://hub.docker.com/_/postgres) (variables d’entorn, volum de dades i
+  scripts d’inici), [Node.js](https://hub.docker.com/_/node),
+  [Python](https://hub.docker.com/_/python), [Adminer](https://hub.docker.com/_/adminer) i
+  [registry](https://hub.docker.com/_/registry)

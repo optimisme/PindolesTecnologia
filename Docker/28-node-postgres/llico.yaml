@@ -1,0 +1,159 @@
+titol: Node.js i PostgreSQL
+presentacio: "[[Node.js]] i [[PostgreSQL]]"
+capcalera: [Node.js i PostgreSQL, La mateixa recepta amb una altra tecnologia]
+estat:
+  carpeta: SalutacionsNode
+  imatges: []
+  fitxers: [.env, compose.yaml, app/index.js]
+inici_parlat: "Fins ara hem treballat amb Python i MySQL. Ara farem servir tot el que hem après amb una altra tecnologia: una aplicació de [[Node.js]] amb una base de dades [[PostgreSQL]]."
+
+passos:
+  - titol: L’aplicació de Node.js
+    objectiu: "Un altre llenguatge, la mateixa recepta."
+    parlat: "Pas u: mirem l’aplicació i el seu Dockerfile."
+    accions:
+      - ordre: cat app/index.js
+        presenta: "L’aplicació fa el mateix que la de Python: llegeix i desa salutacions."
+        sortida:
+          - {text: "const { Pool } = require(\"pg\");", etiqueta: sortida resumida}
+          - ""
+          - "const bd = new Pool({"
+          - "  host: process.env.DB_HOST,"
+          - "  user: process.env.POSTGRES_USER,"
+          - "  password: process.env.POSTGRES_PASSWORD,"
+          - "  database: process.env.POSTGRES_DB,"
+          - "});"
+          - ""
+          - 'app.get("/", async (req, res) => {'
+          - '  const { rows } = await bd.query("SELECT text FROM salutacions");'
+        resultat: "Com abans, les dades de connexió arriben per variables d’entorn."
+      - ordre: cat app/Dockerfile
+        presenta: "Mirem el Dockerfile."
+        sortida:
+          - "FROM node:22-slim"
+          - "WORKDIR /app"
+          - "COPY package*.json ./"
+          - "RUN npm ci --omit=dev"
+          - "COPY . ."
+          - "EXPOSE 3000"
+          - 'CMD ["node", "index.js"]'
+        resultat: "Parteix de la imatge oficial de Node.js, en la versió [[slim]]."
+      - diu: "Primer copiem només [[package.json]] i el fitxer de versions, i instal·lem les llibreries. Després, el codi. Així, la memòria cau de la lliçó 12 també funciona aquí."
+        estat: {destaca: {text: "COPY package*.json ./", nota: primer les dependències}}
+      - diu: "[[npm ci]] instal·la exactament les versions del fitxer de versions, i doble guionet [[omit]] deixa fora les eines de desenvolupament."
+        estat: {destaca: {text: "RUN npm ci --omit=dev", nota: versions exactes}}
+      - ordre: cat app/.dockerignore
+        presenta: "I el fitxer punt [[dockerignore]]."
+        abans: {destaca: null}
+        sortida: ["node_modules"]
+        resultat: "Les llibreries de l’ordinador no entren a la imatge: npm ci les instal·la dins."
+
+  - titol: PostgreSQL amb Compose
+    objectiu: "La imatge oficial, un volum i una comprovació de salut."
+    parlat: "Pas dos: la base de dades a compose.yaml."
+    accions:
+      - ordre: head -11 compose.yaml
+        presenta: "Mirem el servei bd."
+        sortida:
+          - "services:"
+          - "  bd:"
+          - "    image: postgres:17"
+          - "    env_file: .env"
+          - "    volumes:"
+          - "      - dades:/var/lib/postgresql/data"
+          - "      - ./bd/init.sql:/docker-entrypoint-initdb.d/init.sql"
+          - "    healthcheck:"
+          - '      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]'
+          - "      interval: 2s"
+          - "      retries: 30"
+        resultat: "És la imatge oficial de PostgreSQL, sense Dockerfile propi."
+      - diu: "Les dades van en un volum, a la carpeta on PostgreSQL les desa."
+        estat: {destaca: {text: "- dades:/var/lib/postgresql/data", nota: les dades}}
+      - diu: "I l’script d’inici el muntem directament com un fitxer, sense construir cap imatge. També s’executa només la primera vegada."
+        estat: {destaca: {text: "- ./bd/init.sql:/docker-entrypoint-initdb.d/init.sql", nota: un fitxer muntat}}
+      - diu: "[[pg_isready]] és l’ordre de PostgreSQL per saber si accepta connexions. Fa el paper de [[mysqladmin ping]]."
+        estat: {destaca: {text: "pg_isready -U $$POSTGRES_USER", nota: comprova si respon}}
+      - ordre: cat .env
+        presenta: "I el fitxer punt [[env]]."
+        abans: {destaca: null}
+        sortida: ["POSTGRES_USER=ermessenda", "POSTGRES_PASSWORD=prova-123", "POSTGRES_DB=salutacions"]
+        resultat: "La imatge de PostgreSQL llegeix aquestes variables, com la de MySQL les seves. Són de prova."
+
+  - titol: Ho engeguem
+    objectiu: "Les mateixes ordres de Compose."
+    parlat: "Pas tres: engeguem el projecte."
+    accions:
+      - ordre: docker compose up -d --build
+        presenta: "Construïm i engeguem, com sempre."
+        abans: {flux: {cami: ["fitxer:compose.yaml", imatges], ok: true}}
+        espera: 2.4
+        sortida:
+          - {text: "#8 [4/5] RUN npm ci --omit=dev", etiqueta: sortida resumida}
+          - "#8 1.975 added 82 packages, and audited 83 packages in 2s"
+          - "Volume \"salutacionsnode_dades\"  Created"
+          - "Container salutacionsnode-bd-1  Healthy"
+          - "Container salutacionsnode-web-1  Started"
+        resultat: "npm ci ha instal·lat les llibreries dins de la imatge, i Compose ha esperat que PostgreSQL estigués sa."
+        estat: {flux: null, imatge: "postgres:17", volums: [salutacionsnode_dades], ports_host: ["3000"],
+                contenidors: [{nom: web, desc: Node.js, port: "3000", publicat: "3000", estat: creat,
+                               xarxes: [salutacionsnode_default]},
+                              {nom: bd, desc: PostgreSQL 17, port: "5432", estat: creat, xarxes: [salutacionsnode_default],
+                               munta: "salutacionsnode_dades:/var/lib/postgresql/data"}]}
+        despres: {imatge: salutacionsnode-web, contenidor: [{nom: bd, estat: marxa, etiqueta: sa}, {nom: web, estat: marxa}]}
+      - ordre: docker compose ps
+        presenta: "Ho comprovem."
+        sortida:
+          - {text: "SERVICE   STATUS                    PORTS", etiqueta: columnes retallades}
+          - "bd        Up 25 seconds (healthy)   5432/tcp"
+          - "web       Up 16 seconds             0.0.0.0:3000->3000/tcp"
+        resultat: "PostgreSQL escolta al port 5432, i l’aplicació, al 3000."
+      - ordre: curl localhost:3000
+        presenta: "Hi fem una petició."
+        abans: {client: {id: curl, text: curl}, flux: {cami: [curl, "port:3000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "Hola, Ermessenda!", tipus: ok}]
+        resultat: "La salutació que ha creat init.sql."
+        estat: {flux: {cami: [web, bd], ok: true}}
+      - ordre: curl -d "text=Bon dia, Ermessenda!" localhost:3000
+        presenta: "Desem una salutació nova."
+        abans: {flux: {cami: [curl, "port:3000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "Desada", tipus: ok}]
+        estat: {flux: null}
+      - ordre: curl localhost:3000
+        presenta: "I les tornem a llegir."
+        abans: {flux: {cami: [curl, "port:3000", web], ok: true}}
+        espera: 2.4
+        sortida:
+          - {text: "Hola, Ermessenda!", tipus: ok}
+          - {text: "Bon dia, Ermessenda!", tipus: ok}
+        resultat: "Funciona igual que amb Python i MySQL."
+        estat: {flux: null, resposta: "Bon dia, Ermessenda!"}
+
+  - titol: La memòria cau, també aquí
+    objectiu: "Un canvi al codi no torna a instal·lar les llibreries."
+    parlat: "Pas quatre: canviem el codi i tornem a construir."
+    accions:
+      - diu: "A l’editor, fem que l’aplicació escrigui un missatge en arrencar."
+        estat: {resposta: null}
+      - ordre: docker compose up -d --build
+        presenta: "Tornem a construir i engegar."
+        sortida:
+          - {text: "#8 [4/5] RUN npm ci --omit=dev", etiqueta: sortida resumida}
+          - "#8 CACHED"
+          - "#9 [5/5] COPY . ."
+          - "Container salutacionsnode-web-1  Recreated"
+          - "Container salutacionsnode-web-1  Started"
+        resultat: "npm ci ve de la memòria cau: només s’ha tornat a copiar el codi."
+        estat: {contenidor: {nom: web, estat: creat}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: docker compose logs --tail 1 web
+        presenta: "Mirem el missatge."
+        sortida: ["salutacionsnode-web-1  | Escolto al port 3000"]
+      - diu: "Amb [[Bun]], una alternativa a [[Node.js]], seria igual: canviaríem la imatge de partida i npm ci per bun install. Tota la resta del que hem après no canvia."
+
+resum:
+  - "Les ordres de Docker i de Compose són les mateixes en qualsevol llenguatge."
+  - "Primer les dependències i després el codi: la memòria cau fa la resta."
+  - "Cada base de dades té la seva imatge, les seves variables i la seva carpeta de dades."
+practica: "afegeix a compose.yaml un servei adminer al port 8080 i entra-hi a la base de dades triant PostgreSQL."

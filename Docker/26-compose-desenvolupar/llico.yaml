@@ -1,0 +1,120 @@
+titol: Compose per desenvolupar
+presentacio: "[[Compose]] per desenvolupar"
+capcalera: [Compose per desenvolupar, "Codi en directe, exec i run"]
+estat:
+  imatges: ["hellodocker-bd", "hellodocker-web", "adminer:4"]
+  fitxers: [.env, compose.yaml]
+  volums: [hellodocker_dades]
+  ports_host: ["8000", "8080"]
+  contenidors:
+    - {nom: web, port: "5000", publicat: "8000", estat: marxa, xarxes: [hellodocker_default]}
+    - {nom: adminer, port: "8080", publicat: "8080", estat: marxa, xarxes: [hellodocker_default]}
+    - {nom: bd, port: "3306", estat: marxa, etiqueta: sa, xarxes: [hellodocker_default], munta: "hellodocker_dades:/var/lib/mysql"}
+inici_parlat: "El projecte de Compose ja funciona. Ara el farem servir per desenvolupar: canviarem el codi sense reconstruir la imatge, entrarem als serveis i hi executarem ordres puntuals."
+
+passos:
+  - titol: Muntem el codi
+    objectiu: "Els canvis arriben al contenidor sense reconstruir."
+    parlat: "Pas u: muntem la carpeta del codi al servei web."
+    accions:
+      - ordre: grep -A8 "  web:" compose.yaml
+        presenta: "A l’editor, hem afegit dues coses al servei web."
+        sortida:
+          - "  web:"
+          - "    build: ./app"
+          - "    env_file: .env"
+          - "    environment:"
+          - "      DB_HOST: bd"
+          - '      FLASK_DEBUG: "1"'
+          - "    volumes:"
+          - "      - ./app:/app"
+          - '    ports: ["${PORT_WEB}:5000"]'
+      - diu: "A [[volumes]], un [[bind mount]]: la carpeta app de l’ordinador apareix a barra [[app]], on la imatge tenia el codi."
+        estat: {destaca: {text: "- ./app:/app", nota: "carpeta : carpeta"}}
+      - diu: "I la variable del mode de depuració fa que Flask torni a carregar el codi quan canvia, com a la lliçó 18."
+        estat: {destaca: {text: 'FLASK_DEBUG: "1"', nota: recarrega el codi}}
+      - ordre: docker compose up -d
+        presenta: "Apliquem els canvis."
+        abans: {destaca: null}
+        sortida:
+          - {text: "Container hellodocker-adminer-1  Running", etiqueta: sortida resumida}
+          - "Container hellodocker-bd-1  Running"
+          - "Container hellodocker-web-1  Recreated"
+          - "Container hellodocker-web-1  Started"
+        resultat: "Només recrea web, l’únic servei que ha canviat."
+        estat: {volums: [{nom: ./app, tipus: carpeta}, hellodocker_dades],
+                contenidor: {nom: web, estat: creat, munta: "./app:/app"}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: curl localhost:8000
+        presenta: "Hi fem una petició."
+        abans: {client: {id: curl, text: curl}, flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "- Hola, Ermessenda!", tipus: ok}]
+        estat: {flux: null}
+      - diu: "A l’editor, canviem el guionet del principi de cada salutació per un asterisc."
+      - ordre: curl localhost:8000
+        presenta: "I tornem a fer la petició."
+        abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "* Hola, Ermessenda!", tipus: ok}]
+        resultat: "El canvi ja hi és, sense reconstruir la imatge ni reiniciar res."
+        estat: {flux: null, resposta: "* Hola, Ermessenda!"}
+      - diu: "Les versions més noves de Compose també tenen [[docker compose watch]], que copia els canvis al contenidor sense muntar cap carpeta."
+
+  - titol: Entrem a un servei amb exec
+    objectiu: "Una ordre dins d’un servei que ja funciona."
+    parlat: "Pas dos: entrem a la base de dades amb docker compose exec."
+    accions:
+      - ordre: ["docker compose exec bd \\", "mysql -u ermessenda -p salutacions"]
+        parts:
+          - ["docker compose exec", "dins d’un servei en marxa", "docker compose exec executa una ordre dins d’un servei que ja està en marxa."]
+          - ["bd", "el nom del servei", "Fem servir el nom del servei, bd, i no el del contenidor."]
+        sortida:
+          - "Enter password:"
+          - {text: "Welcome to the MySQL monitor.  Commands end with ; or \\g.", etiqueta: sortida resumida}
+        estat: {resposta: null, contenidor: {nom: bd, it: client mysql connectat}}
+      - ordre: SELECT * FROM salutacions;
+        simbol: 'mysql>'
+        presenta: "Consultem la taula."
+        sortida:
+          - {text: "+----+-------------------+", etiqueta: sortida resumida}
+          - "| id | text              |"
+          - "+----+-------------------+"
+          - {text: "|  1 | Hola, Ermessenda! |", tipus: text}
+          - "+----+-------------------+"
+        resultat: "És la mateixa taula que llegeix l’aplicació."
+      - ordre: exit
+        simbol: 'mysql>'
+        sortida: ["Bye"]
+        estat: {contenidor: {nom: bd, it: null}}
+
+  - titol: Ordres puntuals amb run
+    objectiu: "Un contenidor nou, només per a una ordre."
+    parlat: "Pas tres: executem una ordre puntual amb docker compose run."
+    accions:
+      - ordre: docker compose run --rm web flask routes
+        parts:
+          - ["run", "un contenidor nou", "[[run]] crea un contenidor nou del servei web, amb la mateixa configuració, només per a aquesta ordre."]
+          - ["--rm", "s’esborra en acabar", "Doble guionet [[rm]] l’esborra quan acaba."]
+          - ["flask routes", "llista les rutes", "I flask routes llista les adreces que atén l’aplicació."]
+        sortida:
+          - "Container hellodocker-bd-1  Running"
+          - "Endpoint     Methods  Rule"
+          - "-----------  -------  -----------------------"
+          - "desa         POST     /"
+          - "salutacions  GET      /"
+          - "static       GET      /static/<path:filename>"
+        resultat: "Primer comprova que bd està en marxa, perquè web en depèn. Després mostra les dues rutes de l’adreça principal: una per llegir i una per desar."
+      - ordre: docker compose ps --services
+        presenta: "Mirem quins serveis tenen contenidors."
+        parts:
+          - ["--services", "només els noms", "Doble guionet [[services]] mostra només els noms dels serveis."]
+        sortida: [adminer, bd, web]
+        resultat: "Els mateixos tres: el contenidor de run ja s’ha esborrat."
+      - diu: "exec entra en un contenidor que ja funciona. run en crea un de nou, i amb doble guionet [[rm]] no en deixa cap rastre."
+
+resum:
+  - "Un bind mount a Compose porta el codi en directe al contenidor."
+  - "docker compose exec executa una ordre en un servei en marxa."
+  - "docker compose run crea un contenidor nou per a una ordre puntual."
+practica: "fes servir docker compose run per executar python dins del servei web i comprova’n la versió."

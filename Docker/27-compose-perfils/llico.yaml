@@ -1,0 +1,164 @@
+titol: Fitxers d’override i perfils
+capcalera: [Fitxers d’override i perfils, Una configuració per desenvolupar i serveis opcionals]
+estat:
+  imatges: ["hellodocker-bd", "hellodocker-web", "adminer:4"]
+  fitxers: [.env, compose.yaml, compose.override.yaml]
+  volums: [{nom: ./app, tipus: carpeta}, hellodocker_dades]
+  ports_host: ["8000", "8080"]
+  contenidors:
+    - {nom: web, port: "5000", publicat: "8000", estat: marxa, xarxes: [hellodocker_default], munta: "./app:/app"}
+    - {nom: adminer, port: "8080", publicat: "8080", estat: marxa, xarxes: [hellodocker_default]}
+    - {nom: bd, port: "3306", estat: marxa, etiqueta: sa, xarxes: [hellodocker_default], munta: "hellodocker_dades:/var/lib/mysql"}
+inici_parlat: "El muntatge del codi i el mode de depuració són útils per desenvolupar, però no els volem quan l’aplicació funciona de debò. Veurem com separar-los, i com engegar Adminer només quan el necessitem."
+
+passos:
+  - titol: Un fitxer per desenvolupar
+    objectiu: "compose.override.yaml s’afegeix sol al principal."
+    parlat: "Pas u: separem la configuració de desenvolupament."
+    accions:
+      - ordre: cat compose.override.yaml
+        presenta: "A l’editor, hem mogut aquestes línies del compose.yaml a un fitxer nou."
+        sortida:
+          - "services:"
+          - "  web:"
+          - "    environment:"
+          - '      FLASK_DEBUG: "1"'
+          - "    volumes:"
+          - "      - ./app:/app"
+        resultat: "Només hi ha el que canvia per desenvolupar: el mode de depuració i el muntatge del codi."
+      - diu: "Si hi ha un fitxer compose.override.yaml, Compose el llegeix sol i el combina amb el principal."
+      - ordre: docker compose up -d
+        presenta: "Ho engeguem com sempre."
+        sortida:
+          - {text: "Container hellodocker-adminer-1  Running", etiqueta: sortida resumida}
+          - "Container hellodocker-bd-1  Running"
+          - "Container hellodocker-web-1  Running"
+        resultat: "No canvia res: la combinació dels dos fitxers és igual que abans."
+      - ordre: docker compose exec web printenv FLASK_DEBUG
+        presenta: "Comprovem la variable dins de web."
+        sortida: [{text: "1", tipus: text}]
+        resultat: "El mode de depuració hi és."
+      - ordre: docker compose -f compose.yaml up -d
+        presenta: "Ara, com en producció: només amb el fitxer principal."
+        parts:
+          - ["-f compose.yaml", "només aquest fitxer", "Guionet efa diu quins fitxers ha de llegir. Així, l’override queda fora."]
+        sortida:
+          - {text: "Container hellodocker-adminer-1  Running", etiqueta: sortida resumida}
+          - "Container hellodocker-bd-1  Running"
+          - "Container hellodocker-web-1  Recreated"
+          - "Container hellodocker-web-1  Started"
+        resultat: "Recrea web sense el muntatge ni la variable."
+        estat: {volums: [hellodocker_dades], contenidor: {nom: web, estat: creat, munta: null}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: curl localhost:8000
+        presenta: "Hi fem una petició."
+        abans: {client: {id: curl, text: curl}, flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "- Hola, Ermessenda!", tipus: text}]
+        resultat: "Torna el guionet: és el codi que hi ha dins de la imatge, no el de la carpeta."
+        estat: {flux: null}
+      - ordre: docker compose up -d
+        presenta: "Tornem a la configuració de desenvolupament."
+        sortida:
+          - {text: "Container hellodocker-web-1  Recreated", etiqueta: sortida resumida}
+          - "Container hellodocker-web-1  Started"
+        estat: {volums: [{nom: ./app, tipus: carpeta}, hellodocker_dades],
+                contenidor: {nom: web, estat: creat, munta: "./app:/app"}}
+        despres: {contenidor: {nom: web, estat: marxa}}
+      - ordre: curl localhost:8000
+        presenta: "I fem la petició."
+        abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
+        espera: 2.4
+        sortida: [{text: "* Hola, Ermessenda!", tipus: ok}]
+        resultat: "Amb l’override, torna el codi de la carpeta."
+        estat: {flux: null}
+      - ordre: docker compose down
+        presenta: "Per acabar aquest pas, ho aturem tot."
+        sortida:
+          - {text: "Container hellodocker-adminer-1  Removed", etiqueta: sortida resumida}
+          - "Container hellodocker-bd-1  Removed"
+          - "Container hellodocker-web-1  Removed"
+          - "Network hellodocker_default  Removed"
+        estat: {client: {id: curl, esborra: true}, ports_host: null, contenidors: null}
+
+  - titol: Un servei opcional
+    objectiu: "Adminer només s’engega quan el demanem."
+    parlat: "Pas dos: posem Adminer en un perfil."
+    accions:
+      - ordre: grep -A2 "adminer:" compose.yaml
+        presenta: "Al servei adminer hi hem afegit una línia."
+        sortida:
+          - "  adminer:"
+          - "    image: adminer:4"
+          - "    profiles: [eines]"
+        resultat: "Adminer és al perfil eines. Els serveis amb perfil no s’engeguen si no el demanem."
+      - ordre: docker compose up -d
+        presenta: "Ho engeguem."
+        sortida:
+          - {text: "Network hellodocker_default  Created", etiqueta: sortida resumida}
+          - "Container hellodocker-bd-1  Created"
+          - "Container hellodocker-web-1  Created"
+          - "Container hellodocker-bd-1  Healthy"
+          - "Container hellodocker-web-1  Started"
+        estat: {ports_host: ["8000"],
+                contenidors: [{nom: web, port: "5000", publicat: "8000", estat: marxa, xarxes: [hellodocker_default],
+                               munta: "./app:/app"},
+                              {nom: bd, port: "3306", estat: marxa, etiqueta: sa, xarxes: [hellodocker_default],
+                               munta: "hellodocker_dades:/var/lib/mysql"}]}
+      - ordre: docker compose ps --services
+        presenta: "Mirem quins serveis tenen contenidor."
+        sortida: [bd, web]
+        resultat: "Adminer no hi és."
+      - ordre: docker compose --profile eines up -d
+        parts:
+          - ["--profile eines", "activa el perfil", "Doble guionet [[profile]] activa un perfil, i amb ell els seus serveis."]
+        sortida:
+          - "Container hellodocker-bd-1  Running"
+          - "Container hellodocker-web-1  Running"
+          - "Container hellodocker-adminer-1  Created"
+          - "Container hellodocker-adminer-1  Started"
+        resultat: "Ara sí que crea Adminer."
+        estat: {ports_host: ["8000", "8080"],
+                contenidors: [{nom: web, port: "5000", publicat: "8000", estat: marxa, xarxes: [hellodocker_default],
+                               munta: "./app:/app"},
+                              {nom: adminer, port: "8080", publicat: "8080", estat: creat, xarxes: [hellodocker_default]},
+                              {nom: bd, port: "3306", estat: marxa, etiqueta: sa, xarxes: [hellodocker_default],
+                               munta: "hellodocker_dades:/var/lib/mysql"}]}
+        despres: {contenidor: {nom: adminer, estat: marxa}}
+      - ordre: docker compose ps --services
+        presenta: "Ho comprovem."
+        sortida: [adminer, bd, web]
+
+  - titol: Aturem amb el perfil
+    objectiu: "Sense el perfil, down no atura Adminer."
+    parlat: "Pas tres: ho aturem tot."
+    accions:
+      - ordre: docker compose down
+        presenta: "Aturem el projecte com sempre."
+        sortida:
+          - {text: "Container hellodocker-web-1  Removed", etiqueta: sortida resumida}
+          - "Container hellodocker-bd-1  Removed"
+          - {text: "Network hellodocker_default  Error", tipus: error}
+          - {text: "failed to remove network hellodocker_default: Error respon", tipus: error}
+          - {text: "se from daemon: error while removing network: network hell", tipus: error}
+          - {text: "odocker_default id 87ac9a5b69e36dd4d65a11f483d816cd4188719", tipus: error}
+          - {text: "32161d6ff4eb69893b2ff61b8 has active endpoints", tipus: error}
+        resultat: "Ha esborrat web i bd, però no la xarxa: encara hi ha un contenidor connectat."
+        estat: {ports_host: ["8080"],
+                contenidors: [{nom: adminer, port: "8080", publicat: "8080", estat: marxa, xarxes: [hellodocker_default],
+                               nota: encara en marxa}]}
+      - diu: "Sense el perfil actiu, Compose no té en compte Adminer: ni l’atura ni l’esborra."
+      - ordre: docker compose --profile eines down
+        presenta: "Ho repetim amb el perfil."
+        sortida:
+          - "Container hellodocker-adminer-1  Removed"
+          - "Network hellodocker_default  Removed"
+        resultat: "Ara sí que no en queda res."
+        estat: {ports_host: null, contenidors: null}
+      - diu: "Si un perfil era actiu en engegar, també l’hem de posar en aturar."
+
+resum:
+  - "compose.override.yaml s’afegeix sol al fitxer principal."
+  - "Amb guionet efa triem quins fitxers fa servir Compose."
+  - "Un perfil agrupa serveis opcionals, i cal activar-lo per engegar-los i aturar-los."
+practica: "crea un perfil proves amb un servei alpine que faci un sleep, engega’l i atura’l amb el perfil."

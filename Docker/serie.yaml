@@ -1,7 +1,7 @@
 # Sèrie «Píndoles de Docker». L’ordre de `llicons` determina la numeració dels vídeos,
 # la capçalera i la presentació parlada. Després de reordenar, executeu
 # `python -m motor.serie Docker --renumera` perquè les carpetes NN-nom coincideixin.
-# Pla inicial: encara no hi ha cap carpeta NN-nom ni cap llico.yaml (vegeu README.md).
+# Estat de la producció i guia d’estil: vegeu README.md.
 nom: Píndoles de Docker
 etiqueta_curta: Docker
 fps: 30
@@ -90,6 +90,16 @@ llicons:
 # «Contenidor», «imatge», «volum», «xarxa» i «etiqueta» es diuen en català.
 termes_angles:
   - ready for connections
+  - docker container prune
+  - docker builder prune
+  - docker volume prune
+  - docker image prune
+  - docker compose exec
+  - docker compose run
+  - docker compose start
+  - docker compose stop
+  - docker compose watch
+  - flask routes
   - docker compose images
   - docker compose down
   - docker compose logs
@@ -191,6 +201,10 @@ termes_angles:
   - CACHED
   - wheels
   - registry
+  - unless-stopped
+  - on-failure
+  - pg_isready
+  - salut.py
   - PyMySQL
   - getent hosts
   - getent

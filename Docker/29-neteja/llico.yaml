@@ -1,0 +1,132 @@
+titol: Neteja
+capcalera: [Neteja, Recupera espai sense esborrar el que necessites]
+estat:
+  imatges: ["hellodocker:1.0", "<none>", "alpine:3.20", "nginx:1.27"]
+  volums: [dades, vell]
+  contenidors:
+    - {nom: web, desc: nginx, estat: marxa, munta: "dades:/dades"}
+    - {nom: prova1, desc: alpine, estat: aturat}
+    - {nom: prova2, desc: hellodocker, estat: aturat}
+inici_parlat: "Amb el temps, Docker acumula contenidors aturats, imatges velles, volums que ja no fem servir i memòria cau de construcció. Veurem quant ocupa i com recuperar-ne l’espai sense perdre el que necessitem."
+
+passos:
+  - titol: Quant ocupa Docker
+    objectiu: "docker system df ho resumeix."
+    parlat: "Pas u: mirem quant ocupa Docker."
+    accions:
+      - ordre: docker system df
+        parts:
+          - ["docker system df", "l’espai que ocupa", "docker system df mostra l’espai que ocupen les imatges, els contenidors, els volums i la memòria cau."]
+        sortida:
+          - "TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE"
+          - "Images          4         3         306.6MB   58.82MB (19%)"
+          - "Containers      3         1         5.001MB   5MB (99%)"
+          - "Local Volumes   2         1         20MB      20MB (100%)"
+          - "Build Cache     7         0         127B      127B"
+        resultat: "La columna [[RECLAIMABLE]] diu quant espai podríem recuperar: el que no fa servir cap contenidor en marxa."
+      - diu: "Tenim dos contenidors aturats, una imatge sense etiqueta d’una construcció antiga i un volum que no fa servir ningú."
+        estat: {contenidor: {nom: prova1, nota: aturat}}
+      - estat: {contenidor: {nom: prova1, nota: null}}
+        espera: .4
+
+  - titol: Contenidors i imatges
+    objectiu: "prune esborra el que no es fa servir."
+    parlat: "Pas dos: esborrem els contenidors aturats i les imatges sense etiqueta."
+    accions:
+      - ordre: docker container prune
+        parts:
+          - ["prune", "esborra el que no es fa servir", "[[prune]] esborra tot el que no es fa servir. Aquí, els contenidors aturats."]
+        sortida:
+          - "WARNING! This will remove all stopped containers."
+          - "Are you sure you want to continue? [y/N] y"
+          - "Deleted Containers:"
+          - "94fbe03ff03c3e53bffde749a938738ad86643c1791d7b7307d66583fc6dc31a"
+          - "bfc82e62430e440a21a7e24ec615f600d64f3ca8b72080ba0d076a7c589fc62c"
+          - ""
+          - {text: "Total reclaimed space: 5MB", tipus: ok}
+        resultat: "Abans d’esborrar, pregunta. Hem respost que sí, i ha recuperat cinc megabytes."
+        estat: {contenidor: [{nom: prova1, esborra: true}, {nom: prova2, esborra: true}]}
+      - ordre: docker image prune
+        presenta: "Ara, les imatges."
+        sortida:
+          - "WARNING! This will remove all dangling images."
+          - "Are you sure you want to continue? [y/N] y"
+          - "Deleted Images:"
+          - "deleted: sha256:861ec54941cd50cd8d8584e4eb3cf0c0040ad2f9f8f794290f4a967542e9b9ca"
+          - ""
+          - "Total reclaimed space: 0B"
+        resultat: "Només esborra les imatges sense etiqueta, les que han quedat d’una construcció antiga."
+        estat: {treu_imatge: "<none>"}
+      - diu: "Diu zero bytes perquè les seves capes encara són a la memòria cau de construcció. Les recuperarem al pas següent."
+
+  - titol: Volums i memòria cau
+    objectiu: "Els volums sense ús, amb compte."
+    parlat: "Pas tres: els volums i la memòria cau."
+    accions:
+      - ordre: docker volume prune
+        presenta: "Esborrem els volums que no fa servir cap contenidor."
+        sortida:
+          - "WARNING! This will remove all local volumes not used by at least one container."
+          - "Are you sure you want to continue? [y/N] y"
+          - "Deleted Volumes:"
+          - "vell"
+          - ""
+          - {text: "Total reclaimed space: 20MB", tipus: ok}
+        resultat: "Ha esborrat vell. El volum dades es queda, perquè el fa servir web."
+        estat: {volums: [dades]}
+      - diu: "Compte: un volum sense contenidor pot tenir dades importants, com les d’una base de dades aturada. Un cop esborrat, no es pot recuperar."
+        estat: {contenidor: {nom: web, nota: dades es queda}}
+      - ordre: docker builder prune -f
+        presenta: "I la memòria cau de construcció."
+        abans: {contenidor: {nom: web, nota: null}}
+        parts:
+          - ["-f", "sense preguntar", "Guionet efa no demana confirmació."]
+        sortida:
+          - "Deleted build cache objects:"
+          - "fantbxjw1gxkug3g9n0vr0ute"
+          - "swawbco0bexaoiyemypn0rw4k"
+          - "lhgzinjfkbh78v231dgotqja0"
+          - "6onpcbj25cq3zz8zbsgpq2iel"
+          - ""
+          - {text: "Total reclaimed space: 50MB", tipus: ok}
+        resultat: "Aquí hi havia els cinquanta megabytes de la imatge antiga. La propera construcció trigarà una mica més."
+
+  - titol: Tot d’una vegada
+    objectiu: "docker system prune, i què no toca."
+    parlat: "Pas quatre: la neteja completa."
+    accions:
+      - ordre: docker system prune -a
+        parts:
+          - ["docker system prune", "neteja de tot", "docker system prune fa totes les neteges d’una vegada."]
+          - ["-a", "també les imatges sense ús", "Guionet a hi afegeix totes les imatges que no fa servir cap contenidor, no només les que no tenen etiqueta."]
+        sortida:
+          - {text: "WARNING! This will remove:", etiqueta: sortida resumida}
+          - "  - all stopped containers"
+          - "  - all networks not used by at least one container"
+          - "  - all images without at least one container associated to them"
+          - "  - all build cache"
+          - "Are you sure you want to continue? [y/N] y"
+          - "Deleted Images:"
+          - "untagged: hellodocker:1.0"
+          - "untagged: alpine:3.20"
+          - ""
+          - {text: "Total reclaimed space: 50MB", tipus: ok}
+        resultat: "Ha esborrat hellodocker i alpine. Si les tornem a necessitar, les haurem de construir o baixar de nou."
+        estat: {treu_imatge: "hellodocker:1.0"}
+        despres: {treu_imatge: "alpine:3.20"}
+      - diu: "Els volums no hi són a la llista. Per esborrar-los també, cal doble guionet [[volumes]], i això sí que esborra dades."
+      - ordre: docker system df
+        presenta: "Tornem a mirar quant ocupa."
+        sortida:
+          - "TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE"
+          - "Images          1         1         197.8MB   0B (0%)"
+          - "Containers      1         1         1.095kB   0B (0%)"
+          - "Local Volumes   1         1         0B        0B"
+          - "Build Cache     0         0         0B        0B"
+        resultat: "Només queda el que fa servir el contenidor web. Ja no hi ha res per recuperar."
+
+resum:
+  - "docker system df mostra quant ocupa Docker i quant es pot recuperar."
+  - "Cada prune esborra el que no es fa servir, i abans pregunta."
+  - "Amb els volums, compte: esborrar-los vol dir perdre les dades."
+practica: "mira quant ocupa Docker al teu ordinador i recupera l’espai de les imatges sense etiqueta."
