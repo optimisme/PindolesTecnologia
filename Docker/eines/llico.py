@@ -47,7 +47,8 @@ Format de `llico.yaml`:
 
 Claus especials d’`estat`: `contenidor` (afegeix o actualitza pel nom; `esborra: true` el
 treu), `imatge`, `client` (pel camp `id`), `port_host`; `flux` rep l’instant actual si no
-en porta. La resta de claus se substitueixen tal qual (`null` les treu).
+en porta, i `concepte` també quan porta una `ordre` nova. La resta de claus se substitueixen
+tal qual (`null` les treu).
 """
 import argparse
 import hashlib
@@ -139,6 +140,11 @@ def aplica(e, canvis, t):
             e['ports_host'] = list(dict.fromkeys(e.get('ports_host', []) + [str(valor)]))
         elif clau == 'flux' and valor:
             e['flux'] = {'des_de': t, **valor}
+        elif clau == 'concepte' and valor and valor.get('ordre'):
+            # L’ordre del concepte s’escriu a partir d’aquest instant (o continua si és la mateixa).
+            anterior = e.get('concepte') or {}
+            des_de = anterior.get('des_de', t) if anterior.get('ordre') == valor['ordre'] else t
+            e['concepte'] = {'des_de': des_de, **valor}
         elif valor is None:
             e.pop(clau, None)
         else:

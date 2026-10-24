@@ -282,7 +282,9 @@ estable i el motor anima sol el que entra, canvia o surt. Regles:
 - **Errors habituals de la sèrie:** el contenidor s’atura de seguida, el port ja és ocupat,
   `localhost` no arriba a la base de dades, MySQL encara no accepta connexions, els canvis
   no apareixen i les dades desapareixen en esborrar el contenidor.
-- **Lliçons de repàs** (19 i 32): sense ordres noves, amb un esquema de decisió.
+- **Lliçons de repàs** (19 i 32): sense ordres noves, amb un esquema de decisió. Si la veu
+  esmenta una ordre, s’escriu a la línia d’ordres de sota l’esquema (`concepte: {…, ordre: …}`):
+  el que es diu també es veu.
 - **Vocabulari:** en català contenidor, imatge, volum, xarxa, etiqueta, capa; en anglès
   Dockerfile, Compose, bind mount, build, tag, push, pull, digest i les instruccions del
   Dockerfile.

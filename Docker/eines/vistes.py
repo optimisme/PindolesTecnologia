@@ -525,6 +525,13 @@ def concepte(o, k, tema, text, rect, pastilla):
                      **{**salt, **extra}))
         text(f'{id}:text', bx + 40, by, etiqueta, 26, color, pes='negreta', ancora='lm', z=3, **{**salt, **extra})
 
+    if k.get('ordre'):
+        # Les lliçons sense terminal també mostren, a baix, l’ordre que la veu esmenta.
+        rect('concepte:ordre', x + 40, y + h - 98, w - 80, 72, 'terminal_fons', radi=14, vora='vora', gruix=1, z=5,
+             durada=.5, corba='suau', entra={'dy': 20})
+        o.append(obj(f'concepte:ordre:{k["ordre"]}', 'ordre', x=x + 76, y=y + h - 77, text=k['ordre'],
+                     inici=k.get('des_de', 0) + .3, cps=16, mida=28, color=c['text'], prompt=c['accent'], z=6,
+                     entra={'dy': 0}))
     nom = k['nom']
     if nom == 'problema':
         # Al teu ordinador funciona; en un altre, no. El contenidor s’hi emporta tot.
@@ -694,13 +701,13 @@ def concepte(o, k, tema, text, rect, pastilla):
         for i, (id, pregunta, fulla, titol, ordres, llicons) in enumerate(preguntes):
             if fase < 1 + i * 2:
                 break
-            y = 150 + i * 220
+            y = 126 + i * 190
             rect(id, 150, y, 640, 104, 'panell', radi=18, vora='accent', gruix=3, z=1, **salt)
             text(f'{id}:text', 470, y + 52, pregunta, 30, pes='mitja', ancora='mm', z=2, **salt)
             if i:
-                o.append(obj(f'{id}:si', 'linia', x1=470, y1=y - 108, x2=470, y2=y - 10, color=c['en_marxa'],
+                o.append(obj(f'{id}:si', 'linia', x1=470, y1=y - 80, x2=470, y2=y - 8, color=c['en_marxa'],
                              gruix=4, fletxa=True, z=2, durada=.6))
-                pastilla(f'{id}:si:text', 490, y - 80, 'sí', 'en_marxa', 22, z=3, **salt)
+                pastilla(f'{id}:si:text', 490, y - 64, 'sí', 'en_marxa', 22, z=3, **salt)
             if fase >= 2 + i * 2:
                 o.append(obj(f'{id}:no', 'linia', x1=800, y1=y + 52, x2=930, y2=y + 52, color=c['accent'],
                              gruix=4, fletxa=True, z=2, durada=.6))
@@ -710,13 +717,14 @@ def concepte(o, k, tema, text, rect, pastilla):
                 text(f'{fulla}:ordres', 970, y + 70, ordres, 24, codi=True, ancora='lm', z=2, **salt)
                 text(f'{fulla}:llicons', 1740, y + 26, llicons, 20, 'secundari', ancora='rm', z=2, **salt)
         if fase >= 7:
-            o.append(obj('final:si', 'linia', x1=470, y1=150 + 2 * 220 + 112, x2=470, y2=150 + 3 * 220 - 30,
+            yf = 126 + 3 * 190 - 16
+            o.append(obj('final:si', 'linia', x1=470, y1=yf - 62, x2=470, y2=yf - 8,
                          color=c['en_marxa'], gruix=4, fletxa=True, z=2, durada=.6))
-            pastilla('final:si:text', 490, 150 + 2 * 220 + 128, 'sí', 'en_marxa', 22, z=3, **salt)
-            rect('final', 150, 150 + 3 * 220 - 20, 1610, 110, 'en_marxa', radi=18, z=1, **salt)
-            text('final:titol', 190, 150 + 3 * 220 + 35, 'Mirem-hi a dins', 30, '#FFFFFF', pes='negreta', ancora='lm',
+            pastilla('final:si:text', 490, yf - 54, 'sí', 'en_marxa', 22, z=3, **salt)
+            rect('final', 150, yf, 1610, 100, 'en_marxa', radi=18, z=1, **salt)
+            text('final:titol', 190, yf + 50, 'Mirem-hi a dins', 30, '#FFFFFF', pes='negreta', ancora='lm',
                  z=2, **salt)
-            text('final:ordres', 520, 150 + 3 * 220 + 35, 'docker exec  ·  printenv  ·  ls  ·  cat', 26, '#FFFFFF',
+            text('final:ordres', 520, yf + 50, 'docker exec  ·  printenv  ·  ls  ·  cat', 26, '#FFFFFF',
                  codi=True, ancora='lm', z=2, **salt)
-            text('final:llicons', 1720, 150 + 3 * 220 + 35, 'lliçons 4 i 26', 20, '#FFFFFF', ancora='rm', z=2,
+            text('final:llicons', 1720, yf + 50, 'lliçons 4 i 26', 20, '#FFFFFF', ancora='rm', z=2,
                  **salt)
