@@ -1,0 +1,173 @@
+titol: Moure’s
+capcalera: [Moure’s, Canvia de carpeta amb cd]
+# Sortides reals de bash 5.2 (ubuntu:24.04, usuari ermessenda). La ruta de macOS és la
+# d’un usuari amb el mateix nom; la de WSL, la d’un Ubuntu dins de Windows.
+estat:
+  arbre:
+    home:
+      ermessenda:
+        HelloTerminal:
+          docs: [plan.txt]
+          logs: [server.log]
+  aqui: /home/ermessenda
+inici_parlat: Som a la carpeta personal. A dins hi ha HelloTerminal, amb dues carpetes més, docs i logs.
+
+passos:
+  - titol: Entrem en una carpeta
+    objectiu: Passem de la carpeta personal a HelloTerminal.
+    parlat: "Pas u: entrem a la carpeta HelloTerminal."
+    accions:
+      - ordre: cd HelloTerminal
+        presenta: Per entrar en una carpeta fem servir cd.
+        parts:
+          - [cd, canvia de carpeta, "cd vol dir [[change directory]]: canvia de carpeta."]
+          - [HelloTerminal, on volem anar, I HelloTerminal és la carpeta on volem anar.]
+        sortida: []
+        resultat: cd no escriu res, però el prompt ha canviat. Ara mostra on som.
+        estat:
+          aqui: /home/ermessenda/HelloTerminal
+          salt: {cami: [/home/ermessenda, /home/ermessenda/HelloTerminal]}
+      - ordre: pwd
+        presenta: Ho comprovem amb pwd.
+        sortida: [/home/ermessenda/HelloTerminal]
+        resultat: pwd ens diu la ruta sencera de la carpeta on som.
+      - ordre: cd docs
+        presenta: Baixem un nivell més, fins a docs.
+        sortida: []
+        estat:
+          aqui: /home/ermessenda/HelloTerminal/docs
+          salt: {cami: [/home/ermessenda/HelloTerminal, /home/ermessenda/HelloTerminal/docs]}
+      - ordre: ls
+        presenta: Amb ls mirem què hi ha.
+        sortida: [plan.txt]
+        resultat: Hi ha un sol fitxer, plan.txt.
+
+  - titol: Pugem un nivell
+    objectiu: Tornem a la carpeta de dalt sense escriure’n el nom.
+    parlat: "Pas dos: pugem a la carpeta de dalt."
+    accions:
+      - ordre: cd ..
+        presenta: Per pujar, no cal saber com es diu la carpeta.
+        parts:
+          - ['..', la carpeta de dalt, "Els dos punts volen dir la carpeta que conté la que som."]
+        sortida: []
+        resultat: Tornem a ser a HelloTerminal.
+        estat:
+          aqui: /home/ermessenda/HelloTerminal
+          salt: {cami: [/home/ermessenda/HelloTerminal/docs, /home/ermessenda/HelloTerminal]}
+      - ordre: pwd
+        presenta: Ho comprovem.
+        sortida: [/home/ermessenda/HelloTerminal]
+        resultat: La ruta ha perdut l’última carpeta, docs.
+
+  - titol: Anem a la carpeta del costat
+    objectiu: Una ruta relativa parteix sempre d’on som.
+    parlat: "Pas tres: anem de logs a docs."
+    accions:
+      - ordre: cd logs
+        presenta: Primer entrem a logs.
+        sortida: []
+        estat:
+          aqui: /home/ermessenda/HelloTerminal/logs
+          salt: {cami: [/home/ermessenda/HelloTerminal, /home/ermessenda/HelloTerminal/logs]}
+      - ordre: cd docs
+        presenta: I ara provem d’anar a docs, com abans.
+        sortida:
+          - {text: "bash: cd: docs: No such file or directory", tipus: error}
+        resultat: "No funciona. bash diu [[No such file or directory]]: no troba docs."
+        estat:
+          fantasma: {ruta: /home/ermessenda/HelloTerminal/logs/docs, nota: aquí no hi és}
+      - diu: Un nom sol és una ruta relativa. Es busca dins de la carpeta on som, i dins de logs no hi ha cap docs.
+        estat: {camera: {a: fila:/home/ermessenda/HelloTerminal/logs, zoom: 1.4}}
+      - estat: {camera: null}
+        espera: 1.2
+      - ordre: cd ../docs
+        presenta: Primer hem de pujar, i després baixar.
+        parts:
+          - ['..', puja a HelloTerminal, Els dos punts ens porten a HelloTerminal.]
+          - [/docs, i baixa a docs, I barra docs ens fa entrar a docs.]
+        sortida: []
+        resultat: Ara sí, som a docs.
+        estat:
+          aqui: /home/ermessenda/HelloTerminal/docs
+          salt:
+            cami: [/home/ermessenda/HelloTerminal/logs, /home/ermessenda/HelloTerminal,
+                   /home/ermessenda/HelloTerminal/docs]
+
+  - titol: Anem directes a qualsevol lloc
+    objectiu: Una ruta absoluta comença a l’arrel i funciona des d’on siguem.
+    parlat: "Pas quatre: rutes absolutes i la carpeta personal."
+    accions:
+      - ordre: cd /home/ermessenda/HelloTerminal/logs
+        presenta: També podem escriure la ruta sencera.
+        parts:
+          - [/, comença a l’arrel, "La barra del principi és l’arrel, la carpeta que ho conté tot."]
+          - [HelloTerminal/logs, carpeta a carpeta, "I després, carpeta a carpeta, fins a logs."]
+        sortida: []
+        resultat: Una ruta absoluta funciona igual des de qualsevol carpeta.
+        estat:
+          aqui: /home/ermessenda/HelloTerminal/logs
+          ressalta: [/, /home, /home/ermessenda, /home/ermessenda/HelloTerminal,
+                     /home/ermessenda/HelloTerminal/logs]
+      - ordre: cd ~
+        presenta: Hi ha una drecera per tornar a casa.
+        parts:
+          - ['~', la carpeta personal, La titlla vol dir la carpeta personal.]
+        sortida: []
+        resultat: El prompt només mostra la titlla. Som a la carpeta personal.
+        estat:
+          aqui: /home/ermessenda
+          nota_arbre: {ruta: /home/ermessenda, text: carpeta personal}
+      - ordre: echo $HOME
+        presenta: La shell guarda aquesta ruta en una variable.
+        parts:
+          - [$HOME, la ruta de la carpeta personal, Dòlar home és la variable on la shell guarda la carpeta personal.]
+        sortida: [/home/ermessenda]
+        resultat: La titlla i dòlar home valen el mateix. Les variables les veurem més endavant.
+      - diu: Per això cd dòlar home, o cd sol, sense res més, també ens porten a la carpeta personal.
+      - ordre: cd -
+        presenta: I per tornar a la carpeta d’abans,
+        parts:
+          - [-, la carpeta anterior, "el guionet vol dir la carpeta anterior."]
+        sortida: [/home/ermessenda/HelloTerminal/logs]
+        resultat: cd guionet escriu on tornem i ens hi porta.
+        estat:
+          aqui: /home/ermessenda/HelloTerminal/logs
+          salt: {cami: [/home/ermessenda, /home/ermessenda/HelloTerminal/logs]}
+
+  - titol: Tres sistemes, la mateixa idea
+    objectiu: Les ordres són les mateixes. La carpeta personal canvia de lloc.
+    parlat: "Pas cinc: mirem què canvia a macOS i a Windows."
+    accions:
+      - ordre: cd
+        presenta: Tornem a casa amb cd sol.
+        sortida: []
+        estat:
+          aqui: /home/ermessenda
+          salt: {cami: [/home/ermessenda/HelloTerminal/logs, /home/ermessenda]}
+      - ordre: pwd
+        presenta: I en mirem la ruta.
+        sortida: [/home/ermessenda]
+        resultat: Per començar, a Ubuntu, la carpeta personal és dins de home.
+        estat:
+          diferencies:
+            titol: pwd a la carpeta personal
+            files: &files
+              - [Linux, /home/ermessenda]
+              - [macOS, /Users/ermessenda]
+              - [WSL, /home/ermessenda]
+              - ['WSL · disc C:', /mnt/c/Users/Ermessenda]
+            visibles: 1
+      - diu: En canvi, a macOS, la mateixa ordre diu barra Users, barra ermessenda.
+        estat: {diferencies: {titol: pwd a la carpeta personal, files: *files, visibles: 2}}
+      - diu: Pel que fa a Windows, WSL ens dona un Ubuntu, i la carpeta personal també és dins de home.
+        estat: {diferencies: {titol: pwd a la carpeta personal, files: *files, visibles: 3}}
+      - diu: I el disc C de Windows és a barra [[mnt]], barra C.
+        estat: {diferencies: {titol: pwd a la carpeta personal, files: *files, visibles: 4}}
+      - diu: cd, pwd, els dos punts i la titlla funcionen igual als tres sistemes.
+
+resum:
+  - cd canvia de carpeta, i pwd diu on som.
+  - Els dos punts són la carpeta de dalt, i la titlla, la carpeta personal.
+  - Una ruta relativa parteix d’on som; una absoluta, de la barra.
+practica: ves de logs a docs amb una ruta relativa i torna amb cd guionet.

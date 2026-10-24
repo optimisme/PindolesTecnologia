@@ -1,0 +1,117 @@
+titol: Obrir la terminal
+capcalera: [Obrir la terminal, "A macOS, a Linux i a Windows"]
+# Sortides reals: zsh 5.9 a macOS i bash 5.2 a ubuntu:24.04. La sortida de wsl --install
+# i els errors de cmd i de Windows PowerShell 5.1 són els que documenta Microsoft, resumits;
+# no s’han capturat en un Windows.
+estat:
+  sistemes:
+    files: &sistemes
+      - {nom: macOS, tecles: [Cmd, Espai], com: escrivim Terminal i premem Retorn, shell: zsh}
+      - {nom: Linux · Ubuntu, tecles: [Ctrl, Alt, T], com: la terminal s’obre directament, shell: bash}
+      - {nom: Windows, ordre: wsl --install, com: "una vegada, a PowerShell; després, l’app Ubuntu", shell: bash}
+    visibles: 3
+  shell: zsh
+inici_parlat: "En aquesta lliçó obrirem la terminal als tres sistemes: primer a macOS, després a Linux i, per acabar, a Windows amb WSL. Cada sistema l’obre d’una manera, però a dins hi trobarem el mateix, una shell que espera ordres."
+
+passos:
+  - titol: Obrim la terminal a macOS
+    objectiu: Amb Spotlight, en dos segons.
+    parlat: "Pas u: obrim la terminal a macOS."
+    accions:
+      - diu: Per obrir-la a macOS, premem la tecla [[command]] i la barra d’espai, que obren Spotlight.
+        estat: {sistemes: {files: *sistemes, visibles: 3, actiu: macOS}}
+      - diu: Hi escrivim Terminal i premem Retorn.
+      - ordre: echo $SHELL
+        presenta: Comprovem quina shell tenim.
+        parts:
+          - [echo, escriu el que li donem, echo escriu a la pantalla el que li donem.]
+          - [$SHELL, la shell que fem servir, Dòlar shell guarda la shell que fem servir.]
+        sortida: [/bin/zsh]
+        resultat: Per tant, a macOS, la shell és zsh.
+
+  - titol: Obrim la terminal a Linux
+    objectiu: A Ubuntu, amb tres tecles.
+    parlat: "Pas dos: obrim la terminal a Linux."
+    accions:
+      - diu: Per obrir-la a Ubuntu i a moltes altres versions de Linux, premem Control, Alt i T.
+        estat: {terminal: null, shell: null, sistemes: {files: *sistemes, visibles: 3, actiu: Linux · Ubuntu}}
+      - ordre: echo $SHELL
+        presenta: Fem la mateixa comprovació.
+        sortida: [/bin/bash]
+        resultat: En canvi, a Ubuntu, la shell és bash.
+
+  - titol: Instal·lem WSL a Windows
+    objectiu: Un Ubuntu dins de Windows, amb una sola ordre.
+    parlat: "Pas tres: instal·lem WSL a Windows."
+    accions:
+      - diu: Windows té les seves pròpies terminals, però no entenen les ordres de Linux.
+        estat: {terminal: null, prompt: 'PS C:\Users\Ermessenda>', sistemes: {files: *sistemes, visibles: 3, actiu: Windows}}
+      - diu: Amb WSL hi tenim un Ubuntu de veritat, dins de Windows.
+      - ordre: wsl --install
+        presenta: Obrim PowerShell com a administrador i escrivim aquesta ordre.
+        parts:
+          - [wsl, Windows Subsystem for Linux, "[[wsl]] vol dir [[Windows Subsystem for Linux]]."]
+          - [--install, instal·la WSL i Ubuntu, "I doble guionet [[install]] instal·la WSL i Ubuntu."]
+        espera: 1.5
+        sortida:
+          - {text: "Installing: Windows Subsystem for Linux", etiqueta: sortida resumida}
+          - Windows Subsystem for Linux has been installed.
+          - "Installing: Ubuntu"
+          - Ubuntu has been installed.
+          - {text: The requested operation is successful., tipus: ok}
+        resultat: Quan acaba, cal reiniciar l’ordinador.
+      - diu: En tornar a engegar, Ubuntu acaba d’instal·lar-se i ens demana un nom d’usuari i una contrasenya.
+
+  - titol: Triem la terminal de WSL
+    objectiu: A Windows hi ha tres terminals, i només una és la de Linux.
+    parlat: "Pas quatre: triem la terminal bona."
+    accions:
+      - diu: Ara Windows té tres terminals, i és fàcil confondre-les.
+        estat: {terminal: null, sistemes: null, apps: {files: &apps [
+                  {nom: Símbol del sistema, desc: "cmd, la terminal antiga de Windows",
+                   prompt: 'C:\Users\Ermessenda>', ok: false, nota: ordres de Windows},
+                  {nom: PowerShell, desc: la terminal moderna de Windows,
+                   prompt: 'PS C:\Users\Ermessenda>', ok: false, nota: "ordres de Windows, encara que s’hi assemblin"},
+                  {nom: Ubuntu, desc: "la terminal de WSL, al menú d’inici",
+                   prompt: 'ermessenda@PC:~$', ok: true, nota: "les ordres de Linux, les de la sèrie"}],
+                visibles: 1, actiu: Símbol del sistema}}
+      - ordre: ls
+        mostra: {prompt: 'C:\Users\Ermessenda>'}
+        presenta: El Símbol del sistema, [[C M D]], és la terminal antiga de Windows. Hi provem ls.
+        sortida:
+          - {text: "'ls' is not recognized as an internal or external command,", tipus: error}
+          - {text: operable program or batch file., tipus: error}
+        resultat: No coneix ls. És una terminal de Windows, amb ordres de Windows.
+      - ordre: ls -la
+        mostra: {prompt: 'PS C:\Users\Ermessenda>', apps: {files: *apps, visibles: 2, actiu: PowerShell}}
+        presenta: PowerShell és la terminal moderna de Windows. Hi provem ls guionet ela a.
+        sortida:
+          - {text: "Get-ChildItem : A parameter cannot be found that", tipus: error, etiqueta: sortida resumida}
+          - {text: "matches parameter name 'la'.", tipus: error}
+        resultat: "PowerShell té un ls que s’hi assembla, però no és el de Linux: no entén guionet ela a."
+      - diu: "La terminal de WSL és l’aplicació Ubuntu, que trobem al menú d’inici. El prompt acaba amb un dòlar, no amb el signe més gran que."
+        estat: {apps: {files: *apps, visibles: 3, actiu: Ubuntu}}
+      - diu: Si fem servir l’aplicació Terminal de Windows, obrim una pestanya nova i hi triem Ubuntu.
+
+  - titol: Comprovem l’Ubuntu de WSL
+    objectiu: A dins, és el mateix Ubuntu de Linux.
+    parlat: "Pas cinc: comprovem l’Ubuntu de WSL."
+    accions:
+      - ordre: echo $SHELL
+        mostra: {terminal: null, prompt: 'ermessenda@PC:~$', apps: null, sistemes: {files: *sistemes, visibles: 3, actiu: Windows}}
+        presenta: Obrim Ubuntu i hi fem la mateixa comprovació.
+        sortida: [/bin/bash]
+        resultat: Com a Linux, la shell és bash.
+      - ordre: pwd
+        presenta: I mirem on som.
+        sortida: [/home/ermessenda]
+        resultat: Som a la carpeta personal, com a qualsevol Ubuntu.
+      - diu: "A la sèrie escurçarem el prompt: només hi veurem la carpeta i el dòlar."
+      - diu: A partir d’ara, les ordres de la sèrie funcionen igual als tres sistemes. Quan hi hagi una diferència, ho direm.
+        estat: {prompt: null, sistemes: {files: *sistemes, visibles: 3}}
+
+resum:
+  - Per obrir-la a macOS, [[command]] i espai, i escrivim Terminal. La shell és zsh.
+  - Per obrir-la a Ubuntu, Control, Alt i T. La shell és bash.
+  - Per obrir-la a Windows, fem servir l’app Ubuntu, no cmd ni PowerShell.
+practica: obre la terminal del teu sistema i escriu echo dòlar shell.

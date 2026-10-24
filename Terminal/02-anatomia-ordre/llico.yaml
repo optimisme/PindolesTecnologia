@@ -1,0 +1,105 @@
+titol: Anatomia d’una ordre
+capcalera: [Anatomia d’una ordre, "Ordre, opcions i arguments"]
+# Sortides reals de bash 5.2 (ubuntu:24.04, usuari ermessenda); l’hora de date, en hora
+# local (CEST) i en UTC.
+estat:
+  anatomia: {peces: []}
+  aqui: /home/ermessenda
+inici_parlat: Totes les ordres tenen la mateixa forma. Primer, l’ordre, i després, de vegades, opcions i arguments.
+
+passos:
+  - titol: Una ordre sola
+    objectiu: Només el nom. Fa la feina com ho fa sempre.
+    parlat: "Pas u: una ordre sola."
+    accions:
+      - ordre: whoami
+        mostra: {anatomia: {peces: [[whoami, ordre]], llegenda: [ordre]}}
+        presenta: Comencem per whoami.
+        parts:
+          - [whoami, qui sóc, "whoami vol dir [[who am I]]: qui sóc."]
+        sortida: [ermessenda]
+        resultat: Ens diu el nom de l’usuari.
+      - ordre: date
+        mostra: {anatomia: {peces: [[date, ordre]], llegenda: [ordre]}}
+        presenta: date també funciona sola.
+        sortida: [Sat Oct 24 07:47:15 CEST 2026]
+        resultat: Ens dona la data i l’hora.
+
+  - titol: Afegim arguments
+    objectiu: Els arguments diuen amb què treballa l’ordre.
+    parlat: "Pas dos: afegim arguments."
+    accions:
+      - ordre: echo Hello Terminal
+        mostra:
+          anatomia: {peces: [[echo, ordre], [Hello, argument], [Terminal, argument]], llegenda: [ordre]}
+        presenta: Amb echo provem els arguments.
+        parts:
+          - [echo, escriu el que li donem, echo escriu el que li donem.]
+          - [Hello Terminal, dos arguments, "Hello i Terminal són dos arguments, separats per un espai."]
+        sortida: [Hello Terminal]
+        resultat: echo ens torna els dos arguments.
+        estat:
+          anatomia: {peces: [[echo, ordre], [Hello, argument], [Terminal, argument]], llegenda: [ordre, argument]}
+      - diu: Els espais separen les peces d’una ordre. Per això, a la terminal, un espai és important.
+
+  - titol: Afegim opcions
+    objectiu: Les opcions canvien com treballa l’ordre.
+    parlat: "Pas tres: afegim opcions."
+    accions:
+      - ordre: date -u
+        mostra: {anatomia: {peces: [[date, ordre], [-u, opcio]], llegenda: [ordre, argument]}}
+        presenta: Tornem a date, ara amb una opció.
+        parts:
+          - [-u, hora universal, "Guionet u demana l’hora universal, la UTC."]
+        sortida: [Sat Oct 24 05:47:15 UTC 2026]
+        resultat: "La mateixa ordre, però ara amb l’hora universal: dues hores menys."
+        estat: {anatomia: {peces: [[date, ordre], [-u, opcio]], llegenda: [ordre, argument, opcio]}}
+      - ordre: date --utc
+        mostra: {anatomia: {peces: [[date, ordre], [--utc, opcio]], llegenda: [ordre, argument, opcio]}}
+        presenta: Moltes opcions tenen dues formes.
+        parts:
+          - [--utc, la forma llarga, "Doble guionet [[utc]] és la forma llarga de la mateixa opció."]
+        sortida: [Sat Oct 24 05:47:15 UTC 2026]
+        resultat: Fa el mateix. Les opcions curtes porten un guionet, i les llargues, dos.
+
+  - titol: Ho ajuntem tot
+    objectiu: Una ordre, una opció amb un valor i un argument.
+    parlat: "Pas quatre: ho ajuntem tot."
+    accions:
+      - ordre: head -n 1 /etc/os-release
+        mostra:
+          anatomia:
+            peces: [[head, ordre], ['-n 1', opcio], [/etc/os-release, argument]]
+            llegenda: [ordre, argument, opcio]
+        presenta: Llegim la primera línia d’un fitxer del sistema.
+        parts:
+          - [head, el principi d’un fitxer, head mostra el principi d’un fitxer.]
+          - ['-n 1', només una línia, "Guionet ena u és una opció amb un valor: només una línia."]
+          - [/etc/os-release, quin fitxer, "I l’argument és el fitxer que llegim, que descriu el sistema."]
+        sortida: ['PRETTY_NAME="Ubuntu 24.04.5 LTS"']
+        resultat: La primera línia diu quin sistema tenim.
+
+  - titol: Ens equivoquem
+    objectiu: Les majúscules compten, i les opcions han d’existir.
+    parlat: "Pas cinc: ens equivoquem a posta."
+    accions:
+      - ordre: Date
+        mostra: {anatomia: {peces: [[Date, ordre]], llegenda: [ordre, argument, opcio]}}
+        presenta: Escrivim date amb majúscula.
+        sortida:
+          - {text: "bash: Date: command not found", tipus: error}
+        resultat: La shell no la troba. Per a la terminal, una majúscula fa un nom diferent.
+      - ordre: date -x
+        mostra: {anatomia: {peces: [[date, ordre], [-x, opcio]], llegenda: [ordre, argument, opcio]}}
+        presenta: I ara, una opció que no existeix.
+        sortida:
+          - {text: "date: invalid option -- 'x'", tipus: error}
+          - {text: "Try 'date --help' for more information.", tipus: error}
+        resultat: "Aquí l’ordre sí que existeix, però date diu [[invalid option]]: no coneix l’opció."
+      - diu: I ens suggereix doble guionet [[help]], que ens explica totes les opcions d’una ordre.
+
+resum:
+  - L’ordre diu què fem, i va sempre primer.
+  - Les opcions comencen amb guionet i canvien com ho fem.
+  - Els arguments diuen amb què, i els espais separen les peces.
+practica: escriu echo amb tres arguments i compta’ls a la sortida.

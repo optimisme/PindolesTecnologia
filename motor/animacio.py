@@ -357,7 +357,8 @@ class Pintor:
         d.text((x, y), simbol, font=font, fill=self.color(o.get('prompt', 'accent')))
         x += font.getlength(simbol + ' ')
         text = o['text']
-        n = len(text) if 'inici' not in o else int(clamp((t - o['inici']) * o.get('cps', 30) / len(text)) * len(text))
+        n = len(text) if 'inici' not in o or not text else int(
+            clamp((t - o['inici']) * o.get('cps', 30) / len(text)) * len(text))
         for part in o.get('destaca', []):
             ini = text.find(part)
             if 0 <= ini and ini + len(part) <= n:

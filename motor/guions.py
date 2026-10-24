@@ -53,7 +53,7 @@ class Language:
 
     def spoken(self, text):
         for written, spoken in self.forms.items():
-            text = re.sub(r'(?<![\w-])'+re.escape(written)+r'(?![\w])', spoken, text)
+            text = re.sub(r"(?<![\w’'-])"+re.escape(written)+r'(?![\w])', spoken, text)
         if self.versions:
             # «mysql:8.4» es llegeix «mysql dos punts vuit punt quatre», no com una hora.
             text = re.sub(r'(?<=\w):(?=\d)', ' dos punts ', text)
@@ -360,7 +360,7 @@ class Compiler:
                     if match:
                         problems.append(f'{scene["title"]} · «{match.group()}»: {reason}')
                 for written in self.language.forms:
-                    if re.search(r'(?<![\w-])'+re.escape(written)+r'(?![\w])', text):
+                    if re.search(r"(?<![\w’'-])"+re.escape(written)+r'(?![\w])', text):
                         problems.append(f'{beat["id"]}: «{written}» s’ha de pronunciar en català')
                 if not self.explicit:
                     for term in self.language.untagged(beat['segments']):

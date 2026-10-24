@@ -1,0 +1,131 @@
+# Sèrie «Píndoles de Terminal». L’ordre de `llicons` determina la numeració dels vídeos,
+# la capçalera i la presentació parlada. Estat de la producció i guia d’estil: vegeu README.md.
+nom: Píndoles de Terminal
+etiqueta_curta: Terminal
+fps: 30
+veu:
+  nom: en-US-AndrewMultilingualNeural
+  velocitats: {ca-ES: "+5%", en-US: "+0%"}
+  pausa_canvi_idioma_ms: 250
+  endpoint: https://optimisme-6938-resource.cognitiveservices.azure.com/
+videos: output
+web: ""
+# Aspecte «Grafit»: fosc, sobri, com un editor modern, amb dos tocs de pantalla de fòsfor
+# (seqüència d’arrencada i ratlles d’escaneig) només a la capçalera. Vegeu README.md.
+tema:
+  nom: grafit
+  resolucio: [1920, 1080]
+  colors:
+    fons: "#101318"          # fons general
+    panell: "#171B22"        # zona «Què passa»
+    vora: "#262C35"
+    ombra: "#00000000"       # sense ombres: en fosc no es veuen
+    text: "#D5DAE1"
+    secundari: "#8B95A3"
+    accent: "#2DD4A7"        # verd blavós: el pas actiu, el subratllat i les bafarades
+    accent_suau: "#123A31"
+    sobre_accent: "#04241C"  # text damunt de l’accent (el blanc no s’hi llegeix)
+    en_marxa: "#7EE787"      # sortides correctes
+    aturat: "#8B95A3"
+    error: "#F87171"         # ✕ error habitual
+    avis: "#F5C26B"          # notes d’atenció
+    avis_suau: "#2A2414"
+    destacat: "#B8A0FF"      # arguments (lliçó 2)
+    destacat_suau: "#241F3A"
+    terminal_fons: "#0B0E12"
+    terminal_capcalera: "#151920"
+  fonts: {text: Inter, codi: JetBrains Mono}
+youtube:
+  llista: Píndoles de Terminal
+  etiquetes: [terminal, línia d’ordres, bash, zsh, linux, macos, wsl, català, tutorial]
+
+llicons:
+  # Preparació
+  - introduccio
+  - obrir-terminal
+  - anatomia-ordre
+  # Moure’s
+  - on-soc
+  - moure-se
+  - tab-historial
+  # Fitxers
+  - crear
+  - copiar-moure
+  - esborrar
+  - espais-cometes
+  - comodins
+  - llegir-fitxers
+  - nano
+  # Ajuda
+  - ajuda
+  # Text i canonades
+  - redireccions
+  - canonades
+  - grep
+  - find
+  - transformar-text
+  # Permisos
+  - permisos
+  - usuaris-sudo
+  # Processos
+  - processos
+  - segon-pla
+  - encadenar
+  # Entorn
+  - variables-entorn
+  - configurar-shell
+  # Scripts
+  - primer-script
+  - condicions-bucles
+  # Xarxa
+  - xarxa
+  - ssh
+  # Eines
+  - installar-programes
+  - comprimir
+  # Plataformes
+  - tres-sistemes
+  # Repàs
+  - depurar
+
+# Formes parlades: el que s’escriu a l’esquerra es diu com a la dreta. Les ordres curtes
+# es lletregen en anglès; els símbols es diuen en català perquè formen part de la frase.
+formes_parlades:
+  pwd: "[[P W D]]"
+  ls: "[[L S]]"
+  cd: "[[C D]]"
+  cmd: "[[C M D]]"
+
+# Termes que la veu llegeix en anglès. També es poden marcar amb [[...]].
+# Els noms de fitxers i carpetes de l’exemple són en anglès perquè la veu anglesa els
+# llegeixi sencers («plan.txt»); no s’hi fan servir mai paraules catalanes.
+termes_angles:
+  - No such file or directory
+  - Windows Subsystem for Linux
+  - command not found
+  - invalid option
+  - PowerShell
+  - Spotlight
+  - settings
+  - whoami
+  - Hello
+  - echo
+  - date
+  - head
+  - UTC
+  - HelloTerminal
+  - prompt
+  - shell
+  - server.log
+  - plan.txt
+  - docs
+  - logs
+  - home
+  - Users
+  - Ubuntu
+  - Linux
+  - macOS
+  - Windows
+  - WSL
+  - bash
+  - zsh

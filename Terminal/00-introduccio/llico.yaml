@@ -1,0 +1,64 @@
+titol: Introducció a la terminal
+capcalera: [La terminal, Què és i per què val la pena]
+# Sortides reals de bash 5.2 (ubuntu:24.04, usuari ermessenda). L’hora de date és la de
+# la captura, en hora local (CEST); a un Ubuntu d’escriptori, «command not found» pot
+# anar acompanyat de suggeriments.
+estat:
+  capes: {visibles: 0}
+inici_parlat: La terminal és una manera d’usar l’ordinador escrivint ordres, en lloc de fer clic.
+
+passos:
+  - titol: Coneguem les tres peces
+    objectiu: La terminal, la shell i el sistema operatiu.
+    parlat: "Pas u: coneguem les tres peces que hi ha darrere de cada ordre."
+    accions:
+      - diu: La terminal és la finestra on escrivim.
+        estat: {capes: {visibles: 1, actiu: terminal}}
+      - diu: La shell és el programa que llegeix el que escrivim i ho entén. Les més habituals són bash i zsh.
+        estat: {capes: {visibles: 2, actiu: shell}}
+      - diu: I el sistema operatiu és qui fa la feina, amb els fitxers, els programes i els dispositius.
+        estat: {capes: {visibles: 3, actiu: sistema}}
+      - ordre: ''
+        parts:
+          - ['~$', el prompt, "Quan la shell està a punt, mostra el prompt: ens diu que espera una ordre."]
+        sortida: []
+        estat: {capes: {visibles: 3, actiu: shell}}
+
+  - titol: Donem la primera ordre
+    objectiu: Escrivim date i premem Retorn.
+    parlat: "Pas dos: donem la primera ordre."
+    accions:
+      - ordre: date
+        presenta: Escrivim date, que en anglès vol dir data, i premem Retorn.
+        abans: {capes: {visibles: 3, actiu: shell, flux: {cami: [terminal, shell, sistema]}}}
+        espera: 2.6
+        sortida: [Sat Oct 24 07:47:15 CEST 2026]
+        resultat: La shell entén l’ordre, el sistema ens dona la data, i la terminal ens la mostra.
+      - diu: "I torna a aparèixer el prompt: la shell ja espera la següent ordre."
+        prompt: true
+
+  - titol: Provem una ordre que no existeix
+    objectiu: La shell només entén les ordres que coneix.
+    parlat: "Pas tres: provem una ordre que no existeix."
+    accions:
+      - ordre: hola
+        presenta: "Ara escrivim una paraula qualsevol: hola."
+        abans:
+          capes:
+            visibles: 3
+            actiu: shell
+            flux: {cami: [terminal, shell], ok: false}
+            nota: {a: shell, text: cap ordre amb aquest nom, color: error, retard: 1.4}
+        espera: 2.2
+        sortida:
+          - {text: "bash: hola: command not found", tipus: error}
+        resultat: "bash diu [[command not found]]: no troba cap ordre amb aquest nom."
+      - diu: No passa res de greu. Només cal tornar a escriure l’ordre ben escrita.
+      - diu: A tota la sèrie ho farem així, i funciona igual a Linux, a macOS i a Windows amb WSL.
+        estat: {capes: {visibles: 3}}
+
+resum:
+  - La terminal és la finestra, i la shell entén les ordres.
+  - El prompt ens diu que la shell espera una ordre.
+  - Si la shell no coneix una ordre, diu [[command not found]].
+practica: obre una terminal, escriu date i prem Retorn.

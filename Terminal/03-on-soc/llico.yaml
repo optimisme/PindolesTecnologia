@@ -1,0 +1,128 @@
+titol: On sóc
+capcalera: [On sóc, "L’arbre de carpetes, pwd i ls"]
+# Sortides reals de bash 5.2 (ubuntu:24.04, usuari ermessenda). ls escriu en columnes,
+# com en una terminal interactiva; les hores de ls -l, en hora local (CEST).
+# L’arbre creix a mesura que ls en mostra el contingut; de l’arrel només es dibuixen
+# algunes carpetes del sistema (bin, etc, home, tmp i usr).
+estat:
+  arbre: {}
+inici_parlat: Acabem d’obrir la terminal. Abans de fer res, volem saber com s’organitzen els fitxers, on som i què hi ha.
+
+passos:
+  - titol: Coneguem l’arbre de carpetes
+    objectiu: Tot penja d’una sola arrel, la barra.
+    parlat: "Pas u: coneguem l’arbre de carpetes."
+    accions:
+      - diu: "Hi ha dues menes d’elements: fitxers i carpetes."
+      - diu: Un fitxer guarda dades, com un text, una imatge o un programa. Una carpeta guarda fitxers i altres carpetes.
+        estat:
+          arbre: {etc: [hostname]}
+          nota_arbre: {ruta: /etc/hostname, text: un fitxer, color: avis}
+      - diu: Les carpetes dins de carpetes formen un arbre. A Linux i a macOS, tot l’arbre comença en un sol lloc, l’arrel.
+        estat:
+          arbre: {bin: {}, etc: [hostname], home: {ermessenda: {}}, tmp: {}, usr: {}}
+          nota_arbre: {ruta: /, text: l’arrel, color: avis}
+      - diu: L’arrel s’escriu amb una barra. No hi ha lletres de disc, com la C de Windows.
+      - ordre: ls /
+        presenta: Mirem què hi ha a l’arrel.
+        parts:
+          - [/, l’arrel, La barra sola és l’arrel.]
+        sortida:
+          - 'bin   dev  home  media  opt   root  sbin  sys  usr'
+          - 'boot  etc  lib   mnt    proc  run   srv   tmp  var'
+        resultat: Són les carpetes del sistema. A l’esquema en dibuixem només algunes.
+        estat: {ressalta: [/bin, /etc, /home, /tmp, /usr]}
+      - diu: "Cadascuna té una feina: a [[bin]] hi ha programes, a [[etc]], la configuració, i a [[tmp]], fitxers temporals."
+      - diu: I a home hi ha una carpeta per a cada usuari. La nostra és ermessenda, la carpeta personal, on guardem les nostres coses.
+        estat: {nota_arbre: {ruta: /home/ermessenda, text: carpeta personal, color: avis}}
+      - diu: Pel que fa a macOS, és igual, però les carpetes personals són dins de [[Users]].
+        estat:
+          ressalta: [/home]
+          macos:
+            arbre: {Applications: {}, System: {}, Users: {ermessenda: {}}}
+            ressalta: [/Users]
+            nota_arbre: {ruta: /Users/ermessenda, text: carpeta personal, color: avis}
+
+  - titol: Preguntem on som
+    objectiu: pwd escriu la carpeta on som.
+    parlat: "Pas dos: preguntem on som."
+    accions:
+      - ordre: pwd
+        parts:
+          - [pwd, on sóc, "pwd vol dir [[print working directory]]: escriu la carpeta on som."]
+        sortida: [/home/ermessenda]
+        resultat: Som a la carpeta personal, ermessenda, que és dins de home.
+        estat: {aqui: /home/ermessenda, ressalta: [/, /home, /home/ermessenda]}
+      - diu: És la ruta de l’arrel fins aquí. Cada barra separa una carpeta de la següent.
+
+  - titol: Mirem què hi ha
+    objectiu: ls mostra el contingut d’una carpeta.
+    parlat: "Pas tres: mirem què hi ha."
+    accions:
+      - ordre: ls
+        parts:
+          - [ls, llista, "ls vol dir [[list]]: mostra què hi ha a la carpeta."]
+        sortida: [HelloTerminal]
+        resultat: Hi ha una sola carpeta, HelloTerminal.
+        estat: {arbre: {bin: {}, etc: [hostname], home: {ermessenda: {HelloTerminal: {}}}, tmp: {}, usr: {}}}
+      - ordre: ls HelloTerminal
+        presenta: També podem mirar dins d’una altra carpeta sense moure’ns.
+        parts:
+          - [HelloTerminal, quina carpeta, L’argument és la carpeta que volem mirar.]
+        sortida: ['docs  logs']
+        resultat: A dins hi ha docs i logs, i continuem a la carpeta personal.
+        estat:
+          arbre: {bin: {}, etc: [hostname], home: {ermessenda: {HelloTerminal: {docs: {}, logs: {}}}}, tmp: {}, usr: {}}
+          ressalta: [/home/ermessenda/HelloTerminal/docs, /home/ermessenda/HelloTerminal/logs]
+
+  - titol: Demanem més detalls
+    objectiu: Amb guionet ela, una fila per a cada element.
+    parlat: "Pas quatre: demanem més detalls."
+    accions:
+      - ordre: ls -l HelloTerminal
+        parts:
+          - [-l, format llarg, "Guionet ela vol dir format llarg: una fila per a cada element."]
+        sortida:
+          - total 8
+          - drwxrwxr-x 2 ermessenda ermessenda 4096 Oct 24 07:47 docs
+          - drwxrwxr-x 2 ermessenda ermessenda 4096 Oct 24 07:47 logs
+        resultat: Cada fila és una carpeta o un fitxer, amb els seus detalls.
+      - diu: La de del principi vol dir que és una carpeta, un [[directory]].
+        estat: {destaca: {text: 'd', nota: 'd: és una carpeta'}}
+      - diu: La resta de lletres són els permisos, que veurem més endavant.
+        estat: {destaca: {text: rwxrwxr-x, nota: permisos}}
+      - diu: I al final, el propietari, la mida, la data de l’últim canvi i el nom.
+        estat: {destaca: {text: 'Oct 24 07:47', nota: últim canvi}}
+
+  - titol: Busquem els fitxers ocults
+    objectiu: Els noms que comencen amb punt no surten si no els demanem.
+    parlat: "Pas cinc: busquem els fitxers ocults."
+    accions:
+      - ordre: ls -a HelloTerminal
+        parts:
+          - [-a, tots, "Guionet a vol dir [[all]]: tots, també els ocults."]
+        sortida: ['.  ..  .settings  docs  logs']
+        resultat: Ara surt punt [[settings]]. Els noms que comencen amb punt són ocults.
+        estat:
+          ocults: true
+          arbre: {bin: {}, etc: [hostname], home: {ermessenda: {HelloTerminal: {.settings: fitxer, docs: {}, logs: {}}}}, tmp: {}, usr: {}}
+          ressalta: [/home/ermessenda/HelloTerminal/.settings]
+      - diu: "També hi surten un punt i dos punts: la carpeta on som i la de dalt. Els farem servir per moure’ns."
+      - ordre: ls -la HelloTerminal
+        presenta: Les opcions curtes es poden ajuntar.
+        parts:
+          - [-la, guionet ela i guionet a, Guionet ela a és el mateix que guionet ela i guionet a.]
+        sortida:
+          - total 20
+          - drwxrwxr-x 4 ermessenda ermessenda 4096 Oct 24 07:47 .
+          - drwxr-x--- 3 ermessenda ermessenda 4096 Oct 24 07:47 ..
+          - -rw-rw-r-- 1 ermessenda ermessenda   11 Oct 24 07:47 .settings
+          - drwxrwxr-x 2 ermessenda ermessenda 4096 Oct 24 07:47 docs
+          - drwxrwxr-x 2 ermessenda ermessenda 4096 Oct 24 07:47 logs
+        resultat: Totes les files, amb tots els detalls.
+
+resum:
+  - Les carpetes formen un arbre que comença a l’arrel, la barra.
+  - pwd diu on som, i ls, què hi ha.
+  - Els noms que comencen amb punt són ocults, i els veiem amb ls guionet a.
+practica: mira què hi ha a la teva carpeta personal amb ls guionet ela a.
