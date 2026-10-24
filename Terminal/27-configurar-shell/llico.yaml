@@ -1,0 +1,137 @@
+titol: Configurar la shell
+capcalera: [Configurar la shell, "alias, .bashrc i source"]
+# Sortides reals de bash 5.2 (ubuntu:24.04, usuari ermessenda). El .bashrc d’Ubuntu ja porta
+# alguns àlies, com ll; a macOS, el fitxer és el .zshrc, i sovint no existeix fins que el creem.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Cada vegada que obrim una terminal, la shell llegeix un fitxer de configuració. Avui hi guardarem les nostres dreceres.
+
+passos:
+  - titol: Un àlies
+    objectiu: alias dona un nom curt a una ordre llarga.
+    parlat: "Pas u: creem una drecera."
+    accions:
+      - ordre: alias lt='ls -lt'
+        presenta: Fem servir sovint ls guionet ela te, que ordena per data. Li posem un nom curt.
+        parts:
+          - [alias, un àlies, "alias vol dir sobrenom: un nom curt per a una ordre."]
+          - [lt=, el nom, "Primer, el nom nou, enganxat a l’igual,"]
+          - ["'ls -lt'", l’ordre, "i després, entre cometes, l’ordre que farà."]
+        sortida: []
+      - ordre: lt docs
+        presenta: Ara lt funciona com una ordre més.
+        sortida: [total 4, '-rw-r--r-- 1 ermessenda ermessenda 100 Oct 24 17:27 plan.txt',
+                  '-rw-r--r-- 1 ermessenda ermessenda   0 Oct 12 17:27 tasks.txt']
+        resultat: Primer el més recent, el pla, i després les tasques.
+      - ordre: type lt
+        presenta: type ens diu què és.
+        sortida: ["lt is aliased to `ls -lt'"]
+      - ordre: type ll
+        presenta: I ll?
+        sortida: ["ll is aliased to `ls -alF'"]
+        resultat: Ubuntu ja porta alguns àlies preparats, com ll.
+      - ordre: alias | grep ls
+        presenta: alias, sol, els mostra tots. Aquí, només els de ls.
+        sortida: ["alias l='ls -CF'", "alias la='ls -A'", "alias ll='ls -alF'", "alias ls='ls --color=auto'",
+                  "alias lt='ls -lt'"]
+        resultat: Fins i tot ls és un àlies, perquè escrigui amb colors.
+
+  - titol: Només fins que tanquem
+    objectiu: Un àlies creat a la terminal només dura fins que la tanquem.
+    parlat: "Pas dos: què passa amb una terminal nova."
+    accions:
+      - ordre: bash
+        presenta: bash, sol, obre una shell nova, com si obríssim una altra terminal.
+        sortida: []
+      - ordre: lt docs
+        sortida:
+          - {text: 'bash: lt: command not found', tipus: error}
+        resultat: La shell nova no coneix lt.
+      - ordre: exit
+        presenta: Tornem a la d’abans.
+        sortida: [exit]
+      - ordre: lt docs
+        sortida: [total 4, '-rw-r--r-- 1 ermessenda ermessenda 100 Oct 24 17:27 plan.txt',
+                  '-rw-r--r-- 1 ermessenda ermessenda   0 Oct 12 17:27 tasks.txt']
+        resultat: Aquí sí. Els àlies, com les variables, viuen en una sola shell.
+
+  - titol: El fitxer de configuració
+    objectiu: bash llegeix el .bashrc de la carpeta personal cada vegada que s’obre.
+    parlat: "Pas tres: on es guarda la configuració."
+    accions:
+      - ordre: ls -a ~
+        presenta: A la carpeta personal hi ha fitxers ocults.
+        sortida: ['.  ..  .bash_history  .bash_logout  .bashrc  .profile  HelloTerminal']
+        resultat: Punt [[bashrc]] és el fitxer que bash llegeix en obrir-se.
+        estat:
+          destaca: {text: .bashrc, nota: la configuració}
+      - ordre: wc -l ~/.bashrc
+        presenta: Quantes línies té?
+        sortida: [117 /home/ermessenda/.bashrc]
+      - ordre: tail -n 4 ~/.bashrc
+        presenta: Mirem com acaba.
+        sortida: ['  elif [ -f /etc/bash_completion ]; then', '    . /etc/bash_completion', '  fi', fi]
+        resultat: Són ordres de la shell, com les que escrivim. Les nostres aniran al final.
+      - diu: Cada sistema fa servir un fitxer diferent.
+        estat:
+          diferencies:
+            titol: el fitxer de configuració
+            files:
+              - [Linux, ~/.bashrc, bash]
+              - [macOS, ~/.zshrc, zsh]
+              - [WSL, ~/.bashrc, bash]
+
+  - titol: Guardar l’àlies
+    objectiu: Afegim l’àlies al final del .bashrc, i source el torna a llegir.
+    parlat: "Pas quatre: guardem l’àlies per sempre."
+    accions:
+      - ordre: echo "alias lt='ls -lt'" >> ~/.bashrc
+        mostra: {diferencies: null}
+        presenta: Afegim la línia al final del fitxer.
+        parts:
+          - ['>>', al final, "Dos signes més gran: afegeix al final. Amb un de sol, esborraríem tota la configuració."]
+        sortida: []
+      - ordre: tail -n 2 ~/.bashrc
+        sortida: [fi, "alias lt='ls -lt'"]
+        resultat: Ara és l’última línia.
+        estat:
+          destaca: {text: "alias lt='ls -lt'", nota: la nostra línia}
+      - ordre: bash
+        presenta: Ho comprovem amb una shell nova.
+        sortida: []
+      - ordre: lt docs
+        sortida: [total 4, '-rw-r--r-- 1 ermessenda ermessenda 100 Oct 24 17:27 plan.txt',
+                  '-rw-r--r-- 1 ermessenda ermessenda   0 Oct 12 17:27 tasks.txt']
+        resultat: La shell nova ha llegit el .bashrc, i ja coneix lt.
+      - ordre: exit
+        sortida: [exit]
+
+  - titol: Tornar a llegir
+    objectiu: source executa el fitxer a la shell on som, sense obrir-ne una de nova.
+    parlat: "Pas cinc: apliquem els canvis sense tancar la terminal."
+    accions:
+      - ordre: alias today='date +%A'
+        presenta: Un altre àlies, que diu quin dia és.
+        sortida: []
+      - ordre: today
+        sortida: [Saturday]
+      - ordre: echo "alias today='date +%A'" >> ~/.bashrc
+        presenta: El guardem.
+        sortida: []
+      - ordre: source ~/.bashrc
+        presenta: source llegeix el fitxer en aquesta mateixa shell.
+        parts:
+          - [source, llegeix-lo aquí, "source executa les ordres del fitxer a la shell on som."]
+        sortida: []
+        resultat: Si canviem el .bashrc, és la manera d’aplicar-ho sense obrir una terminal nova.
+      - ordre: today
+        sortida: [Saturday]
+      - diu: Al .bashrc també hi podem posar l’[[export]] del [[PATH]] de la lliçó anterior, perquè duri.
+
+resum:
+  - alias dona un nom curt a una ordre, però només dura fins que tanquem la terminal.
+  - Per guardar-lo, l’afegim al .bashrc, o al .zshrc a macOS.
+  - source torna a llegir el fitxer sense obrir una terminal nova.
+practica:
+  text: "crea l’àlies c per a clear, guarda’l al .bashrc i fes source."
+  parlat: crea l’àlies ce per a [[clear]], guarda’l al punt [[bashrc]] i fes [[source]].

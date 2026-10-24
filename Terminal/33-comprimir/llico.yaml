@@ -1,0 +1,159 @@
+titol: Comprimir
+capcalera: [Comprimir, "tar, zip i unzip"]
+# Sortides reals de GNU tar 1.35, Zip 3.0 i UnZip 6.0 (ubuntu:24.04). A macOS, tar, zip i
+# unzip ja hi són; a Ubuntu, si falten zip i unzip, s’instal·len com a la lliçó anterior.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Per enviar una carpeta, o guardar-ne una còpia, la posem dins d’un sol fitxer comprimit. Avui veurem els dos formats més habituals, tar i zip.
+
+passos:
+  - titol: Empaquetar amb tar
+    objectiu: tar posa una carpeta sencera dins d’un sol fitxer, i el comprimeix.
+    parlat: "Pas u: empaquetem una carpeta amb tar."
+    accions:
+      - ordre: tar -czf docs.tar.gz docs
+        presenta: Empaquetem la carpeta [[docs]].
+        parts:
+          - [tar, empaqueta, "tar ajunta fitxers i carpetes en un de sol."]
+          - [c, crea, "Ce, de [[create]]: crea un paquet nou."]
+          - [z, comprimeix, "Zeta: el comprimeix, perquè ocupi menys."]
+          - [f, el fitxer, "Efa: el fitxer del paquet,"]
+          - [docs.tar.gz, el nom, "i el seu nom, que acaba en .tar.gz."]
+        sortida: []
+        estat:
+          diferencies:
+            titol: les lletres de tar
+            files: [[c, crea], [z, comprimeix], [f, el fitxer]]
+      - ordre: ls -l docs.tar.gz
+        sortida: ['-rw-r--r-- 1 ermessenda ermessenda 256 Oct 24 18:07 docs.tar.gz']
+        resultat: Un sol fitxer, de dos-cents cinquanta-sis bytes.
+      - ordre: tar -czvf logs.tar.gz logs
+        presenta: Amb la ve, tar ens diu què hi posa.
+        parts:
+          - [v, explica-ho, "Ve, de [[verbose]]: escriu cada fitxer que hi posa."]
+        sortida: [logs/, logs/visits.log, logs/server.log]
+        estat:
+          diferencies:
+            titol: les lletres de tar
+            files: [[c, crea], [z, comprimeix], [f, el fitxer], [v, explica-ho]]
+      - ordre: du -sh logs logs.tar.gz
+        presenta: Quant ocupa cadascun?
+        parts:
+          - [du -sh, quant ocupa, "du diu quant ocupa al disc. Guionet ese hac, en total i en una mida fàcil de llegir."]
+        sortida: ["12K\tlogs", "4.0K\tlogs.tar.gz"]
+        resultat: El paquet ocupa un terç. Els fitxers de text es comprimeixen molt.
+
+  - titol: Mirar i desempaquetar
+    objectiu: Amb la te mirem què hi ha dins, i amb la ics, el desempaquetem.
+    parlat: "Pas dos: mirem què hi ha dins, i el desempaquetem."
+    accions:
+      - ordre: tar -tzf docs.tar.gz
+        mostra: {diferencies: null}
+        presenta: Sense desempaquetar-lo, mirem què conté.
+        parts:
+          - [-t, la llista, "Te: la llista del que hi ha dins."]
+        sortida: [docs/, docs/tasks.txt, docs/plan.txt]
+      - ordre: mkdir restore
+        presenta: Fem una carpeta nova per desempaquetar-hi el paquet.
+        sortida: []
+      - ordre: tar -xzf docs.tar.gz -C restore
+        parts:
+          - [-x, desempaqueta, "Ics, de [[extract]]: treu els fitxers del paquet."]
+          - [-C restore, la carpeta, "Ce majúscula: a quina carpeta. Sense, a la carpeta on som."]
+        sortida: []
+      - ordre: ls restore/docs
+        sortida: ['plan.txt  tasks.txt']
+        resultat: La carpeta i els fitxers, tal com eren.
+        estat:
+          diferencies:
+            titol: les lletres de tar
+            files: [[c, crea un paquet], [t, en mostra la llista], [x, el desempaqueta]]
+      - diu: Un truc per recordar-les. Ce per crear, te per mirar, ics per treure. I sempre zeta i efa.
+
+  - titol: Els fitxers zip
+    objectiu: zip fa el mateix en el format que entenen Windows i macOS sense res més.
+    parlat: "Pas tres: el format zip."
+    accions:
+      - ordre: zip -r docs.zip docs
+        mostra: {diferencies: null}
+        presenta: Els fitxers zip s’obren amb doble clic a tots els sistemes.
+        parts:
+          - [docs.zip, el fitxer zip, "Primer, el nom del fitxer zip que crearem, i després el que hi posem."]
+          - [-r, i el que hi ha dins, "Guionet erra: la carpeta amb tot el que conté. Sense, només hi posaria la carpeta buida."]
+        sortida: ['  adding: docs/ (stored 0%)', '  adding: docs/tasks.txt (stored 0%)', '  adding: docs/plan.txt (deflated 10%)']
+        resultat: El pla s’ha comprimit un deu per cent. El fitxer buit, l’ha guardat tal qual.
+      - ordre: unzip -l docs.zip
+        presenta: unzip guionet ela en mostra la llista.
+        sortida:
+          - 'Archive:  docs.zip'
+          - '  Length      Date    Time    Name'
+          - '---------  ---------- -----   ----'
+          - '        0  2026-10-24 18:07   docs/'
+          - '        0  2026-10-12 18:07   docs/tasks.txt'
+          - '      100  2026-10-24 18:07   docs/plan.txt'
+          - '---------                     -------'
+          - '      100                     3 files'
+      - ordre: ls -l docs.tar.gz docs.zip
+        presenta: Comparem-los.
+        sortida: ['-rw-r--r-- 1 ermessenda ermessenda 256 Oct 24 18:07 docs.tar.gz',
+                  '-rw-r--r-- 1 ermessenda ermessenda 560 Oct 24 18:07 docs.zip']
+        resultat: Amb fitxers tan petits, el zip ocupa més. Amb fitxers grans, la diferència és petita.
+      - diu: Normalment, tar per a Linux i macOS, i zip si l’hem d’enviar a algú amb Windows.
+        estat:
+          diferencies:
+            titol: quin format
+            files: [[.tar.gz, Linux i macOS], [.zip, tots els sistemes, Windows també]]
+
+  - titol: Descomprimir un zip
+    objectiu: unzip treu els fitxers, i pregunta abans de sobreescriure’n cap.
+    parlat: "Pas quatre: descomprimim el zip."
+    accions:
+      - ordre: unzip docs.zip -d copy
+        mostra: {diferencies: null}
+        presenta: unzip, amb guionet de i una carpeta.
+        parts:
+          - [-d copy, la carpeta, "Guionet de: la carpeta on el descomprimeix. Si no hi és, la crea."]
+        sortida: ['Archive:  docs.zip', '   creating: copy/docs/', ' extracting: copy/docs/tasks.txt', '  inflating: copy/docs/plan.txt']
+      - ordre: ls copy/docs
+        sortida: ['plan.txt  tasks.txt']
+      - ordre: unzip docs.zip
+        presenta: I si el descomprimim aquí, on ja hi ha la carpeta [[docs]]?
+        sortida:
+          - 'Archive:  docs.zip'
+          - 'replace docs/tasks.txt? [y]es, [n]o, [A]ll, [N]one, [r]ename:'
+        resultat: unzip pregunta abans de trepitjar un fitxer que ja existeix.
+      - escriu: N
+        resposta: true
+        presenta: Amb ena majúscula, cap. No en sobreescriu cap.
+      - tecla: Retorn
+        prompt: true
+        diu: I els nostres fitxers queden com eren.
+
+  - titol: Quan falla
+    objectiu: Els errors de tar diuen quina lletra o quin fitxer falla.
+    parlat: "Pas cinc: els errors més habituals."
+    accions:
+      - ordre: tar -czf
+        presenta: Si oblidem el nom del fitxer,
+        sortida:
+          - {text: "tar: option requires an argument -- 'f'", tipus: error}
+          - {text: "Try 'tar --help' or 'tar --usage' for more information.", tipus: error}
+        resultat: tar ens diu que la efa necessita un nom.
+      - ordre: tar -xzf missing.tar.gz
+        presenta: Si el fitxer no existeix,
+        sortida:
+          - {text: 'tar (child): missing.tar.gz: Cannot open: No such file or directory', tipus: error}
+          - {text: 'tar (child): Error is not recoverable: exiting now', tipus: error}
+          - {text: 'tar: Child returned status 2', tipus: error}
+          - {text: 'tar: Error is not recoverable: exiting now', tipus: error}
+        resultat: Quatre línies, però el motiu és a la primera. Sovint, el missatge important és el primer.
+        estat:
+          destaca: {text: 'No such file or directory', nota: el motiu}
+
+resum:
+  - tar -czf empaqueta i comprimeix, tar -tzf en mostra la llista i tar -xzf el desempaqueta.
+  - zip -r crea un fitxer zip, i unzip el descomprimeix.
+  - Normalment, tar per a Linux i macOS, i zip per compartir amb Windows.
+practica:
+  text: empaqueta la carpeta reports en reports.tar.gz i mira’n la llista amb tar -tzf.
+  parlat: empaqueta la carpeta [[reports]] en un fitxer tar comprimit, i mira’n la llista amb tar guionet te zeta efa.

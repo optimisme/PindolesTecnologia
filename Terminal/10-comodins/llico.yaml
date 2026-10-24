@@ -1,0 +1,146 @@
+titol: Comodins
+capcalera: [Comodins, "L’asterisc, l’interrogant i les claus"]
+# Sortides reals de bash 5.2 (ubuntu:24.04, usuari ermessenda) i, per a la diferència,
+# de zsh 5.9 a macOS. Les carpetes són les que deixa la lliçó 9.
+estat:
+  arbre: &inici
+    home: {ermessenda: {HelloTerminal: {My Docs: {}, docs: [plan.txt, tasks.txt], logs: [server.log],
+                                        reports: [february.txt, todo.txt]}}}
+  arrel: /home/ermessenda/HelloTerminal
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Escriure els noms un per un és lent. Amb els comodins, la shell els escriu per nosaltres.
+
+passos:
+  - titol: La shell canvia l’asterisc
+    objectiu: Abans d’executar l’ordre, la shell canvia el comodí pels noms.
+    parlat: "Pas u: la shell canvia l’asterisc."
+    accions:
+      - ordre: echo *
+        mostra:
+          arbre: null
+          anatomia: {peces: [[echo, ordre], ['*', argument]], llegenda: [ordre, argument]}
+        presenta: Escrivim echo i un asterisc.
+        parts:
+          - ['*', qualsevol nom, L’asterisc vol dir qualsevol nom.]
+        sortida: [My Docs docs logs reports]
+        resultat: echo no ha vist mai l’asterisc. La shell l’ha canviat pels noms de la carpeta.
+        estat:
+          anatomia:
+            peces: [[echo, ordre], [My Docs, argument], [docs, argument], [logs, argument], [reports, argument]]
+            llegenda: [ordre, argument]
+      - diu: Això es diu expansió, i la fa la shell, no l’ordre. Per això funciona amb qualsevol ordre.
+
+  - titol: Triem per l’extensió
+    objectiu: Asterisc punt t x t vol dir tots els noms que acaben així.
+    parlat: "Pas dos: triem els fitxers per l’extensió."
+    accions:
+      - ordre: ls reports/*.txt
+        mostra: {anatomia: null, arbre: *inici}
+        presenta: Volem els fitxers de text de reports.
+        parts:
+          - ['*.txt', acaba en .txt, Asterisc punt t x t vol dir qualsevol nom que acabi en punt t x t.]
+        sortida: ['reports/february.txt  reports/todo.txt']
+        resultat: ls rep els dos noms sencers, amb la carpeta al davant.
+        estat:
+          ressalta: [/home/ermessenda/HelloTerminal/reports/february.txt, /home/ermessenda/HelloTerminal/reports/todo.txt]
+      - ordre: echo docs/*.txt
+        presenta: Amb echo veiem exactament què rebria l’ordre.
+        sortida: [docs/plan.txt docs/tasks.txt]
+        estat:
+          ressalta: [/home/ermessenda/HelloTerminal/docs/plan.txt, /home/ermessenda/HelloTerminal/docs/tasks.txt]
+
+  - titol: Escrivim noms amb claus
+    objectiu: Les claus escriuen diversos noms d’una vegada.
+    parlat: "Pas tres: escrivim diversos noms amb les claus."
+    accions:
+      - ordre: echo logs/{app,db,web}.log
+        presenta: Les claus no busquen noms, sinó que els escriuen.
+        parts:
+          - ['{app,db,web}', tres noms, "Entre claus, els noms van separats per comes."]
+        sortida: [logs/app.log logs/db.log logs/web.log]
+        resultat: La shell n’ha fet tres arguments, encara que els fitxers no existeixin.
+      - ordre: touch logs/{app,db,web}.log
+        presenta: Ara els creem de debò amb touch.
+        sortida: []
+        estat:
+          arbre: &logs
+            home: {ermessenda: {HelloTerminal: {My Docs: {}, docs: [plan.txt, tasks.txt],
+                                                logs: [app.log, db.log, server.log, web.log],
+                                                reports: [february.txt, todo.txt]}}}
+          ressalta: [/home/ermessenda/HelloTerminal/logs/app.log, /home/ermessenda/HelloTerminal/logs/db.log,
+                     /home/ermessenda/HelloTerminal/logs/web.log]
+      - ordre: ls logs
+        presenta: Ho comprovem.
+        sortida: ['app.log  db.log  server.log  web.log']
+
+  - titol: Un sol caràcter
+    objectiu: L’interrogant vol dir exactament un caràcter.
+    parlat: "Pas quatre: un comodí per a un sol caràcter."
+    accions:
+      - ordre: ls logs/???.log
+        presenta: Busquem els registres amb noms de tres lletres.
+        parts:
+          - ['???', tres caràcters, "Cada interrogant vol dir un caràcter, ni més ni menys."]
+        sortida: ['logs/app.log  logs/web.log']
+        resultat: Només app i web. server té més lletres, i db en té menys.
+        estat:
+          ressalta: [/home/ermessenda/HelloTerminal/logs/app.log, /home/ermessenda/HelloTerminal/logs/web.log]
+      - ordre: ls logs/??.log
+        presenta: I amb dos interrogants,
+        sortida: [logs/db.log]
+        resultat: només db.
+        estat: {ressalta: [/home/ermessenda/HelloTerminal/logs/db.log]}
+
+  - titol: Quan no troba res
+    objectiu: Si cap nom no hi encaixa, bash deixa el comodí tal com és.
+    parlat: "Pas cinc: un comodí que no troba res."
+    accions:
+      - ordre: ls *.pdf
+        presenta: Busquem documents pdf, que no n’hi ha cap.
+        sortida:
+          - {text: "ls: cannot access '*.pdf': No such file or directory", tipus: error}
+        resultat: bash passa l’asterisc tal qual, i ls busca un fitxer que es digui així.
+      - diu: zsh, la shell de macOS, s’atura abans i diu [[no matches found]].
+        estat:
+          arbre: null
+          diferencies:
+            titol: ls *.pdf sense cap pdf
+            files:
+              - [bash, "ls: cannot access '*.pdf'"]
+              - [zsh, "zsh: no matches found: *.pdf"]
+      - ordre: echo '*'
+        mostra: {diferencies: null, arbre: *logs}
+        presenta: I si volem un asterisc de veritat, el posem entre cometes.
+        sortida: ['*']
+        resultat: Entre cometes, la shell no el toca.
+
+  - titol: Comodins i rm
+    objectiu: Abans d’esborrar amb comodins, mirem què hi entra.
+    parlat: "Pas sis: comodins amb compte."
+    accions:
+      - ordre: echo logs/*.log
+        presenta: Volem esborrar els tres registres nous. Primer mirem què vol dir logs, barra, asterisc punt log.
+        sortida: [logs/app.log logs/db.log logs/server.log logs/web.log]
+        resultat: Hi entra també server.log, que no volem esborrar.
+        estat:
+          ressalta: [/home/ermessenda/HelloTerminal/logs/app.log, /home/ermessenda/HelloTerminal/logs/db.log,
+                     /home/ermessenda/HelloTerminal/logs/server.log, /home/ermessenda/HelloTerminal/logs/web.log]
+      - ordre: rm logs/{app,db,web}.log
+        presenta: Per això, aquí és més segur escriure els noms amb claus.
+        mostra:
+          esborra: [/home/ermessenda/HelloTerminal/logs/app.log, /home/ermessenda/HelloTerminal/logs/db.log,
+                    /home/ermessenda/HelloTerminal/logs/web.log]
+        sortida: []
+        estat: {arbre: *inici, esborra: null}
+      - ordre: ls logs
+        presenta: Ho comprovem.
+        sortida: [server.log]
+        resultat: server.log continua al seu lloc.
+
+resum:
+  - La shell canvia els comodins pels noms abans d’executar l’ordre.
+  - L’asterisc vol dir qualsevol cosa, i l’interrogant, un sol caràcter.
+  - Les claus escriuen diversos noms, i echo ens ensenya el resultat.
+practica:
+  text: escriu echo docs/* i mira quins noms rep l’ordre.
+  parlat: escriu echo, docs, barra, asterisc, i mira quins noms rep l’ordre.

@@ -1,0 +1,117 @@
+titol: Permisos
+capcalera: [Permisos, "Llegir, escriure i executar"]
+# Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04, usuari ermessenda, umask 022, com
+# a macOS). Les carpetes són les que deixa la lliçó 18.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Cada fitxer diu qui el pot llegir, qui el pot canviar i qui el pot executar. Avui aprendrem a llegir-ho i a canviar-ho.
+
+passos:
+  - titol: Llegim els permisos
+    objectiu: ls guionet ela mostra els permisos al principi de cada línia.
+    parlat: "Pas u: llegim els permisos d’un fitxer."
+    accions:
+      - ordre: ls -l docs
+        presenta: Mirem els fitxers de docs amb tots els detalls.
+        parts:
+          - [-l, la llista llarga, "Guionet ela: una línia per fitxer, amb tots els detalls."]
+        sortida:
+          - total 4
+          - -rw-r--r-- 1 ermessenda ermessenda 100 Oct 24 16:11 plan.txt
+          - -rw-r--r-- 1 ermessenda ermessenda   0 Oct 12 16:11 tasks.txt
+        resultat: Al principi, deu caràcters. Després, la propietària, el seu grup, la mida i la data.
+        estat:
+          destaca: {text: '-rw-r--r--', nota: els permisos}
+          permisos: {cadena: '-rw-r--r--'}
+      - diu: El primer caràcter és el tipus. Un guionet vol dir que és un fitxer.
+        estat: {permisos: {cadena: '-rw-r--r--', actiu: tipus}}
+      - diu: "Després venen tres grups de tres. El primer és per a la propietària, ermessenda: erra i doble ve, pot llegir-lo i escriure-hi."
+        estat: {permisos: {cadena: '-rw-r--r--', actiu: usuari}}
+      - diu: El segon és per al seu grup, i el tercer, per a tothom més. Tots dos tenen només la erra, i el poden llegir però no canviar.
+        estat: {permisos: {cadena: '-rw-r--r--', actiu: [grup, altres]}}
+
+  - titol: Les carpetes
+    objectiu: Una de al principi vol dir carpeta, i la x permet entrar-hi.
+    parlat: "Pas dos: els permisos de les carpetes."
+    accions:
+      - ordre: ls -l
+        mostra: {permisos: {cadena: '-rw-r--r--'}}
+        presenta: Ara les carpetes de HelloTerminal.
+        sortida:
+          - total 16
+          - "drwxr-xr-x 2 ermessenda ermessenda 4096 Oct 24 16:11 'My Docs'"
+          - drwxr-xr-x 2 ermessenda ermessenda 4096 Oct 24 16:11  docs
+          - drwxr-xr-x 2 ermessenda ermessenda 4096 Oct 24 16:11  logs
+          - drwxr-xr-x 2 ermessenda ermessenda 4096 Oct 24 16:11  reports
+        resultat: Totes comencen amb una de, de [[directory]].
+        estat:
+          destaca: {text: drwxr-xr-x, nota: una carpeta}
+          permisos: {cadena: drwxr-xr-x, actiu: tipus}
+      - diu: A una carpeta, la x vol dir que hi podem entrar amb cd. Tothom hi pot entrar i mirar què hi ha, però només ermessenda hi pot crear fitxers.
+        estat: {permisos: {cadena: drwxr-xr-x, actiu: usuari}}
+
+  - titol: Quan no podem
+    objectiu: Sense el permís, l’ordre falla amb Permission denied.
+    parlat: "Pas tres: un fitxer que no podem llegir."
+    accions:
+      - ordre: ls -l /etc/shadow
+        presenta: El sistema guarda les contrasenyes a barra [[etc]], barra [[shadow]].
+        sortida: ['-rw-r----- 1 root shadow 534 Oct 24 16:11 /etc/shadow']
+        resultat: És de l’usuari [[root]], l’administrador. Per a la resta, el tercer grup és tot guionets.
+        estat:
+          destaca: {text: '-rw-r-----', nota: res per a la resta}
+          permisos: {cadena: '-rw-r-----', actiu: altres}
+      - ordre: cat /etc/shadow
+        presenta: Ho provem igualment.
+        sortida:
+          - {text: 'cat: /etc/shadow: Permission denied', tipus: error}
+        resultat: "[[Permission denied]]: no tenim permís. Els permisos protegeixen el sistema de nosaltres mateixos."
+
+  - titol: Fem un fitxer executable
+    objectiu: chmod més x dona permís per executar un fitxer.
+    parlat: "Pas quatre: fem que un fitxer es pugui executar."
+    accions:
+      - ordre: echo 'echo "Backup done"' > backup.sh
+        mostra: {permisos: null}
+        estat: {document: {nom: backup.sh, linies: ['echo "Backup done"'], nota: un script}}
+        presenta: Escrivim un petit programa, un script, que només escriu un missatge.
+        sortida: []
+      - ordre: ./backup.sh
+        presenta: Per executar un fitxer de la carpeta actual, hi posem punt barra al davant.
+        parts:
+          - [./, la carpeta actual, "Punt barra: el fitxer és aquí mateix. Ho veurem bé a la lliçó dels scripts."]
+        sortida:
+          - {text: 'bash: ./backup.sh: Permission denied', tipus: error}
+        resultat: No el deixa executar.
+      - ordre: ls -l backup.sh
+        presenta: Mirem per què.
+        sortida: ['-rw-r--r-- 1 ermessenda ermessenda 19 Oct 24 16:12 backup.sh']
+        resultat: No hi ha cap x. Els fitxers nous mai no són executables.
+        estat:
+          document: null
+          destaca: {text: '-rw-r--r--', nota: cap x}
+          permisos: {cadena: '-rw-r--r--', actiu: usuari}
+      - ordre: chmod +x backup.sh
+        presenta: Li donem el permís amb chmod.
+        parts:
+          - [chmod, canvia els permisos, "chmod vol dir [[change mode]]: canvia els permisos."]
+          - [+x, afegeix la x, "Més x: afegeix el permís d’executar."]
+        sortida: []
+      - ordre: ls -l backup.sh
+        sortida: ['-rwxr-xr-x 1 ermessenda ermessenda 19 Oct 24 16:12 backup.sh']
+        resultat: Ara hi ha una x a cada grup.
+        estat:
+          destaca: {text: '-rwxr-xr-x', nota: executable}
+          permisos: {cadena: '-rwxr-xr-x', actiu: usuari}
+      - ordre: ./backup.sh
+        presenta: I el tornem a executar.
+        sortida: [Backup done]
+        resultat: Funciona.
+
+resum:
+  - ls guionet ela mostra els permisos de la propietària, del grup i de la resta.
+  - La erra és llegir, la doble ve, escriure, i la x, executar, o entrar en una carpeta.
+  - chmod més x fa que un fitxer es pugui executar.
+practica:
+  text: crea un script amb echo, fes-lo executable amb chmod +x i executa’l amb ./.
+  parlat: crea un script amb echo, fes-lo executable amb chmod més x i executa’l amb punt barra.

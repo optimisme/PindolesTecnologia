@@ -354,8 +354,10 @@ class Pintor:
         d = ImageDraw.Draw(im)
         x, y = o['x'], o['y']
         simbol = o.get('simbol', '$')
-        d.text((x, y), simbol, font=font, fill=self.color(o.get('prompt', 'accent')))
-        x += font.getlength(simbol + ' ')
+        if simbol:
+            # Sense símbol (un editor a pantalla completa), el text comença al marge.
+            d.text((x, y), simbol, font=font, fill=self.color(o.get('prompt', 'accent')))
+            x += font.getlength(simbol + ' ')
         text = o['text']
         n = len(text) if 'inici' not in o or not text else int(
             clamp((t - o['inici']) * o.get('cps', 30) / len(text)) * len(text))

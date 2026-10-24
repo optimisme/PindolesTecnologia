@@ -31,7 +31,37 @@ El prompt de cada ordre mostra la carpeta on som (`aqui`), com a bash: «~/Hello
 `terminal: null` buida la terminal, per exemple en canviar de sistema.
 Una acció `diu` amb `prompt: true` hi torna a posar el prompt, buit i amb el cursor, mentre parla.
 Cada ordre nova esborra les marques de l’ordre anterior (`salt`, `fantasma`, `ressalta`,
-`nota_arbre`, `destaca` i `macos`, la zona de macOS). La resta de claus d’`estat` se substitueixen tal qual (`null` les treu).
+`esborra`, `nota_arbre`, `destaca`, `macos`, la zona de macOS, i `premuda`). La resta de claus
+d’`estat` se substitueixen tal qual (`null` les treu).
+
+Per a les dreceres de teclat (lliçó 5), una ordre es pot escriure sense executar-la i
+després prémer-hi tecles:
+
+    - escriu: cd Hel                # escriu sense prémer Retorn (amb `presenta` i `parts`)
+      resposta: true                # o bé, a continuació de l’última línia (el «yes» d’ssh)
+    - tecla: Tab                    # la tecla surt al costat del cursor
+      linia: cd HelloTerminal/      # el text nou de la línia, de cop (Tab, fletxes)
+      mes: l                        # o lletres que s’hi afegeixen escrivint, abans de la tecla
+      simbol: "(reverse-i-search)`log':"   # un altre prompt (Ctrl+R); `prompt` el torna
+      sortida: [...]                # línies que escriu la tecla (Tab Tab, Retorn)
+      repeteix: true                # després, el prompt torna amb el mateix text (Tab Tab)
+      prompt: true                  # després, un prompt buit (Ctrl+C)
+      neteja: true                  # només queda la línia actual (Ctrl+L)
+      diu: ...                      # la frase que l’acompanya; si no n’hi ha, `espera`
+
+Els programes que ocupen tota la terminal (less, nano, man) en canvien el contingut:
+
+    - ordre: less logs/server.log
+      pantalla: [línia, ..., {text: logs/server.log (END), tipus: barra}]
+    - tecla: q
+      surt: true                    # torna el que hi havia abans, amb un prompt nou
+
+`pantalla` també va en una `tecla` (la pantalla següent). Cada línia és un text, o
+`{text, tipus}` amb `tipus: barra` (en negatiu, com la barra d’estat) o `escriu` (text que
+s’escriu en directe, amb el cursor, com a nano).
+
+`tecla: Retorn` executa la línia escrita, sense mostrar la tecla (amb `mostra_tecla: true`, sí); `tecla: ''` només canvia la
+línia (el que escrivim a la cerca de Ctrl+R).
 """
 import argparse
 import hashlib
@@ -57,7 +87,7 @@ import vistes  # noqa: E402
 CPS = 16          # caràcters per segon en escriure una ordre
 LECTURA = 15      # caràcters per segon estimats quan no hi ha veu
 PAUSA = .8        # silenci després de cada frase
-MARQUES = ('salt', 'fantasma', 'ressalta', 'nota_arbre', 'destaca', 'macos')
+MARQUES = ('salt', 'fantasma', 'ressalta', 'esborra', 'nota_arbre', 'destaca', 'macos', 'premuda')
 
 
 def plain(text):
@@ -108,6 +138,9 @@ class Guio:
         aplica(self.e, estat, self.t)
         self.e.update(canvis)
         self.linia.clau(self.t, vistes.objectes(self.e, self.tema), **(opcions or {}))
+        # Una línia editada canvia de cop només en aquesta clau; després es mou com les altres.
+        self.e['terminal'] = [{**l, 'instant': False} if l.get('instant') else l
+                              for l in self.e.get('terminal') or []]
 
     def diu(self, text, minim=2.4, **canvis):
         """Una frase de la veu: el moment dura el que dura la frase i una pausa."""
@@ -118,13 +151,26 @@ class Guio:
         self.linies += 1
         self.e['terminal'] = self.e.get('terminal', []) + [{'id': f'l{self.linies}', **linia}]
 
-    def escriu(self, ordre, text=None):
-        """Escriu l’ordre, amb el prompt de la carpeta actual, mentre la veu presenta què farem."""
+    def simbol(self):
+        return self.e.get('prompt') or vistes.prompt(self.e.get('aqui', vistes.CASA), self.e.get('shell', 'bash'))
+
+    def escriu(self, ordre, text=None, mostra=None, resposta=False):
+        """Escriu l’ordre, amb el prompt de la carpeta actual, mentre la veu presenta què farem.
+        Amb `resposta`, és la resposta a la pregunta de l’última línia (el «yes» d’ssh), i
+        s’escriu al seu costat."""
         t0, inici = self.t, self.t + .3
         for marca in MARQUES:
             self.e.pop(marca, None)
-        simbol = self.e.get('prompt') or vistes.prompt(self.e.get('aqui', vistes.CASA), self.e.get('shell', 'bash'))
-        self._linia(tipus='ordre', text=ordre, inici=inici, cps=CPS, simbol=simbol)
+        aplica(self.e, mostra, self.t)
+        linies = self.e.get('terminal') or []
+        if resposta:
+            self.e['terminal'] = linies[:-1]
+            self._linia(tipus='ordre', text=ordre, inici=inici, cps=CPS, simbol=linies[-1]['text'], resposta=True)
+        else:
+            if linies and linies[-1].get('buida') and not linies[-1]['text']:
+                # El prompt buit que ja hi era és on escrivim.
+                self.e['terminal'] = linies[:-1]
+            self._linia(tipus='ordre', text=ordre, inici=inici, cps=CPS, simbol=self.simbol())
         self.clau(nota=None, **({'subtitol': plain(text)} if text else {}))
         parla = self.veu.diu(self.t + .2, text) + .2 + .5 if text else 0
         self.t = t0 + max(.3 + len(ordre) / CPS + .7, parla)
@@ -137,12 +183,29 @@ class Guio:
         self.t += .5
         for linia in sortida:
             linia = linia if isinstance(linia, dict) else {'text': str(linia)}
-            self._linia(tipus=linia.get('tipus', tipus), text=linia['text'], etiqueta=linia.get('etiqueta'))
+            for k, tros in enumerate(self.parteix(linia['text'], bool(linia.get('etiqueta')))):
+                self._linia(tipus=linia.get('tipus', tipus), text=tros, etiqueta=None if k else linia.get('etiqueta'))
         if text:
             self.diu(text, estat=estat)
         else:
             self.clau(estat=estat)
             self.t += 1.5
+
+    def parteix(self, text, etiqueta=False):
+        """Com la terminal, una sortida massa llarga continua a la línia següent (per un espai, o
+        just a la vora si és una sola paraula, com $PATH)."""
+        font, ample = self.tema.font(vistes.SORTIDA, codi=True), vistes.TERMINAL[2] - 64 - (160 if etiqueta else 0)
+        trossos = []
+        while font.getlength(text) > ample:
+            tall = max((i for i, ch in enumerate(text) if ch == ' ' and font.getlength(text[:i]) <= ample), default=0)
+            if tall:
+                trossos.append(text[:tall])
+                text = text[tall + 1:]
+            else:
+                tall = max(i for i in range(1, len(text)) if font.getlength(text[:i]) <= ample)
+                trossos.append(text[:tall])
+                text = text[tall:]
+        return trossos + [text]
 
     def pas(self, targeta, text, **canvis):
         """Pantalla de pas: es buida, mostra el pas i després hi torna tot (sense les marques)."""
@@ -153,10 +216,82 @@ class Guio:
         self.clau({'retard': .5, 'escalonat': .05, 'escalonat_max': .6}, targeta=None)
         self.t += 1.6
 
+    def _edita(self, text=None, mes='', simbol=None):
+        """Canvia l’última línia d’ordre: text nou de cop, o lletres que s’hi escriuen."""
+        linies = self.e['terminal']
+        i = max(k for k, l in enumerate(linies) if l['tipus'] == 'ordre')
+        l = dict(linies[i], instant=True, buida=False)
+        if text is not None:
+            l['text'] = text
+            l['inici'] = self.t - len(text) / CPS - .05
+        if mes:
+            l['inici'] = self.t - len(l['text']) / CPS
+            l['text'] += mes
+        if simbol:
+            l['simbol'] = self.simbol() if simbol == 'prompt' else simbol
+        self.e['terminal'] = linies[:i] + [l] + linies[i + 1:]
+        return l
+
+    def pantalla(self, linies):
+        """Un programa a pantalla completa: la terminal mostra només el que hi dibuixa."""
+        if getattr(self, 'abans_pantalla', None) is None:
+            self.abans_pantalla = self.e.get('terminal') or []
+        # Cada fila de la pantalla té un identificador fix: el que no canvia es queda quiet.
+        self.pantalles = getattr(self, 'pantalles', 0) + (0 if self.e.get('terminal') is not self.abans_pantalla else 1)
+        files = []
+        # Les línies que s’escriuen van una darrere l’altra, i el cursor només és a l’última.
+        linies = [l if isinstance(l, dict) else {'text': str(l)} for l in linies]
+        escrites = [i for i, l in enumerate(linies) if l.get('tipus') == 'escriu']
+        inici = self.t + .3
+        for i, linia in enumerate(linies):
+            id = f'p{self.pantalles}:{i}:{linia.get("tipus", "sortida")}'
+            if linia.get('tipus') == 'escriu':
+                files.append({'id': id, 'tipus': 'ordre', 'text': linia['text'], 'inici': inici, 'cps': CPS,
+                              'simbol': '', 'cursor': i == escrites[-1]})
+                inici += len(linia['text']) / CPS + .25
+            else:
+                files.append({'id': id, 'tipus': linia.get('tipus', 'sortida'), 'text': linia['text']})
+        self.e['terminal'] = files
+
+    def tecla(self, a):
+        """Una tecla premuda damunt de la línia que estem escrivint."""
+        self.e.pop('premuda', None)
+        if a.get('mes'):
+            self._edita(mes=a['mes'])
+            self.clau(nota=None)
+            self.t += len(a['mes']) / CPS + .4
+        ordres = [l for l in self.e.get('terminal') or [] if l['tipus'] == 'ordre']
+        l = self._edita(a.get('linia'), simbol=a.get('simbol')) if ordres else None
+        if a['tecla'] and (a['tecla'] != 'Retorn' or a.get('mostra_tecla')):
+            self.tecles = getattr(self, 'tecles', 0) + 1
+            self.e['premuda'] = (a['tecla'], self.tecles)
+        if a.get('neteja'):
+            self.e['terminal'] = [l]
+        if 'pantalla' in a:
+            self.pantalla(a['pantalla'])
+        if a.get('surt'):
+            # En sortir del programa, la terminal torna a ser com era, amb un prompt nou.
+            self.e['terminal'] = self.abans_pantalla
+            self.abans_pantalla = None
+            self._linia(tipus='ordre', text='', inici=self.t, cps=CPS, simbol=self.simbol(), buida=True)
+        for linia in a.get('sortida', []):
+            linia = linia if isinstance(linia, dict) else {'text': str(linia)}
+            for k, tros in enumerate(self.parteix(linia['text'], bool(linia.get('etiqueta')))):
+                self._linia(tipus=linia.get('tipus', 'sortida'), text=tros, etiqueta=None if k else linia.get('etiqueta'))
+        if a.get('repeteix'):
+            self._linia(tipus='ordre', text=l['text'], inici=self.t - len(l['text']) / CPS - .05, cps=CPS,
+                        simbol=l['simbol'], instant=True)
+        if a.get('prompt'):
+            self._linia(tipus='ordre', text='', inici=self.t, cps=CPS, simbol=self.simbol(), buida=True)
+        if a.get('diu'):
+            self.diu(a['diu'], nota=None, estat=a.get('estat'))
+        else:
+            self.clau(nota=None, estat=a.get('estat'))
+            self.t += a.get('espera', 1.4)
+
     def accio(self, a):
         if 'ordre' in a:
-            aplica(self.e, a.get('mostra'), self.t)
-            self.escriu(a['ordre'], a.get('presenta'))
+            self.escriu(a['ordre'], a.get('presenta'), a.get('mostra'))
             for part in a.get('parts', []):
                 if len(part) != 3:
                     raise ValueError(f'«{a["ordre"]}»: cada part ha de tenir [part, nota, frase]; '
@@ -165,16 +300,27 @@ class Guio:
             if a.get('abans'):
                 self.clau(nota=None, estat=a['abans'])
             self.t += a.get('espera', 0)
-            self.executa(a.get('sortida', []), a.get('tipus', 'sortida'), a.get('resultat'), a.get('estat'))
+            if 'pantalla' in a:
+                self.clau(nota=None)
+                self.t += .4
+                self.pantalla(a['pantalla'])
+                self.diu(a['resultat'], estat=a.get('estat')) if a.get('resultat') else self.clau(estat=a.get('estat'))
+            else:
+                self.executa(a.get('sortida', []), a.get('tipus', 'sortida'), a.get('resultat'), a.get('estat'))
             if a.get('despres'):
                 self.clau(estat=a['despres'])
                 self.t += 1.4
+        elif 'tecla' in a:
+            self.tecla(a)
         elif 'diu' in a:
             if a.get('prompt'):
                 # El prompt torna a aparèixer, buit i amb el cursor parpellejant.
-                simbol = self.e.get('prompt') or vistes.prompt(self.e.get('aqui', vistes.CASA), self.e.get('shell', 'bash'))
-                self._linia(tipus='ordre', text='', inici=self.t, cps=CPS, simbol=simbol)
+                self._linia(tipus='ordre', text='', inici=self.t, cps=CPS, simbol=self.simbol(), buida=True)
             self.diu(a['diu'], estat=a.get('estat'))
+        elif 'escriu' in a:
+            self.escriu(a['escriu'], a.get('presenta'), a.get('mostra'), a.get('resposta', False))
+            for part in a.get('parts', []):
+                self.explica(*part)
         else:
             self.clau(estat=a.get('estat'))
             self.t += a.get('espera', 0)
@@ -208,11 +354,14 @@ def guio(carpeta, config, tema, veu):
         g.clau(fets=n, camera=None)
     final = g.t
     # Resum: les tres idees, una per frase, i l’acció de pràctica.
-    resum = {'idees': [plain(i) for i in ll['resum']], 'practica': plain(ll['practica']), 'visibles': 0}
+    # La pràctica pot dur un text per a la pantalla diferent del que es diu: {text, parlat}.
+    practica = ll['practica'] if isinstance(ll['practica'], dict) else {'text': ll['practica'],
+                                                                         'parlat': ll['practica']}
+    resum = {'idees': [plain(i) for i in ll['resum']], 'practica': plain(practica['text']), 'visibles': 0}
     g.diu('En resum.', minim=1.6, resum=resum)
     for k, idea in enumerate(ll['resum'], 1):
         g.diu(idea, resum={**resum, 'visibles': k})
-    g.diu(f'Per practicar: {ll["practica"]}', resum={**resum, 'visibles': 4})
+    g.diu(f'Per practicar: {practica["parlat"]}', resum={**resum, 'visibles': 4})
     g.t += 1.5
     for clau in g.linia.claus:
         if 'progres' in clau['objectes']:

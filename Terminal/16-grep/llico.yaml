@@ -1,0 +1,155 @@
+titol: Cercar dins de fitxers
+capcalera: [Cercar dins de fitxers, "grep i les seves opcions"]
+# Sortides reals de GNU grep 3.11 (ubuntu:24.04, usuari ermessenda). Les carpetes són les que
+# deixa la lliçó 15. Ubuntu acoloreix les coincidències; aquí, com amb ls, es mostren sense color.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+  document: &log
+    nom: logs/server.log
+    linies: &linies
+      - 07:47:01 INFO  server started on port 8080
+      - 07:47:05 INFO  GET /index.html 200
+      - 07:48:12 INFO  GET /about.html 200
+      - '07:49:30 WARN  slow response: 1.8 s'
+      - 07:50:02 INFO  GET /index.html 200
+      - 07:51:44 ERROR database connection lost
+      - 07:51:45 INFO  reconnecting to database
+      - 07:51:47 INFO  database connection restored
+      - 07:53:10 INFO  GET /contact.html 200
+      - 07:55:21 WARN  disk usage at 85%
+      - 07:58:03 INFO  GET /index.html 200
+      - 08:00:00 INFO  daily backup finished
+      - 08:01:12 INFO  GET /index.html 200
+      - '08:01:40 WARN  slow response: 2.1 s'
+inici_parlat: El registre del servidor té catorze línies, i n’hi haurà milers. Avui hi buscarem només les que ens interessen.
+
+passos:
+  - titol: Cerquem una paraula
+    objectiu: grep mostra les línies que contenen un text.
+    parlat: "Pas u: cerquem una paraula."
+    accions:
+      - ordre: grep ERROR logs/server.log
+        presenta: Volem trobar els errors.
+        parts:
+          - [grep, cerca, grep busca un text dins dels fitxers.]
+          - [ERROR, què busquem, "Primer, el text que busquem,"]
+          - [logs/server.log, on el busquem, i després on el busquem.]
+        sortida: ['07:51:44 ERROR database connection lost']
+        resultat: grep només escriu les línies que el contenen. N’hi ha una.
+        estat: {document: {<<: *log, marca: [6], nota: 1 línia}}
+
+  - titol: Majúscules i minúscules
+    objectiu: grep distingeix majúscules i minúscules, i guionet i fa que no.
+    parlat: "Pas dos: majúscules i minúscules."
+    accions:
+      - ordre: grep error logs/server.log
+        mostra: {document: *log}
+        presenta: I si ho escrivim en minúscules?
+        sortida: []
+        resultat: Res. Per a grep, error i ERROR són textos diferents.
+      - ordre: grep -i error logs/server.log
+        presenta: Amb guionet i, li és igual.
+        parts:
+          - [-i, sense distingir, "Guionet i vol dir [[ignore case]]: no distingeix majúscules de minúscules."]
+        sortida: ['07:51:44 ERROR database connection lost']
+        estat: {document: {<<: *log, marca: [6], nota: 1 línia}}
+
+  - titol: On són i quantes n’hi ha
+    objectiu: Guionet ena diu el número de línia, i guionet c en compta les coincidències.
+    parlat: "Pas tres: on són i quantes n’hi ha."
+    accions:
+      - ordre: grep -n WARN logs/server.log
+        mostra: {document: *log}
+        presenta: Ara els avisos, amb el número de línia.
+        parts:
+          - [-n, el número de línia, "Guionet ena posa el número de cada línia al davant."]
+        sortida: ['4:07:49:30 WARN  slow response: 1.8 s', '10:07:55:21 WARN  disk usage at 85%',
+                  '14:08:01:40 WARN  slow response: 2.1 s']
+        resultat: Les línies quatre, deu i catorze.
+        estat: {document: {<<: *log, marca: [4, 10, 14], nota: 3 línies}}
+      - ordre: grep -c INFO logs/server.log
+        mostra: {document: *log}
+        presenta: Si només en volem saber quantes,
+        parts:
+          - [-c, compta, "Guionet c compta les línies, en lloc de mostrar-les."]
+        sortida: ['10']
+        resultat: deu línies d’informació.
+        estat: {document: {<<: *log, marca: [1, 2, 3, 5, 7, 8, 9, 11, 12, 13], nota: '10'}}
+      - ordre: grep GET logs/server.log | wc -l
+        mostra: {document: *log}
+        presenta: I com que grep escriu línies, el podem fer servir en una canonada.
+        sortida: ['6']
+        resultat: Sis visites a pàgines.
+        estat: {document: {<<: *log, marca: [2, 3, 5, 9, 11, 13], nota: '6'}}
+
+  - titol: Les que no hi són
+    objectiu: Guionet v mostra les línies que no contenen el text.
+    parlat: "Pas quatre: les línies que no el contenen."
+    accions:
+      - ordre: grep -v INFO logs/server.log
+        mostra: {document: *log}
+        presenta: Volem amagar la informació normal i quedar-nos amb la resta.
+        parts:
+          - [-v, al revés, "Guionet v inverteix la cerca: les línies que no contenen INFO."]
+        sortida: ['07:49:30 WARN  slow response: 1.8 s', '07:51:44 ERROR database connection lost',
+                  '07:55:21 WARN  disk usage at 85%', '08:01:40 WARN  slow response: 2.1 s']
+        resultat: Només els avisos i l’error. Sovint és la manera més ràpida de veure què ha anat malament.
+        estat: {document: {<<: *log, marca: [4, 6, 10, 14], nota: 4 línies}}
+
+  - titol: Textos amb espais
+    objectiu: Si el text té espais, va entre cometes.
+    parlat: "Pas cinc: un text amb espais."
+    accions:
+      - ordre: grep slow response logs/server.log
+        mostra: {document: *log}
+        presenta: Busquem les respostes lentes, sense cometes.
+        sortida:
+          - {text: 'grep: response: No such file or directory', tipus: error}
+          - 'logs/server.log:07:49:30 WARN  slow response: 1.8 s'
+          - 'logs/server.log:08:01:40 WARN  slow response: 2.1 s'
+        resultat: grep ha buscat slow, i s’ha pensat que response era un altre fitxer.
+      - ordre: grep "slow response" logs/server.log
+        presenta: Com a la lliçó dels espais, hi posem cometes.
+        sortida: ['07:49:30 WARN  slow response: 1.8 s', '08:01:40 WARN  slow response: 2.1 s']
+        resultat: Ara és un sol argument, i el resultat és el que volíem.
+        estat: {document: {<<: *log, marca: [4, 14], nota: 2 línies}}
+
+  - titol: A tota una carpeta
+    objectiu: Guionet erra cerca dins de tots els fitxers d’una carpeta.
+    parlat: "Pas sis: cerquem a tota una carpeta."
+    accions:
+      - ordre: grep -r logs .
+        mostra:
+          document: null
+          arbre: &arbre
+            home: {ermessenda: {HelloTerminal: {My Docs: {}, docs: [plan.txt, tasks.txt],
+                                                logs: [server.log, visits.log],
+                                                reports: [errors.txt, february.txt, files.txt, pages.txt, todo.txt]}}}
+          arrel: /home/ermessenda/HelloTerminal
+        presenta: On havíem escrit la paraula logs?
+        parts:
+          - [-r, a dins de tot, "Guionet erra vol dir [[recursive]]: entra a totes les carpetes."]
+          - [., la carpeta actual, El punt és la carpeta on som.]
+        sortida: ['./reports/todo.txt:Review the logs']
+        resultat: Ara cada línia porta al davant el fitxer on l’ha trobada.
+        estat: {ressalta: [/home/ermessenda/HelloTerminal/reports/todo.txt]}
+      - ordre: grep -rn index .
+        presenta: I la paraula index, amb els números de línia.
+        sortida: ['./reports/pages.txt:1:      4 /index.html', './logs/visits.log:1:/index.html',
+                  './logs/visits.log:3:/index.html', './logs/visits.log:5:/index.html',
+                  './logs/visits.log:8:/index.html', './logs/server.log:2:07:47:05 INFO  GET /index.html 200',
+                  './logs/server.log:5:07:50:02 INFO  GET /index.html 200',
+                  './logs/server.log:11:07:58:03 INFO  GET /index.html 200',
+                  './logs/server.log:13:08:01:12 INFO  GET /index.html 200']
+        resultat: Tres fitxers, i el lloc exacte de cada coincidència.
+        estat:
+          ressalta: [/home/ermessenda/HelloTerminal/reports/pages.txt, /home/ermessenda/HelloTerminal/logs/visits.log,
+                     /home/ermessenda/HelloTerminal/logs/server.log]
+
+resum:
+  - grep mostra les línies que contenen un text.
+  - Guionet i no distingeix majúscules, guionet ena numera i guionet v inverteix.
+  - Guionet erra cerca dins de tota una carpeta.
+practica:
+  text: busca la paraula database a server.log amb grep -n.
+  parlat: busca la paraula [[database]] a server.log amb grep guionet ena.

@@ -1,0 +1,108 @@
+titol: Canviar permisos
+capcalera: [Canviar permisos, "Per a qui, i amb números"]
+# Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04, usuari ermessenda, umask 022, com
+# a macOS). Les carpetes són les que deixa la lliçó 19, amb backup.sh executable.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Ja sabem llegir els permisos i fer un fitxer executable. Avui els canviarem només per a qui vulguem, i també amb números.
+
+passos:
+  - titol: On ho havíem deixat
+    objectiu: Més x, sense dir per a qui, dona el permís a tothom.
+    parlat: "Pas u: recordem on ho havíem deixat."
+    accions:
+      - ordre: ls -l backup.sh
+        presenta: A la lliçó anterior vam fer executable backup.sh.
+        sortida: ['-rwxr-xr-x 1 ermessenda ermessenda 19 Oct 24 16:12 backup.sh']
+        resultat: Més x va afegir la x als tres grups alhora. Sovint, però, volem canviar només un grup.
+        estat:
+          destaca: {text: '-rwxr-xr-x', nota: x per a tothom}
+          permisos: {cadena: '-rwxr-xr-x', actiu: [usuari, grup, altres]}
+
+  - titol: Per a qui
+    objectiu: Davant del signe, u, ge, o i a diuen per a qui és el canvi.
+    parlat: "Pas dos: canviem els permisos per a qui vulguem."
+    accions:
+      - ordre: cd reports
+        mostra: {permisos: null}
+        presenta: Farem les proves a reports, amb la llista de tasques.
+        sortida: []
+        estat: {aqui: /home/ermessenda/HelloTerminal/reports}
+      - ordre: ls -l todo.txt
+        sortida: ['-rw-r--r-- 1 ermessenda ermessenda 35 Oct 24 16:12 todo.txt']
+        estat: {permisos: {cadena: '-rw-r--r--'}}
+      - ordre: chmod g+w todo.txt
+        presenta: Volem que el grup també hi pugui escriure.
+        parts:
+          - [g, el grup, "Ge vol dir [[group]]: el canvi és només per al grup."]
+          - [+w, afegeix escriure, "Més doble ve: afegeix el permís d’escriure."]
+        sortida: []
+      - ordre: ls -l todo.txt
+        sortida: ['-rw-rw-r-- 1 ermessenda ermessenda 35 Oct 24 16:12 todo.txt']
+        resultat: Només ha canviat el grup del mig.
+        estat:
+          destaca: {text: '-rw-rw-r--', nota: el grup hi escriu}
+          permisos: {cadena: '-rw-rw-r--', actiu: grup}
+      - ordre: chmod o-r todo.txt
+        presenta: I que la resta no la pugui llegir.
+        parts:
+          - [o-r, la resta no llegeix, "O vol dir [[others]], la resta, i menys erra treu el permís de llegir."]
+        sortida: []
+      - ordre: ls -l todo.txt
+        sortida: ['-rw-rw---- 1 ermessenda ermessenda 35 Oct 24 16:12 todo.txt']
+        resultat: El tercer grup s’ha quedat sense res.
+        estat:
+          destaca: {text: '-rw-rw----', nota: la resta, res}
+          permisos: {cadena: '-rw-rw----', actiu: altres}
+      - ordre: chmod u=rw,go=r todo.txt
+        presenta: Amb el signe igual, diem exactament quins permisos volem.
+        parts:
+          - [u=rw, la propietària, "U vol dir [[user]], la propietària. El signe igual deixa exactament erra i doble ve."]
+          - [',', i també, "Amb una coma, fem diversos canvis alhora, sense espais."]
+          - [go=r, grup i resta, "Ge, o: el grup i la resta, només amb la erra."]
+        sortida: []
+      - ordre: ls -l todo.txt
+        sortida: ['-rw-r--r-- 1 ermessenda ermessenda 35 Oct 24 16:12 todo.txt']
+        resultat: Torna a estar com al principi.
+        estat:
+          destaca: {text: '-rw-r--r--', nota: com abans}
+          permisos: {cadena: '-rw-r--r--', actiu: [usuari, grup, altres]}
+      - diu: I la lletra a vol dir tots alhora, [[all]]. Per això el més x d’abans, sense cap lletra al davant, era el mateix que escriure a, més x.
+        estat: {permisos: {cadena: '-rw-r--r--'}}
+
+  - titol: Els permisos en binari
+    objectiu: Cada grup de tres lletres és un número binari, que escrivim en decimal.
+    parlat: "Pas tres: els permisos en binari i amb números."
+    accions:
+      - diu: Tornem als permisos de backup.sh, erra, doble ve, x, erra, x, erra, x. Cada grup de tres lletres és un número binari. Si la lletra hi és, és un u, i si no hi és, un zero.
+        estat: {permisos: {cadena: '-rwxr-xr-x', bits: true}}
+      - diu: En binari, cada posició val el doble que la de la seva dreta. La de la dreta val u, la del mig, dos, i la de l’esquerra, quatre.
+        estat: {permisos: {cadena: '-rwxr-xr-x', bits: true, actiu: usuari}}
+      - diu: Erra, doble ve, x és u, u, u. Sumem el que val cada u, quatre més dos més u, i surt set.
+        estat: {permisos: {cadena: '-rwxr-xr-x', bits: true, numeros: true, actiu: usuari}}
+      - diu: Erra, guionet, x és u, zero, u. Quatre més zero més u, cinc. Per això aquests permisos s’escriuen set, cinc, cinc.
+        estat: {permisos: {cadena: '-rwxr-xr-x', bits: true, numeros: true, actiu: [grup, altres], nota: '755'}}
+      - ordre: chmod 600 errors.txt
+        presenta: Amb números, diem els tres grups d’una vegada. Volem que el fitxer d’errors només el pugui llegir ermessenda.
+        parts:
+          - ['600', 'rw-, ---, ---', "Sis és u, u, zero: llegir i escriure. Zero és cap permís."]
+        sortida: []
+        estat: {permisos: {cadena: '-rw-------', bits: true, numeros: true, actiu: usuari, nota: '600'}}
+      - ordre: ls -l errors.txt
+        sortida: ['-rw------- 1 ermessenda ermessenda 55 Oct 24 16:12 errors.txt']
+        resultat: Ara és privat. Ni el grup ni la resta no el poden llegir.
+        estat: {destaca: {text: '-rw-------', nota: privat}}
+      - ordre: chmod 644 errors.txt
+        presenta: I amb sis, quatre, quatre, tornem als permisos de sempre.
+        parts:
+          - ['644', 'rw-, r--, r--', "Quatre és u, zero, zero: només llegir."]
+        sortida: []
+        estat: {permisos: {cadena: '-rw-r--r--', bits: true, numeros: true, nota: '644'}}
+
+resum:
+  - U, ge, o i a diuen per a qui és el canvi, i més, menys i igual, què hi fem.
+  - Cada grup és un número binari, i la erra val quatre, la doble ve, dos, i la x, u.
+  - chmod sis, zero, zero fa privat un fitxer, i sis, quatre, quatre són els permisos de sempre.
+practica:
+  text: crea un fitxer, mira’n els permisos amb ls -l i fes-lo privat amb chmod 600.
+  parlat: crea un fitxer, mira’n els permisos amb ls guionet ela i fes-lo privat amb chmod sis, zero, zero.

@@ -1,0 +1,144 @@
+titol: Tab i historial
+capcalera: [Tab i historial, "Escriu menys, recupera més"]
+# Sortides reals d’un bash 5.2 interactiu (ubuntu:24.04, usuari ermessenda), amb les tecles
+# enviades per un pseudoterminal. A l’historial no hi surt el «clear» inicial de la captura.
+estat:
+  aqui: /home/ermessenda
+  tecles:
+    files: &tecles
+      - [[Tab], completa el nom]
+      - [[Tab, Tab], mostra les opcions]
+      - [[↑, /, ↓], ordres anteriors]
+      - [[Ctrl, R], cerca a l’historial]
+      - [[Ctrl, C], cancel·la]
+      - [[Ctrl, L], neteja la pantalla]
+    visibles: 0
+inici_parlat: Escriure cada ordre sencera és lent. La shell ens ajuda a escriure menys i a recuperar el que ja hem escrit.
+
+passos:
+  - titol: Completem amb Tab
+    objectiu: Escrivim el principi d’un nom, i la shell l’acaba.
+    parlat: "Pas u: completem els noms amb Tab."
+    accions:
+      - escriu: cd Hel
+        mostra: {tecles: {files: *tecles, visibles: 1, actiu: 1}}
+        presenta: Volem entrar a HelloTerminal, però només escrivim cd Hel.
+      - tecla: Tab
+        linia: cd HelloTerminal/
+        diu: Premem la tecla Tab, i la shell completa el nom. Com que és una carpeta, hi afegeix la barra.
+      - tecla: Retorn
+        estat: {aqui: /home/ermessenda/HelloTerminal}
+        diu: Premem Retorn, i ja hi som.
+      - escriu: ls d
+        presenta: Tab completa qualsevol nom, també els arguments de les ordres.
+      - tecla: Tab
+        linia: ls docs/
+      - tecla: Retorn
+        sortida: [plan.txt]
+        diu: Escrivim menys i no ens equivoquem, perquè Tab només completa noms que existeixen.
+
+  - titol: Mirem les opcions
+    objectiu: Quan hi ha més d’un nom possible, dos cops Tab els mostra.
+    parlat: "Pas dos: mirem les opcions amb dos cops Tab."
+    accions:
+      - escriu: 'ls '
+        mostra: {tecles: {files: *tecles, visibles: 2, actiu: 1}}
+        presenta: Ara escrivim ls i un espai, sense cap lletra.
+      - tecla: Tab
+        diu: "Amb un sol Tab no passa res: hi ha més d’un nom possible, i la shell no sap quin volem."
+      - tecla: Tab
+        sortida: ['.settings  docs/      logs/']
+        repeteix: true
+        estat: {tecles: {files: *tecles, visibles: 2, actiu: 2}}
+        diu: Amb un segon Tab, ens mostra tots els noms possibles i torna a escriure la línia.
+      - tecla: Tab
+        mes: l
+        linia: ls logs/
+        estat: {tecles: {files: *tecles, visibles: 2, actiu: 1}}
+        diu: Hi afegim una ela, i ara Tab ja sap que volem logs.
+      - tecla: Retorn
+        sortida: [server.log]
+
+  - titol: Recuperem ordres
+    objectiu: La shell recorda totes les ordres que hem executat.
+    parlat: "Pas tres: recuperem les ordres anteriors."
+    accions:
+      - diu: La shell guarda cada ordre que executem, i amb les fletxes les recuperem.
+        prompt: true
+        estat: {tecles: {files: *tecles, visibles: 3, actiu: 3}}
+      - tecla: ↑
+        linia: ls logs/
+        diu: La fletxa amunt torna a escriure l’última ordre.
+      - tecla: ↑
+        linia: ls docs/
+        diu: Si la tornem a prémer, l’anterior. La fletxa avall fa el camí al revés.
+      - tecla: Retorn
+        sortida: [plan.txt]
+        diu: I Retorn l’executa una altra vegada, sense escriure res.
+      - ordre: history
+        presenta: L’ordre history ens mostra tot l’historial.
+        parts:
+          - [history, l’historial, history mostra les ordres que hem executat.]
+        sortida:
+          - '    1  cd HelloTerminal/'
+          - '    2  ls docs/'
+          - '    3  ls logs/'
+          - '    4  ls docs/'
+          - '    5  history'
+        resultat: Cada ordre té un número, de la més antiga a la més nova.
+      - diu: Quan tanquem la terminal, bash desa l’historial en un fitxer, i l’endemà encara hi és.
+
+  - titol: Cerquem a l’historial
+    objectiu: Escrivim un tros d’una ordre antiga i la trobem.
+    parlat: "Pas quatre: cerquem a l’historial."
+    accions:
+      - diu: Quan l’historial és llarg, prémer la fletxa moltes vegades és lent.
+        prompt: true
+        estat: {tecles: {files: *tecles, visibles: 4, actiu: 4}}
+      - tecla: Ctrl+R
+        linia: ''
+        simbol: "(reverse-i-search)`':"
+        diu: "Premem Control i R, i el prompt canvia: ara cerquem a l’historial."
+      - tecla: ''
+        linia: ls logs/
+        simbol: "(reverse-i-search)`log':"
+        diu: Escrivim log, i apareix l’última ordre que el conté.
+      - diu: Si tornem a prémer Control R, va a buscar coincidències més antigues.
+      - tecla: Retorn
+        simbol: prompt
+        sortida: [server.log]
+        diu: I Retorn executa l’ordre que hem trobat.
+
+  - titol: Cancel·lem i netegem
+    objectiu: Control C atura, i Control L deixa la pantalla neta.
+    parlat: "Pas cinc: cancel·lem i netegem la pantalla."
+    accions:
+      - escriu: cd /home/ermessenda/Hel
+        mostra: {tecles: {files: *tecles, visibles: 5, actiu: 5}}
+        presenta: Comencem a escriure una ordre, i canviem d’idea.
+      - tecla: Ctrl+C
+        linia: cd /home/ermessenda/Hel^C
+        prompt: true
+        diu: "Control C la cancel·la: no s’executa, i tenim un prompt nou."
+      - ordre: sleep 60
+        presenta: Control C també atura una ordre que no acaba.
+        parts:
+          - [sleep 60, espera un minut, sleep seixanta espera un minut sense fer res.]
+        sortida: []
+        resultat: Mentre treballa, no hi ha prompt. La shell espera que acabi.
+      - tecla: Ctrl+C
+        sortida: ['^C']
+        prompt: true
+        diu: Control C l’atura, i el prompt torna.
+      - tecla: Ctrl+L
+        neteja: true
+        estat: {tecles: {files: *tecles, visibles: 6, actiu: 6}}
+        diu: I Control L neteja la pantalla. El prompt queda a dalt de tot.
+      - diu: Totes aquestes tecles funcionen igual amb zsh, la shell de macOS. Només canvia una mica com mostra les opcions.
+        estat: {tecles: {files: *tecles, visibles: 6}}
+
+resum:
+  - Tab completa els noms, i dos cops Tab mostra les opcions.
+  - Les fletxes i Control R recuperen ordres de l’historial.
+  - Control C cancel·la, i Control L neteja la pantalla.
+practica: escriu cd i les primeres lletres d’una carpeta, i prem Tab.

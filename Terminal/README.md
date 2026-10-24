@@ -7,11 +7,22 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 
 ## Estat
 
-- **Pla de 34 lliçons**, numerades del 0 al 33.
+- **Pla de 36 lliçons**, numerades del 0 al 35.
 - **Lliçons 0 a 4 produïdes amb veu**, amb sortides reals de bash 5.2 (`ubuntu:24.04`) i
-  zsh 5.9 (macOS). Les lliçons noves es revisen primer **sense veu**, amb subtítols, i la
-  locució es genera quan s’aproven. La lliçó 4 és el model per a la resta, com la lliçó 5
-  a Docker.
+  zsh 5.9 (macOS). La lliçó 4 és el model per a la resta, com la lliçó 5 a Docker.
+- **Lliçons 5 a 9 produïdes amb veu.** Les sortides són d’un bash interactiu de veritat
+  (`ubuntu:24.04`), amb les tecles (Tab, fletxes, Ctrl+R, Ctrl+C) enviades per un
+  pseudoterminal.
+- **Lliçons 10 a 35 produïdes amb veu:** la sèrie és completa.
+  Les pantalles de `less`, `nano` i `man` són les reals en una terminal de 62 columnes i
+  13 files, la mida de la del vídeo. La imatge `ubuntu:24.04` hi afegeix `nano`, `less`, les
+  pàgines del manual, `sudo`, `ping`, `curl` i el client d’`ssh`. A la lliçó 22, `ermessenda`
+  és del grup `sudo`. A la 31, el servidor és un segon contenidor (`server`, amb
+  `openssh-server`) a la mateixa xarxa de Docker. Les lliçons 32 i 33 fan servir una imatge
+  `amd64` (amb `apt-utils`, `whiptail`, `zip` i `unzip`), perquè `apt` mostri el que veuria
+  un PC o WSL. A la 32, `brew` és el d’un Mac real; a la 34, la part de WSL no s’ha
+  capturat (les ordres que hi surten no escriuen res).
+  Les lliçons noves es revisen primer sense veu, i la locució es genera quan s’aproven.
 
 | Lliçó | Tema | Guió |
 | ---: | --- | --- |
@@ -20,6 +31,37 @@ L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 | 2 | Anatomia d’una ordre | [llico.yaml](02-anatomia-ordre/llico.yaml) |
 | 3 | On sóc | [llico.yaml](03-on-soc/llico.yaml) |
 | 4 | Moure’s (model de la guia d’estil) | [llico.yaml](04-moure-se/llico.yaml) |
+| 5 | Tab i historial | [llico.yaml](05-tab-historial/llico.yaml) |
+| 6 | Crear carpetes i fitxers | [llico.yaml](06-crear/llico.yaml) |
+| 7 | Copiar i moure | [llico.yaml](07-copiar-moure/llico.yaml) |
+| 8 | Esborrar | [llico.yaml](08-esborrar/llico.yaml) |
+| 9 | Espais i cometes | [llico.yaml](09-espais-cometes/llico.yaml) |
+| 10 | Comodins | [llico.yaml](10-comodins/llico.yaml) |
+| 11 | Llegir fitxers | [llico.yaml](11-llegir-fitxers/llico.yaml) |
+| 12 | Editar amb nano | [llico.yaml](12-nano/llico.yaml) |
+| 13 | Demanar ajuda | [llico.yaml](13-ajuda/llico.yaml) |
+| 14 | Redireccions | [llico.yaml](14-redireccions/llico.yaml) |
+| 15 | Canonades | [llico.yaml](15-canonades/llico.yaml) |
+| 16 | Cercar dins de fitxers | [llico.yaml](16-grep/llico.yaml) |
+| 17 | Cercar fitxers | [llico.yaml](17-find/llico.yaml) |
+| 18 | Transformar text | [llico.yaml](18-transformar-text/llico.yaml) |
+| 19 | Permisos | [llico.yaml](19-permisos/llico.yaml) |
+| 20 | Canviar permisos | [llico.yaml](20-canviar-permisos/llico.yaml) |
+| 21 | Enllaços | [llico.yaml](21-enllacos/llico.yaml) |
+| 22 | Usuaris i sudo | [llico.yaml](22-usuaris-sudo/llico.yaml) |
+| 23 | Processos | [llico.yaml](23-processos/llico.yaml) |
+| 24 | Segon pla | [llico.yaml](24-segon-pla/llico.yaml) |
+| 25 | Encadenar ordres | [llico.yaml](25-encadenar/llico.yaml) |
+| 26 | Variables d’entorn | [llico.yaml](26-variables-entorn/llico.yaml) |
+| 27 | Configurar la shell | [llico.yaml](27-configurar-shell/llico.yaml) |
+| 28 | El primer script | [llico.yaml](28-primer-script/llico.yaml) |
+| 29 | Condicions i bucles | [llico.yaml](29-condicions-bucles/llico.yaml) |
+| 30 | La xarxa | [llico.yaml](30-xarxa/llico.yaml) |
+| 31 | SSH | [llico.yaml](31-ssh/llico.yaml) |
+| 32 | Instal·lar programes | [llico.yaml](32-installar-programes/llico.yaml) |
+| 33 | Comprimir | [llico.yaml](33-comprimir/llico.yaml) |
+| 34 | Tres sistemes | [llico.yaml](34-tres-sistemes/llico.yaml) |
+| 35 | Quan alguna cosa falla | [llico.yaml](35-depurar/llico.yaml) |
 
 La sortida de `wsl --install` (lliçó 1) és la que documenta Microsoft, resumida: per
 capturar-la cal un Windows.
@@ -41,7 +83,33 @@ full de contacte i la miniatura a `NN-nom/output/`. Les vistes són a
 Una carpeta `HelloTerminal` a la carpeta personal d’`ermessenda`, amb les carpetes `docs`
 (`plan.txt`) i `logs` (`server.log`), que creix al llarg de la sèrie: fitxers nous,
 registres per cercar amb `grep`, un primer script. Més endavant enllaça amb les sèries de
-Git i Docker.
+Git i Docker. Cada lliçó comença amb les carpetes que deixa l’anterior:
+
+| Després de | `HelloTerminal` conté |
+| ---: | --- |
+| 6 | `archive/2026/`, `docs/` (`plan.txt`, `todo.txt`), `logs/` (`server.log`), `reports/` (`february.txt`, `january.txt`) |
+| 7 | `archive/2026/` (`january.txt`, `logs/server.log`), `docs/` (`plan-backup.txt`, `plan.txt`, `tasks.txt`), `logs/`, `reports/` (`february.txt`, `todo.txt`) |
+| 8 | `docs/` (`plan.txt`, `tasks.txt`), `logs/` (`server.log`), `reports/` (`february.txt`, `todo.txt`) |
+| 9 | el mateix, i `My Docs/` |
+| 10 | el mateix (els registres `app.log`, `db.log` i `web.log` es creen i s’esborren) |
+| 11 | el mateix; `server.log` té dues línies noves (14) |
+| 12 | el mateix; `plan.txt` té cinc línies |
+| 14 | el mateix, i a `reports/`: `errors.txt`, `files.txt` i `todo.txt` amb dues tasques |
+| 15 | el mateix, `logs/visits.log` (les pàgines visitades) i `reports/pages.txt` (el recompte) |
+| 18 | el mateix; a `plan.txt`, «Learn» ara és «Master» |
+| 19 | el mateix, i `backup.sh`, executable |
+| 21 | el mateix (els enllaços `my-plan.txt`, `my-todo.txt` i `broken.txt` es creen i s’esborren) |
+| 22 | el mateix, i `reports/admin.txt` («Check the backups»); fora, `/opt/tools/notes.txt` |
+| 25 | el mateix, i `archive/pages.txt` |
+| 27 | el mateix; al `~/.bashrc`, els àlies `lt` i `today` |
+| 28 | el mateix, i `hello.sh`, executable |
+| 29 | el mateix; `backup.sh` ara copia `docs/*.txt` a `backups/` |
+| 30 | el mateix, i `example.html` |
+| 31 | el mateix, `server-pages.txt` i les claus a `~/.ssh` |
+| 33 | el mateix, `docs.tar.gz`, `logs.tar.gz`, `docs.zip`, `restore/docs/` i `copy/docs/` |
+
+`tasks.txt`, `february.txt` i `.settings` són de fa dotze dies (per a `find -mtime`), i
+les captures fan servir `umask 022`, com macOS, perquè els fitxers nous surtin `-rw-r--r--`.
 
 **Els noms de fitxers i carpetes són sempre en anglès** (`server.py`, no `servidor.py`), perquè
 la veu anglesa els llegeixi sencers. No es fan servir noms anglesos que també siguin
@@ -70,21 +138,23 @@ paraules catalanes de la locució (`notes`, `home` com a paraula).
 | | 16 | Cercar dins de fitxers | `grep -i -n -r` |
 | | 17 | Cercar fitxers | `find -name -type -mtime` |
 | | 18 | Transformar text | `cut`, `tr` i `sed 's///'`; `sed -i` és diferent a macOS |
-| Permisos | 19 | Permisos | `ls -l`, rwx, `chmod +x` i `chmod 644` |
-| | 20 | Usuaris i sudo | `id`, `sudo` i `chown`; per què no tot amb `sudo` |
-| Processos | 21 | Processos | `ps`, `top` i `kill`; Ctrl+C i Ctrl+Z |
-| | 22 | Segon pla | `&`, `jobs`, `fg` i `bg` |
-| | 23 | Encadenar ordres | `$?`, `&&`, `\|\|` i `;` |
-| Entorn | 24 | Variables d’entorn | `env`, `export`, `$HOME` i `$PATH`; «command not found» |
-| | 25 | Configurar la shell | `.zshrc` i `.bashrc`, `alias` i `source` |
-| Scripts | 26 | El primer script | Shebang, `chmod +x`, `./` i `$1` |
-| | 27 | Condicions i bucles | `if`, `[ ]` i `for` |
-| Xarxa | 28 | La xarxa | `ping` i `curl` |
-| | 29 | SSH | `ssh-keygen`, `ssh` i `scp` |
-| Eines | 30 | Instal·lar programes | `apt` (Linux i WSL) i `brew` (macOS) |
-| | 31 | Comprimir | `tar -czf`, `zip` i `unzip` |
-| Plataformes | 32 | Tres sistemes | WSL: `/mnt/c` i `explorer.exe`; macOS: `open` i `pbcopy`; Linux: `xdg-open` |
-| Repàs | 33 | Quan alguna cosa falla | Sense ordres noves: «command not found», «permission denied», «no such file» i espais als noms |
+| Permisos | 19 | Permisos | `ls -l`: tipus, propietària, grup i resta; rwx, també a les carpetes; «Permission denied» i `chmod +x` |
+| | 20 | Canviar permisos | `chmod` amb `u`, `g`, `o`, `a` i `+`, `-`, `=`; els permisos en binari i en decimal (`755`, `600`, `644`) |
+| | 21 | Enllaços | `ln -s` i `ln`: l’enllaç simbòlic, l’enllaç dur, `readlink` i l’enllaç trencat |
+| | 22 | Usuaris i sudo | `id`, `sudo` i `chown`; per què no tot amb `sudo` |
+| Processos | 23 | Processos | `ps`, `top` i `kill`; Ctrl+C i Ctrl+Z |
+| | 24 | Segon pla | `&`, `jobs`, `fg` i `bg` |
+| | 25 | Encadenar ordres | `$?`, `&&`, `\|\|` i `;` |
+| Entorn | 26 | Variables d’entorn | `env`, `export`, `$HOME` i `$PATH`; «command not found» |
+| | 27 | Configurar la shell | `.zshrc` i `.bashrc`, `alias` i `source` |
+| Scripts | 28 | El primer script | Shebang, `chmod +x`, `./` i `$1` |
+| | 29 | Condicions i bucles | `if`, `[ ]` i `for` |
+| Xarxa | 30 | La xarxa | `ping` i `curl` |
+| | 31 | SSH | `ssh-keygen`, `ssh` i `scp` |
+| Eines | 32 | Instal·lar programes | `apt` (Ubuntu i WSL), `brew` (macOS) i, d’altres Linux, `dnf` i `pacman` |
+| | 33 | Comprimir | `tar -czf`, `zip` i `unzip` |
+| Plataformes | 34 | Tres sistemes | Linux: `xdg-open`; macOS: `open` i `pbcopy`; WSL: `/mnt/c` i `explorer.exe` |
+| Repàs | 35 | Quan alguna cosa falla | Sense ordres noves: «command not found», «permission denied», «no such file» i espais als noms |
 
 ## Guia d’estil
 
@@ -111,9 +181,44 @@ idees i una acció de pràctica. El que canvia:
   en peces de colors, ordre, opcions i arguments, amb una llegenda que creix (lliçó 2).
 - **Fitxers ocults:** l’arbre només mostra els noms que comencen amb punt després de
   `ls -a`, i creix a mesura que `ls` en mostra el contingut (lliçó 3).
+- **Crear, copiar, moure i esborrar (lliçons 6 a 9):** l’arbre comença a `~/HelloTerminal`
+  perquè hi càpiguen els fitxers. El que es crea s’encén en ambre; `cp` dibuixa una fletxa
+  de l’original a la còpia; el que `rm` esborrarà es marca en vermell, amb ✕, mentre
+  s’escriu l’ordre, i desapareix en executar-la.
+- **Dreceres de teclat (lliçó 5):** a l’esquerra, una xuleta que creix amb cada drecera i
+  encén la que fem servir; a la terminal, la tecla premuda surt al costat del cursor, i la
+  línia canvia com a bash (Tab completa, les fletxes la substitueixen, Ctrl+R canvia el
+  prompt, Ctrl+C hi afegeix `^C`, Ctrl+L deixa només el prompt).
+- **Programes de pantalla completa (lliçons 11 a 13):** `less`, `nano` i `man` ocupen tota
+  la terminal amb la seva pantalla real; la línia d’estat es dibuixa invertida, la tecla
+  premuda surt a la dreta de la capçalera i, en sortir, la terminal torna a ser com era.
+  Les línies que s’escriuen a `nano` (scripts de les lliçons 28 i 29) entren una darrere
+  l’altra, amb el cursor a l’última.
+- **Respostes (lliçó 31):** el «yes» d’`ssh` s’escriu al costat de la pregunta, amb
+  `escriu` i `resposta: true`, no en un prompt nou. Les contrasenyes no es veuen mai.
+- **Un fitxer com una pàgina (lliçons 11 i 12):** les línies numerades, amb el tros que
+  llegeix cada ordre (`head`, `tail`, la finestra de `less`) ressaltat i les línies noves
+  en verd; a `nano`, el que hi ha al disc, que només canvia en desar.
+- **Els canals (lliçó 14):** l’ordre amb les seves dues sortides, la normal (1) i la dels
+  errors (2), i una fletxa de cada una cap al seu destí (pantalla, fitxer o `/dev/null`); a
+  sota, el fitxer tal com queda.
+- **Canonades (lliçons 15 i 18):** cada ordre en una pastilla i, a sota, les línies que en
+  surten; una fletxa amb `|` porta a la següent, i amb `>`, al fitxer final. Si no hi caben
+  totes, se’n mostren les primeres i «… N més».
+- **Coincidències de grep (lliçó 16):** a la vista del fitxer, `marca` ressalta les línies
+  soltes que troba l’ordre.
+- **Permisos (lliçons 19 i 20):** els deu caràcters de `ls -l` en caselles, per grups (tipus,
+  propietària, grup i la resta), amb la llegenda r, w i x; amb `numeros`, el número de cada
+  grup i la suma que el fa; amb `bits`, l’u o el zero de cada lletra i el que val la seva
+  posició (×4, ×2, ×1), perquè cada grup es llegeixi com un número binari. Amb
+  `propietari` i `grup`, els noms de veritat (`root`, `shadow`) en lloc de «la propietària».
+- **Pràctica amb text diferent del que es diu:** `practica: {text, parlat}` quan el text de
+  la pantalla porta símbols (`docs/*`) que la veu ha de dir amb paraules.
+- **Sortides llargues:** continuen a la línia següent, com a la terminal, en lloc de tallar-se.
 - **Diferències entre sistemes:** una targeta sota l’arbre amb una fila per sistema
   (Linux, macOS, WSL), que entren a mesura que la veu les nomena. Mai una demostració
-  sencera per a cada sistema.
+  sencera per a cada sistema. La mateixa targeta serveix per a taules curtes (els processos,
+  les feines, les variables), amb una tercera columna opcional per a l’estat («en pausa»).
 
 ### Aspecte «Grafit»
 

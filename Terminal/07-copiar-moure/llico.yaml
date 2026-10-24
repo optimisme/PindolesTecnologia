@@ -1,0 +1,141 @@
+titol: Copiar i moure
+capcalera: [Copiar i moure, "cp copia, i mv mou i canvia el nom"]
+# Sortides reals de bash 5.2 (ubuntu:24.04, usuari ermessenda). Les carpetes són les que
+# deixa la lliçó 6. La resposta «n» de cp -i és la que s’hi ha escrit.
+estat:
+  arbre:
+    home: {ermessenda: {HelloTerminal: {archive: {'2026': {}}, docs: [plan.txt, todo.txt], logs: [server.log],
+                                        reports: [february.txt, january.txt]}}}
+  arrel: /home/ermessenda/HelloTerminal
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: A HelloTerminal ja tenim quatre carpetes. Ara hi copiarem i mourem fitxers d’una a l’altra.
+
+passos:
+  - titol: Fem una còpia
+    objectiu: cp copia un fitxer amb un nom nou.
+    parlat: "Pas u: fem una còpia d’un fitxer."
+    accions:
+      - ordre: cp docs/plan.txt docs/plan-backup.txt
+        presenta: Volem una còpia de seguretat de plan.txt.
+        parts:
+          - [cp, copia, "cp vol dir [[copy]]: copia."]
+          - [docs/plan.txt, l’original, Primer va el fitxer que copiem.]
+          - [docs/plan-backup.txt, la còpia, "I després, on va la còpia i com es diu."]
+        sortida: []
+        resultat: cp no escriu res, i l’original continua on era.
+        estat:
+          arbre:
+            home: {ermessenda: {HelloTerminal: {archive: {'2026': {}}, docs: [plan-backup.txt, plan.txt, todo.txt],
+                                                logs: [server.log], reports: [february.txt, january.txt]}}}
+          salt: {cami: [/home/ermessenda/HelloTerminal/docs/plan.txt, /home/ermessenda/HelloTerminal/docs/plan-backup.txt]}
+          ressalta: [/home/ermessenda/HelloTerminal/docs/plan-backup.txt]
+      - ordre: ls docs
+        presenta: Ho comprovem.
+        sortida: ['plan-backup.txt  plan.txt  todo.txt']
+        resultat: Ara docs té dos fitxers amb el mateix contingut.
+
+  - titol: Copiem a una altra carpeta
+    objectiu: Si el destí és una carpeta, la còpia hi entra amb el mateix nom.
+    parlat: "Pas dos: copiem a una altra carpeta."
+    accions:
+      - ordre: cp docs/todo.txt reports/
+        presenta: Ara copiem todo.txt dins de reports.
+        parts:
+          - [reports/, una carpeta, "Si el destí és una carpeta, la còpia hi va a parar amb el mateix nom."]
+        sortida: []
+        estat:
+          arbre:
+            home: {ermessenda: {HelloTerminal: {archive: {'2026': {}}, docs: [plan-backup.txt, plan.txt, todo.txt],
+                                                logs: [server.log], reports: [february.txt, january.txt, todo.txt]}}}
+          salt: {cami: [/home/ermessenda/HelloTerminal/docs/todo.txt, /home/ermessenda/HelloTerminal/reports/todo.txt]}
+          ressalta: [/home/ermessenda/HelloTerminal/reports/todo.txt]
+      - ordre: ls reports
+        presenta: I mirem què hi ha a reports.
+        sortida: ['february.txt  january.txt  todo.txt']
+        resultat: No hem hagut de repetir el nom del fitxer.
+
+  - titol: Copiem una carpeta
+    objectiu: Per copiar una carpeta, cp necessita guionet r.
+    parlat: "Pas tres: copiem una carpeta sencera."
+    accions:
+      - ordre: cp logs archive/2026
+        presenta: Volem una còpia de tota la carpeta logs dins d’archive.
+        sortida:
+          - {text: "cp: -r not specified; omitting directory 'logs'", tipus: error}
+        resultat: cp no copia la carpeta, i ens diu que hi falta guionet erra.
+        estat: {ressalta: [/home/ermessenda/HelloTerminal/logs]}
+      - ordre: cp -r logs archive/2026
+        presenta: Hi afegim l’opció.
+        parts:
+          - [-r, amb tot el que hi ha a dins, "Guionet erra vol dir [[recursive]]: copia la carpeta amb tot el que hi ha a dins."]
+        sortida: []
+        resultat: Ara sí. Hi ha una còpia de logs, amb server.log a dins.
+        estat:
+          arbre:
+            home: {ermessenda: {HelloTerminal: {archive: {'2026': {logs: [server.log]}},
+                                                docs: [plan-backup.txt, plan.txt, todo.txt], logs: [server.log],
+                                                reports: [february.txt, january.txt, todo.txt]}}}
+          salt: {cami: [/home/ermessenda/HelloTerminal/logs, /home/ermessenda/HelloTerminal/archive/2026/logs]}
+          ressalta: [/home/ermessenda/HelloTerminal/archive/2026/logs, /home/ermessenda/HelloTerminal/archive/2026/logs/server.log]
+      - ordre: ls archive/2026
+        presenta: Ho comprovem.
+        sortida: [logs]
+
+  - titol: Movem un fitxer
+    objectiu: mv el treu d’una carpeta i el posa en una altra.
+    parlat: "Pas quatre: movem un fitxer."
+    accions:
+      - ordre: mv reports/january.txt archive/2026/
+        presenta: El fitxer de gener ja és vell. El movem a archive.
+        mostra: {ressalta: [/home/ermessenda/HelloTerminal/reports/january.txt]}
+        parts:
+          - [mv, mou, "mv vol dir [[move]]: mou."]
+        sortida: []
+        resultat: mv tampoc no escriu res. El fitxer ja no és a reports.
+        estat:
+          arbre: &arbre4
+            home: {ermessenda: {HelloTerminal: {archive: {'2026': {january.txt: fitxer, logs: [server.log]}},
+                                                docs: [plan-backup.txt, plan.txt, todo.txt], logs: [server.log],
+                                                reports: [february.txt, todo.txt]}}}
+          ressalta: [/home/ermessenda/HelloTerminal/archive/2026/january.txt]
+          nota_arbre: {ruta: /home/ermessenda/HelloTerminal/archive/2026/january.txt, text: abans era a reports}
+      - ordre: ls reports archive/2026
+        presenta: Mirem les dues carpetes.
+        sortida: ['archive/2026:', 'january.txt  logs', '', 'reports:', 'february.txt  todo.txt']
+        resultat: Amb cp tindríem dos fitxers. Amb mv, només un, al lloc nou.
+
+  - titol: Canviem el nom
+    objectiu: Moure un fitxer a la mateixa carpeta és canviar-li el nom.
+    parlat: "Pas cinc: canviem el nom d’un fitxer."
+    accions:
+      - ordre: mv docs/todo.txt docs/tasks.txt
+        presenta: A la terminal no hi ha cap ordre per canviar el nom. També fem servir mv.
+        mostra: {ressalta: [/home/ermessenda/HelloTerminal/docs/todo.txt]}
+        parts:
+          - [docs/tasks.txt, el nom nou, "Si el destí és un nom nou a la mateixa carpeta, mv només canvia el nom."]
+        sortida: []
+        estat:
+          arbre: &arbre5
+            home: {ermessenda: {HelloTerminal: {archive: {'2026': {january.txt: fitxer, logs: [server.log]}},
+                                                docs: [plan-backup.txt, plan.txt, tasks.txt], logs: [server.log],
+                                                reports: [february.txt, todo.txt]}}}
+          ressalta: [/home/ermessenda/HelloTerminal/docs/tasks.txt]
+          nota_arbre: {ruta: /home/ermessenda/HelloTerminal/docs/tasks.txt, text: abans todo.txt}
+      - ordre: ls docs
+        presenta: Ho comprovem.
+        sortida: ['plan-backup.txt  plan.txt  tasks.txt']
+        resultat: todo.txt ara es diu tasks.txt.
+      - diu: "Compte: si el destí ja existeix, cp i mv el substitueixen sense preguntar."
+      - ordre: cp -i docs/plan.txt docs/plan-backup.txt
+        presenta: Amb una opció, ens ho pregunten abans.
+        parts:
+          - [-i, pregunta abans, "Guionet i vol dir [[interactive]]: pregunta abans de substituir."]
+        sortida: ["cp: overwrite 'docs/plan-backup.txt'? n"]
+        resultat: Responem ena, de no, i la còpia queda com era.
+        estat: {ressalta: [/home/ermessenda/HelloTerminal/docs/plan-backup.txt]}
+
+resum:
+  - cp copia, i amb guionet erra, copia carpetes senceres.
+  - mv mou fitxers i carpetes, i també els canvia el nom.
+  - cp i mv substitueixen sense preguntar, si no hi posem guionet i.
+practica: fes una còpia de plan.txt i canvia-li el nom amb mv.

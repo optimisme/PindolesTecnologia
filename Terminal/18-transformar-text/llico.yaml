@@ -1,0 +1,143 @@
+titol: Transformar text
+capcalera: [Transformar text, "cut, tr i sed"]
+# Sortides reals de coreutils 9.4 i GNU sed 4.9 (ubuntu:24.04, usuari ermessenda), i de
+# l’sed de macOS per a la diferència de sed -i.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+  canonada:
+    etapes: [{ordre: head -n 3 logs/server.log}]
+    visibles: 0
+inici_parlat: Les ordres d’avui no busquen res. Agafen el text que els arriba i el canvien.
+
+passos:
+  - titol: Tallem columnes
+    objectiu: cut es queda amb una columna de cada línia.
+    parlat: "Pas u: tallem una columna."
+    accions:
+      - ordre: head -n 3 logs/server.log
+        presenta: Recordem com són les línies del registre.
+        sortida: &tres ['07:47:01 INFO  server started on port 8080', '07:47:05 INFO  GET /index.html 200',
+                        '07:48:12 INFO  GET /about.html 200']
+        resultat: Primer l’hora, després el nivell, i després el missatge, separats per espais.
+        estat:
+          canonada: {etapes: [{ordre: head -n 3 logs/server.log, dades: *tres}]}
+      - ordre: cut -d ' ' -f 2 logs/server.log
+        presenta: Ens quedem només amb el nivell.
+        parts:
+          - [cut, talla, cut talla cada línia en trossos.]
+          - ["-d ' '", separats per espais, "Guionet de i un espai entre cometes: els trossos se separen pels espais."]
+          - [-f 2, el segon tros, "Guionet efa dos: ens quedem amb el segon."]
+        sortida: &nivells [INFO, INFO, INFO, WARN, INFO, ERROR, INFO, INFO, INFO, WARN, INFO, INFO, INFO, WARN]
+        resultat: Catorze nivells, un per línia.
+        estat:
+          canonada: {etapes: [{ordre: "cut -d ' ' -f 2 logs/server.log", dades: *nivells}], actiu: 1}
+
+  - titol: Comptem per nivell
+    objectiu: cut, sort i uniq, en una canonada, fan un recompte.
+    parlat: "Pas dos: comptem quantes línies hi ha de cada nivell."
+    accions:
+      - ordre: cut -d ' ' -f 2 logs/server.log | sort | uniq -c
+        presenta: Fem servir la canonada de la lliçó anterior.
+        sortida: &recompte ['      1 ERROR', '     10 INFO', '      3 WARN']
+        resultat: Un error, deu línies d’informació i tres avisos.
+        estat:
+          canonada:
+            etapes:
+              - {ordre: "cut -d ' ' -f 2 logs/server.log", dades: *nivells}
+              - {ordre: sort, dades: [ERROR, INFO, INFO, INFO, INFO, INFO, INFO, INFO, INFO, INFO, INFO, WARN, WARN, WARN]}
+              - {ordre: uniq -c, dades: *recompte}
+            actiu: 3
+
+  - titol: Canviem caràcters
+    objectiu: tr canvia uns caràcters per uns altres.
+    parlat: "Pas tres: canviem caràcters."
+    accions:
+      - ordre: cat reports/todo.txt | tr a-z A-Z
+        presenta: Volem la llista de tasques en majúscules.
+        parts:
+          - [tr, tradueix, "tr vol dir [[translate]]: canvia uns caràcters per uns altres."]
+          - [a-z A-Z, de minúscules a majúscules, "Cada lletra de la a a la zeta es canvia per la mateixa en majúscula."]
+        sortida: &majuscules [BACK UP THE SERVER, REVIEW THE LOGS]
+        resultat: tr no llegeix fitxers. Per això li arriba el text per una canonada.
+        estat:
+          canonada:
+            etapes:
+              - {ordre: cat reports/todo.txt, dades: [Back up the server, Review the logs]}
+              - {ordre: tr a-z A-Z, dades: *majuscules}
+            actiu: 2
+      - ordre: echo "My Docs" | tr ' ' '-'
+        presenta: També serveix per canviar els espais per guionets.
+        sortida: [My-Docs]
+        resultat: Un nom sense espais, més còmode a la terminal.
+        estat:
+          canonada:
+            etapes: [{ordre: echo "My Docs", dades: [My Docs]}, {ordre: "tr ' ' '-'", dades: [My-Docs]}]
+            actiu: 2
+
+  - titol: Substituïm text
+    objectiu: sed substitueix un text per un altre a cada línia.
+    parlat: "Pas quatre: substituïm un text per un altre."
+    accions:
+      - ordre: sed 's/Learn/Master/' docs/plan.txt
+        mostra:
+          canonada: null
+          document: &plan {nom: docs/plan.txt, linies: &abans ['# Plan', 1. Learn the terminal, 2. Organize the reports,
+                                                               3. Write a first script, 4. Practice every day],
+                           nota: al disc}
+        presenta: Al pla, volem canviar Learn per Master.
+        parts:
+          - [sed, edita el text, sed és un editor que treballa sense obrir cap finestra.]
+          - ["'s/Learn/Master/'", substitueix, "La essa vol dir substitueix: entre les barres, el que hi ha i el que hi posem."]
+        sortida: ['# Plan', 1. Master the terminal, 2. Organize the reports, 3. Write a first script, 4. Practice every day]
+        resultat: La primera línia ha canviat a la pantalla.
+      - ordre: cat docs/plan.txt
+        presenta: Però mirem el fitxer.
+        sortida: *abans
+        resultat: Continua igual. sed escriu el resultat i deixa el fitxer tal com era.
+        estat: {document: {<<: *plan, marca: [2], nota: sense canvis}}
+      - ordre: echo "a a a" | sed 's/a/b/'
+        mostra: {document: *plan}
+        presenta: sed canvia només la primera vegada de cada línia.
+        sortida: [b a a]
+      - ordre: echo "a a a" | sed 's/a/b/g'
+        presenta: Amb una ge al final, les canvia totes.
+        parts:
+          - [g, totes, "La ge vol dir [[global]]: totes les vegades de la línia."]
+        sortida: [b b b]
+
+  - titol: Canviem el fitxer
+    objectiu: Guionet i fa que sed desi el canvi al mateix fitxer.
+    parlat: "Pas cinc: desem el canvi al fitxer."
+    accions:
+      - ordre: sed -i 's/Learn/Master/' docs/plan.txt
+        presenta: Ara sí que volem canviar el fitxer.
+        parts:
+          - [-i, al mateix fitxer, "Guionet i: sed desa el resultat al fitxer, en lloc d’escriure’l."]
+        sortida: []
+        estat:
+          document:
+            nom: docs/plan.txt
+            linies: &despres ['# Plan', 1. Master the terminal, 2. Organize the reports, 3. Write a first script,
+                              4. Practice every day]
+            marca: [2]
+            nota: desat
+      - ordre: cat docs/plan.txt
+        presenta: Ho comprovem.
+        sortida: *despres
+        resultat: El canvi ja és al disc, i no hi ha manera de desfer-lo. Abans de fer servir guionet i, provem l’ordre sense.
+      - diu: A macOS, guionet i necessita un argument més, dues cometes buides. Sense, sed dona un error estrany.
+        estat:
+          document: null
+          diferencies:
+            titol: desar el canvi al fitxer
+            files:
+              - [Linux, "sed -i 's/…/…/' fitxer"]
+              - [macOS, "sed -i '' 's/…/…/' fitxer"]
+
+resum:
+  - cut talla columnes, i tr canvia caràcters.
+  - sed substitueix un text per un altre, i la ge, totes les vegades.
+  - Guionet i desa el canvi al fitxer, i a macOS va amb dues cometes buides.
+practica:
+  text: "posa en majúscules el pla amb cat docs/plan.txt | tr a-z A-Z."
+  parlat: posa en majúscules el pla amb cat, barra vertical i tr.

@@ -1,0 +1,148 @@
+titol: Demanar ajuda
+capcalera: [Demanar ajuda, "man, --help, type i which"]
+# Sortides reals de bash 5.2 i man-db 2.12 a ubuntu:24.04 (amb les pàgines del manual
+# instal·lades), en una terminal de 62 columnes i 13 files. La de macOS (ls --help) és de
+# l’ls de macOS.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+  tecles:
+    files: &tecles
+      - [[Espai], la pàgina següent]
+      - [[b], la pàgina anterior]
+      - [[/], cerca]
+      - [[n], la coincidència següent]
+      - [[q], surt]
+    visibles: 0
+  diferencies: {titol: on trobem ajuda, visibles: 0, files: &maneres [[manual, man ls], [resum, cat --help],
+                                                               [què és, type cd], [on és, which ls]]}
+inici_parlat: Ningú no recorda totes les opcions de totes les ordres. La terminal porta l’ajuda a dins, i avui aprendrem a trobar-la.
+
+passos:
+  - titol: Llegim el manual
+    objectiu: man mostra el manual sencer d’una ordre.
+    parlat: "Pas u: llegim el manual d’una ordre."
+    accions:
+      - ordre: man ls
+        presenta: Obrim el manual de ls.
+        parts:
+          - [man, el manual, "man vol dir [[manual]]: mostra el manual d’una ordre."]
+        pantalla: &pagina1
+          - LS(1)                   User Commands                  LS(1)
+          - ''
+          - NAME
+          - '       ls - list directory contents'
+          - ''
+          - SYNOPSIS
+          - '       ls [OPTION]... [FILE]...'
+          - ''
+          - DESCRIPTION
+          - '       List  information about the FILEs (the current direc‐'
+          - '       tory by default).   Sort  entries  alphabetically  if'
+          - '       none of -cftuvSUX nor --sort is specified.'
+          - {text: ' Manual page ls(1) line 1 (press h for help or q to quit)', tipus: barra}
+        resultat: "Tots els manuals tenen les mateixes parts: el nom, com s’escriu l’ordre i què fa cada opció."
+        estat: {diferencies: null, tecles: {files: *tecles, visibles: 2}}
+      - diu: El manual es llegeix com amb less. L’espai avança una pàgina, i la be torna enrere.
+        estat: {tecles: {files: *tecles, visibles: 2, actiu: 1}}
+      - tecla: /
+        pantalla:
+          - LS(1)                   User Commands                  LS(1)
+          - ''
+          - NAME
+          - '       ls - list directory contents'
+          - ''
+          - SYNOPSIS
+          - '       ls [OPTION]... [FILE]...'
+          - ''
+          - DESCRIPTION
+          - '       List  information about the FILEs (the current direc‐'
+          - '       tory by default).   Sort  entries  alphabetically  if'
+          - '       none of -cftuvSUX nor --sort is specified.'
+          - {text: /sort, tipus: escriu}
+        estat: {tecles: {files: *tecles, visibles: 4, actiu: 3}}
+        diu: Amb la barra hi cerquem. Volem saber com s’ordena la llista, i escrivim sort.
+      - tecla: Retorn
+        mostra_tecla: true
+        pantalla:
+          - '       tory by default).   Sort  entries  alphabetically  if'
+          - '       none of -cftuvSUX nor --sort is specified.'
+          - ''
+          - '       Mandatory arguments to long options are mandatory for'
+          - '       short options too.'
+          - ''
+          - '       -a, --all'
+          - '              do not ignore entries starting with .'
+          - ''
+          - '       -A, --almost-all'
+          - '              do not list implied . and ..'
+          - ''
+          - {text: ' Manual page ls(1) line 11 (press h for help or q to quit)', tipus: barra}
+        estat:
+          destaca: {text: '--sort', nota: la primera coincidència}
+          tecles: {files: *tecles, visibles: 4, actiu: 3}
+        diu: man salta a la primera coincidència, i amb la ena aniríem a la següent.
+      - tecla: q
+        surt: true
+        estat: {tecles: {files: *tecles, visibles: 5, actiu: 5}}
+        diu: I amb la q en sortim.
+
+  - titol: Una ajuda ràpida
+    objectiu: Doble guionet help mostra un resum de l’ordre.
+    parlat: "Pas dos: demanem una ajuda ràpida."
+    accions:
+      - ordre: cat --help
+        mostra:
+          tecles: null
+          diferencies: {titol: on trobem ajuda, files: *maneres, visibles: 1}
+        presenta: Quan només volem recordar una opció, el manual és massa llarg.
+        parts:
+          - [--help, un resum, "Doble guionet [[help]] mostra un resum de l’ordre i de les seves opcions."]
+        sortida:
+          - {text: 'Usage: cat [OPTION]... [FILE]...', etiqueta: les primeres línies}
+          - Concatenate FILE(s) to standard output.
+          - ''
+          - With no FILE, or when FILE is -, read standard input.
+          - ''
+          - '  -A, --show-all           equivalent to -vET'
+          - '  -b, --number-nonblank    number nonempty output lines, overrides -n'
+          - '  -e                       equivalent to -vE'
+          - '  -E, --show-ends          display $ at end of each line'
+          - '  -n, --number             number all output lines'
+        estat:
+          destaca: {text: '-n, --number', nota: numera les línies}
+          diferencies: {titol: on trobem ajuda, files: *maneres, visibles: 2}
+        resultat: A dalt, com s’escriu l’ordre. A sota, les opcions, curtes i llargues. Guionet ena, per exemple, numera les línies.
+      - diu: Les ordres de macOS no sempre entenen doble guionet [[help]]. man, en canvi, funciona als tres sistemes.
+
+  - titol: Què és una ordre
+    objectiu: type diu si una ordre és un programa, part de la shell o un àlies.
+    parlat: "Pas tres: preguntem què és una ordre."
+    accions:
+      - ordre: type cd
+        parts:
+          - [type, quin tipus d’ordre, type ens diu què és una ordre.]
+        sortida: [cd is a shell builtin]
+        resultat: cd forma part de la mateixa shell. Per a aquestes ordres, l’ajuda és help cd.
+        estat: {diferencies: {titol: on trobem ajuda, files: *maneres, visibles: 3}}
+      - ordre: type ls
+        presenta: I què passa amb ls?
+        sortida: ["ls is aliased to `ls --color=auto'"]
+        resultat: ls és un àlies. Quan l’escrivim, la shell hi afegeix l’opció dels colors. Els àlies els veurem més endavant.
+
+  - titol: On és un programa
+    objectiu: which diu a quina carpeta és el programa.
+    parlat: "Pas quatre: busquem on és un programa."
+    accions:
+      - ordre: which ls
+        parts:
+          - [which, on és, which ens diu on és el programa que s’executa.]
+        sortida: [/usr/bin/ls]
+        resultat: ls és un fitxer de veritat, dins de barra [[usr]], barra [[bin]].
+        estat: {diferencies: {titol: on trobem ajuda, files: *maneres, visibles: 4}}
+      - diu: Amb aquestes quatre ordres, quan no recordem alguna cosa, la resposta sempre és a la terminal.
+
+resum:
+  - man mostra el manual sencer, i la q en surt.
+  - Doble guionet help en dona un resum ràpid.
+  - type diu què és una ordre, i which, on és.
+practica: obre el manual de cp i cerca-hi l’opció guionet i.

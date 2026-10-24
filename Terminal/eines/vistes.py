@@ -22,9 +22,13 @@ Estat de l’esquema (claus de `estat`):
     salt: {cami: [ruta, ruta, ...]}   fletxes de carpeta en carpeta (en fer cd)
     fantasma: {ruta: ..., nota: ...}  una carpeta que no existeix: on ha buscat l’ordre
     ressalta: [ruta, ...]             rutes ressaltades una darrere l’altra (ruta absoluta)
+    esborra: [ruta, ...]              rutes en vermell, amb ✕: les que una ordre esborrarà
     nota_arbre: {ruta, text, color}   pastilla al costat d’una fila
+    enllacos: [{de: ruta, a: ruta, tipus: simbolic | trencat | dur}]
+                                      fletxes que es queden: de l’enllaç al fitxer on porta
     ocults: true                      mostra els fitxers que comencen amb punt
-    diferencies: {titol, files: [[sistema, valor], ...], visibles: N}
+    arrel: /home/ermessenda/HelloTerminal   l’arbre comença en aquesta carpeta, no a la barra
+    diferencies: {titol, files: [[sistema, valor], ...], visibles: N}   (una nota opcional: [sistema, valor, nota])
                                       el mateix en Linux, macOS i WSL, sota l’arbre
     capes: {visibles: 3, actiu: shell, flux: {cami: [terminal, shell, sistema], ok: true},
             nota: ...}                terminal, shell i sistema operatiu (lliçó 0)
@@ -34,6 +38,19 @@ Estat de l’esquema (claus de `estat`):
                                       les terminals de Windows: quina és la de WSL (lliçó 1)
     anatomia: {peces: [[head, ordre], ['-n 1', opcio], [/etc/os-release, argument]],
                llegenda: [ordre, argument]}   una ordre partida en peces de colors (lliçó 2)
+    tecles: {files: [[[Ctrl, R], cerca a l’historial], ...], visibles: N, actiu: N}
+                                      les dreceres de teclat, que creixen com una xuleta (lliçó 5)
+    document: {nom: logs/server.log, linies: [...], ressalta: [1, 3], nota: primeres 3, noves: 2}
+                                      un fitxer amb les línies numerades: què en llegeix cada ordre
+                                      (`marca: [4, 10]` ressalta línies soltes, les que troba grep)
+    canals: {ordre: echo, sortida: fitxer, errors: pantalla, fitxer: reports/todo.txt, mode: '>',
+             contingut: [...]}        on van la sortida (1) i els errors (2) d’una ordre (lliçó 14)
+    canonada: {etapes: [{ordre: sort logs/visits.log, dades: [...]}, ...], visibles: N, actiu: N,
+               final: reports/pages.txt}   les ordres d’una canonada i el que passa per cada una (lliçó 15)
+    permisos: {cadena: -rw-r--r--, actiu: usuari, numeros: true, bits: true, nota: ...,
+               propietari: root, grup: shadow}
+                                      els deu caràcters dels permisos, per grups, i en binari (lliçó 19)
+    premuda: [Tab, n]                 la tecla que premem, al costat del cursor (n la fa tornar a entrar)
     destaca: {text: drwx, nota: ...}  ressalta un tros de l’última línia de sortida que el conté
     shell: zsh                        el prompt de zsh («~ %») en lloc del de bash
     prompt: 'PS C:\\Users\\Ermessenda>' un prompt fix (PowerShell)
@@ -71,7 +88,7 @@ def files(arbre, ocults=False, pare='', nivell=1):
     """Files de l’arbre en ordre de lectura: (ruta, nom, nivell, és carpeta).
 
     Els noms que comencen amb punt només hi són amb `ocults`, com fa `ls -a`."""
-    if not pare:
+    if not pare and arbre:
         yield '/', '/', 0, True
     for nom, fill in (arbre or {}).items():
         ruta = f'{pare}/{nom}'
@@ -93,6 +110,12 @@ def files(arbre, ocults=False, pare='', nivell=1):
 def disposicio(e, x0=DIAGRAMA[0] + 44, y0=FILA_Y):
     """Posició de cada fila de l’arbre (la carpeta fantasma hi entra com una fila més)."""
     p, llista = {}, list(files(e.get('arbre'), e.get('ocults')))
+    if e.get('arrel') and llista:
+        # Només la branca que penja d’`arrel`, que fa d’arrel amb la ruta escurçada.
+        a = e['arrel']
+        nivell0 = next(f[2] for f in llista if f[0] == a)
+        llista = [(r, a.replace(e.get('casa', CASA), '~', 1) if r == a else n, v - nivell0, c)
+                  for r, n, v, c in llista if r == a or r.startswith(a + '/')]
     if e.get('fantasma'):
         ruta = e['fantasma']['ruta']
         pare = ruta.rsplit('/', 1)[0]
@@ -214,6 +237,15 @@ def terminal(o, e, tema, text, rect, pastilla):
         o.append(obj(f'terminal:boto{i}', 'punt', x=x + 30 + i * 24, y=y + 27, r=7, color=c[color] + '99'))
     text('terminal:titol', x + w / 2, y + 27, 'Terminal', 19, 'secundari', ancora='mm')
     linies = e.get('terminal', [])[-LINIES_MAX:]
+    if e.get('premuda') and (not linies or linies[-1]['tipus'] != 'ordre'):
+        # Dins d’un programa a pantalla completa no hi ha cursor: la tecla surt a la capçalera.
+        tecla_, n = e['premuda']
+        ample = tema.font(20, 'negreta').getlength(tecla_) + 28
+        estil = dict(corba='rebot', durada=.45, entra={'escala': .6, 'dy': 0})
+        rect(f'premuda:{n}', x + w - 24 - ample, y + 7, ample, 40, 'terminal_fons', radi=8, vora='accent', gruix=2,
+             z=3, **estil)
+        text(f'premuda:{n}:text', x + w - 24 - ample / 2, y + 27, tecla_, 20, 'accent', pes='negreta', ancora='mm',
+             z=4, **estil)
     # La nota d’una part va a la línia de l’ordre actual que la conté.
     amb_nota = None
     for m in reversed(linies if e.get('nota') else []):
@@ -224,16 +256,20 @@ def terminal(o, e, tema, text, rect, pastilla):
             break
     for i, l in enumerate(linies):
         ly = y + 84 + i * LINIA_H
-        mida = CODI
+        mida = SORTIDA if l.get('resposta') else CODI
         if l['tipus'] == 'ordre':
             # Les ordres llargues es redueixen una mica perquè hi càpiguen senceres.
-            while mida > 21 and tema.font(mida, codi=True).getlength(f"{l['simbol']} {l['text']}") > w - 64:
+            while mida > 19 and tema.font(mida, codi=True).getlength(f"{l['simbol']} {l['text']}") > w - 64:
                 mida -= 1
             o.append(obj(l['id'], 'ordre', x=x + 32, y=ly, text=l['text'], inici=l['inici'], cps=l['cps'],
-                         mida=mida, color=c['text'], prompt=c['accent'], cursor=l is linies[-1], z=1,
-                         simbol=l['simbol'], entra={'dy': 0}))
+                         mida=mida, color=c['text'], prompt=c['secundari' if l.get('resposta') else 'accent'], cursor=l is linies[-1] or l.get('cursor', False), z=1,
+                         simbol=l['simbol'], entra={'dy': 0}, **({'durada': 0} if l.get('instant') else {})))
         else:
-            color = {'error': 'error', 'ok': 'en_marxa', 'text': 'text'}.get(l['tipus'], 'secundari')
+            if l['tipus'] == 'barra':
+                # Barra d’un programa a pantalla completa (títol de nano, estat de less): en negatiu.
+                rect(f'{l["id"]}:barra', x + 20, ly - 4, w - 40, LINIA_H - 6, 'secundari', radi=4, z=0, entra={'dy': 0})
+            color = {'error': 'error', 'ok': 'en_marxa', 'text': 'text', 'barra': 'terminal_fons'}.get(l['tipus'],
+                                                                                                     'secundari')
             contingut, fs = l['text'], tema.font(SORTIDA, codi=True)
             lloc = w - 64 - (tema.font(16).getlength(l['etiqueta']) + 24 if l.get('etiqueta') else 0)
             if fs.getlength(contingut) > lloc:
@@ -258,6 +294,17 @@ def terminal(o, e, tema, text, rect, pastilla):
                          entra={'dy': 12})
                     text(f'destaca:nota:{d["nota"]}', bx + 18, ly + 65, d['nota'], 22, 'terminal_fons', pes='mitja',
                          ancora='lm', z=4, durada=.45, corba='suau', entra={'dy': 12})
+        if e.get('premuda') and l is linies[-1] and l['tipus'] == 'ordre':
+            # La tecla que acabem de prémer, just després del cursor.
+            tecla_, n = e['premuda']
+            font = tema.font(mida, codi=True)
+            tx = x + 32 + font.getlength(f"{l['simbol']} {l['text']}") + 34
+            ample = tema.font(20, 'negreta').getlength(tecla_) + 28
+            estil = dict(corba='rebot', durada=.45, entra={'escala': .6, 'dy': 0})
+            rect(f'premuda:{n}', tx, ly - 4, ample, 40, 'terminal_capcalera', radi=8, vora='accent', gruix=2, z=3,
+                 **estil)
+            text(f'premuda:{n}:text', tx + ample / 2, ly + 16, tecla_, 20, 'accent', pes='negreta', ancora='mm',
+                 z=4, **estil)
         if l is amb_nota:
             # Explicació d’una part de l’ordre: subratllat i bafarada a sota.
             part, nota = e['nota']['part'], e['nota']['text']
@@ -294,10 +341,13 @@ def esquema(o, e, tema, text, rect, pastilla):
     rect('diagrama', x, y, w, h, vora='vora', gruix=1, radi=18, durada=.7, corba='suau')
     titol = 'LINUX' if mac else 'QUÈ PASSA'
     text(f'diagrama:titol:{titol}', x + 32, y + 30, titol, 18, 'secundari', pes='negreta', ancora='lm')
-    for clau, vista in (('capes', capes), ('sistemes', sistemes), ('apps', apps), ('anatomia', anatomia)):
+    for clau, vista in (('capes', capes), ('sistemes', sistemes), ('apps', apps), ('anatomia', anatomia),
+                        ('tecles', tecles), ('document', document), ('canals', canals),
+                        ('canonada', canonada), ('permisos', permisos)):
         if e.get(clau):
             vista(o, e[clau], tema, text, rect, pastilla)
-    if e.get('arbre'):
+    if e.get('arbre') or e.get('diferencies'):
+        # La targeta de diferències va sota l’arbre, o sola si no n’hi ha.
         arbre(o, e, tema, text, rect, pastilla, (x, y, w, h))
     if mac:
         def amb_prefix(f):
@@ -350,6 +400,11 @@ def arbre(o, e, tema, text, rect, pastilla, caixa, prefix=''):
             k = ressaltades.index(ruta)
             rect(f'ressalta:{ruta}', fx - 8, fy + 4, fi_nom(ruta) - fx + 22, FILA_H - 8, 'avis_suau', radi=10,
                  vora='avis', gruix=2, z=1, retard=k * .3, entra={'escala': .9, 'dy': 0})
+        if ruta in e.get('esborra', []):
+            rect(f'esborra:{ruta}', fx - 8, fy + 4, fi_nom(ruta) - fx + 22, FILA_H - 8, 'error_suau', radi=10,
+                 vora='error', gruix=2, z=1, entra={'escala': .9, 'dy': 0})
+            o.append(obj(prefix + f'esborra:{ruta}:marca', 'marca', x=fi_nom(ruta) + 34, y=cy, mida=9, ok=False,
+                         color=c['error'], gruix=4, z=3, corba='rebot', entra={'escala': .7, 'dy': 0}))
         color = 'error' if fantasma else ('accent' if carpeta else 'secundari')
         if carpeta:
             # Carpeta: pestanya i cos.
@@ -396,6 +451,28 @@ def arbre(o, e, tema, text, rect, pastilla, caixa, prefix=''):
                 o.append(obj(prefix + f'salt:{k}:{j}', 'linia', x1=x1, y1=y1, x2=x2, y2=y2, color=c['avis'], gruix=4,
                              fletxa=j == 2, z=5, durada=.3, retard=k * .6 + j * .18, entra={'dy': 0}))
 
+    # Enllaços: es queden mentre existeixen. El simbòlic, una fletxa discontínua cap al camí on
+    # apunta; el trencat, en vermell i amb ✕ si el camí ja no hi és; el dur, una línia contínua
+    # entre els dos noms del mateix fitxer.
+    for k, l in enumerate(e.get('enllacos', [])):
+        de, a, tipus = l['de'], l['a'], l.get('tipus', 'simbolic')
+        color = c[{'trencat': 'error', 'dur': 'avis'}.get(tipus, 'accent')]
+        ya = p[f'fila:{de}'][1] + FILA_H / 2
+        gx = x + w - 70 - k * 26
+        estil = dict(color=color, gruix=4 if tipus == 'dur' else 3, discontinua=tipus != 'dur', z=5, durada=.3,
+                     entra={'dy': 0})
+        if f'fila:{a}' not in p:
+            # El camí ja no existeix: la fletxa es queda a mig camí, amb una creu.
+            o.append(obj(f'enllac:{de}:0', 'linia', x1=fi_nom(de) + 14, y1=ya, x2=gx, y2=ya, **estil))
+            o.append(obj(f'enllac:{de}:marca', 'marca', x=gx + 18, y=ya, mida=9, ok=False, color=c['error'],
+                         gruix=4, z=5, corba='rebot', entra={'escala': .7, 'dy': 0}))
+            continue
+        yb = p[f'fila:{a}'][1] + FILA_H / 2
+        for j, (x1, y1, x2, y2) in enumerate(((fi_nom(de) + 14, ya, gx, ya), (gx, ya, gx, yb),
+                                             (gx, yb, fi_nom(a) + 14, yb))):
+            o.append(obj(f'enllac:{de}:{j}', 'linia', x1=x1, y1=y1, x2=x2, y2=y2,
+                         fletxa=j == 2 and tipus != 'dur', retard=j * .18, **estil))
+
     d = e.get('diferencies')
     if d:
         # El mateix en els tres sistemes, en una targeta sota l’arbre.
@@ -405,10 +482,15 @@ def arbre(o, e, tema, text, rect, pastilla, caixa, prefix=''):
              corba='suau', entra={'dy': 20})
         text(f'dif:titol:{d["titol"]}', x + 48, dy + 34, d['titol'], 20, 'secundari', pes='negreta', ancora='lm',
              z=2, entra={'dy': 20})
-        for i, (sistema, valor) in enumerate(visibles):
+        for i, (sistema, valor, *nota) in enumerate(visibles):
             fy = dy + 66 + i * 54
             pastilla(f'dif:{i}:sistema', x + 48, fy, sistema, 'accent_suau', 19, 'accent', z=2, **salt)
-            text(f'dif:{i}:valor', x + 250, fy + 20, valor, 24, codi=True, ancora='lm', z=2, entra={'dx': -12, 'dy': 0})
+            text(f'dif:{i}:valor:{valor}', x + 250, fy + 20, valor, 24, codi=True, ancora='lm', z=2,
+                 entra={'dx': -12, 'dy': 0})
+            if nota:
+                # Una tercera columna opcional: l’estat (en marxa, en pausa).
+                text(f'dif:{i}:nota:{nota[0]}', x + w - 48, fy + 20, nota[0], 20, 'avis', pes='mitja', ancora='rm',
+                     z=2, entra={'dx': 12, 'dy': 0})
 
 
 CAPES = {'terminal': ('Terminal', 'la finestra on escrivim'),
@@ -455,12 +537,15 @@ def capes(o, k, tema, text, rect, pastilla):
                  'terminal_fons', z=5, corba='rebot', retard=n.get('retard', 0), entra={'escala': .7, 'dy': 10})
 
 
-def tecla(o, id, x, y, etiqueta, tema, rect, text, **estil):
-    """Una tecla del teclat; torna on acaba."""
+def tecla(o, id, x, y, etiqueta, tema, rect, text, premuda=False, **estil):
+    """Una tecla del teclat; torna on acaba. Premuda, baixa una mica i s’encén."""
     ample = max(64, tema.font(22, 'mitja').getlength(etiqueta) + 32)
-    rect(id, x, y, ample, 52, 'terminal_capcalera', radi=10, vora='secundari', gruix=2, z=2, **estil)
+    baixa = 4 if premuda else 0
+    rect(id, x, y + baixa, ample, 52, 'terminal_capcalera', radi=10, vora='accent' if premuda else 'secundari',
+         gruix=2, z=2, **estil)
     rect(f'{id}:base', x, y + 46, ample, 8, 'vora', radi=4, z=1, **estil)
-    text(f'{id}:text', x + ample / 2, y + 26, etiqueta, 22, pes='mitja', ancora='mm', z=3, **estil)
+    text(f'{id}:text', x + ample / 2, y + 26 + baixa, etiqueta, 22, 'accent' if premuda else 'text', pes='mitja',
+         ancora='mm', z=3, **estil)
     return x + ample
 
 
@@ -491,6 +576,233 @@ def sistemes(o, k, tema, text, rect, pastilla):
             text(f'sis:{i}:ordre:text', x + 76, sy + 113, s['ordre'], 24, 'accent', codi=True, ancora='lm', z=3,
                  **salt)
         text(f'sis:{i}:com', x + 56, sy + 184, s['com'], 23, 'secundari', ancora='lm', z=2, **salt)
+
+
+def tecles(o, k, tema, text, rect, pastilla):
+    """Les dreceres de teclat de la lliçó, una fila per drecera: com una xuleta que creix."""
+    x, y, w, h = DIAGRAMA
+    salt = dict(corba='rebot', durada=.8, entra={'escala': .9, 'dy': 30})
+    for i, (claus, que) in enumerate(k['files'][:k.get('visibles', len(k['files']))]):
+        fy = y + 70 + i * 122
+        actiu = k.get('actiu') == i + 1
+        rect(f'tec:{i}', x + 24, fy, w - 48, 106, 'accent_suau' if actiu else 'fons', radi=18,
+             vora='accent' if actiu else 'vora', gruix=3 if actiu else 1, z=1, **salt)
+        tx = x + 52
+        for j, etiqueta in enumerate(claus):
+            if etiqueta in ('/', '→'):
+                # Dues tecles alternatives (/), o l’una després de l’altra (→).
+                text(f'tec:{i}:o{j}', tx + 20, fy + 50, etiqueta, 26, 'secundari', pes='mitja', ancora='mm', z=2,
+                     **salt)
+                tx += 40
+                continue
+            if j and claus[j - 1] not in (etiqueta, '/', '→'):
+                text(f'tec:{i}:mes{j}', tx + 16, fy + 50, '+', 26, 'secundari', pes='mitja', ancora='mm', z=2, **salt)
+                tx += 32
+            elif j and claus[j - 1] == etiqueta:
+                tx += 12
+            tx = tecla(o, f'tec:{i}:tecla{j}', tx, fy + 24, etiqueta, tema, rect, text, premuda=actiu, **salt)
+        text(f'tec:{i}:que', x + 330, fy + 53, que, 26, 'accent' if actiu else 'text', pes='mitja', ancora='lm', z=2,
+             **salt)
+
+
+def document(o, k, tema, text, rect, pastilla):
+    """Un fitxer com una pàgina, amb les línies numerades. `ressalta` [primera, última] marca
+    les línies que llegeix l’ordre (head, tail, la finestra de less); `noves`, les que s’hi
+    acaben d’afegir (tail -f)."""
+    c = tema.colors
+    x, y, w, h = DIAGRAMA
+    linies = k['linies']
+    fila = min(46, (h - 150) / max(len(linies), 1))
+    mida = min(21, fila * .5)
+    rect('doc', x + 24, y + 60, w - 48, len(linies) * fila + 84, 'fons', radi=16, vora='vora', gruix=1, z=1,
+         corba='suau', durada=.6, entra={'dy': 20})
+    text(f'doc:nom:{k["nom"]}', x + 52, y + 96, k['nom'], 22, 'accent', codi=True, pes='negreta', ancora='lm', z=2)
+    primera, ultima = k.get('ressalta', (0, -1))
+    marca = k.get('marca', [])
+    noves = len(linies) - k.get('noves', 0)
+    for i, linia in enumerate(linies, 1):
+        ly = y + 132 + (i - 1) * fila
+        dins = primera <= i <= ultima or i in marca
+        nova = i > noves
+        if dins:
+            rect(f'doc:r:{i}', x + 40, ly - fila / 2 + 3, w - 80, fila - 6, 'accent_suau', radi=8, z=1,
+                 entra={'dy': 0, 'escala': .98}, retard=(i - primera if i not in marca else marca.index(i)) * .04)
+        text(f'doc:n:{i}', x + 84, ly, str(i), mida, 'secundari', codi=True, ancora='rm', z=2)
+        text(f'doc:l:{i}', x + 104, ly, linia, mida, 'en_marxa' if nova else ('text' if dins else 'secundari'),
+             codi=True, ancora='lm', z=2, **({'entra': {'dx': -20, 'dy': 0}} if nova else {}))
+    if k.get('nota'):
+        # A la fila del nom, a la dreta: així no tapa mai cap línia del fitxer.
+        ny = y + 96
+        ample = tema.font(19, 'mitja').getlength(k['nota']) + 32
+        pastilla(f'doc:nota:{k["nota"]}', x + w - 44 - ample, ny - 19, k['nota'], 'avis', 19, 'terminal_fons', z=4,
+                 corba='rebot', entra={'escala': .7, 'dy': 0})
+
+
+CANAL = {'sortida': ('sortida · 1', 'en_marxa'), 'errors': ('errors · 2', 'error')}
+DESTI = {'pantalla': 'pantalla', 'fitxer': 'fitxer', 'null': '/dev/null'}
+
+
+def canals(o, k, tema, text, rect, pastilla):
+    """Cada ordre té dues sortides: la normal (1) i la dels errors (2). Per defecte totes dues
+    van a la pantalla; `>`, `>>` i `2>` en canvien el destí. A sota, el contingut del fitxer."""
+    c = tema.colors
+    x, y, w, h = DIAGRAMA
+    salt = dict(corba='rebot', durada=.7, entra={'escala': .9, 'dy': 0})
+    # L’ordre, a l’esquerra, amb les seves dues sortides a sota del nom.
+    rect('can:ordre', x + 32, y + 90, 200, 230, 'fons', radi=18, vora='accent', gruix=2, z=1)
+    text('can:ordre:etiqueta', x + 132, y + 118, 'ordre', 20, 'secundari', pes='mitja', ancora='mm', z=2)
+    text(f'can:ordre:{k["ordre"]}', x + 132, y + 164, k['ordre'], 34, 'accent', codi=True, pes='negreta',
+         ancora='mm', z=2)
+    # Destins, a la dreta: pantalla, fitxer i /dev/null, els que facin servir els canals.
+    dx, llocs = x + 330, {'pantalla': y + 70, 'fitxer': y + 200, 'null': y + 330}
+    usats = {k.get(canal, 'pantalla') for canal in CANAL}
+    for desti, dy in llocs.items():
+        if desti not in usats:
+            continue
+        nom = k.get('fitxer', 'fitxer') if desti == 'fitxer' else DESTI[desti]
+        rect(f'can:desti:{desti}', dx, dy, x + w - 24 - dx, 104, 'terminal_fons', radi=16, vora='vora', gruix=1,
+             z=1, **salt)
+        text(f'can:desti:{desti}:{nom}', dx + 28, dy + 52 - (14 if desti == 'fitxer' else 0), nom, 24,
+             'text', codi=desti != 'pantalla', pes='mitja', ancora='lm', z=2, **salt)
+        if desti == 'fitxer' and k.get('mode'):
+            explica = {'>': 'substitueix el contingut', '>>': 'afegeix al final'}[k['mode']]
+            text(f'can:mode:{k["mode"]}', dx + 28, dy + 78, f'{k["mode"]}  {explica}', 19, 'avis', codi=False,
+                 pes='mitja', ancora='lm', z=2, **salt)
+    for i, (canal, (etiqueta, color)) in enumerate(CANAL.items()):
+        desti = k.get(canal, 'pantalla')
+        y1 = y + 236 + i * 50
+        y2 = llocs[desti] + 52 + (i * 12 - 6 if k.get('sortida', 'pantalla') == k.get('errors', 'pantalla') else 0)
+        text(f'can:{canal}', x + 214, y1, etiqueta, 19, color, pes='mitja', ancora='rm', z=3)
+        o.append(obj(f'can:fletxa:{canal}:{desti}', 'linia', x1=x + 232, y1=y1, x2=dx - 10, y2=y2, color=c[color],
+                     gruix=4, fletxa=True, z=2, durada=.5, entra={'dy': 0}))
+    if 'contingut' in k:
+        # El fitxer, com queda després de l’ordre.
+        fy, linies = y + 480, k['contingut']
+        rect('can:fitxer', x + 24, fy, w - 48, 90 + max(len(linies), 1) * 44, 'fons', radi=16, vora='vora', gruix=1,
+             z=1, corba='suau', durada=.6)
+        text(f'can:fitxer:nom:{k.get("fitxer")}', x + 52, fy + 36, k.get('fitxer', ''), 22, 'accent', codi=True,
+             pes='negreta', ancora='lm', z=2)
+        mida = 22 if all(len(l) <= 44 for l in linies) else 18
+        if not linies:
+            text('can:fitxer:buit', x + 52, fy + 82, 'buit', 22, 'secundari', pes='mitja', ancora='lm', z=2)
+        for i, linia in enumerate(linies):
+            text(f'can:fitxer:{i}:{linia}', x + 52, fy + 82 + i * 44, linia, mida, codi=True, ancora='lm', z=2,
+                 entra={'dx': -16, 'dy': 0})
+
+
+def canonada(o, k, tema, text, rect, pastilla):
+    """Una canonada: cada ordre en una pastilla i, a sota, les línies que en surten i que
+    entren a la següent. Si les dades no hi caben, se’n mostren les primeres i «… N més»."""
+    c = tema.colors
+    x, y, w, h = DIAGRAMA
+    etapes = k['etapes'][:k.get('visibles', len(k['etapes']))]
+    n = len(k['etapes']) + (1 if k.get('final') else 0)
+    lh = 30
+    maxim = int(max(3, min(8, (h - 70 - n * 104) / max(n, 1) / lh)))
+    salt = dict(corba='rebot', durada=.6, entra={'escala': .92, 'dy': 16})
+    ey = y + 64
+    for i, etapa in enumerate(etapes):
+        actiu = k.get('actiu') == i + 1
+        rect(f'tub:{i}', x + 24, ey, w - 48, 50, 'accent_suau' if actiu else 'fons', radi=12,
+             vora='accent' if actiu else 'vora', gruix=2 if actiu else 1, z=2, **salt)
+        text(f'tub:{i}:ordre:{etapa["ordre"]}', x + 48, ey + 25, etapa['ordre'], 24, 'accent', codi=True,
+             pes='negreta', ancora='lm', z=3, **salt)
+        dades = etapa.get('dades', [])
+        mostra = dades if len(dades) <= maxim else dades[:maxim - 1] + [f'… {len(dades) - maxim + 1} més']
+        dy = ey + 62
+        for j, linia in enumerate(mostra):
+            resta = linia.startswith('… ') and j == len(mostra) - 1 and len(dades) > maxim
+            text(f'tub:{i}:d:{j}:{linia}', x + 64, dy + j * lh + lh / 2, linia, 22,
+                 'secundari' if resta else 'text', codi=not resta, ancora='lm', z=2,
+                 entra={'dx': -12, 'dy': 0}, retard=.15 + j * .03)
+        ey = dy + max(len(mostra), 1) * lh + 8
+        ultima = i == len(k['etapes']) - 1
+        if ultima and not k.get('final'):
+            continue
+        # La canonada: el que surt d’aquesta ordre entra a la següent (o, amb `>`, al fitxer).
+        if i < len(etapes) - 1 or ultima:
+            o.append(obj(f'tub:fletxa:{i}', 'linia', x1=x + 52, y1=ey, x2=x + 52, y2=ey + 30, color=c['avis'],
+                         gruix=4, fletxa=True, z=2, durada=.4, entra={'dy': 0}))
+            text(f'tub:fletxa:{i}:simbol', x + 72, ey + 15, '>' if ultima else '|', 24, 'avis', codi=True,
+                 pes='negreta', ancora='lm', z=2)
+        ey += 42
+    if k.get('final') and len(etapes) == len(k['etapes']):
+        rect('tub:final', x + 24, ey, w - 48, 50, 'terminal_fons', radi=12, vora='avis', gruix=2, z=2, **salt)
+        text(f'tub:final:{k["final"]}', x + 48, ey + 25, k['final'], 24, 'avis', codi=True, pes='negreta',
+             ancora='lm', z=3, **salt)
+
+
+GRUPS = (('tipus', 1, 'secundari', 'fitxer o carpeta'), ('usuari', 3, 'accent', 'la propietària'),
+         ('grup', 3, 'avis', 'el seu grup'), ('altres', 3, 'destacat', 'tothom més'))
+LLETRES = (('r', 'llegir', 4), ('w', 'escriure', 2), ('x', 'executar', 1))
+
+
+def permisos(o, k, tema, text, rect, pastilla):
+    """Els deu caràcters de `ls -l`, per grups: el tipus i què hi pot fer la propietària, el
+    seu grup i la resta. Amb `numeros`, el número de cada grup (r = 4, w = 2, x = 1); amb `bits`,
+    a més, l’u o el zero de cada lletra i el seu valor: cada grup és un número binari de tres xifres."""
+    x, y, w, h = DIAGRAMA
+    cadena = k['cadena']
+    bits = k.get('bits')
+    d = 84 if bits else 0
+    caixa, buit = 62, 22
+    total = len(cadena) * caixa + (len(GRUPS) - 1) * buit
+    cx = x + (w - total) / 2
+    salt = dict(corba='rebot', durada=.6, entra={'escala': .8, 'dy': 0})
+    pos, actius = 0, k.get('actiu') if isinstance(k.get('actiu'), list) else [k.get('actiu')]
+    for g, (nom, mida, color, qui) in enumerate(GRUPS):
+        actiu = nom in actius
+        gx = cx + pos * caixa + g * buit
+        tros = cadena[pos:pos + mida]
+        for j, lletra in enumerate(tros):
+            bx = gx + j * caixa
+            fons = f'{color}_suau' if actiu and color != 'secundari' else 'fons'
+            rect(f'perm:{pos + j}', bx + 3, y + 90, caixa - 6, 86, fons, radi=10, vora=color if actiu else 'vora',
+                 gruix=2 if actiu else 1, z=2, **salt)
+            text(f'perm:{pos + j}:{lletra}', bx + caixa / 2, y + 133, lletra, 46, color if lletra != '-' else 'secundari',
+                 codi=True, pes='negreta', ancora='mm', z=3, **salt)
+            if bits and mida == 3:
+                # La lletra hi és (1) o no hi és (0), i el que val en aquesta posició.
+                bit = '0' if lletra == '-' else '1'
+                text(f'perm:bit:{pos + j}:{bit}', bx + caixa / 2, y + 206, bit, 32, color if bit == '1' else 'secundari',
+                     codi=True, pes='negreta', ancora='mm', z=3, **salt)
+                text(f'perm:pes:{pos + j}', bx + caixa / 2, y + 242, f'×{LLETRES[j][2]}', 21, 'secundari', codi=True,
+                     ancora='mm', z=2, **salt)
+        mig = gx + mida * caixa / 2
+        text(f'perm:grup:{nom}', mig, y + 206 + d, nom, 24, color, pes='negreta', ancora='mm', z=2)
+        if mida == 3:
+            # Amb `propietari` i `grup`, el nom de qui és (root, shadow) en lloc de la descripció.
+            qui = {'usuari': k.get('propietari'), 'grup': k.get('grup')}.get(nom) or qui
+            text(f'perm:qui:{nom}:{qui}', mig, y + 238 + d, qui, 19, 'secundari', codi=qui != GRUPS[g][3],
+                 ancora='mm', z=2)
+            if k.get('numeros'):
+                valors = [v for (l, _, v), lletra in zip(LLETRES, tros) if lletra == l]
+                text(f'perm:num:{nom}:{sum(valors)}', mig, y + 304 + d, str(sum(valors)), 52, color, codi=True,
+                     pes='negreta', ancora='mm', z=3, **salt)
+                if bits:
+                    suma = ' + '.join(str(v if lletra == l else 0) for (l, _, v), lletra in zip(LLETRES, tros))
+                else:
+                    suma = ' + '.join(map(str, valors)) or '0'
+                text(f'perm:suma:{nom}:{suma}', mig, y + 348 + d, suma, 20, 'secundari', codi=True, ancora='mm', z=2)
+        else:
+            text('perm:qui:tipus', mig, y + 238 + d, '- o d', 19, 'secundari', codi=True, ancora='mm', z=2)
+        pos += mida
+    # Llegenda: què vol dir cada lletra (i quant val, amb els números).
+    ly = y + (410 if k.get('numeros') else 310) + d
+    rect('perm:llegenda', x + 24, ly, w - 48, 64 + len(LLETRES) * 64, 'fons', radi=16, vora='vora', gruix=1, z=1)
+    for i, (lletra, que, valor) in enumerate(LLETRES):
+        fy = ly + 28 + i * 64
+        pastilla(f'perm:ll:{lletra}', x + 52, fy + 4, lletra, 'accent_suau', 26, 'accent', z=2)
+        text(f'perm:ll:{lletra}:que', x + 124, fy + 26, que, 28, ancora='lm', z=2)
+        if k.get('numeros'):
+            text(f'perm:ll:{lletra}:valor', x + w - 60, fy + 26, str(valor), 30, 'accent', codi=True, pes='negreta',
+                 ancora='rm', z=2, **salt)
+    text('perm:ll:-', x + 52, ly + 28 + len(LLETRES) * 64 + 8, '-  vol dir que no hi ha aquest permís', 22,
+         'secundari', ancora='lm', z=2)
+    if k.get('nota'):
+        ample = tema.font(20, 'mitja').getlength(k['nota']) + 32
+        pastilla(f'perm:nota:{k["nota"]}', x + (w - ample) / 2, ly + 64 + len(LLETRES) * 64 + 40, k['nota'], 'avis',
+                 20, 'terminal_fons', z=3, corba='rebot', entra={'escala': .7, 'dy': 0})
 
 
 def apps(o, k, tema, text, rect, pastilla):

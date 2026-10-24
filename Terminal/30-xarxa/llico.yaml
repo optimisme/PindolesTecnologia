@@ -1,0 +1,139 @@
+titol: La xarxa
+capcalera: [La xarxa, "ping i curl"]
+# Sortides reals de ping (iputils) i curl 8.5 (ubuntu:24.04), contra example.com, el domini
+# reservat per als exemples. Els temps de ping i l’adreça canvien a cada execució.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Des de la terminal també podem parlar amb altres ordinadors. Avui comprovarem si un servidor respon, i en baixarem una pàgina.
+
+passos:
+  - titol: Hi ha algú?
+    objectiu: ping envia un missatge a un servidor i mesura quant triga a respondre.
+    parlat: "Pas u: preguntem si un servidor respon."
+    accions:
+      - ordre: ping -c 3 example.com
+        presenta: "[[example.com]] és un domini que existeix per fer exemples."
+        parts:
+          - [ping, 'hi ets?', "ping envia un missatge petit i espera la resposta, com un sonar."]
+          - [-c 3, tres vegades, "Guionet ce tres: només tres missatges."]
+        sortida:
+          - PING example.com (104.20.23.154) 56(84) bytes of data.
+          - '64 bytes from 104.20.23.154: icmp_seq=1 ttl=36 time=34.8 ms'
+          - '64 bytes from 104.20.23.154: icmp_seq=2 ttl=36 time=46.9 ms'
+          - '64 bytes from 104.20.23.154: icmp_seq=3 ttl=36 time=16.6 ms'
+          - ''
+          - '--- example.com ping statistics ---'
+          - 3 packets transmitted, 3 received, 0% packet loss, time 2013ms
+          - rtt min/avg/max/mdev = 16.611/32.793/46.938/12.464 ms
+        resultat: Primer, l’adreça del servidor. Després, una línia per resposta, amb el temps en mil·lisegons.
+        estat:
+          destaca: {text: time=34.8 ms, nota: el que triga}
+      - diu: Al final, el resum. Tres enviats, tres rebuts. El servidor respon.
+        estat:
+          destaca: {text: 0% packet loss, nota: cap perdut}
+
+  - titol: Sense límit
+    objectiu: Sense guionet ce, ping no s’atura fins que premem Control C.
+    parlat: "Pas dos: ping sense límit."
+    accions:
+      - ordre: ping example.com
+        presenta: Sense guionet ce,
+        sortida:
+          - PING example.com (104.20.23.154) 56(84) bytes of data.
+          - '64 bytes from 104.20.23.154: icmp_seq=1 ttl=36 time=15.4 ms'
+          - '64 bytes from 104.20.23.154: icmp_seq=2 ttl=36 time=31.8 ms'
+          - '64 bytes from 104.20.23.154: icmp_seq=3 ttl=36 time=87.1 ms'
+          - '64 bytes from 104.20.23.154: icmp_seq=4 ttl=36 time=112 ms'
+        resultat: continua enviant un missatge cada segon.
+      - tecla: Ctrl+C
+        sortida:
+          - ^C
+          - '--- example.com ping statistics ---'
+          - 4 packets transmitted, 4 received, 0% packet loss, time 3016ms
+          - rtt min/avg/max/mdev = 15.365/61.440/111.543/39.267 ms
+        prompt: true
+        diu: Control C l’atura, i ens dona el resum.
+      - ordre: ping missing.example
+        presenta: I si el nom no existeix?
+        sortida:
+          - {text: 'ping: missing.example: Name or service not known', tipus: error}
+        resultat: No troba cap servidor amb aquest nom.
+      - diu: Als tres sistemes, ping funciona igual. Només canvia el PowerShell de Windows.
+        estat:
+          diferencies:
+            titol: ping sense guionet ce
+            files:
+              - [Linux, no s’atura]
+              - [macOS, no s’atura]
+              - [WSL, no s’atura]
+              - [PowerShell, en fa quatre]
+
+  - titol: Baixar una pàgina
+    objectiu: curl demana una adreça web i escriu el que rep.
+    parlat: "Pas tres: demanem una pàgina web."
+    accions:
+      - ordre: curl https://example.com
+        mostra: {diferencies: null}
+        presenta: curl demana una pàgina, com el navegador.
+        parts:
+          - [curl, demana, "curl demana una adreça a un servidor i escriu la resposta."]
+        sortida:
+          - '<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content="width=device-width,initial-scale=1"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>'
+        resultat: És el codi HTML de la pàgina. El navegador el converteix en el que veiem, i curl ens l’ensenya tal qual.
+        estat:
+          destaca: {text: <title>Example Domain</title>, nota: el títol}
+
+  - titol: Desar-la
+    objectiu: Amb guionet o, curl desa la resposta en un fitxer.
+    parlat: "Pas quatre: desem la pàgina i en mirem la capçalera."
+    accions:
+      - ordre: curl -o example.html https://example.com
+        presenta: La desem en un fitxer.
+        parts:
+          - [-o example.html, on la desa, "Guionet o, i el nom del fitxer, de l’anglès [[output]]."]
+        sortida:
+          - '  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current'
+          - '                                 Dload  Upload   Total   Spent    Left  Speed'
+          - '100   577    0   577    0     0   5444      0 --:--:-- --:--:-- --:--:--  5495'
+        resultat: Ara curl ens mostra el progrés. Cinc-cents setanta-set bytes, el cent per cent.
+      - ordre: ls -l example.html
+        sortida: ['-rw-r--r-- 1 ermessenda ermessenda 577 Oct 24 17:30 example.html']
+      - ordre: curl -I https://example.com
+        presenta: Amb guionet i majúscula, només la capçalera de la resposta.
+        parts:
+          - [-I, la capçalera, "Guionet i majúscula: només la informació sobre la resposta, sense la pàgina."]
+        sortida:
+          - HTTP/2 200
+          - 'date: Sat, 24 Oct 2026 17:30:30 GMT'
+          - 'content-type: text/html; charset=utf-8'
+          - 'server: cloudflare'
+          - 'last-modified: Sat, 24 Oct 2026 11:34:40 GMT'
+          - 'allow: GET, HEAD'
+          - 'accept-ranges: bytes'
+          - 'age: 4678'
+          - 'cf-cache-status: HIT'
+          - 'cf-ray: a4fab5b1ba11cfb1-MAD'
+          - 'alt-svc: h3=":443"; ma=86400'
+          - ''
+        resultat: El dos-cents de la primera línia vol dir que tot ha anat bé.
+        estat:
+          destaca: {text: HTTP/2 200, nota: tot bé}
+      - diu: Segur que coneixem el quatre-cents quatre, que vol dir que la pàgina no existeix.
+
+  - titol: Quan falla
+    objectiu: Si el nom no existeix, curl avisa amb un error.
+    parlat: "Pas cinc: quan el servidor no existeix."
+    accions:
+      - ordre: curl https://missing.example
+        sortida:
+          - {text: 'curl: (6) Could not resolve host: missing.example', tipus: error}
+        resultat: No ha pogut convertir el nom en una adreça. El mateix error que ping, amb unes altres paraules.
+      - diu: curl ve instal·lat a macOS i a la majoria de Linux. A Ubuntu, si no hi és, la lliçó d’instal·lar programes ens dirà com posar-l’hi.
+
+resum:
+  - ping comprova si un servidor respon, i quant triga.
+  - curl demana una adreça web i escriu el que rep.
+  - Amb guionet o, curl desa la resposta en un fitxer, i amb guionet i, en mostra la capçalera.
+practica:
+  text: fes ping -c 2 a un servidor que coneguis i baixa’n la pàgina amb curl -o.
+  parlat: fes ping guionet ce dos a un servidor que coneguis, i baixa’n la pàgina amb curl guionet o.

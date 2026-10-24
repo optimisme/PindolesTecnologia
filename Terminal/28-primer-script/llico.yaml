@@ -1,0 +1,198 @@
+titol: El primer script
+capcalera: [El primer script, "Shebang, chmod +x i $1"]
+# Pantalles reals de GNU nano 7.2 en una terminal de 62 columnes i 13 files, i sortides de
+# bash 5.2 (ubuntu:24.04, usuari ermessenda), un dissabte.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Un script és un fitxer amb ordres. En lloc d’escriure-les una per una, les guardem i les executem totes juntes.
+
+passos:
+  - titol: Escrivim el script
+    objectiu: Un script és un fitxer de text amb una ordre a cada línia.
+    parlat: "Pas u: escrivim el script amb nano."
+    accions:
+      - ordre: nano hello.sh
+        presenta: Creem un fitxer nou. Acabat en punt [[S H]], perquè sabem que és un script de la shell.
+        pantalla:
+          - {text: '  GNU nano 7.2               hello.sh', tipus: barra}
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - '                         [ New File ]'
+          - ^G Help     ^O Write Out^W Where Is ^K Cut      ^T Execute
+          - ^X Exit     ^R Read File^\ Replace  ^U Paste    ^J Justify
+        resultat: El fitxer encara no existeix. nano ens diu que és nou.
+      - tecla: ''
+        pantalla:
+          - {text: '  GNU nano 7.2               hello.sh *', tipus: barra}
+          - {text: '#!/bin/bash', tipus: escriu}
+          - {text: 'echo "Hello, $1"', tipus: escriu}
+          - {text: 'echo "Today is $(date +%A)"', tipus: escriu}
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ^G Help     ^O Write Out^W Where Is ^K Cut      ^T Execute
+          - ^X Exit     ^R Read File^\ Replace  ^U Paste    ^J Justify
+        estat:
+          document:
+            nom: hello.sh
+            linies: ['#!/bin/bash', 'echo "Hello, $1"', 'echo "Today is $(date +%A)"']
+        diu: Tres línies. Ara veurem què vol dir cadascuna.
+      - tecla: Ctrl+O
+        pantalla:
+          - {text: '  GNU nano 7.2               hello.sh *', tipus: barra}
+          - '#!/bin/bash'
+          - 'echo "Hello, $1"'
+          - 'echo "Today is $(date +%A)"'
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - 'File Name to Write: hello.sh'
+          - '^G Help        M-D DOS Format M-A Append     M-B Backup File'
+          - '^C Cancel      M-M Mac Format M-P Prepend    ^T Browse'
+        diu: Control O per desar,
+      - tecla: Retorn
+        mostra_tecla: true
+        pantalla:
+          - {text: '  GNU nano 7.2               hello.sh', tipus: barra}
+          - '#!/bin/bash'
+          - 'echo "Hello, $1"'
+          - 'echo "Today is $(date +%A)"'
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - '                      [ Wrote 3 lines ]'
+          - ^G Help     ^O Write Out^W Where Is ^K Cut      ^T Execute
+          - ^X Exit     ^R Read File^\ Replace  ^U Paste    ^J Justify
+        diu: Retorn per confirmar el nom,
+      - tecla: Ctrl+X
+        surt: true
+        diu: i Control X per sortir.
+
+  - titol: Les tres línies
+    objectiu: La primera línia diu quin programa ha d’executar el script.
+    parlat: "Pas dos: què hi ha dins del script."
+    accions:
+      - ordre: cat hello.sh
+        presenta: Mirem què hem escrit.
+        sortida: ['#!/bin/bash', 'echo "Hello, $1"', 'echo "Today is $(date +%A)"']
+        estat:
+          document:
+            nom: hello.sh
+            linies: ['#!/bin/bash', 'echo "Hello, $1"', 'echo "Today is $(date +%A)"']
+            ressalta: [1, 1]
+            nota: el programa
+      - diu: La primera línia és el [[shebang]]. El coixinet i l’exclamació, i després el programa que llegirà el fitxer, bash.
+      - diu: Dòlar u és la primera paraula que escrivim després del nom del script. Ara la veurem.
+        estat:
+          document:
+            nom: hello.sh
+            linies: ['#!/bin/bash', 'echo "Hello, $1"', 'echo "Today is $(date +%A)"']
+            ressalta: [2, 2]
+            nota: la primera paraula
+      - diu: I dòlar parèntesi executa una ordre i hi posa el que escriu. Aquí, el nom del dia.
+        estat:
+          document:
+            nom: hello.sh
+            linies: ['#!/bin/bash', 'echo "Hello, $1"', 'echo "Today is $(date +%A)"']
+            ressalta: [3, 3]
+            nota: el que escriu date
+
+  - titol: Fer-lo executable
+    objectiu: Per executar un script amb punt barra, ha de tenir el permís x.
+    parlat: "Pas tres: l’executem."
+    accions:
+      - ordre: ./hello.sh
+        mostra: {document: null}
+        presenta: Com a la lliçó dels permisos, amb punt barra.
+        sortida:
+          - {text: 'bash: ./hello.sh: Permission denied', tipus: error}
+      - ordre: ls -l hello.sh
+        sortida: ['-rw-r--r-- 1 ermessenda ermessenda 57 Oct 24 17:28 hello.sh']
+        resultat: Els fitxers nous no tenen la x. No es poden executar.
+        estat:
+          permisos: &hello {cadena: '-rw-r--r--', propietari: ermessenda, grup: ermessenda, actiu: usuari}
+      - ordre: bash hello.sh
+        presenta: Podem demanar a bash que el llegeixi.
+        sortida: ['Hello,', Today is Saturday]
+        resultat: Funciona, però és més còmode que el script s’executi sol.
+      - ordre: chmod +x hello.sh
+        presenta: Li donem el permís d’execució.
+        sortida: []
+      - ordre: ls -l hello.sh
+        sortida: ['-rwxr-xr-x 1 ermessenda ermessenda 57 Oct 24 17:28 hello.sh']
+        estat:
+          permisos: {<<: *hello, cadena: '-rwxr-xr-x'}
+      - ordre: ./hello.sh
+        sortida: ['Hello,', Today is Saturday]
+        resultat: Ara sí. Gràcies al [[shebang]], el sistema sap que l’ha de llegir bash.
+
+  - titol: Els arguments
+    objectiu: Dòlar u és el primer argument que escrivim després del nom del script.
+    parlat: "Pas quatre: li passem un nom."
+    accions:
+      - ordre: ./hello.sh Ermessenda
+        mostra: {permisos: null}
+        presenta: Després del nom del script, escrivim un argument.
+        parts:
+          - [Ermessenda, $1, "La primera paraula després del script és el dòlar u."]
+        sortida: ['Hello, Ermessenda', Today is Saturday]
+        estat:
+          diferencies:
+            titol: els arguments
+            files: [[$1, Ermessenda]]
+      - ordre: ./hello.sh Ermessenda Gil
+        presenta: I si en posem dos?
+        sortida: ['Hello, Ermessenda', Today is Saturday]
+        resultat: Gil és el dòlar dos, i el script no el fa servir.
+        estat:
+          diferencies:
+            titol: els arguments
+            files: [[$1, Ermessenda], [$2, Gil, no el fem servir]]
+      - ordre: ./hello.sh "Ermessenda Gil"
+        presenta: Amb cometes, com a la lliçó dels espais, és un sol argument.
+        sortida: ['Hello, Ermessenda Gil', Today is Saturday]
+        estat:
+          diferencies:
+            titol: els arguments
+            files: [[$1, Ermessenda Gil]]
+
+  - titol: El punt barra
+    objectiu: Sense punt barra, la shell només busca les ordres a les carpetes del PATH.
+    parlat: "Pas cinc: per què cal el punt barra."
+    accions:
+      - ordre: hello.sh
+        mostra: {diferencies: null}
+        presenta: I sense punt barra?
+        sortida:
+          - {text: 'bash: hello.sh: command not found', tipus: error}
+        resultat: Com a la lliçó anterior, la nostra carpeta no és al [[PATH]]. Punt barra vol dir "aquí".
+      - ordre: head -n 1 backup.sh hello.sh
+        presenta: Comparem-lo amb el [[backup.sh]] que vam fer.
+        sortida: ['==> backup.sh <==', echo "Backup done", '', '==> hello.sh <==', '#!/bin/bash']
+        resultat: El [[backup.sh]] no té [[shebang]]. Funciona perquè la shell el llegeix sola, però és millor posar-lo sempre.
+      - diu: A la lliçó següent, el convertirem en un script de veritat.
+
+resum:
+  - Un script és un fitxer amb ordres, i la primera línia, el shebang, diu qui el llegeix.
+  - Amb chmod +x, l’executem amb punt barra.
+  - Dòlar u és el primer argument que escrivim després del nom.
+practica:
+  text: "afegeix a hello.sh la línia echo \"Bye, $1\" i executa’l amb el teu nom."
+  parlat: afegeix a [[hello.sh]] una línia que digui [[Bye]], dòlar u, i executa’l amb el teu nom.

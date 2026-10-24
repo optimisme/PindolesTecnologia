@@ -1,0 +1,108 @@
+titol: Crear carpetes i fitxers
+capcalera: [Crear, Carpetes amb mkdir i fitxers amb touch]
+# Sortides reals de bash 5.2 (ubuntu:24.04, usuari ermessenda); les hores de ls -l, en hora
+# local (CEST). L’arbre comença a HelloTerminal perquè hi càpiguen les carpetes noves.
+estat:
+  arbre: {home: {ermessenda: {HelloTerminal: {docs: [plan.txt], logs: [server.log]}}}}
+  arrel: /home/ermessenda/HelloTerminal
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Som a HelloTerminal, que té dues carpetes, docs i logs. Ara hi crearem carpetes i fitxers nous.
+
+passos:
+  - titol: Creem una carpeta
+    objectiu: mkdir crea una carpeta nova.
+    parlat: "Pas u: creem una carpeta."
+    accions:
+      - ordre: mkdir reports
+        parts:
+          - [mkdir, crea una carpeta, "mkdir vol dir [[make directory]]: crea una carpeta."]
+          - [reports, el nom, I reports és el nom de la carpeta nova.]
+        sortida: []
+        resultat: Si tot va bé, mkdir no escriu res.
+        estat:
+          arbre: {home: {ermessenda: {HelloTerminal: {docs: [plan.txt], logs: [server.log], reports: {}}}}}
+          ressalta: [/home/ermessenda/HelloTerminal/reports]
+      - ordre: ls
+        presenta: Ho comprovem amb ls.
+        sortida: ['docs  logs  reports']
+        resultat: Hi ha la carpeta nova, reports.
+
+  - titol: Creem un fitxer buit
+    objectiu: touch crea un fitxer sense res a dins.
+    parlat: "Pas dos: creem un fitxer buit."
+    accions:
+      - ordre: touch reports/january.txt
+        parts:
+          - [touch, crea un fitxer buit, touch crea el fitxer si encara no existeix.]
+          - [reports/january.txt, on i com es diu, "I la ruta diu on el volem: dins de reports."]
+        sortida: []
+        estat:
+          arbre: {home: {ermessenda: {HelloTerminal: {docs: [plan.txt], logs: [server.log], reports: [january.txt]}}}}
+          ressalta: [/home/ermessenda/HelloTerminal/reports/january.txt]
+      - ordre: ls -l reports
+        presenta: Mirem-ne els detalls.
+        sortida:
+          - total 0
+          - -rw-rw-r-- 1 ermessenda ermessenda 0 Oct 24 10:40 january.txt
+        resultat: El fitxer existeix, i és buit.
+      - diu: El zero és la mida del fitxer, zero bytes.
+        estat: {destaca: {text: ' 0 ', nota: 'mida: 0 bytes'}}
+      - diu: Si el fitxer ja existeix, touch no l’esborra. Només n’actualitza la data.
+
+  - titol: Creem tot un camí
+    objectiu: Amb guionet p, mkdir crea també les carpetes que falten.
+    parlat: "Pas tres: creem carpetes dins de carpetes."
+    accions:
+      - ordre: mkdir archive/2026
+        presenta: Ara volem una carpeta 2026 dins d’una carpeta archive, que encara no existeix.
+        sortida:
+          - {text: "mkdir: cannot create directory ‘archive/2026’: No such file or directory", tipus: error}
+        resultat: "No funciona: mkdir no troba archive, la carpeta on hauria de crear 2026."
+        estat:
+          fantasma: {ruta: /home/ermessenda/HelloTerminal/archive, nota: no existeix}
+      - ordre: mkdir -p archive/2026
+        presenta: Hi afegim una opció.
+        parts:
+          - [-p, crea les que falten, "Guionet pe vol dir [[parents]]: crea també les carpetes de dalt que falten."]
+        sortida: []
+        resultat: Ara sí. mkdir ha creat archive, i a dins, 2026.
+        estat:
+          arbre: &arbre3
+            home: {ermessenda: {HelloTerminal: {archive: {'2026': {}}, docs: [plan.txt], logs: [server.log],
+                                                reports: [january.txt]}}}
+          ressalta: [/home/ermessenda/HelloTerminal/archive, /home/ermessenda/HelloTerminal/archive/2026]
+      - ordre: ls archive
+        presenta: Ho comprovem.
+        sortida: ['2026']
+
+  - titol: Creem diversos fitxers alhora
+    objectiu: Cada argument és un fitxer nou.
+    parlat: "Pas quatre: creem diversos fitxers alhora."
+    accions:
+      - ordre: mkdir reports
+        presenta: Primer, què passa si creem una carpeta que ja existeix?
+        sortida:
+          - {text: "mkdir: cannot create directory ‘reports’: File exists", tipus: error}
+        resultat: mkdir diu [[File exists]], i no toca res del que hi ha a dins.
+        estat: {ressalta: [/home/ermessenda/HelloTerminal/reports]}
+      - diu: Amb guionet pe, en canvi, mkdir no es queixa si la carpeta ja hi és.
+      - ordre: touch docs/todo.txt reports/february.txt
+        presenta: touch, com moltes ordres, accepta diversos noms alhora.
+        parts:
+          - [docs/todo.txt reports/february.txt, dos fitxers, "Cada argument és un fitxer nou, separat per un espai."]
+        sortida: []
+        estat:
+          arbre:
+            home: {ermessenda: {HelloTerminal: {archive: {'2026': {}}, docs: [plan.txt, todo.txt], logs: [server.log],
+                                                reports: [february.txt, january.txt]}}}
+          ressalta: [/home/ermessenda/HelloTerminal/docs/todo.txt, /home/ermessenda/HelloTerminal/reports/february.txt]
+      - ordre: ls docs reports
+        presenta: I ls també pot mirar dues carpetes alhora.
+        sortida: ['docs:', 'plan.txt  todo.txt', '', 'reports:', 'february.txt  january.txt']
+        resultat: Ens mostra cada carpeta amb el seu nom al davant.
+
+resum:
+  - mkdir crea carpetes, i amb guionet pe, tot el camí.
+  - touch crea fitxers buits, un o molts alhora.
+  - Si tot va bé, mkdir i touch no escriuen res. Ho comprovem amb ls.
+practica: crea la carpeta projects i, a dins, el fitxer readme.txt.

@@ -1,0 +1,152 @@
+titol: Editar amb nano
+capcalera: [Editar amb nano, "Obrir, desar i sortir"]
+# Pantalles reals de GNU nano 7.2 (ubuntu:24.04) en una terminal de 62 columnes i 13 files,
+# la mida de la terminal del vídeo. A macOS, nano és un enllaç a pico (UW PICO 5.09).
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+  document: {nom: docs/plan.txt, linies: &disc ['# Plan', 1. Learn the terminal, 2. Organize the reports,
+                                               3. Write a first script], ressalta: [1, 4], nota: al disc}
+tecles: &tecles
+      - [[Ctrl, O], desa el fitxer]
+      - [[Retorn], confirma el nom]
+      - [[Ctrl, X], surt de nano]
+      - [[Ctrl, W], cerca]
+      - [[Ctrl, K], retalla la línia]
+      - [[Ctrl, U], enganxa la línia]
+inici_parlat: Fins ara hem creat fitxers buits. Per escriure-hi a dins, necessitem un editor, i nano és el més senzill.
+
+passos:
+  - titol: Obrim nano
+    objectiu: nano ocupa tota la terminal, i a baix hi ha les dreceres.
+    parlat: "Pas u: obrim un fitxer amb nano."
+    accions:
+      - ordre: nano docs/plan.txt
+        presenta: Volem afegir una línia al pla.
+        parts:
+          - [nano, un editor de text, nano és un editor de text que funciona dins de la terminal.]
+        pantalla:
+          - {text: '  GNU nano 7.2             docs/plan.txt', tipus: barra}
+          - '# Plan'
+          - 1. Learn the terminal
+          - 2. Organize the reports
+          - 3. Write a first script
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - '                       [ Read 4 lines ]'
+          - ^G Help     ^O Write Out^W Where Is ^K Cut      ^T Execute
+          - ^X Exit     ^R Read File^\ Replace  ^U Paste    ^J Justify
+        resultat: "nano ocupa tota la terminal: a dalt, el nom del fitxer, i a baix, les dreceres."
+      - diu: L’accent circumflex de les dreceres vol dir la tecla Control. Per exemple, circumflex O és Control O.
+
+  - titol: Escrivim
+    objectiu: Ens movem amb les fletxes i escrivim, com en qualsevol editor.
+    parlat: "Pas dos: escrivim una línia nova."
+    accions:
+      - tecla: ↓
+        diu: Amb la fletxa avall baixem fins a la línia buida del final.
+      - tecla: ''
+        pantalla:
+          - {text: '  GNU nano 7.2             docs/plan.txt *', tipus: barra}
+          - '# Plan'
+          - 1. Learn the terminal
+          - 2. Organize the reports
+          - 3. Write a first script
+          - {text: 4. Practice every day, tipus: escriu}
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ^G Help     ^O Write Out^W Where Is ^K Cut      ^T Execute
+          - ^X Exit     ^R Read File^\ Replace  ^U Paste    ^J Justify
+        diu: Escrivim el punt quatre. L’asterisc del títol vol dir que hi ha canvis sense desar.
+      - diu: El fitxer del disc encara no ha canviat. La línia nova només és dins de nano.
+        estat: {document: {nom: docs/plan.txt, linies: *disc, ressalta: [1, 4], nota: encara sense el punt 4}}
+
+  - titol: Desem el fitxer
+    objectiu: Control O desa, i Retorn confirma el nom.
+    parlat: "Pas tres: desem el fitxer."
+    accions:
+      - tecla: Ctrl+O
+        pantalla:
+          - {text: '  GNU nano 7.2             docs/plan.txt *', tipus: barra}
+          - '# Plan'
+          - 1. Learn the terminal
+          - 2. Organize the reports
+          - 3. Write a first script
+          - 4. Practice every day
+          - ''
+          - ''
+          - ''
+          - ''
+          - {text: 'File Name to Write: docs/plan.txt', tipus: barra}
+          - ^G Help        M-D DOS Format M-A Append     M-B Backup File
+          - ^C Cancel      M-M Mac Format M-P Prepend    ^T Browse
+        diu: Control O desa el fitxer, i nano ens pregunta amb quin nom.
+      - tecla: Retorn
+        mostra_tecla: true
+        pantalla: &desat
+          - {text: '  GNU nano 7.2             docs/plan.txt', tipus: barra}
+          - '# Plan'
+          - 1. Learn the terminal
+          - 2. Organize the reports
+          - 3. Write a first script
+          - 4. Practice every day
+          - ''
+          - ''
+          - ''
+          - ''
+          - {text: '                      [ Wrote 5 lines ]', tipus: barra}
+          - ^G Help     ^O Write Out^W Where Is ^K Cut      ^T Execute
+          - ^X Exit     ^R Read File^\ Replace  ^U Paste    ^J Justify
+        estat:
+          document:
+            nom: docs/plan.txt
+            linies: &desades ['# Plan', 1. Learn the terminal, 2. Organize the reports, 3. Write a first script,
+                              4. Practice every day]
+            ressalta: [1, 5]
+            nota: desat
+            noves: 1
+        diu: Retorn accepta el mateix nom. nano diu que ha escrit cinc línies, i l’asterisc ha desaparegut.
+
+  - titol: Sortim i comprovem
+    objectiu: Control X tanca nano i torna a la terminal.
+    parlat: "Pas quatre: sortim i comprovem el fitxer."
+    accions:
+      - tecla: Ctrl+X
+        surt: true
+        estat: {document: null, tecles: {files: *tecles, visibles: 3, actiu: 3}}
+        diu: Control X surt de nano, i la terminal torna a ser com era.
+      - diu: Aquestes són les tres tecles que fem servir sempre. Control O, Retorn i Control X.
+        estat: {tecles: {files: *tecles, visibles: 3}}
+      - ordre: cat docs/plan.txt
+        presenta: Ho comprovem amb cat.
+        sortida: ['# Plan', 1. Learn the terminal, 2. Organize the reports, 3. Write a first script, 4. Practice every day]
+        resultat: La línia nova ja és al fitxer.
+      - diu: Si sortim amb canvis sense desar, nano ens pregunta si els volem desar abans.
+
+  - titol: Més dreceres i vim
+    objectiu: Cercar, retallar i enganxar, i com sortir de vim.
+    parlat: "Pas cinc: més dreceres, i com sortir de vim."
+    accions:
+      - diu: Dins de nano, Control W cerca una paraula.
+        estat: {tecles: {files: *tecles, visibles: 4, actiu: 4}}
+      - diu: Control K retalla la línia sencera, i Control U l’enganxa on tinguem el cursor.
+        estat: {tecles: {files: *tecles, visibles: 6, actiu: 5}}
+      - diu: Si fem servir macOS, l’ordre nano obre pico, un editor gairebé igual, amb les mateixes dreceres.
+        estat: {tecles: {files: *tecles, visibles: 6}}
+      - diu: "I si algun dia obrim vim sense voler, en sortim així: Escape, dos punts, q, exclamació i Retorn."
+        estat:
+          tecles:
+            files: [[[Esc], deixa d’escriure], [[':q!', →, Retorn], surt sense desar]]
+            visibles: 2
+            actiu: 2
+
+resum:
+  - nano edita fitxers dins de la terminal.
+  - Control O desa, i Control X surt.
+  - "Per sortir de vim sense desar: Escape, dos punts, q i exclamació."
+practica: obre plan.txt amb nano, afegeix-hi una línia i desa-la.

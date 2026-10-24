@@ -1,0 +1,185 @@
+titol: SSH
+capcalera: [SSH, "ssh-keygen, ssh i scp"]
+# Sortides reals d’OpenSSH 9.6 (ubuntu:24.04): l’ordinador d’ermessenda (pc) i un servidor
+# (server), dos contenidors a la mateixa xarxa. Les claus i les empremtes són d’aquella
+# execució; cada clau nova en té unes altres. La contrasenya del servidor no es veu mai.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Amb SSH podem treballar en un altre ordinador, com si en tinguéssim la terminal davant. És com es gestionen els servidors.
+
+passos:
+  - titol: Entrar al servidor
+    objectiu: ssh obre una terminal en un altre ordinador.
+    parlat: "Pas u: entrem en un servidor."
+    accions:
+      - ordre: ssh ermessenda@server
+        presenta: Tenim un compte al servidor [[server]]. Hi entrem.
+        parts:
+          - [ssh, terminal remota, "ssh vol dir [[secure shell]]: una shell en un altre ordinador, amb la connexió xifrada."]
+          - [ermessenda@server, qui i on, "L’usuari, una arrova, i el nom o l’adreça del servidor."]
+        sortida:
+          - "The authenticity of host 'server (172.19.0.2)' can't be established."
+          - ED25519 key fingerprint is SHA256:RpgZdTyG+yvHKjRN58uSSxZvo1cDgWSVlW6pYSodFXY.
+          - This key is not known by any other names.
+          - 'Are you sure you want to continue connecting (yes/no/[fingerprint])?'
+        resultat: La primera vegada, ssh no coneix el servidor, i ens pregunta si en confiem.
+        estat:
+          diferencies:
+            titol: on som
+            files: [[pc, el nostre ordinador], [server, el servidor]]
+      - escriu: 'yes'
+        resposta: true
+        presenta: Responem que sí.
+      - tecla: Retorn
+        sortida:
+          - "Warning: Permanently added 'server' (ED25519) to the list of known hosts."
+          - "ermessenda@server's password:"
+        diu: ssh el recorda, i ja no ho tornarà a preguntar. Ara demana la contrasenya del servidor, que no es veu mentre l’escrivim.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: ['Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)']
+        prompt: true
+        estat:
+          prompt: 'ermessenda@server:~$'
+          diferencies:
+            titol: on som
+            files: [[pc, el nostre ordinador], [server, el servidor, som aquí]]
+        diu: Som dins. El prompt ha canviat. Ara som a la carpeta personal del servidor.
+
+  - titol: Treballar al servidor
+    objectiu: Les ordres s’executen al servidor fins que en sortim amb exit.
+    parlat: "Pas dos: treballem al servidor."
+    accions:
+      - ordre: hostname
+        presenta: hostname diu el nom de l’ordinador.
+        parts:
+          - [hostname, el nom de l’ordinador, "hostname vol dir el nom de la màquina."]
+        sortida: [server]
+      - ordre: ls
+        presenta: Aquí no tenim res.
+        sortida: []
+        resultat: La carpeta del servidor és buida. No és la nostra carpeta personal.
+      - ordre: exit
+        presenta: Amb exit en sortim.
+        sortida: [logout, Connection to server closed.]
+        estat:
+          prompt: null
+          diferencies:
+            titol: on som
+            files: [[pc, el nostre ordinador, som aquí], [server, el servidor]]
+      - ordre: hostname
+        sortida: [pc]
+        resultat: Tornem a ser al nostre ordinador.
+
+  - titol: Una clau
+    objectiu: ssh-keygen crea un parell de claus, una privada i una pública.
+    parlat: "Pas tres: creem una clau per no haver d’escriure la contrasenya."
+    accions:
+      - ordre: ssh-keygen -t ed25519
+        mostra: {diferencies: null}
+        presenta: En lloc de la contrasenya, podem fer servir una clau.
+        parts:
+          - [ssh-keygen, crea claus, "ssh-keygen genera les claus."]
+          - [-t ed25519, el tipus, "Guionet te, el tipus de clau. [[ed25519]] és el recomanat avui."]
+        sortida:
+          - Generating public/private ed25519 key pair.
+          - 'Enter file in which to save the key (/home/ermessenda/.ssh/id_ed25519):'
+      - tecla: Retorn
+        sortida: ['Enter passphrase (empty for no passphrase):']
+        diu: Amb Retorn, la desa al lloc de sempre. Després ens demana una frase per protegir la clau.
+      - tecla: Retorn
+        sortida: ['Enter same passphrase again:']
+        diu: Aquí la deixem buida, amb Retorn dues vegades. En un ordinador compartit, és millor posar-n’hi una.
+      - tecla: Retorn
+        sortida:
+          - Your identification has been saved in /home/ermessenda/.ssh/id_ed25519
+          - Your public key has been saved in /home/ermessenda/.ssh/id_ed25519.pub
+          - 'The key fingerprint is:'
+          - SHA256:b0Hz0t0QbaC2XRpQ+rF2KWQ5egv/hGcyijKssjSbnBE ermessenda@pc
+          - "The key's randomart image is:"
+          - '+--[ED25519 256]--+'
+          - '|            ..+o |'
+          - '|             +..o|'
+          - '|          o +=+..|'
+          - '|         . =+=.O.|'
+          - '|   E    S oo+oB.o|'
+          - '|    .    . o+.+. |'
+          - '|   +  .   o  * + |'
+          - '|  o.*  + .. . B  |'
+          - '|   *o.. o. .   . |'
+          - '+----[SHA256]-----+'
+        prompt: true
+        diu: Fet. El dibuix és una manera visual de reconèixer la clau.
+      - ordre: ls ~/.ssh
+        presenta: Les claus són a la carpeta oculta punt ssh.
+        sortida: ['id_ed25519  id_ed25519.pub  known_hosts  known_hosts.old']
+        resultat: Les dues claus, i la llista dels servidors coneguts, que ssh va crear en entrar al servidor.
+        estat:
+          diferencies:
+            titol: les claus
+            files: [[id_ed25519, la privada, no es comparteix mai], [id_ed25519.pub, la pública, per als servidors]]
+
+  - titol: Entrar sense contrasenya
+    objectiu: ssh-copy-id posa la clau pública al servidor.
+    parlat: "Pas quatre: donem la clau pública al servidor."
+    accions:
+      - ordre: ssh-copy-id ermessenda@server
+        presenta: ssh-copy-id copia la clau pública al servidor.
+        sortida:
+          - '/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/ermessenda/.ssh/id_ed25519.pub"'
+          - '/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed'
+          - '/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys'
+          - "ermessenda@server's password:"
+        resultat: Per últim cop, ens demana la contrasenya.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida:
+          - ''
+          - 'Number of key(s) added: 1'
+          - ''
+          - "Now try logging into the machine, with:   \"ssh 'ermessenda@server'\""
+          - and check to make sure that only the key(s) you wanted were added.
+          - ''
+        prompt: true
+        diu: Clau afegida.
+      - ordre: ssh ermessenda@server hostname
+        presenta: Amb una ordre al final, ssh l’executa al servidor i torna.
+        sortida: [server]
+        resultat: Ni contrasenya, ni prompt del servidor. La clau ha obert la porta.
+      - diu: La clau privada demostra qui som. Si algú la copia, podria entrar als nostres servidors. Per això no la compartim mai.
+        estat:
+          diferencies:
+            titol: les claus
+            files: [[id_ed25519, la privada, no es comparteix mai], [id_ed25519.pub, la pública, ja és al servidor]]
+
+  - titol: Copiar fitxers
+    objectiu: scp copia fitxers entre ordinadors, com cp.
+    parlat: "Pas cinc: copiem fitxers al servidor."
+    accions:
+      - ordre: 'scp reports/pages.txt ermessenda@server:'
+        mostra: {diferencies: null}
+        presenta: scp és com cp, però un dels llocs és en un altre ordinador.
+        parts:
+          - [scp, copia per ssh, "scp vol dir [[secure copy]]: una còpia que viatja per ssh."]
+          - ['ermessenda@server:', al servidor, "Els dos punts separen el servidor de la carpeta. Sense res després, a la carpeta personal."]
+        sortida: ['pages.txt                   100%   81   175.9KB/s   00:00']
+      - ordre: ssh ermessenda@server ls
+        presenta: Ho comprovem.
+        sortida: [pages.txt]
+      - ordre: scp ermessenda@server:pages.txt server-pages.txt
+        presenta: I al revés, del servidor cap aquí.
+        sortida: ['pages.txt                   100%   81   180.3KB/s   00:00']
+      - ordre: ls
+        sortida: ["'My Docs'    backups        hello.sh   server-pages.txt", ' archive     docs           logs',
+                  ' backup.sh   example.html   reports']
+        estat:
+          destaca: {text: server-pages.txt, nota: ve del servidor}
+      - diu: ssh ve instal·lat a Linux, a macOS i a WSL, i també al PowerShell de Windows.
+
+resum:
+  - ssh obre una terminal en un altre ordinador, i exit en surt.
+  - ssh-keygen crea les claus, i ssh-copy-id posa la pública al servidor.
+  - scp copia fitxers entre ordinadors, amb els dos punts per separar el servidor.
+practica:
+  text: crea una clau amb ssh-keygen i mira què hi ha a ~/.ssh.
+  parlat: crea una clau amb ssh-keygen i mira què hi ha a la carpeta punt ssh.

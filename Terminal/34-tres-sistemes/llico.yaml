@@ -1,0 +1,136 @@
+titol: Tres sistemes
+capcalera: [Tres sistemes, "El que canvia entre Linux, macOS i WSL"]
+# Sortides reals: bash 5.2 a ubuntu:24.04 i zsh 5.9 a macOS (uname -s). open, pbcopy,
+# explorer.exe, clip.exe i xdg-open no escriuen res quan funcionen: obren una finestra o
+# copien al porta-retalls. La part de WSL no s’ha capturat en un Windows.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Gairebé tot el que hem après funciona igual als tres sistemes. Avui veurem el poc que canvia, i les ordres que connecten la terminal amb l’escriptori.
+
+passos:
+  - titol: Quin sistema és
+    objectiu: uname diu quin sistema hi ha sota la terminal.
+    parlat: "Pas u: quin sistema tenim."
+    accions:
+      - ordre: uname -s
+        presenta: uname guionet ese diu el nom del sistema.
+        parts:
+          - [uname, el sistema, "uname vol dir [[unix name]]: el nom del sistema."]
+        sortida: [Linux]
+        estat:
+          # Les targetes dels tres sistemes, com a la lliçó 1: primer amb uname, després amb l’ordre per obrir.
+          sistemes:
+            files: &uname
+              - {nom: Linux · Ubuntu, ordre: uname -s, com: Linux, shell: bash}
+              - {nom: macOS, ordre: uname -s, com: "Darwin, el nucli de macOS", shell: zsh}
+              - {nom: Windows · WSL, ordre: uname -s, com: "Linux, un Linux de veritat", shell: bash}
+            visibles: 3
+            actiu: Linux · Ubuntu
+      - diu: Les ordres que hem vist, ls, [[grep]], [[find]] o els scripts, funcionen igual als tres. Canvien els detalls, com el guionet i de [[sed]].
+        estat:
+          sistemes: {files: *uname, visibles: 3}
+
+  - titol: Linux
+    objectiu: A Linux, amb escriptori, xdg-open obre fitxers i carpetes amb el programa que toca.
+    parlat: "Pas dos: Linux."
+    accions:
+      - ordre: xdg-open .
+        mostra:
+          terminal: null
+          sistemes:
+            files: &obrir
+              - {nom: Linux · Ubuntu, ordre: xdg-open ., com: "per copiar, xclip o wl-copy", shell: bash}
+              - {nom: macOS, ordre: open ., com: "pbcopy copia i pbpaste enganxa", shell: zsh}
+              - {nom: Windows · WSL, ordre: explorer.exe ., com: "el disc C és a /mnt/c; clip.exe copia", shell: bash}
+            visibles: 3
+            actiu: Linux · Ubuntu
+        presenta: A Ubuntu, xdg-open obre la carpeta al gestor de fitxers.
+        parts:
+          - [xdg-open, obre, "xdg-open obre fitxers, carpetes i adreces web amb el programa que toca."]
+        sortida: []
+      - ordre: xdg-open https://example.com
+        presenta: També obre adreces web, amb el navegador.
+        sortida: []
+      - diu: Per al porta-retalls, Linux necessita un programa a part, com [[xclip]] o wl-copy, que s’instal·la amb apt.
+
+  - titol: macOS
+    objectiu: A macOS, open fa el que fa xdg-open a Linux.
+    parlat: "Pas tres: macOS."
+    accions:
+      - ordre: uname -s
+        mostra: {terminal: null, shell: zsh, sistemes: {files: *obrir, visibles: 3, actiu: macOS}}
+        presenta: A macOS, la shell és zsh, i el prompt acaba en percentatge.
+        sortida: [Darwin]
+      - ordre: open .
+        presenta: open, amb el punt, obre la carpeta on som al [[Finder]].
+        parts:
+          - [open, obre, "open obre el que li diem, com si hi féssim doble clic."]
+        sortida: []
+        resultat: No escriu res. S’obre una finestra.
+      - ordre: open docs/plan.txt
+        presenta: Amb un fitxer, l’obre amb la seva aplicació. Un text, amb [[TextEdit]].
+        sortida: []
+      - ordre: echo "Hello" | pbcopy
+        presenta: pbcopy copia al porta-retalls el que li arriba per la canonada.
+        parts:
+          - [pbcopy, al porta-retalls, "pbcopy copia, com Command C."]
+        sortida: []
+      - ordre: pbpaste
+        presenta: I pbpaste l’enganxa.
+        sortida: [Hello]
+        resultat: El mateix que copiem amb el ratolí. Ara el podríem enganxar en qualsevol aplicació.
+
+  - titol: WSL
+    objectiu: A WSL, el disc de Windows és a /mnt/c, i les ordres .exe obren programes de Windows.
+    parlat: "Pas quatre: WSL."
+    accions:
+      - ordre: uname -s
+        mostra: {terminal: null, shell: null, sistemes: {files: *obrir, visibles: 3, actiu: Windows · WSL}}
+        presenta: A WSL, la terminal és la de l’Ubuntu.
+        sortida: [Linux]
+        resultat: És un Linux de veritat, que funciona dins de Windows.
+      - ordre: cd /mnt/c/Users/Ermessenda
+        presenta: El disc ce de Windows és a barra [[mnt]], barra ce. Aquí hi ha la nostra carpeta de Windows.
+        sortida: []
+        estat: {aqui: /mnt/c/Users/Ermessenda}
+      - ordre: explorer.exe .
+        presenta: Les ordres acabades en punt [[exe]] són programes de Windows. explorer obre la carpeta a l’Explorador de fitxers.
+        parts:
+          - [explorer.exe, l’Explorador, "explorer punt [[exe]] és l’Explorador de fitxers de Windows."]
+        sortida: []
+      - ordre: cp ~/HelloTerminal/docs/plan.txt Desktop/
+        presenta: Així passem un fitxer de Linux a l’escriptori de Windows.
+        sortida: []
+      - ordre: echo "Hello" | clip.exe
+        presenta: I clip punt [[exe]] copia al porta-retalls de Windows.
+        sortida: []
+      - diu: Per treballar, millor a la carpeta de Linux, que és molt més ràpida. Barra [[mnt]], barra ce, per passar fitxers a Windows.
+
+  - titol: El resum
+    objectiu: Les ordres canvien de nom, però fan el mateix.
+    parlat: "Pas cinc: les tres maneres, una al costat de l’altra."
+    accions:
+      - diu: Per obrir fitxers i carpetes, cada sistema té la seva ordre.
+        estat:
+          sistemes: null
+          diferencies:
+            titol: obrir
+            files: [[Linux, xdg-open], [macOS, open], [WSL, explorer.exe]]
+      - diu: I per copiar al porta-retalls, també.
+        estat:
+          diferencies:
+            titol: copiar
+            files: [[Linux, xclip, cal instal·lar-lo], [macOS, pbcopy], [WSL, clip.exe]]
+      - diu: I els fitxers de configuració, de la lliçó vint-i-set.
+        estat:
+          diferencies:
+            titol: la configuració
+            files: [[Linux, ~/.bashrc], [macOS, ~/.zshrc], [WSL, ~/.bashrc]]
+
+resum:
+  - Les ordres de la terminal funcionen igual a Linux, a macOS i a WSL.
+  - Per obrir fitxers, xdg-open a Linux, open a macOS i explorer.exe a WSL.
+  - A WSL, el disc de Windows és a /mnt/c.
+practica:
+  text: obre la carpeta HelloTerminal des de la terminal, amb l’ordre del teu sistema.
+  parlat: obre la carpeta [[HelloTerminal]] des de la terminal, amb l’ordre del teu sistema.

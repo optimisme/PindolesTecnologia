@@ -1,0 +1,152 @@
+titol: Quan alguna cosa falla
+capcalera: [Quan alguna cosa falla, "Llegir els errors i sortir-se’n"]
+# Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04). Lliçó de repàs: no hi ha
+# ordres noves, només els errors que més trobarem i com llegir-los.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Els errors de la terminal semblen antipàtics, però sempre diuen què ha passat. Avui repassarem els més habituals, i com sortir-ne.
+
+passos:
+  - titol: L’ordre no existeix
+    objectiu: "«command not found» vol dir que la shell no troba cap programa amb aquest nom."
+    parlat: "Pas u: quan l’ordre no existeix."
+    accions:
+      - ordre: sl
+        presenta: Volíem escriure ls, i hem girat les lletres.
+        sortida:
+          - {text: 'bash: sl: command not found', tipus: error}
+        resultat: "Primer, qui es queixa: bash. Després, de què: sl. I al final, per què: no l’ha trobat."
+        estat:
+          diferencies:
+            titol: com es llegeix un error
+            files: [[bash, qui es queixa], [sl, de què], [command not found, per què]]
+      - ordre: LS
+        presenta: Les majúscules també compten.
+        sortida:
+          - {text: 'bash: LS: command not found', tipus: error}
+      - ordre: type ls
+        presenta: Si dubtem, type ens diu què és una ordre.
+        sortida: ["ls is aliased to `ls --color=auto'"]
+        resultat: Si l’ordre existeix, però no la trobem, pot ser que no estigui instal·lada, o que no sigui al [[PATH]].
+        estat:
+          diferencies:
+            titol: command not found
+            files: [[una lletra malament, mirem com l’hem escrit], [majúscules, ls, no LS], [no instal·lada, apt o brew], [script nostre, punt barra, o el PATH]]
+
+  - titol: El fitxer no hi és
+    objectiu: "«No such file or directory» vol dir que el camí no porta enlloc."
+    parlat: "Pas dos: quan el fitxer no hi és."
+    accions:
+      - ordre: cat doc/plan.txt
+        mostra: {diferencies: null}
+        presenta: Volem llegir el pla.
+        sortida:
+          - {text: 'cat: doc/plan.txt: No such file or directory', tipus: error}
+        resultat: Ara es queixa cat. El camí [[doc]] barra [[plan.txt]] no existeix.
+      - ordre: ls
+        presenta: Mirem què hi ha.
+        sortida: ["'My Docs'    backups        hello.sh   server-pages.txt", ' archive     docs           logs',
+                  ' backup.sh   example.html   reports']
+        resultat: La carpeta es diu [[docs]], amb ese. Faltava una lletra.
+        estat:
+          destaca: {text: docs, nota: amb ese}
+      - ordre: cd Docs
+        presenta: I amb majúscula?
+        sortida:
+          - {text: 'bash: cd: Docs: No such file or directory', tipus: error}
+        resultat: A Linux, [[Docs]] i [[docs]] són noms diferents.
+      - diu: La millor manera d’evitar-ho és el tabulador, de la lliçó cinc. Si no completa, és que el nom no és així.
+        estat:
+          diferencies:
+            titol: No such file or directory
+            files: [[ls, mirem què hi ha], [Tab, que completi el nom], [pwd, mirem on som]]
+
+  - titol: Sense permís
+    objectiu: "«Permission denied» vol dir que el fitxer hi és, però no hi tenim permís."
+    parlat: "Pas tres: quan no tenim permís."
+    accions:
+      - ordre: cat /etc/shadow
+        mostra: {diferencies: null}
+        presenta: El fitxer de contrasenyes.
+        sortida:
+          - {text: 'cat: /etc/shadow: Permission denied', tipus: error}
+        resultat: És del sistema. Si de veritat cal, amb sudo.
+      - ordre: chmod -x hello.sh
+        presenta: Traiem el permís d’execució del nostre script, per veure l’error.
+        sortida: []
+      - ordre: ./hello.sh
+        sortida:
+          - {text: 'bash: ./hello.sh: Permission denied', tipus: error}
+      - ordre: ls -l hello.sh
+        presenta: ls guionet ela ens diu per què.
+        sortida: ['-rw-r--r-- 1 ermessenda ermessenda 57 Oct 24 18:08 hello.sh']
+        resultat: No hi ha cap ics.
+        estat:
+          destaca: {text: '-rw-r--r--', nota: sense x}
+      - ordre: chmod +x hello.sh
+        sortida: []
+      - ordre: ./hello.sh
+        sortida: ['Hello,', Today is Saturday]
+        resultat: Arreglat.
+        estat:
+          diferencies:
+            titol: Permission denied
+            files: [[ls -l, mirem els permisos], [chmod, si és nostre], [sudo, si és del sistema]]
+
+  - titol: Els espais
+    objectiu: Un nom amb espais, sense cometes, són dos arguments.
+    parlat: "Pas quatre: els noms amb espais."
+    accions:
+      - ordre: cd My Docs
+        mostra: {diferencies: null}
+        presenta: La carpeta [[My Docs]] té un espai.
+        sortida:
+          - {text: 'bash: cd: too many arguments', tipus: error}
+        resultat: cd rep dos arguments, [[My]] i [[Docs]], i només n’accepta un.
+      - ordre: ls My Docs
+        sortida:
+          - {text: "ls: cannot access 'My': No such file or directory", tipus: error}
+          - {text: "ls: cannot access 'Docs': No such file or directory", tipus: error}
+        resultat: ls en busca dos, i no en troba cap.
+      - ordre: ls "My Docs"
+        presenta: Amb cometes, és un sol nom.
+        sortida: []
+        resultat: Cap error. La carpeta és buida.
+      - ordre: grep
+        presenta: I si oblidem un argument?
+        sortida:
+          - {text: 'Usage: grep [OPTION]... PATTERNS [FILE]...', tipus: error}
+          - {text: "Try 'grep --help' for more information.", tipus: error}
+        resultat: L’error ens diu com es fa servir, i on trobar l’ajuda.
+
+  - titol: Quan es queda penjat
+    objectiu: Si el prompt no torna, Control C ens el torna.
+    parlat: "Pas cinc: quan la terminal no respon."
+    accions:
+      - ordre: cat
+        presenta: cat sense cap fitxer
+        sortida: []
+        resultat: es queda esperant que escrivim. El prompt no torna.
+      - tecla: Ctrl+C
+        sortida: ['^C']
+        prompt: true
+        diu: Control C l’atura.
+      - ordre: echo "Hello
+        presenta: I si oblidem tancar les cometes?
+        sortida: ['>']
+        resultat: El signe més gran que vol dir que la shell espera la resta de l’ordre.
+      - escriu: ^C
+        resposta: true
+        presenta: Control C també ens en treu.
+      - tecla: Ctrl+C
+        prompt: true
+        diu: I tornem a tenir el prompt.
+      - diu: Quan un error no s’entén, copiem-ne la línia i busquem-la. Algú altre ja l’ha trobat abans.
+
+resum:
+  - Els errors diuen qui es queixa, de què, i per què.
+  - command not found, No such file or directory i Permission denied són els més habituals.
+  - Si la terminal no respon, Control C ens torna el prompt.
+practica:
+  text: escriu cat docs/Plan.txt, llegeix l’error, i arregla l’ordre amb el tabulador.
+  parlat: escriu cat [[docs]] barra [[Plan.txt]], amb majúscula, llegeix l’error, i arregla l’ordre amb el tabulador.

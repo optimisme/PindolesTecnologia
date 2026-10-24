@@ -1,0 +1,182 @@
+titol: Instal·lar programes
+capcalera: [Instal·lar programes, "apt, brew i els altres"]
+# Sortides reals d’apt 2.7 en un ubuntu:24.04 amd64, com el de WSL o el d’un PC, i de
+# Homebrew a macOS (zsh 5.9). La llista de paquets canvia cada dia, i amb ella les mides.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Hi ha milers de programes de terminal que no venen instal·lats. Avui n’instal·larem un, tree, que dibuixa les carpetes com un arbre.
+
+passos:
+  - titol: El programa no hi és
+    objectiu: Cada sistema té un gestor de paquets, que instal·la els programes per nosaltres.
+    parlat: "Pas u: un programa que no tenim."
+    accions:
+      - ordre: tree docs
+        presenta: Provem tree.
+        sortida:
+          - {text: 'bash: tree: command not found', tipus: error}
+        resultat: No el tenim.
+      - diu: A Ubuntu, els programes s’instal·len amb [[apt]]. A WSL, també, perquè a dins hi ha un Ubuntu. A macOS, amb [[Homebrew]], l’ordre brew.
+        estat:
+          # Les targetes dels tres sistemes, com a la lliçó 1.
+          sistemes:
+            files: &sistemes
+              - {nom: Ubuntu i WSL, ordre: sudo apt install tree, com: "apt, amb sudo; WSL porta un Ubuntu", shell: bash}
+              - {nom: macOS, ordre: brew install tree, com: "Homebrew, sense sudo", shell: zsh}
+              - {nom: Altres Linux, ordre: sudo dnf install tree, com: "dnf a Fedora, pacman -S a Arch", shell: bash}
+            visibles: 3
+      - ordre: apt list tree
+        presenta: Busquem tree amb apt.
+        mostra: {sistemes: {files: *sistemes, visibles: 3, actiu: Ubuntu i WSL}}
+        parts:
+          - [apt, el gestor de paquets, "apt instal·la, actualitza i esborra programes, que en diem paquets."]
+          - [list tree, busca’l, "list mostra el paquet amb aquest nom."]
+        sortida: [Listing... Done]
+        resultat: No en troba cap. En aquest sistema acabat d’instal·lar, apt encara no té la llista de paquets.
+
+  - titol: Actualitzar la llista
+    objectiu: apt update baixa la llista de paquets que hi ha.
+    parlat: "Pas dos: actualitzem la llista de paquets."
+    accions:
+      - ordre: sudo apt update
+        presenta: Primer, demanem la llista actual. Com que canvia el sistema, cal sudo.
+        parts:
+          - [update, actualitza, "update baixa la llista dels paquets disponibles. No instal·la res."]
+        sortida: ['[sudo] password for ermessenda:']
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida:
+          - 'Get:1 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]'
+          - 'Get:2 http://archive.ubuntu.com/ubuntu noble InRelease [256 kB]'
+          - 'Get:3 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]'
+          - 'Get:4 http://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]'
+          - 'Get:5 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1549 kB]'
+          - 'Get:6 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [2122 kB]'
+          - 'Get:7 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [55.6 kB]'
+          - 'Get:8 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1411 kB]'
+          - 'Get:9 http://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [117 kB]'
+          - 'Get:10 http://archive.ubuntu.com/ubuntu noble/universe amd64 Packages [19.3 MB]'
+          - 'Get:11 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1808 kB]'
+          - 'Get:12 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [331 kB]'
+          - 'Get:13 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1733 kB]'
+          - 'Get:14 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [61.7 kB]'
+          - 'Get:15 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2231 kB]'
+          - 'Get:16 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2170 kB]'
+          - 'Get:17 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [49.0 kB]'
+          - 'Get:18 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [36.0 kB]'
+          - 'Get:19 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [669 B]'
+          - Fetched 33.6 MB in 9s (3692 kB/s)
+          - Reading package lists... Done
+          - Building dependency tree... Done
+          - Reading state information... Done
+          - "4 packages can be upgraded. Run 'apt list --upgradable' to see them."
+        prompt: true
+        diu: Amb la contrasenya, apt baixa les llistes dels servidors d’Ubuntu. Quatre paquets que ja tenim es poden actualitzar.
+      - ordre: apt list tree
+        presenta: Ara sí, el trobem.
+        sortida:
+          - Listing... Done
+          - tree/noble-updates 2.1.1-2ubuntu3.24.04.2 amd64
+          - "N: There is 1 additional version. Please use the '-a' switch to see it"
+        resultat: El nom, la versió i el tipus de processador. Encara no diu [[installed]].
+
+  - titol: Instal·lar
+    objectiu: apt install baixa el paquet i l’instal·la.
+    parlat: "Pas tres: l’instal·lem."
+    accions:
+      - ordre: sudo apt install tree
+        presenta: Instal·lar també canvia el sistema, i torna a demanar sudo.
+        parts:
+          - [install tree, instal·la tree, "install, i el nom del paquet. N’hi podem posar diversos."]
+        sortida:
+          - Reading package lists... Done
+          - Building dependency tree... Done
+          - Reading state information... Done
+          - 'The following NEW packages will be installed:'
+          - '  tree'
+          - 0 upgraded, 1 newly installed, 0 to remove and 4 not upgraded.
+          - Need to get 47.4 kB of archives.
+          - After this operation, 111 kB of additional disk space will be used.
+          - 'Get:1 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 tree amd64 2.1.1-2ubuntu3.24.04.2 [47.4 kB]'
+          - Fetched 47.4 kB in 1s (90.8 kB/s)
+          - Selecting previously unselected package tree.
+          - (Reading database ... 6274 files and directories currently installed.)
+          - Preparing to unpack .../tree_2.1.1-2ubuntu3.24.04.2_amd64.deb ...
+          - Unpacking tree (2.1.1-2ubuntu3.24.04.2) ...
+          - Setting up tree (2.1.1-2ubuntu3.24.04.2) ...
+          - Processing triggers for man-db (2.12.0-4build2) ...
+        resultat: sudo recorda la contrasenya uns minuts. apt el baixa, el desempaqueta i el configura.
+        estat:
+          destaca: {text: Setting up tree, nota: instal·lat}
+      - diu: Si el paquet en necessita d’altres, apt els instal·la també, i abans ens pregunta si volem continuar.
+      - ordre: tree docs
+        presenta: Provem-lo.
+        sortida: [docs, ├── plan.txt, └── tasks.txt, '', '1 directory, 2 files']
+        resultat: La carpeta i els seus fitxers, com un arbre.
+      - ordre: tree -L 1
+        presenta: Amb guionet ela majúscula u, només el primer nivell de la carpeta on som.
+        parts:
+          - [-L 1, un nivell, "Guionet ela majúscula: quants nivells de carpetes baixa."]
+        sortida: [., ├── My Docs, ├── archive, ├── backup.sh, ├── backups, ├── docs, ├── example.html, ├── hello.sh, ├── logs,
+                  ├── reports, └── server-pages.txt, '', '7 directories, 4 files']
+
+  - titol: Desinstal·lar
+    objectiu: apt remove esborra un paquet que ja no volem.
+    parlat: "Pas quatre: l’esborrem."
+    accions:
+      - ordre: sudo apt remove tree
+        presenta: Si ja no el volem, l’esborrem.
+        parts:
+          - [remove, esborra’l, "remove desinstal·la el paquet."]
+        sortida:
+          - Reading package lists... Done
+          - Building dependency tree... Done
+          - Reading state information... Done
+          - 'The following packages will be REMOVED:'
+          - '  tree'
+          - 0 upgraded, 0 newly installed, 1 to remove and 4 not upgraded.
+          - After this operation, 111 kB disk space will be freed.
+          - 'Do you want to continue? [Y/n]'
+        resultat: Aquí sí que pregunta. La i grega majúscula vol dir que, si premem Retorn, és que sí.
+      - escriu: y
+        resposta: true
+        presenta: Responem amb i grega.
+      - tecla: Retorn
+        sortida:
+          - (Reading database ... 6281 files and directories currently installed.)
+          - Removing tree (2.1.1-2ubuntu3.24.04.2) ...
+          - Processing triggers for man-db (2.12.0-4build2) ...
+        prompt: true
+        diu: Desinstal·lat.
+      - ordre: which tree
+        sortida: []
+        resultat: which no el troba. Ja no hi és.
+      - diu: Per actualitzar tots els paquets, fem [[sudo apt upgrade]], després de l’[[update]].
+
+  - titol: macOS i altres Linux
+    objectiu: A macOS, Homebrew fa el mateix sense sudo. Altres Linux tenen el seu gestor.
+    parlat: "Pas cinc: el mateix a macOS, i a altres Linux."
+    accions:
+      - ordre: brew --version
+        mostra: {terminal: null, shell: zsh, sistemes: {files: *sistemes, visibles: 3, actiu: macOS}}
+        presenta: A macOS, [[Homebrew]] s’instal·la una vegada, des de la seva pàgina web, [[brew.sh]].
+        sortida: [Homebrew 7.0.9]
+      - ordre: brew install tree
+        presenta: I els programes, amb brew install.
+        sortida:
+          - 'Warning: tree 2.3.2 is already installed and up-to-date.'
+          - 'To reinstall 2.3.2, run:'
+          - '  brew reinstall tree'
+        resultat: En aquest Mac ja el teníem. Si no, el baixaria i l’instal·laria, com apt.
+      - diu: brew no fa servir sudo, perquè instal·la els programes en una carpeta seva.
+      - diu: Altres distribucions de Linux tenen el seu gestor de paquets. Fedora fa servir dnf, i Arch, [[pacman]]. Les ordres canvien una mica, però la idea és la mateixa.
+        estat:
+          sistemes: {files: *sistemes, visibles: 3, actiu: Altres Linux}
+
+resum:
+  - Els programes s’instal·len amb un gestor de paquets, apt a Ubuntu i WSL i brew a macOS.
+  - apt install instal·la un paquet, i apt remove l’esborra.
+  - Altres Linux fan servir altres gestors, com dnf o pacman.
+practica:
+  text: instal·la el paquet cowsay amb apt o amb brew, i prova cowsay Hello.
+  parlat: instal·la el paquet [[cowsay]] amb apt o amb brew, i prova [[cowsay Hello]].

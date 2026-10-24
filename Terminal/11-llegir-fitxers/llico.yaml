@@ -1,0 +1,213 @@
+titol: Llegir fitxers
+capcalera: [Llegir fitxers, "cat, head, tail i less"]
+# Sortides reals de bash 5.2, less 590 i tail (coreutils 9.4) a ubuntu:24.04, en una
+# terminal de 62 columnes i 13 files, la mida de la terminal del vídeo. Les dues línies
+# noves del registre les hi ha escrit un altre procés mentre tail -f el seguia.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+  document:
+    nom: docs/plan.txt
+    linies: &plan ['# Plan', 1. Learn the terminal, 2. Organize the reports, 3. Write a first script]
+inici_parlat: El servidor ha anat escrivint al seu registre, server.log. Avui el llegirem de quatre maneres, segons el que hi busquem.
+
+passos:
+  - titol: Llegim un fitxer sencer
+    objectiu: cat escriu tot el contingut d’un fitxer.
+    parlat: "Pas u: llegim un fitxer sencer."
+    accions:
+      - ordre: cat docs/plan.txt
+        presenta: Comencem pel pla, que és curt.
+        parts:
+          - [cat, mostra el fitxer, "cat escriu a la pantalla tot el contingut d’un fitxer."]
+        sortida: ['# Plan', 1. Learn the terminal, 2. Organize the reports, 3. Write a first script]
+        resultat: Les quatre línies, d’una vegada.
+        estat: {document: {nom: docs/plan.txt, linies: *plan, ressalta: [1, 4], nota: totes}}
+      - ordre: cat logs/server.log
+        mostra:
+          document: &log
+            nom: logs/server.log
+            linies: &linies
+              - 07:47:01 INFO  server started on port 8080
+              - 07:47:05 INFO  GET /index.html 200
+              - 07:48:12 INFO  GET /about.html 200
+              - '07:49:30 WARN  slow response: 1.8 s'
+              - 07:50:02 INFO  GET /index.html 200
+              - 07:51:44 ERROR database connection lost
+              - 07:51:45 INFO  reconnecting to database
+              - 07:51:47 INFO  database connection restored
+              - 07:53:10 INFO  GET /contact.html 200
+              - 07:55:21 WARN  disk usage at 85%
+              - 07:58:03 INFO  GET /index.html 200
+              - 08:00:00 INFO  daily backup finished
+        presenta: Ara el registre del servidor.
+        sortida: *linies
+        resultat: Dotze línies omplen la pantalla. Si el fitxer en tingués mil, el principi passaria de llarg.
+        estat: {document: {nom: logs/server.log, linies: *linies, ressalta: [1, 12], nota: totes}}
+
+  - titol: El principi i el final
+    objectiu: head en mostra les primeres línies, i tail, les últimes.
+    parlat: "Pas dos: llegim el principi i el final."
+    accions:
+      - ordre: head -n 3 logs/server.log
+        mostra: {document: *log}
+        presenta: head ja el coneixem.
+        parts:
+          - [head, el principi, head mostra el principi del fitxer.]
+          - ['-n 3', tres línies, "Guionet ena tres: només tres línies."]
+        sortida:
+          - 07:47:01 INFO  server started on port 8080
+          - 07:47:05 INFO  GET /index.html 200
+          - 07:48:12 INFO  GET /about.html 200
+        resultat: Les tres primeres. Sense guionet ena, en mostra deu.
+        estat: {document: {nom: logs/server.log, linies: *linies, ressalta: [1, 3], nota: head}}
+      - ordre: tail -n 3 logs/server.log
+        presenta: tail fa el mateix, però pel final.
+        parts:
+          - [tail, el final, "tail vol dir cua: el final del fitxer."]
+        sortida:
+          - '07:55:21 WARN  disk usage at 85%'
+          - 07:58:03 INFO  GET /index.html 200
+          - 08:00:00 INFO  daily backup finished
+        resultat: En un registre, el final és el més nou, i sovint el que ens interessa.
+        estat: {document: {nom: logs/server.log, linies: *linies, ressalta: [10, 12], nota: tail}}
+
+  - titol: Llegim amb calma
+    objectiu: less obre el fitxer i ens hi deixa moure i cercar.
+    parlat: "Pas tres: llegim amb calma amb less."
+    accions:
+      - ordre: less logs/server.log
+        mostra: {document: *log}
+        presenta: Per als fitxers llargs, fem servir less.
+        parts:
+          - [less, llegeix a poc a poc, less mostra el fitxer pantalla a pantalla.]
+        pantalla: &pantalla
+          - 07:47:01 INFO  server started on port 8080
+          - 07:47:05 INFO  GET /index.html 200
+          - 07:48:12 INFO  GET /about.html 200
+          - '07:49:30 WARN  slow response: 1.8 s'
+          - 07:50:02 INFO  GET /index.html 200
+          - 07:51:44 ERROR database connection lost
+          - 07:51:45 INFO  reconnecting to database
+          - 07:51:47 INFO  database connection restored
+          - 07:53:10 INFO  GET /contact.html 200
+          - 07:55:21 WARN  disk usage at 85%
+          - 07:58:03 INFO  GET /index.html 200
+          - 08:00:00 INFO  daily backup finished
+          - {text: logs/server.log (END), tipus: barra}
+        resultat: less ocupa tota la terminal. Amb l’espai avancem una pàgina, i amb be tornem enrere.
+        estat: {document: {nom: logs/server.log, linies: *linies, ressalta: [1, 12], nota: la pantalla}}
+      - tecla: /
+        pantalla:
+          - 07:47:01 INFO  server started on port 8080
+          - 07:47:05 INFO  GET /index.html 200
+          - 07:48:12 INFO  GET /about.html 200
+          - '07:49:30 WARN  slow response: 1.8 s'
+          - 07:50:02 INFO  GET /index.html 200
+          - 07:51:44 ERROR database connection lost
+          - 07:51:45 INFO  reconnecting to database
+          - 07:51:47 INFO  database connection restored
+          - 07:53:10 INFO  GET /contact.html 200
+          - 07:55:21 WARN  disk usage at 85%
+          - 07:58:03 INFO  GET /index.html 200
+          - 08:00:00 INFO  daily backup finished
+          - {text: /ERROR, tipus: escriu}
+        diu: La barra comença una cerca. Escrivim ERROR, en majúscules.
+      - tecla: Retorn
+        mostra_tecla: true
+        pantalla:
+          - 07:51:44 ERROR database connection lost
+          - 07:51:45 INFO  reconnecting to database
+          - 07:51:47 INFO  database connection restored
+          - 07:53:10 INFO  GET /contact.html 200
+          - '07:55:21 WARN  disk usage at 85%'
+          - 07:58:03 INFO  GET /index.html 200
+          - 08:00:00 INFO  daily backup finished
+          - '~'
+          - '~'
+          - '~'
+          - '~'
+          - '~'
+          - {text: (END), tipus: barra}
+        estat:
+          destaca: {text: ERROR, nota: la primera coincidència}
+          document: {nom: logs/server.log, linies: *linies, ressalta: [6, 12], nota: la pantalla}
+        diu: less salta a la primera línia que el conté. Amb la ena, aniríem a la següent.
+      - tecla: q
+        surt: true
+        diu: I amb la q en sortim. La terminal torna a ser com abans.
+        estat: {document: *log}
+
+  - titol: Seguim un fitxer que creix
+    objectiu: tail guionet efa mostra les línies noves a mesura que arriben.
+    parlat: "Pas quatre: seguim un fitxer que creix."
+    accions:
+      - ordre: tail -f logs/server.log
+        presenta: Volem veure què escriu el servidor ara mateix.
+        parts:
+          - [-f, segueix el fitxer, "Guionet efa vol dir [[follow]]: continua mirant el fitxer."]
+        sortida:
+          - 07:48:12 INFO  GET /about.html 200
+          - '07:49:30 WARN  slow response: 1.8 s'
+          - 07:50:02 INFO  GET /index.html 200
+          - 07:51:44 ERROR database connection lost
+          - 07:51:45 INFO  reconnecting to database
+          - 07:51:47 INFO  database connection restored
+          - 07:53:10 INFO  GET /contact.html 200
+          - '07:55:21 WARN  disk usage at 85%'
+          - 07:58:03 INFO  GET /index.html 200
+          - 08:00:00 INFO  daily backup finished
+        resultat: tail mostra les deu últimes línies, i no torna el prompt. Es queda esperant.
+        estat: {document: {nom: logs/server.log, linies: *linies, ressalta: [3, 12], nota: les 10 últimes}}
+      - tecla: ''
+        sortida: [08:01:12 INFO  GET /index.html 200]
+        estat:
+          document:
+            nom: logs/server.log
+            linies: &mes1
+              - 07:47:01 INFO  server started on port 8080
+              - 07:47:05 INFO  GET /index.html 200
+              - 07:48:12 INFO  GET /about.html 200
+              - '07:49:30 WARN  slow response: 1.8 s'
+              - 07:50:02 INFO  GET /index.html 200
+              - 07:51:44 ERROR database connection lost
+              - 07:51:45 INFO  reconnecting to database
+              - 07:51:47 INFO  database connection restored
+              - 07:53:10 INFO  GET /contact.html 200
+              - 07:55:21 WARN  disk usage at 85%
+              - 07:58:03 INFO  GET /index.html 200
+              - 08:00:00 INFO  daily backup finished
+              - 08:01:12 INFO  GET /index.html 200
+            noves: 1
+        diu: Quan el servidor hi escriu una línia nova, apareix a l’instant.
+      - tecla: ''
+        sortida: ['08:01:40 WARN  slow response: 2.1 s']
+        estat:
+          document:
+            nom: logs/server.log
+            linies:
+              - 07:47:01 INFO  server started on port 8080
+              - 07:47:05 INFO  GET /index.html 200
+              - 07:48:12 INFO  GET /about.html 200
+              - '07:49:30 WARN  slow response: 1.8 s'
+              - 07:50:02 INFO  GET /index.html 200
+              - 07:51:44 ERROR database connection lost
+              - 07:51:45 INFO  reconnecting to database
+              - 07:51:47 INFO  database connection restored
+              - 07:53:10 INFO  GET /contact.html 200
+              - 07:55:21 WARN  disk usage at 85%
+              - 07:58:03 INFO  GET /index.html 200
+              - 08:00:00 INFO  daily backup finished
+              - 08:01:12 INFO  GET /index.html 200
+              - '08:01:40 WARN  slow response: 2.1 s'
+            noves: 2
+        diu: És la manera de vigilar un servidor mentre treballa.
+      - tecla: Ctrl+C
+        sortida: ['^C']
+        prompt: true
+        diu: Control C deixa de seguir-lo, i el prompt torna.
+
+resum:
+  - cat mostra un fitxer sencer, i és per als curts.
+  - head i tail en mostren el principi i el final.
+  - less el llegeix amb calma, i tail guionet efa el segueix mentre creix.
+practica: obre un fitxer amb less, cerca-hi una paraula amb la barra i surt amb q.

@@ -1,0 +1,149 @@
+titol: Variables d’entorn
+capcalera: [Variables d’entorn, "$HOME, export i $PATH"]
+# Sortides reals de bash 5.2 (ubuntu:24.04, usuari ermessenda). El $PATH varia segons el
+# sistema: a macOS hi ha /opt/homebrew/bin, i a WSL, també les carpetes de Windows.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: La terminal guarda informació en variables, com la nostra carpeta personal o on ha de buscar les ordres. Avui veurem com llegir-les i com crear-ne.
+
+passos:
+  - titol: Llegir una variable
+    objectiu: Amb un dòlar al davant, la shell posa el valor de la variable.
+    parlat: "Pas u: llegim una variable."
+    accions:
+      - ordre: echo $HOME
+        presenta: "[[HOME]] guarda la nostra carpeta personal."
+        parts:
+          - [$HOME, el valor, "El dòlar al davant vol dir: posa-hi el valor de la variable."]
+        sortida: [/home/ermessenda]
+        estat:
+          diferencies:
+            titol: les variables
+            files: [[HOME, /home/ermessenda]]
+      - ordre: echo $USER
+        presenta: "[[USER]], el nostre usuari."
+        sortida: [ermessenda]
+        estat:
+          diferencies:
+            titol: les variables
+            files: [[HOME, /home/ermessenda], [USER, ermessenda]]
+      - ordre: echo $SHELL
+        presenta: I [[SHELL]], la shell que fem servir.
+        sortida: [/bin/bash]
+        resultat: A macOS, seria barra [[bin]], barra [[zsh]].
+        estat:
+          diferencies:
+            titol: les variables
+            files: [[HOME, /home/ermessenda], [USER, ermessenda], [SHELL, /bin/bash]]
+      - ordre: echo "I am $USER and my home is $HOME"
+        presenta: Les podem posar dins d’un text, entre cometes dobles.
+        sortida: [I am ermessenda and my home is /home/ermessenda]
+        resultat: La shell les substitueix abans que echo les vegi.
+
+  - titol: Totes les variables
+    objectiu: env mostra totes les variables d’entorn.
+    parlat: "Pas dos: totes les variables."
+    accions:
+      - ordre: env | wc -l
+        presenta: env les mostra totes. Primer, les comptem.
+        parts:
+          - [env, l’entorn, "env vol dir [[environment]]: l’entorn on s’executen les ordres."]
+        sortida: ['15']
+        resultat: Quinze. En un ordinador de veritat, n’hi pot haver un centenar.
+      - ordre: env | grep USER
+        presenta: Amb grep, en busquem una.
+        sortida: [USER=ermessenda]
+        resultat: Cada línia és un nom, un igual i un valor. Els noms van en majúscules.
+        estat:
+          destaca: {text: USER=ermessenda, nota: nom = valor}
+
+  - titol: Crear una variable
+    objectiu: Amb nom, igual i valor, sense espais, creem una variable.
+    parlat: "Pas tres: creem una variable."
+    accions:
+      - ordre: PROJECT=HelloTerminal
+        mostra: {diferencies: null}
+        presenta: Creem una variable amb el nom del projecte.
+        parts:
+          - [PROJECT, el nom, "El nom de la variable, en majúscules."]
+          - [=HelloTerminal, el valor, "I el valor, enganxat a l’igual. Amb espais, bash ho entendria com una ordre."]
+        sortida: []
+        estat:
+          diferencies:
+            titol: les variables
+            files: [[PROJECT, HelloTerminal, només aquí]]
+      - ordre: echo $PROJECT
+        sortida: [HelloTerminal]
+      - ordre: echo $project
+        presenta: Les majúscules compten.
+        sortida: ['']
+        resultat: Una línia buida. Per a la shell, [[project]] en minúscules és una altra variable, que no existeix.
+      - ordre: "bash -c 'echo \"Project: $PROJECT\"'"
+        presenta: I si l’ordre és un altre programa? Aquí, una altra shell que escriu la variable.
+        parts:
+          - [bash -c, una altra shell, "bash guionet ce executa l’ordre en una shell nova."]
+        sortida: ['Project:']
+        resultat: Buit. La variable només existeix a la nostra shell, i els programes que executem no la veuen.
+
+  - titol: Compartir-la
+    objectiu: export fa que els programes que executem també vegin la variable.
+    parlat: "Pas quatre: compartim la variable amb els altres programes."
+    accions:
+      - ordre: export PROJECT
+        presenta: La compartim amb export.
+        parts:
+          - [export, la comparteix, "export la passa a tots els programes que executem des d’aquí."]
+        sortida: []
+        estat:
+          diferencies:
+            titol: les variables
+            files: [[PROJECT, HelloTerminal, compartida]]
+      - ordre: "bash -c 'echo \"Project: $PROJECT\"'"
+        sortida: ['Project: HelloTerminal']
+        resultat: Ara sí. Les variables d’entorn són les que s’han compartit així.
+      - diu: Quan tanquem la terminal, la variable desapareix. A la lliçó següent, veurem com fer-la permanent.
+
+  - titol: On són les ordres
+    objectiu: PATH és la llista de carpetes on la shell busca les ordres."
+    parlat: "Pas cinc: la variable [[PATH]]."
+    accions:
+      - ordre: echo $PATH
+        mostra: {diferencies: null}
+        presenta: Una variable important és [[PATH]].
+        sortida: [/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin]
+        resultat: Són carpetes, separades per dos punts. Quan escrivim una ordre, la shell la busca en aquestes carpetes, per ordre.
+        estat:
+          destaca: {text: /usr/bin, nota: aquí hi ha ls}
+      - ordre: which ls
+        presenta: which ens diu on l’ha trobat.
+        parts:
+          - [which, quina, "which diu de quina carpeta ve una ordre."]
+        sortida: [/usr/bin/ls]
+      - ordre: backup.sh
+        presenta: Per això el nostre script no funciona sense punt barra.
+        sortida:
+          - {text: 'bash: backup.sh: command not found', tipus: error}
+        resultat: La nostra carpeta no és al [[PATH]], i la shell no el troba.
+      - ordre: ./backup.sh
+        sortida: [Backup done]
+        resultat: Amb punt barra, li diem exactament on és.
+      - ordre: export PATH="$PATH:$HOME/HelloTerminal"
+        presenta: Afegim la nostra carpeta al final del [[PATH]].
+        parts:
+          - [$PATH, el que hi havia, "Primer, el valor que ja tenia, per no perdre les altres carpetes."]
+          - [':$HOME/HelloTerminal', i la nostra, "I, després dels dos punts, la nostra carpeta."]
+        sortida: []
+      - ordre: backup.sh
+        sortida: [Backup done]
+        resultat: Ara el troba sense punt barra.
+      - ordre: which backup.sh
+        sortida: [/home/ermessenda/HelloTerminal/backup.sh]
+      - diu: Si escrivim [[PATH]] igual a la nostra carpeta, sense dòlar [[PATH]], perdem totes les altres, i ls deixa de funcionar. Però només fins que tanquem la terminal.
+
+resum:
+  - Amb un dòlar al davant, la shell posa el valor d’una variable.
+  - Creem variables amb nom, igual i valor, i export les comparteix.
+  - PATH és la llista de carpetes on la shell busca les ordres.
+practica:
+  text: crea la variable CITY amb el nom de la teva ciutat, exporta-la i escriu-la amb echo.
+  parlat: crea la variable [[CITY]] amb el nom de la teva ciutat, exporta-la i escriu-la amb echo.

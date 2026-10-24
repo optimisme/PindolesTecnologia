@@ -1,0 +1,130 @@
+titol: Esborrar
+capcalera: [Esborrar, rm no fa servir la paperera]
+# Sortides reals de bash 5.2 (ubuntu:24.04, usuari ermessenda). Les carpetes són les que
+# deixa la lliçó 7. La resposta «n» de rm -i és la que s’hi ha escrit.
+estat:
+  arbre: &inici
+    home: {ermessenda: {HelloTerminal: {archive: {'2026': {january.txt: fitxer, logs: [server.log]}},
+                                        docs: [plan-backup.txt, plan.txt, tasks.txt], logs: [server.log],
+                                        reports: [february.txt, todo.txt]}}}
+  arrel: /home/ermessenda/HelloTerminal
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Hem fet còpies i proves, i ara volem netejar. Esborrar a la terminal és ràpid, i per això cal anar amb compte.
+
+passos:
+  - titol: Esborrem un fitxer
+    objectiu: rm l’esborra per sempre.
+    parlat: "Pas u: esborrem un fitxer."
+    accions:
+      - ordre: rm docs/plan-backup.txt
+        presenta: La còpia de seguretat ja no ens cal.
+        mostra: {esborra: [/home/ermessenda/HelloTerminal/docs/plan-backup.txt]}
+        parts:
+          - [rm, esborra, "rm vol dir [[remove]]: esborra."]
+        sortida: []
+        resultat: rm no escriu res, i el fitxer ja no hi és.
+        estat:
+          arbre: &sense_copia
+            home: {ermessenda: {HelloTerminal: {archive: {'2026': {january.txt: fitxer, logs: [server.log]}},
+                                                docs: [plan.txt, tasks.txt], logs: [server.log],
+                                                reports: [february.txt, todo.txt]}}}
+          esborra: null
+      - ordre: ls docs
+        presenta: Ho comprovem.
+        sortida: ['plan.txt  tasks.txt']
+      - diu: "rm no porta el fitxer a la paperera: l’esborra, i no el podem recuperar."
+      - diu: Passa el mateix als tres sistemes, també amb els fitxers de Windows que esborrem des de WSL.
+
+  - titol: Una carpeta no és un fitxer
+    objectiu: rm sol no esborra carpetes, i rmdir només les buides.
+    parlat: "Pas dos: provem d’esborrar una carpeta."
+    accions:
+      - ordre: rm archive
+        presenta: Ara volem esborrar tota la carpeta archive.
+        sortida:
+          - {text: "rm: cannot remove 'archive': Is a directory", tipus: error}
+        resultat: "rm diu [[Is a directory]]: sense opcions, només esborra fitxers."
+        estat: {ressalta: [/home/ermessenda/HelloTerminal/archive]}
+      - ordre: rmdir archive
+        presenta: Hi ha una ordre per a carpetes.
+        parts:
+          - [rmdir, esborra una carpeta buida, "rmdir vol dir [[remove directory]]: esborra una carpeta, però només si és buida."]
+        sortida:
+          - {text: "rmdir: failed to remove 'archive': Directory not empty", tipus: error}
+        resultat: I archive no és buida. rmdir diu [[Directory not empty]].
+        estat: {ressalta: [/home/ermessenda/HelloTerminal/archive]}
+
+  - titol: Esborrem una carpeta sencera
+    objectiu: Amb guionet r, rm esborra la carpeta i tot el que hi ha a dins.
+    parlat: "Pas tres: esborrem una carpeta sencera."
+    accions:
+      - ordre: ls -R archive
+        presenta: Abans d’esborrar una carpeta, mirem què hi ha a dins.
+        parts:
+          - [-R, també les subcarpetes, Guionet erra majúscula mostra també el que hi ha a les subcarpetes.]
+        sortida: ['archive:', '2026', '', 'archive/2026:', 'january.txt  logs', '', 'archive/2026/logs:', server.log]
+        resultat: Hi ha dues carpetes i dos fitxers. Tot això desapareixerà.
+        estat:
+          ressalta: [/home/ermessenda/HelloTerminal/archive, /home/ermessenda/HelloTerminal/archive/2026,
+                     /home/ermessenda/HelloTerminal/archive/2026/january.txt,
+                     /home/ermessenda/HelloTerminal/archive/2026/logs,
+                     /home/ermessenda/HelloTerminal/archive/2026/logs/server.log]
+      - ordre: rm -r archive
+        presenta: Ara sí, l’esborrem.
+        mostra:
+          esborra: [/home/ermessenda/HelloTerminal/archive, /home/ermessenda/HelloTerminal/archive/2026,
+                    /home/ermessenda/HelloTerminal/archive/2026/january.txt,
+                    /home/ermessenda/HelloTerminal/archive/2026/logs,
+                    /home/ermessenda/HelloTerminal/archive/2026/logs/server.log]
+        parts:
+          - [-r, amb tot el que hi ha a dins, "Guionet erra, com a cp, vol dir amb tot el que hi ha a dins."]
+        sortida: []
+        resultat: Sense cap pregunta, archive ja no hi és.
+        estat:
+          arbre: &sense_arxiu
+            home: {ermessenda: {HelloTerminal: {docs: [plan.txt, tasks.txt], logs: [server.log],
+                                                reports: [february.txt, todo.txt]}}}
+          esborra: null
+      - ordre: ls
+        presenta: Ho comprovem.
+        sortida: ['docs  logs  reports']
+
+  - titol: Demanem confirmació
+    objectiu: Amb guionet i, rm pregunta abans d’esborrar.
+    parlat: "Pas quatre: demanem confirmació."
+    accions:
+      - ordre: rm -i docs/tasks.txt
+        presenta: Amb guionet i, rm ens pregunta abans.
+        mostra: {ressalta: [/home/ermessenda/HelloTerminal/docs/tasks.txt]}
+        parts:
+          - [-i, pregunta abans, "Guionet i vol dir [[interactive]], com a cp."]
+        sortida: ["rm: remove regular empty file 'docs/tasks.txt'? n"]
+        resultat: Ens pregunta si l’esborra. Responem ena, i el fitxer es queda.
+      - ordre: ls docs
+        presenta: Ho comprovem.
+        sortida: ['plan.txt  tasks.txt']
+        resultat: tasks.txt encara hi és. Si responem i grega, l’esborra.
+
+  - titol: Esborrem amb seguretat
+    objectiu: Tres hàbits que eviten disgustos.
+    parlat: "Pas cinc: tres hàbits per esborrar amb seguretat."
+    accions:
+      - diu: Primer, mirem amb ls què esborrarem, i després fem servir la mateixa ruta amb rm.
+        estat:
+          diferencies:
+            titol: abans d’esborrar
+            files: &habits
+              - [mira, ls docs]
+              - [pregunta, rm -i docs/tasks.txt]
+              - [compte, rm -rf]
+            visibles: 1
+      - diu: Segon, quan esborrem moltes coses alhora, hi afegim guionet i, i rm ens les pregunta una per una.
+        estat: {diferencies: {titol: abans d’esborrar, files: *habits, visibles: 2}}
+      - diu: I tercer, rm guionet erra efa esborra sense preguntar res. No l’escrivim mai amb una ruta que no hem comprovat.
+        estat: {diferencies: {titol: abans d’esborrar, files: *habits, visibles: 3}}
+
+resum:
+  - rm esborra fitxers per sempre, perquè no hi ha paperera.
+  - rm guionet erra esborra carpetes senceres, sense preguntar.
+  - Abans d’esborrar, mira amb ls, i amb guionet i, rm pregunta.
+practica: crea un fitxer de prova amb touch i esborra’l amb rm guionet i.

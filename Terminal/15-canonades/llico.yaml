@@ -1,0 +1,154 @@
+titol: Canonades
+capcalera: [Canonades, "Connectar ordres amb la barra vertical"]
+# Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04, usuari ermessenda). Les carpetes
+# són les que deixa la lliçó 14, i logs/visits.log és el registre de pàgines del servidor.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+  canonada:
+    etapes: [{ordre: wc -l logs/server.log}]
+    visibles: 0
+inici_parlat: Cada ordre fa una sola cosa. Amb les canonades, les connectem, i la sortida d’una entra a la següent.
+
+passos:
+  - titol: Comptem línies
+    objectiu: wc guionet ela compta les línies d’un fitxer.
+    parlat: "Pas u: comptem les línies d’un fitxer."
+    accions:
+      - ordre: wc -l logs/server.log
+        presenta: Volem saber quantes línies té el registre del servidor.
+        parts:
+          - [wc, compta, "wc vol dir [[word count]]: compta paraules, línies i caràcters."]
+          - [-l, les línies, "Guionet ela: només les línies."]
+        sortida: [14 logs/server.log]
+        resultat: Catorze línies, i el nom del fitxer.
+        estat:
+          canonada:
+            etapes: [{ordre: wc -l logs/server.log, dades: [14 logs/server.log]}]
+            actiu: 1
+
+  - titol: La primera canonada
+    objectiu: La barra vertical envia la sortida d’una ordre a l’entrada de la següent.
+    parlat: "Pas dos: connectem dues ordres."
+    accions:
+      - ordre: ls reports
+        mostra: {canonada: {etapes: [{ordre: ls reports}], visibles: 0}}
+        presenta: Ara volem saber quants fitxers hi ha a reports.
+        sortida: ['errors.txt  february.txt  files.txt  todo.txt']
+        resultat: ls ens dona els noms, però no els compta.
+        estat:
+          canonada:
+            etapes: &ls [{ordre: ls reports, dades: [errors.txt, february.txt, files.txt, todo.txt]},
+                         {ordre: wc -l, dades: ['4']}]
+            visibles: 1
+            actiu: 1
+      - ordre: ls reports | wc -l
+        presenta: Els connectem amb una barra vertical.
+        parts:
+          - ['|', la canonada, "La barra vertical és la canonada: la sortida de ls entra a wc."]
+          - [wc -l, compta el que hi entra, "wc ja no llegeix cap fitxer: compta les línies que li arriben."]
+        sortida: ['4']
+        resultat: Quatre fitxers. Dins de la canonada, ls escriu un nom a cada línia, i wc les compta.
+        estat: {canonada: {etapes: *ls, actiu: 2}}
+
+  - titol: Ordenem
+    objectiu: sort ordena les línies alfabèticament.
+    parlat: "Pas tres: ordenem les línies."
+    accions:
+      - diu: El servidor també apunta cada pàgina que visita algú, una per línia, a visits.log.
+        estat:
+          canonada: {etapes: [{ordre: logs/visits.log, dades: &visites [/index.html, /about.html, /index.html,
+                                                                       /contact.html, /index.html, /about.html,
+                                                                       /blog.html, /index.html]}]}
+      - ordre: sort logs/visits.log
+        presenta: Les ordenem amb sort.
+        parts:
+          - [sort, ordena, "sort vol dir ordenar: posa les línies en ordre alfabètic."]
+        sortida: &ordenades [/about.html, /about.html, /blog.html, /contact.html, /index.html, /index.html, /index.html,
+                             /index.html]
+        resultat: Ara les pàgines repetides queden juntes.
+        estat:
+          canonada: {etapes: [{ordre: sort logs/visits.log, dades: *ordenades}], actiu: 1}
+
+  - titol: Comptem les repetides
+    objectiu: uniq guionet c compta les línies iguals que són seguides.
+    parlat: "Pas quatre: comptem les línies repetides."
+    accions:
+      - ordre: sort logs/visits.log | uniq -c
+        presenta: Hi afegim uniq guionet c.
+        parts:
+          - [uniq -c, compta les repetides, "uniq ajunta les línies iguals seguides, i guionet c diu quantes n’hi havia."]
+        sortida: &comptades ['      2 /about.html', '      1 /blog.html', '      1 /contact.html', '      4 /index.html']
+        resultat: Cada pàgina, un sol cop, amb el nombre de visites al davant.
+        estat:
+          canonada:
+            etapes: [{ordre: sort logs/visits.log, dades: *ordenades}, {ordre: uniq -c, dades: *comptades}]
+            actiu: 2
+      - ordre: uniq -c logs/visits.log
+        presenta: I si ens saltem sort?
+        sortida: ['      1 /index.html', '      1 /about.html', '      1 /index.html', '      1 /contact.html',
+                  '      1 /index.html', '      1 /about.html', '      1 /blog.html', '      1 /index.html']
+        resultat: Tot surt amb un u. uniq només ajunta les línies iguals que són una al costat de l’altra. Per això abans cal sort.
+        estat:
+          canonada:
+            etapes: [{ordre: uniq -c logs/visits.log, dades: ['      1 /index.html', '      1 /about.html',
+                                                              '      1 /index.html', '      1 /contact.html',
+                                                              '      1 /index.html', '      1 /about.html',
+                                                              '      1 /blog.html', '      1 /index.html']}]
+            actiu: 1
+
+  - titol: La pàgina més visitada
+    objectiu: Les canonades poden tenir tantes ordres com calgui.
+    parlat: "Pas cinc: trobem la pàgina més visitada."
+    accions:
+      - ordre: sort logs/visits.log | uniq -c | sort -rn
+        mostra:
+          canonada: &tres
+            etapes:
+              - {ordre: sort logs/visits.log, dades: *ordenades}
+              - {ordre: uniq -c, dades: *comptades}
+              - {ordre: sort -rn, dades: &top ['      4 /index.html', '      2 /about.html', '      1 /contact.html',
+                                               '      1 /blog.html']}
+            visibles: 2
+        presenta: Tornem a ordenar, ara pel número.
+        parts:
+          - [-rn, del més gran al més petit, "Guionet erra ena: ordena per número, i al revés, del més gran al més petit."]
+        sortida: *top
+        resultat: La primera línia és la pàgina amb més visites.
+        estat: {canonada: {<<: *tres, visibles: 3, actiu: 3}}
+      - ordre: sort logs/visits.log | uniq -c | sort -rn | head -n 1
+        mostra:
+          canonada: &quatre
+            etapes:
+              - {ordre: sort logs/visits.log, dades: *ordenades}
+              - {ordre: uniq -c, dades: *comptades}
+              - {ordre: sort -rn, dades: *top}
+              - {ordre: head -n 1, dades: ['      4 /index.html']}
+            visibles: 3
+        presenta: I amb head ens quedem només amb la primera.
+        sortida: ['      4 /index.html']
+        resultat: index.html, amb quatre visites. Quatre ordres petites han fet la feina d’un programa.
+        estat: {canonada: {<<: *quatre, visibles: 4, actiu: 4}}
+
+  - titol: Desem el resultat
+    objectiu: Al final d’una canonada, el signe més gran que la desa en un fitxer.
+    parlat: "Pas sis: desem el resultat en un fitxer."
+    accions:
+      - ordre: sort logs/visits.log | uniq -c | sort -rn > reports/pages.txt
+        mostra: {canonada: {<<: *tres, visibles: 3, final: reports/pages.txt}}
+        presenta: El que hem après a la lliçó anterior també funciona aquí.
+        parts:
+          - ['> reports/pages.txt', al fitxer, "El signe més gran que envia el resultat final al fitxer."]
+        sortida: []
+        resultat: La pantalla queda neta, i el recompte és al fitxer.
+        estat: {canonada: {<<: *tres, visibles: 3, final: reports/pages.txt, actiu: 0}}
+      - ordre: cat reports/pages.txt
+        presenta: Ho comprovem.
+        sortida: *top
+
+resum:
+  - La barra vertical connecta dues ordres.
+  - wc compta, sort ordena i uniq guionet c compta les repetides.
+  - Una canonada pot acabar en un fitxer amb el signe més gran que.
+practica:
+  text: compta quants fitxers hi ha a docs amb ls docs | wc -l.
+  parlat: compta quants fitxers hi ha a docs amb ls docs, barra vertical, wc guionet ela.

@@ -1,0 +1,142 @@
+titol: Segon pla
+capcalera: [Segon pla, "&, jobs, fg i bg"]
+# Sortides reals de bash 5.2 (ubuntu:24.04, usuari ermessenda). sleep fa el paper d’una
+# feina llarga, com una còpia de seguretat.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Quan una ordre triga, no cal esperar-la. La podem enviar al segon pla i continuar treballant.
+
+passos:
+  - titol: Una ordre al segon pla
+    objectiu: Amb el signe i comercial al final, l’ordre s’executa sense ocupar la terminal.
+    parlat: "Pas u: enviem una ordre al segon pla."
+    accions:
+      - ordre: sleep 300 &
+        presenta: Imaginem que sleep és una feina llarga, com una còpia de seguretat.
+        parts:
+          - ['&', al segon pla, "El signe i comercial, al final, envia l’ordre al segon pla."]
+        sortida: ['[1] 45']
+        resultat: El prompt torna de seguida. La feina té el número u, i el procés, el quaranta-cinc.
+        estat:
+          diferencies:
+            titol: les feines
+            files: [['%1', sleep 300, en marxa]]
+      - ordre: jobs
+        presenta: jobs mostra les feines d’aquesta terminal.
+        parts:
+          - [jobs, les feines, "jobs vol dir feines: les que hem començat des d’aquesta terminal."]
+        sortida: ['[1]+  Running                 sleep 300 &']
+        resultat: "[[Running]]: continua treballant mentre nosaltres fem altres coses."
+
+  - titol: Diverses feines
+    objectiu: Podem tenir tantes feines al segon pla com vulguem.
+    parlat: "Pas dos: diverses feines alhora."
+    accions:
+      - ordre: sleep 600 &
+        presenta: Comencem una segona feina.
+        sortida: ['[2] 46']
+        estat:
+          diferencies:
+            titol: les feines
+            files: [['%1', sleep 300, en marxa], ['%2', sleep 600, en marxa]]
+      - ordre: jobs
+        sortida: ['[1]-  Running                 sleep 300 &', '[2]+  Running                 sleep 600 &']
+        resultat: El signe més marca la feina més recent, que és la que fan servir fg i bg si no en diem cap.
+        estat: {destaca: {text: '[2]+', nota: la més recent}}
+      - ordre: ps
+        presenta: Per a ps, són processos com qualsevol altre.
+        sortida: ['  PID TTY          TIME CMD', '   35 pts/0    00:00:00 bash', '   45 pts/0    00:00:00 sleep',
+                  '   46 pts/0    00:00:00 sleep', '   47 pts/0    00:00:00 ps']
+
+  - titol: Endavant i enrere
+    objectiu: fg porta una feina al primer pla, i bg la torna al segon.
+    parlat: "Pas tres: movem una feina entre el primer i el segon pla."
+    accions:
+      - ordre: fg
+        presenta: fg porta la feina més recent al primer pla.
+        parts:
+          - [fg, al primer pla, "fg vol dir [[foreground]]: el primer pla."]
+        sortida: [sleep 600]
+        resultat: Torna a ocupar la terminal, i el prompt no torna.
+        estat:
+          diferencies:
+            titol: les feines
+            files: [['%1', sleep 300, en marxa], ['%2', sleep 600, primer pla]]
+      - tecla: Ctrl+Z
+        sortida: ['^Z', '[2]+  Stopped                 sleep 600']
+        prompt: true
+        estat:
+          diferencies:
+            titol: les feines
+            files: [['%1', sleep 300, en marxa], ['%2', sleep 600, en pausa]]
+        diu: Com a la lliçó anterior, Control Z la posa en pausa.
+      - ordre: bg
+        presenta: bg la fa continuar, però al segon pla.
+        parts:
+          - [bg, al segon pla, "bg vol dir [[background]]: el segon pla."]
+        sortida: ['[2]+ sleep 600 &']
+        estat:
+          diferencies:
+            titol: les feines
+            files: [['%1', sleep 300, en marxa], ['%2', sleep 600, en marxa]]
+      - ordre: jobs
+        sortida: ['[1]-  Running                 sleep 300 &', '[2]+  Running                 sleep 600 &']
+        resultat: Totes dues tornen a treballar. Control Z i bg serveixen quan hem oblidat l’i comercial.
+
+  - titol: Acabar una feina
+    objectiu: kill accepta el número de la feina, amb un percentatge al davant.
+    parlat: "Pas quatre: acabem una feina."
+    accions:
+      - ordre: kill %1
+        presenta: No cal buscar el número del procés. N’hi ha prou amb el de la feina.
+        parts:
+          - ['%1', la feina u, "El percentatge i un número: la feina, no el procés."]
+        sortida: []
+      - ordre: jobs
+        sortida: ['[1]-  Terminated              sleep 300', '[2]+  Running                 sleep 600 &']
+        resultat: "[[Terminated]]: s’ha acabat."
+        estat:
+          diferencies:
+            titol: les feines
+            files: [['%1', sleep 300, acabada], ['%2', sleep 600, en marxa]]
+      - ordre: kill %2
+        presenta: I la segona.
+        sortida: []
+      - ordre: ''
+        presenta: En prémer Retorn, bash ens avisa que ha acabat.
+        sortida: ['[2]+  Terminated              sleep 600']
+        estat:
+          diferencies:
+            titol: les feines
+            files: [['%2', sleep 600, acabada]]
+
+  - titol: Quan acaba sola
+    objectiu: bash avisa quan una feina del segon pla s’acaba.
+    parlat: "Pas cinc: una feina que acaba sola."
+    accions:
+      - ordre: sleep 5 &
+        presenta: Ara una feina curta, de cinc segons.
+        sortida: ['[1] 50']
+        estat:
+          diferencies:
+            titol: les feines
+            files: [['%1', sleep 5, en marxa]]
+      - ordre: echo "Still working"
+        presenta: Mentrestant, continuem treballant.
+        sortida: [Still working]
+      - ordre: ''
+        presenta: Passats els cinc segons, al Retorn següent,
+        sortida: ['[1]+  Done                    sleep 5']
+        resultat: bash ens diu [[Done]]. La feina ha acabat bé.
+        estat:
+          diferencies:
+            titol: les feines
+            files: [['%1', sleep 5, acabada]]
+
+resum:
+  - El signe i comercial al final envia una ordre al segon pla.
+  - jobs mostra les feines, fg les porta al primer pla i bg, al segon.
+  - kill amb el percentatge acaba una feina pel seu número.
+practica:
+  text: executa sleep 60 &, mira-la amb jobs i acaba-la amb kill %1.
+  parlat: executa sleep seixanta, i comercial, mira-la amb jobs i acaba-la amb kill, percentatge u.

@@ -1,0 +1,220 @@
+titol: Condicions i bucles
+capcalera: [Condicions i bucles, "[ ], if i for"]
+# Sortides reals de bash 5.2 i pantalles de GNU nano 7.2 (62 × 13), ubuntu:24.04. nano manté
+# els permisos del fitxer, i backup.sh continua sent executable.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Els scripts poden prendre decisions, i repetir una ordre per a cada fitxer. Avui convertirem el nostre [[backup.sh]] en una còpia de seguretat de veritat.
+
+passos:
+  - titol: Preguntes
+    objectiu: Els claudàtors fan una pregunta, i la resposta és el codi de sortida.
+    parlat: "Pas u: fem preguntes a la shell."
+    accions:
+      - ordre: '[ -f docs/plan.txt ]'
+        presenta: Entre claudàtors, preguntem si existeix un fitxer.
+        parts:
+          - ['[', la pregunta, "El claudàtor obre la pregunta, amb espais a banda i banda."]
+          - [-f, 'és un fitxer?', "Guionet efa: existeix, i és un fitxer?"]
+        sortida: []
+        resultat: No escriu res. La resposta és al dòlar interrogant.
+      - ordre: echo $?
+        sortida: ['0']
+        resultat: Zero, com a la lliçó d’encadenar. Vol dir que sí.
+        estat:
+          diferencies:
+            titol: les preguntes
+            files: [[-f docs/plan.txt, '0', sí]]
+      - ordre: '[ -f docs/notes.txt ]'
+        sortida: []
+      - ordre: echo $?
+        sortida: ['1']
+        estat:
+          diferencies:
+            titol: les preguntes
+            files: [[-f docs/plan.txt, '0', sí], [-f docs/notes.txt, '1', 'no']]
+      - ordre: '[ -d archive ]'
+        presenta: Guionet de pregunta si és una carpeta.
+        parts:
+          - [-d, 'és una carpeta?', "Guionet de: existeix, i és una carpeta?"]
+        sortida: []
+      - ordre: echo $?
+        sortida: ['0']
+        estat:
+          diferencies:
+            titol: les preguntes
+            files: [[-f docs/plan.txt, '0', sí], [-f docs/notes.txt, '1', 'no'], [-d archive, '0', sí]]
+
+  - titol: Si passa, fes-ho
+    objectiu: if executa unes ordres només si la pregunta respon que sí.
+    parlat: "Pas dos: decidim amb if."
+    accions:
+      - ordre: if [ -d archive ]; then echo "Found"; fi
+        mostra: {diferencies: null}
+        presenta: if fa la pregunta, i [[then]], el que farem si la resposta és sí.
+        parts:
+          - [if, si, "if vol dir si: fa la pregunta."]
+          - [then, llavors, "then vol dir llavors: el que farem si la resposta és sí."]
+          - [fi, final, "I fi, if al revés, tanca la condició."]
+        sortida: [Found]
+      - ordre: if [ -d backups ]; then echo "Found"; fi
+        presenta: Amb una carpeta que no existeix,
+        sortida: []
+        resultat: no fa res.
+      - diu: Al script farem servir [[else]], que vol dir si no. El que farem quan la resposta sigui no.
+
+  - titol: Per a cada fitxer
+    objectiu: for repeteix les ordres per a cada element d’una llista.
+    parlat: "Pas tres: repetim amb for."
+    accions:
+      - ordre: 'for f in docs/*.txt; do echo "File: $f"; done'
+        presenta: for repeteix una ordre per a cada fitxer.
+        parts:
+          - [for f, per a cada f, "for vol dir per a: f serà cada element, un darrere l’altre."]
+          - [docs/*.txt, la llista, "La llista. Aquí, el comodí dels fitxers de text."]
+          - [do, fes, "Entre [[do]] i [[done]], el que es repeteix."]
+        sortida: ['File: docs/plan.txt', 'File: docs/tasks.txt']
+        resultat: Dues voltes, una per fitxer. A cada volta, dòlar efa és un fitxer diferent.
+        estat:
+          diferencies:
+            titol: les voltes
+            files: [['1', docs/plan.txt], ['2', docs/tasks.txt]]
+      - ordre: 'for name in Anna Pau; do echo "Hello, $name"; done'
+        presenta: La llista també pot ser de paraules.
+        sortida: ['Hello, Anna', 'Hello, Pau']
+        estat:
+          diferencies:
+            titol: les voltes
+            files: [['1', Anna], ['2', Pau]]
+
+  - titol: El script de còpia
+    objectiu: Al script, if i for s’escriuen en diverses línies, més fàcils de llegir.
+    parlat: "Pas quatre: reescrivim [[backup.sh]]."
+    accions:
+      - ordre: nano backup.sh
+        mostra: {diferencies: null}
+        presenta: Obrim el nostre script.
+        pantalla:
+          - {text: '  GNU nano 7.2               backup.sh', tipus: barra}
+          - echo "Backup done"
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - '                       [ Read 1 line ]'
+          - ^G Help     ^O Write Out^W Where Is ^K Cut      ^T Execute
+          - ^X Exit     ^R Read File^\ Replace  ^U Paste    ^J Justify
+      - tecla: Ctrl+K
+        pantalla:
+          - {text: '  GNU nano 7.2               backup.sh *', tipus: barra}
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ^G Help     ^O Write Out^W Where Is ^K Cut      ^T Execute
+          - ^X Exit     ^R Read File^\ Replace  ^U Paste    ^J Justify
+        diu: Amb Control K, retallem la línia que hi havia.
+      - tecla: ''
+        pantalla:
+          - {text: '  GNU nano 7.2               backup.sh *', tipus: barra}
+          - {text: '#!/bin/bash', tipus: escriu}
+          - {text: 'if [ ! -d backups ]; then', tipus: escriu}
+          - {text: '  echo "Creating backups"', tipus: escriu}
+          - {text: '  mkdir backups', tipus: escriu}
+          - {text: fi, tipus: escriu}
+          - {text: 'for file in docs/*.txt; do', tipus: escriu}
+          - {text: '  cp "$file" backups/', tipus: escriu}
+          - {text: '  echo "Copied $file"', tipus: escriu}
+          - {text: done, tipus: escriu}
+          - ''
+          - ^G Help     ^O Write Out^W Where Is ^K Cut      ^T Execute
+          - ^X Exit     ^R Read File^\ Replace  ^U Paste    ^J Justify
+        estat:
+          document: &doc
+            nom: backup.sh
+            linies: ['#!/bin/bash', 'if [ ! -d backups ]; then', '  echo "Creating backups"', '  mkdir backups', fi,
+                     'for file in docs/*.txt; do', '  cp "$file" backups/', '  echo "Copied $file"', done]
+            ressalta: [2, 5]
+            nota: si no hi és, la crea
+        diu: Escrivim el script nou. Primer, si la carpeta [[backups]] no existeix, la creem.
+      - diu: L’exclamació davant de la pregunta la gira. Guionet de vol dir és una carpeta, i amb l’exclamació, no és una carpeta.
+      - diu: Després, per a cada fitxer de [[docs]], el copiem i ho diem. Les ordres de dins van una mica més a la dreta, perquè es vegi què es repeteix.
+        estat:
+          document: {<<: *doc, ressalta: [6, 9], nota: per a cada fitxer}
+      - tecla: Ctrl+O
+        pantalla:
+          - {text: '  GNU nano 7.2               backup.sh *', tipus: barra}
+          - '#!/bin/bash'
+          - 'if [ ! -d backups ]; then'
+          - '  echo "Creating backups"'
+          - '  mkdir backups'
+          - fi
+          - 'for file in docs/*.txt; do'
+          - '  cp "$file" backups/'
+          - '  echo "Copied $file"'
+          - done
+          - 'File Name to Write: backup.sh'
+          - '^G Help        M-D DOS Format M-A Append     M-B Backup File'
+          - '^C Cancel      M-M Mac Format M-P Prepend    ^T Browse'
+        diu: Control O,
+      - tecla: Retorn
+        mostra_tecla: true
+        pantalla:
+          - {text: '  GNU nano 7.2               backup.sh', tipus: barra}
+          - '#!/bin/bash'
+          - 'if [ ! -d backups ]; then'
+          - '  echo "Creating backups"'
+          - '  mkdir backups'
+          - fi
+          - 'for file in docs/*.txt; do'
+          - '  cp "$file" backups/'
+          - '  echo "Copied $file"'
+          - done
+          - '                      [ Wrote 9 lines ]'
+          - ^G Help     ^O Write Out^W Where Is ^K Cut      ^T Execute
+          - ^X Exit     ^R Read File^\ Replace  ^U Paste    ^J Justify
+        diu: Retorn,
+      - tecla: Ctrl+X
+        surt: true
+        diu: i Control X.
+
+  - titol: L’executem
+    objectiu: El script decideix què ha de fer cada vegada.
+    parlat: "Pas cinc: executem la còpia de seguretat."
+    accions:
+      - ordre: ./backup.sh
+        presenta: El primer cop,
+        sortida: [Creating backups, Copied docs/plan.txt, Copied docs/tasks.txt]
+        resultat: la carpeta no hi era. L’ha creada, i hi ha copiat els dos fitxers.
+        estat:
+          document: {<<: *doc, ressalta: [2, 9], nota: tot el script}
+      - ordre: ls backups
+        sortida: ['plan.txt  tasks.txt']
+      - ordre: ./backup.sh
+        presenta: I el segon cop,
+        sortida: [Copied docs/plan.txt, Copied docs/tasks.txt]
+        resultat: la carpeta ja existeix. Se salta el mkdir i només copia.
+        estat:
+          document: {<<: *doc, ressalta: [6, 9], nota: ara només copia}
+      - ordre: ls -l backup.sh
+        presenta: nano no ha canviat els permisos.
+        sortida: ['-rwxr-xr-x 1 ermessenda ermessenda 159 Oct 24 17:29 backup.sh']
+        resultat: Continua sent executable.
+
+resum:
+  - Els claudàtors fan una pregunta, com -f per als fitxers i -d per a les carpetes.
+  - if fa unes ordres si la resposta és sí, i else, si és no.
+  - for repeteix les ordres per a cada element d’una llista.
+practica:
+  text: "afegeix al final de backup.sh la línia echo \"Backup done\" i executa’l."
+  parlat: afegeix al final de [[backup.sh]] un echo que digui [[Backup done]], i executa’l.

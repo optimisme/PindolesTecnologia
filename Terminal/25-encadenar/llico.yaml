@@ -1,0 +1,151 @@
+titol: Encadenar ordres
+capcalera: [Encadenar ordres, "&&, || i ;"]
+# Sortides reals de bash 5.2 (ubuntu:24.04, usuari ermessenda). Els codis de sortida de ls
+# canvien entre sistemes (a macOS, ls d’una carpeta que no existeix torna 1), però 0 sempre
+# vol dir que ha anat bé.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Cada ordre, en acabar, diu si ha anat bé o no. Amb aquesta resposta, podem decidir quina ordre ve després.
+
+passos:
+  - titol: Ha anat bé?
+    objectiu: Cada ordre torna un número en acabar. Zero vol dir que ha anat bé.
+    parlat: "Pas u: com sabem si una ordre ha anat bé."
+    accions:
+      - ordre: ls docs
+        presenta: Una ordre que funciona.
+        sortida: ['plan.txt  tasks.txt']
+      - ordre: echo $?
+        presenta: Dòlar interrogant guarda com ha acabat l’última ordre.
+        parts:
+          - ['$?', l’última ordre, "Dòlar interrogant: el codi de sortida de l’ordre anterior."]
+        sortida: ['0']
+        resultat: Zero. Ha anat bé.
+        estat:
+          diferencies:
+            titol: el codi de sortida
+            files: [[ls docs, '0', bé]]
+      - ordre: ls missing
+        presenta: I una que falla.
+        sortida:
+          - {text: "ls: cannot access 'missing': No such file or directory", tipus: error}
+      - ordre: echo $?
+        sortida: ['2']
+        resultat: Qualsevol número que no sigui zero vol dir que alguna cosa ha fallat.
+        estat:
+          diferencies:
+            titol: el codi de sortida
+            files: [[ls docs, '0', bé], [ls missing, '2', ha fallat]]
+
+  - titol: Trobat o no
+    objectiu: grep torna zero si troba el text, i u si no el troba.
+    parlat: "Pas dos: grep també respon."
+    accions:
+      - ordre: grep ERROR logs/server.log
+        mostra: {diferencies: null}
+        sortida: ['07:51:44 ERROR database connection lost']
+      - ordre: echo $?
+        sortida: ['0']
+        estat:
+          diferencies:
+            titol: el codi de sortida
+            files: [[grep ERROR, '0', l’ha trobat]]
+      - ordre: grep FATAL logs/server.log
+        presenta: "[[FATAL]] no hi és."
+        sortida: []
+      - ordre: echo $?
+        sortida: ['1']
+        resultat: U. No és un error de l’ordre. Vol dir que no l’ha trobat.
+        estat:
+          diferencies:
+            titol: el codi de sortida
+            files: [[grep ERROR, '0', l’ha trobat], [grep FATAL, '1', no l’ha trobat]]
+
+  - titol: Només si ha anat bé
+    objectiu: Amb dos i comercials, la segona ordre només s’executa si la primera ha anat bé.
+    parlat: "Pas tres: la segona ordre, només si la primera ha anat bé."
+    accions:
+      - ordre: cd reports && ls
+        mostra: {diferencies: null}
+        presenta: Entrem a [[reports]], i després en mirem el contingut.
+        parts:
+          - ['&&', i després, "Dos i comercials: si la primera ha anat bé, executa la segona."]
+        sortida: ['errors.txt  february.txt  files.txt  pages.txt  todo.txt']
+        estat:
+          aqui: /home/ermessenda/HelloTerminal/reports
+          diferencies:
+            titol: encadenar ordres
+            files: [['&&', si ha anat bé]]
+      - ordre: cd ..
+        presenta: Tornem enrere.
+        sortida: []
+        estat: {aqui: /home/ermessenda/HelloTerminal}
+      - ordre: cd missing && ls
+        presenta: I si la carpeta no existeix?
+        sortida:
+          - {text: 'bash: cd: missing: No such file or directory', tipus: error}
+        resultat: cd falla, i ls ja no s’executa. Així no llistem una carpeta que no volíem.
+      - ordre: grep -q ERROR logs/server.log && echo "Found"
+        presenta: Amb guionet cu, grep no escriu res. Només respon.
+        parts:
+          - [-q, en silenci, "Guionet cu vol dir [[quiet]]: en silenci, sense escriure les línies."]
+        sortida: [Found]
+        resultat: Ha trobat [[ERROR]], i per això echo s’ha executat.
+      - ordre: grep -q FATAL logs/server.log && echo "Found"
+        sortida: []
+        resultat: No ha trobat [[FATAL]], i echo no s’ha executat.
+
+  - titol: Només si ha fallat
+    objectiu: Amb dues barres verticals, la segona ordre només s’executa si la primera ha fallat.
+    parlat: "Pas quatre: la segona ordre, només si la primera ha fallat."
+    accions:
+      - ordre: cd missing || echo "No such folder"
+        presenta: Ara, al revés.
+        parts:
+          - ['||', si no, "Dues barres verticals: si la primera ha fallat, executa la segona."]
+        sortida:
+          - {text: 'bash: cd: missing: No such file or directory', tipus: error}
+          - No such folder
+        resultat: cd ha fallat, i per això echo s’ha executat.
+        estat:
+          diferencies:
+            titol: encadenar ordres
+            files: [['&&', si ha anat bé], ['||', si ha fallat]]
+      - ordre: grep -q FATAL logs/server.log || echo "Clean"
+        sortida: [Clean]
+        resultat: grep no l’ha trobat, i echo ens diu que el registre és net.
+
+  - titol: Una darrere l’altra
+    objectiu: El punt i coma executa les ordres una darrere l’altra, passi el que passi.
+    parlat: "Pas cinc: una ordre darrere l’altra, passi el que passi."
+    accions:
+      - ordre: ls missing; echo "Done"
+        presenta: Amb el punt i coma, no importa com acabi la primera.
+        parts:
+          - [';', després, "Punt i coma: executa la segona tant si la primera ha anat bé com si no."]
+        sortida:
+          - {text: "ls: cannot access 'missing': No such file or directory", tipus: error}
+          - Done
+        estat:
+          diferencies:
+            titol: encadenar ordres
+            files: [['&&', si ha anat bé], ['||', si ha fallat], [';', sempre]]
+      - ordre: ls missing && echo "Done"
+        presenta: Amb dos i comercials, en canvi,
+        sortida:
+          - {text: "ls: cannot access 'missing': No such file or directory", tipus: error}
+        resultat: "[[Done]] no surt."
+      - ordre: mkdir archive && cp reports/pages.txt archive/
+        presenta: Un ús habitual. Creem una carpeta i, només si ha anat bé, hi copiem un fitxer.
+        sortida: []
+      - ordre: ls archive
+        sortida: [pages.txt]
+        resultat: Si mkdir hagués fallat, cp no s’hauria executat. I en podem encadenar tantes com vulguem.
+
+resum:
+  - Dòlar interrogant diu com ha acabat l’última ordre, i zero vol dir bé.
+  - Dos i comercials executa la següent si ha anat bé, i dues barres verticals, si ha fallat.
+  - El punt i coma les executa una darrere l’altra, passi el que passi.
+practica:
+  text: escriu cd docs && ls, i després cd missing || echo "No such folder".
+  parlat: escriu cd [[docs]], dos i comercials, ls. I després, cd [[missing]], dues barres verticals, i un echo que avisi.

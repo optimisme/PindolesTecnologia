@@ -1,0 +1,167 @@
+titol: Enllaços
+capcalera: [Enllaços, "ln -s i ln"]
+# Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04, usuari ermessenda, umask 022). Les
+# carpetes són les que deixa la lliçó 20. Tots els enllaços s’esborren al final, i
+# reports/todo.txt torna a ser on era. L’arbre només mostra les carpetes que fem servir.
+estat:
+  arbre:
+    home: {ermessenda: {HelloTerminal: &abans {docs: [plan.txt, tasks.txt], reports: [todo.txt]}}}
+  arrel: /home/ermessenda/HelloTerminal
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Un enllaç és un nom que porta a un altre fitxer, com un accés directe. Avui en farem dels dos tipus, i veurem què passa quan l’original es mou o s’esborra.
+
+passos:
+  - titol: Un enllaç simbòlic
+    objectiu: ln -s crea un nom nou que apunta a un fitxer que ja existeix.
+    parlat: "Pas u: fem un enllaç simbòlic."
+    accions:
+      - ordre: ln -s docs/plan.txt my-plan.txt
+        presenta: Volem tenir el pla a mà, sense moure’l de [[docs]].
+        parts:
+          - [ln, enllaça, "ln vol dir [[link]]: crea un enllaç."]
+          - [-s, simbòlic, "Guionet ese, de [[symbolic]]: un enllaç que apunta a un camí."]
+          - [docs/plan.txt, l’original, "Primer, el fitxer que ja existeix, com a cp,"]
+          - [my-plan.txt, el nom nou, "i després, el nom de l’enllaç."]
+        sortida: []
+        estat:
+          arbre: &amb_enllac
+            home: {ermessenda: {HelloTerminal: {docs: [plan.txt, tasks.txt], my-plan.txt: fitxer, reports: [todo.txt]}}}
+          enllacos: [{de: /home/ermessenda/HelloTerminal/my-plan.txt, a: /home/ermessenda/HelloTerminal/docs/plan.txt}]
+          ressalta: [/home/ermessenda/HelloTerminal/my-plan.txt]
+      - ordre: cat my-plan.txt
+        presenta: Si el llegim,
+        sortida: ['# Plan', 1. Master the terminal, 2. Organize the reports, 3. Write a first script, 4. Practice every day]
+        resultat: hi trobem el pla. La terminal segueix l’enllaç fins a l’original.
+        estat:
+
+  - titol: Com es reconeix
+    objectiu: ls -l marca els enllaços amb una ela i una fletxa.
+    parlat: "Pas dos: com es reconeix un enllaç."
+    accions:
+      - ordre: ls -l my-plan.txt
+        presenta: ls guionet ela ens diu què és.
+        sortida: ['lrwxrwxrwx 1 ermessenda ermessenda 13 Oct 24 19:30 my-plan.txt -> docs/plan.txt']
+        resultat: "La primera lletra és una ela, d’enllaç. Al final, la fletxa diu on apunta."
+        estat:
+          destaca: {text: '-> docs/plan.txt', nota: on apunta}
+      - diu: Ocupa tretze bytes, les tretze lletres del camí. L’enllaç no guarda el pla, només on és.
+        estat:
+          destaca: {text: '13', nota: el camí}
+      - ordre: readlink my-plan.txt
+        presenta: readlink escriu només on apunta.
+        parts:
+          - [readlink, on apunta, "readlink llegeix l’enllaç, no el fitxer."]
+        sortida: [docs/plan.txt]
+      - diu: Els permisos de l’enllaç sempre són erra, doble ve, x per a tothom. Els que compten són els de l’original.
+
+  - titol: Si l’original es mou
+    objectiu: Un enllaç simbòlic es trenca si l’original canvia de lloc.
+    parlat: "Pas tres: què passa si movem l’original."
+    accions:
+      - ordre: mv docs/plan.txt docs/plan-old.txt
+        presenta: Canviem el nom del pla.
+        sortida: []
+        estat:
+          arbre:
+            home: {ermessenda: {HelloTerminal: {docs: [plan-old.txt, tasks.txt], my-plan.txt: fitxer, reports: [todo.txt]}}}
+          enllacos: [{de: /home/ermessenda/HelloTerminal/my-plan.txt, a: /home/ermessenda/HelloTerminal/docs/plan.txt, tipus: trencat}]
+      - ordre: cat my-plan.txt
+        sortida:
+          - {text: 'cat: my-plan.txt: No such file or directory', tipus: error}
+        resultat: L’enllaç encara hi és, però apunta a un nom que ja no existeix. És un enllaç trencat.
+      - ordre: mv docs/plan-old.txt docs/plan.txt
+        presenta: Si el tornem al seu lloc,
+        sortida: []
+        estat:
+          arbre: *amb_enllac
+          enllacos: [{de: /home/ermessenda/HelloTerminal/my-plan.txt, a: /home/ermessenda/HelloTerminal/docs/plan.txt}]
+      - ordre: head -n 2 my-plan.txt
+        sortida: ['# Plan', 1. Master the terminal]
+        resultat: l’enllaç torna a funcionar.
+
+  - titol: Un enllaç dur
+    objectiu: ln, sense la ese, dona un segon nom al mateix fitxer.
+    parlat: "Pas quatre: un enllaç dur."
+    accions:
+      - ordre: ln reports/todo.txt my-todo.txt
+        presenta: Sense la ese, fem un enllaç dur.
+        parts:
+          - [ln, sense -s, "Sense guionet ese, el nom nou no apunta a un camí: és el mateix fitxer."]
+        sortida: []
+        estat:
+          arbre: &dos_noms
+            home: {ermessenda: {HelloTerminal: {docs: [plan.txt, tasks.txt], my-plan.txt: fitxer, my-todo.txt: fitxer,
+                                                reports: [todo.txt]}}}
+          ressalta: [/home/ermessenda/HelloTerminal/reports/todo.txt, /home/ermessenda/HelloTerminal/my-todo.txt]
+          enllacos: [{de: /home/ermessenda/HelloTerminal/my-plan.txt, a: /home/ermessenda/HelloTerminal/docs/plan.txt}, {de: /home/ermessenda/HelloTerminal/my-todo.txt, a: /home/ermessenda/HelloTerminal/reports/todo.txt, tipus: dur}]
+      - ordre: ls -l reports/todo.txt my-todo.txt
+        sortida: ['-rw-r--r-- 2 ermessenda ermessenda 35 Oct 24 19:30 my-todo.txt',
+                  '-rw-r--r-- 2 ermessenda ermessenda 35 Oct 24 19:30 reports/todo.txt']
+        resultat: Cap ela ni cap fletxa. Són dos fitxers normals, i el número del costat dels permisos ara és dos.
+        estat:
+          destaca: {text: '-rw-r--r-- 2', nota: dos noms}
+      - ordre: ls -i reports/todo.txt my-todo.txt
+        presenta: Guionet i mostra el número de cada fitxer al disc.
+        parts:
+          - [-i, el número, "Guionet i, de [[inode]]: el número que identifica el fitxer al disc."]
+        sortida: ['1445451 my-todo.txt  1445451 reports/todo.txt']
+        resultat: El mateix número. No hi ha original i còpia, són dos noms del mateix fitxer.
+        estat:
+      - ordre: rm reports/todo.txt
+        presenta: Ara esborrem el primer nom.
+        sortida: []
+        estat:
+          arbre:
+            home: {ermessenda: {HelloTerminal: {docs: [plan.txt, tasks.txt], my-plan.txt: fitxer, my-todo.txt: fitxer,
+                                                reports: []}}}
+          enllacos: [{de: /home/ermessenda/HelloTerminal/my-plan.txt, a: /home/ermessenda/HelloTerminal/docs/plan.txt}]
+      - ordre: cat my-todo.txt
+        sortida: [Back up the server, Review the logs]
+        resultat: El contingut continua aquí. rm esborra un nom, i el fitxer només desapareix quan no en queda cap.
+      - ordre: mv my-todo.txt reports/todo.txt
+        presenta: Tornem a deixar la llista al seu lloc.
+        sortida: []
+        estat:
+          arbre: *amb_enllac
+      - ordre: ls -l reports/todo.txt
+        sortida: ['-rw-r--r-- 1 ermessenda ermessenda 35 Oct 24 19:30 reports/todo.txt']
+        resultat: Un sol nom, un u.
+        estat:
+          destaca: {text: '-rw-r--r-- 1', nota: un nom}
+
+  - titol: Les diferències
+    objectiu: Els enllaços simbòlics serveixen per a tot; els durs, només per a fitxers.
+    parlat: "Pas cinc: quan fer servir cadascun, i com esborrar-los."
+    accions:
+      - ordre: ln docs docs-copy
+        mostra: {destaca: null}
+        presenta: Un enllaç dur d’una carpeta?
+        sortida:
+          - {text: 'ln: docs: hard link not allowed for directory', tipus: error}
+        resultat: No es pot. Per a les carpetes, sempre amb la ese.
+        estat:
+          diferencies:
+            titol: dos tipus d’enllaç
+            files: [[ln -s, apunta a un camí, es pot trencar], [ln, un altre nom, només fitxers]]
+      - ordre: rm my-plan.txt
+        presenta: Per esborrar un enllaç, fem servir rm, com amb qualsevol fitxer.
+        sortida: []
+        estat:
+          esborra: [/home/ermessenda/HelloTerminal/my-plan.txt]
+      - ordre: ls docs
+        presenta: El pla, però, continua on era.
+        sortida: ['plan.txt  tasks.txt']
+        resultat: rm esborra l’enllaç, no el fitxer on apunta.
+        estat:
+          arbre:
+            home: {ermessenda: {HelloTerminal: *abans}}
+          enllacos: []
+      - diu: ln funciona igual a Linux, a macOS i a WSL. Els veurem sovint als programes instal·lats, que en fan servir molts.
+
+resum:
+  - ln -s crea un enllaç simbòlic, que apunta a un camí, i es trenca si l’original es mou.
+  - ln, sense la ese, dona un altre nom al mateix fitxer.
+  - ls -l mostra els enllaços amb una ela i una fletxa, i rm els esborra sense tocar l’original.
+practica:
+  text: fes ln -s reports/todo.txt todo-link.txt, mira’l amb ls -l i esborra’l amb rm.
+  parlat: fes un enllaç simbòlic de [[todo.txt]] que es digui [[todo-link.txt]], mira’l amb ls guionet ela, i esborra’l amb rm.

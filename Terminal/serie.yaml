@@ -28,6 +28,7 @@ tema:
     en_marxa: "#7EE787"      # sortides correctes
     aturat: "#8B95A3"
     error: "#F87171"         # ✕ error habitual
+    error_suau: "#3A1E22"    # fons de les files que una ordre esborrarà
     avis: "#F5C26B"          # notes d’atenció
     avis_suau: "#2A2414"
     destacat: "#B8A0FF"      # arguments (lliçó 2)
@@ -66,6 +67,8 @@ llicons:
   - transformar-text
   # Permisos
   - permisos
+  - canviar-permisos
+  - enllacos
   - usuaris-sudo
   # Processos
   - processos
@@ -91,16 +94,185 @@ llicons:
 # Formes parlades: el que s’escriu a l’esquerra es diu com a la dreta. Les ordres curtes
 # es lletregen en anglès; els símbols es diuen en català perquè formen part de la frase.
 formes_parlades:
+  ls -l: "[[L S]] guionet ela"
+  ln -s: "[[L N]] guionet ese"
+  ln: "[[L N]]"
+  dnf: "[[D N F]]"
   pwd: "[[P W D]]"
   ls: "[[L S]]"
   cd: "[[C D]]"
   cmd: "[[C M D]]"
+  mkdir: "[[make dir]]"
+  rmdir: "[[remove dir]]"
+  cp: "[[C P]]"
+  mv: "[[M V]]"
+  rm: "[[R M]]"
+  wc: "[[W C]]"
+  uniq: "[[unique]]"
+  tr: "[[T R]]"
+  chmod: "[[C H mod]]"
+  chown: "[[C H own]]"
+  id: "[[I D]]"
+  ps: "[[P S]]"
+  pgrep: "[[P grep]]"
+  fg: "[[F G]]"
+  bg: "[[B G]]"
+  env: "[[env]]"
+  lt: "[[L T]]"
+  ll: "[[L L]]"
+  +x: més x
+  .bashrc: "punt [[bashrc]]"
+  .zshrc: "punt [[zshrc]]"
+  ssh-keygen: "[[S S H keygen]]"
+  ssh-copy-id: "[[S S H copy I D]]"
+  ssh: "[[S S H]]"
+  SSH: "[[S S H]]"
+  scp: "[[S C P]]"
+  curl: "[[curl]]"
+  explorer.exe: "[[explorer]] punt [[exe]]"
+  clip.exe: "[[clip]] punt [[exe]]"
+  .exe: "punt [[exe]]"
+  /mnt/c: "barra [[mnt]], barra ce"
+  .tar.gz: "punt [[tar]] punt [[G Z]]"
+  -czf: "guionet ce zeta efa"
+  -tzf: "guionet te zeta efa"
+  -xzf: "guionet ics zeta efa"
+  -r: "guionet erra"
+  sl: "[[S L]]"
+  du: "[[D U]]"
+  pbcopy: "[[P B copy]]"
+  pbpaste: "[[P B paste]]"
+  xdg-open: "[[X D G open]]"
+  uname: "[[U name]]"
+  wl-copy: "[[W L copy]]"
 
 # Termes que la veu llegeix en anglès. També es poden marcar amb [[...]].
 # Els noms de fitxers i carpetes de l’exemple són en anglès perquè la veu anglesa els
 # llegeixi sencers («plan.txt»); no s’hi fan servir mai paraules catalanes.
 termes_angles:
+  - Homebrew
+  - brew.sh
+  - brew
+  - apt
+  - readlink
+  - inode
+  - pacman
+  - Fedora
+  - Arch
+  - tree
+  - update
+  - upgrade
+  - install
+  - installed
+  - remove
+  - cowsay Hello
+  - cowsay
+  - tar
+  - unzip
+  - zip
+  - verbose
+  - create
+  - extract
+  - Finder
+  - TextEdit
+  - Darwin
+  - open
+  - explorer
+  - clip
+  - xclip
+  - mnt
+  - exe
+  - unix name
+  - Usage
+  - Docs
+  - Plan.txt
+  - Listing
+  - Creating backups
+  - Copied
+  - Saturday
+  - Bye
+  - alias
+  - source
+  - today
+  - shebang
+  - hello.sh
+  - bashrc
+  - zshrc
+  - then
+  - else
+  - if
+  - for
+  - ping
+  - example.com
+  - missing.example
+  - example.html
+  - output
+  - server
+  - hostname
+  - exit
+  - ssh-keygen
+  - ssh-copy-id
+  - known_hosts
+  - ed25519
+  - backups
+  - clear
+  - file
+  - name
+  - Sorry, try again
+  - Found
+  - Clean
+  - No such folder
+  - Still working
+  - Check the backups
+  - Stopped
+  - Killed
+  - Terminated
+  - Running
+  - Done
+  - sudo
+  - top
+  - kill
+  - jobs
+  - export
+  - PROJECT
+  - PATH
+  - FATAL
+  - PID
+  - HOME
+  - SHELL
+  - CITY
+  - opt
+  - tools
+  - notes.txt
+  - admin.txt
+  - hosts
+  - etc
+  - bin
   - No such file or directory
+  - Permission denied
+  - Backup done
+  - backup.sh
+  - visits.log
+  - pages.txt
+  - index.html
+  - shadow
+  - root
+  - Learn
+  - Master
+  - grep
+  - find
+  - sort
+  - cut
+  - sed
+  - no matches found
+  - cannot create directory
+  - Directory not empty
+  - too many arguments
+  - omitting directory
+  - reverse-i-search
+  - Is a directory
+  - File exists
+  - overwrite
   - Windows Subsystem for Linux
   - command not found
   - invalid option
@@ -118,6 +290,40 @@ termes_angles:
   - shell
   - server.log
   - plan.txt
+  - plan-backup.txt
+  - errors.txt
+  - files.txt
+  - app.log
+  - db.log
+  - web.log
+  - readme.txt
+  - projects
+  - my-docs
+  - january.txt
+  - february.txt
+  - todo.txt
+  - tasks.txt
+  - My Docs
+  - reports
+  - archive
+  - history
+  - missing
+  - follow
+  - which
+  - type
+  - help
+  - less
+  - tail
+  - nano
+  - pico
+  - vim
+  - cat
+  - man
+  - sleep
+  - touch
+  - USER
+  - Tab
+  - My
   - docs
   - logs
   - home

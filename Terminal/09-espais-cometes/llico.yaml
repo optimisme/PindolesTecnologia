@@ -1,0 +1,126 @@
+titol: Espais i cometes
+capcalera: [Espais i cometes, Noms amb espais sense errors]
+# Sortides reals de bash 5.2 (ubuntu:24.04, usuari ermessenda). Les carpetes són les que
+# deixa la lliçó 8. ls posa cometes als noms amb espais quan escriu a la terminal.
+estat:
+  arbre: &inici
+    home: {ermessenda: {HelloTerminal: {docs: [plan.txt, tasks.txt], logs: [server.log],
+                                        reports: [february.txt, todo.txt]}}}
+  arrel: /home/ermessenda/HelloTerminal
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Ja sabem que els espais separen les peces d’una ordre. Què passa, doncs, si un nom té un espai?
+
+passos:
+  - titol: Un espai on no toca
+    objectiu: mkdir My Docs crea dues carpetes.
+    parlat: "Pas u: un espai on no toca."
+    accions:
+      - ordre: mkdir My Docs
+        presenta: Volem crear una carpeta que es digui My Docs.
+        sortida: []
+        resultat: mkdir no es queixa, però mirem què ha fet.
+        estat:
+          arbre: &dues
+            home: {ermessenda: {HelloTerminal: {Docs: {}, My: {}, docs: [plan.txt, tasks.txt], logs: [server.log],
+                                                reports: [february.txt, todo.txt]}}}
+          ressalta: [/home/ermessenda/HelloTerminal/Docs, /home/ermessenda/HelloTerminal/My]
+      - ordre: ls
+        presenta: Ho comprovem.
+        sortida: ['Docs  My  docs  logs  reports']
+        resultat: Hi ha dues carpetes noves, My i Docs.
+      - diu: L’espai ha partit el nom en dos arguments, i mkdir ha creat una carpeta per a cada un.
+        estat:
+          arbre: null
+          anatomia: {peces: [[mkdir, ordre], [My, argument], [Docs, argument]], llegenda: [ordre, argument]}
+      - ordre: rmdir My Docs
+        presenta: Les esborrem. rmdir també rep els dos arguments.
+        mostra:
+          anatomia: null
+          arbre: *dues
+          esborra: [/home/ermessenda/HelloTerminal/Docs, /home/ermessenda/HelloTerminal/My]
+        sortida: []
+        estat: {arbre: *inici, esborra: null}
+
+  - titol: Posem el nom entre cometes
+    objectiu: Les cometes fan que el nom sigui una sola peça.
+    parlat: "Pas dos: posem el nom entre cometes."
+    accions:
+      - ordre: mkdir "My Docs"
+        presenta: Ara escrivim el nom entre cometes.
+        parts:
+          - ['"My Docs"', un sol argument, "Entre cometes, l’espai forma part del nom: és un sol argument."]
+        sortida: []
+        resultat: Ara hi ha una sola carpeta.
+        estat:
+          arbre: &una
+            home: {ermessenda: {HelloTerminal: {My Docs: {}, docs: [plan.txt, tasks.txt], logs: [server.log],
+                                                reports: [february.txt, todo.txt]}}}
+          ressalta: [/home/ermessenda/HelloTerminal/My Docs]
+      - ordre: ls
+        presenta: Ho comprovem.
+        sortida: ["'My Docs'   docs   logs   reports"]
+        resultat: ls hi posa cometes perquè vegem on comença i on acaba el nom. Les cometes no en formen part.
+
+  - titol: Entrem a la carpeta
+    objectiu: cd també necessita les cometes.
+    parlat: "Pas tres: entrem a la carpeta."
+    accions:
+      - ordre: cd My Docs
+        presenta: Provem d’entrar-hi sense cometes.
+        sortida:
+          - {text: "bash: cd: too many arguments", tipus: error}
+        resultat: "bash diu [[too many arguments]]: cd només accepta una carpeta, i n’hi hem donat dues."
+      - ordre: cd "My Docs"
+        presenta: Amb cometes, en canvi,
+        sortida: []
+        resultat: hi entrem. El prompt mostra el nom amb l’espai.
+        estat:
+          aqui: /home/ermessenda/HelloTerminal/My Docs
+          salt: {cami: [/home/ermessenda/HelloTerminal, /home/ermessenda/HelloTerminal/My Docs]}
+      - ordre: pwd
+        presenta: Ho comprovem.
+        sortida: [/home/ermessenda/HelloTerminal/My Docs]
+
+  - titol: Escapem l’espai
+    objectiu: Una barra invertida davant de l’espai també funciona.
+    parlat: "Pas quatre: escapem l’espai amb una barra invertida."
+    accions:
+      - ordre: cd ..
+        presenta: Tornem a HelloTerminal.
+        sortida: []
+        estat:
+          aqui: /home/ermessenda/HelloTerminal
+          salt: {cami: [/home/ermessenda/HelloTerminal/My Docs, /home/ermessenda/HelloTerminal]}
+      - escriu: cd My
+        presenta: Escrivim cd My i premem Tab.
+      - tecla: Tab
+        linia: 'cd My\ Docs/'
+        diu: Tab completa el nom i posa una barra invertida davant de l’espai.
+      - tecla: Retorn
+        estat:
+          aqui: /home/ermessenda/HelloTerminal/My Docs
+          salt: {cami: [/home/ermessenda/HelloTerminal, /home/ermessenda/HelloTerminal/My Docs]}
+        diu: La barra invertida diu a la shell que l’espai que ve després és part del nom.
+      - diu: "Les dues maneres funcionen: cometes o barra invertida. I Tab ho fa per nosaltres."
+
+  - titol: Cometes dobles i simples
+    objectiu: Les dobles deixen passar les variables; les simples, no.
+    parlat: "Pas cinc: cometes dobles i cometes simples."
+    accions:
+      - ordre: echo "Hello $USER"
+        presenta: Les cometes també serveixen per a frases amb espais.
+        parts:
+          - [$USER, el nom de l’usuari, "Dòlar [[user]] és una variable amb el nom de l’usuari."]
+        sortida: [Hello ermessenda]
+        resultat: Entre cometes dobles, la shell canvia la variable pel seu valor.
+      - ordre: "echo 'Hello $USER'"
+        presenta: I ara, amb cometes simples.
+        sortida: ['Hello $USER']
+        resultat: Entre cometes simples, tot es queda tal qual, també el dòlar.
+      - diu: "El més senzill, però, és no posar espais als noms: fem servir un guionet, com a my-docs."
+
+resum:
+  - Un espai separa arguments, també enmig d’un nom.
+  - Entre cometes o amb barra invertida, l’espai és part del nom.
+  - Les cometes dobles canvien les variables; les simples, no.
+practica: crea una carpeta amb un espai al nom i entra-hi amb Tab.

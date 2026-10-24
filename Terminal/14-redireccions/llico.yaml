@@ -1,0 +1,128 @@
+titol: Redireccions
+capcalera: [Redireccions, "Enviar la sortida a un fitxer"]
+# Sortides reals de bash 5.2 (ubuntu:24.04, usuari ermessenda). Les carpetes són les que
+# deixen les lliçons anteriors: logs només té server.log, i reports/todo.txt és buit.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+  canals: {ordre: ls, sortida: pantalla, errors: pantalla}
+inici_parlat: Fins ara, tot el que escrivien les ordres anava a la pantalla. Avui ho enviarem a un fitxer.
+
+passos:
+  - titol: Dues sortides
+    objectiu: Cada ordre té una sortida normal i una altra per als errors.
+    parlat: "Pas u: cada ordre té dues sortides."
+    accions:
+      - ordre: ls logs
+        presenta: Llistem els registres.
+        sortida: [server.log]
+        resultat: El resultat surt per la sortida normal, la número u, i arriba a la pantalla.
+      - ordre: ls missing
+        presenta: Ara una carpeta que no existeix.
+        sortida:
+          - {text: "ls: cannot access 'missing': No such file or directory", tipus: error}
+        resultat: Els errors surten per una altra sortida, la número dos. Per defecte, també va a la pantalla.
+      - diu: Com que totes dues arriben al mateix lloc, a la pantalla no les distingim. Però són dues sortides diferents.
+
+  - titol: Escrivim en un fitxer
+    objectiu: El signe més gran que envia la sortida a un fitxer.
+    parlat: "Pas dos: enviem la sortida a un fitxer."
+    accions:
+      - ordre: echo "Review the logs" > reports/todo.txt
+        mostra: {canals: {ordre: echo, sortida: pantalla, errors: pantalla}}
+        presenta: Escrivim una tasca a la llista de reports.
+        parts:
+          - ['>', cap al fitxer, "El signe més gran que envia la sortida al fitxer, en lloc de la pantalla."]
+          - [reports/todo.txt, el fitxer, "Si no existeix, el crea."]
+        sortida: []
+        resultat: A la pantalla no surt res. El text ha anat a parar al fitxer.
+        estat:
+          canals: {ordre: echo, sortida: fitxer, errors: pantalla, fitxer: reports/todo.txt, mode: '>',
+                   contingut: [Review the logs]}
+      - ordre: cat reports/todo.txt
+        presenta: Ho comprovem amb cat.
+        sortida: [Review the logs]
+
+  - titol: Substituir el contingut
+    objectiu: El signe més gran que esborra el que hi havia abans.
+    parlat: "Pas tres: compte, que el fitxer se substitueix."
+    accions:
+      - ordre: echo "Back up the server" > reports/todo.txt
+        presenta: Hi escrivim una segona tasca, de la mateixa manera.
+        sortida: []
+        estat:
+          canals: {ordre: echo, sortida: fitxer, errors: pantalla, fitxer: reports/todo.txt, mode: '>',
+                   contingut: [Back up the server]}
+      - ordre: cat reports/todo.txt
+        sortida: [Back up the server]
+        resultat: La primera tasca ha desaparegut. El signe més gran que buida el fitxer abans d’escriure-hi.
+
+  - titol: Afegir al final
+    objectiu: Dos signes més gran que afegeixen la línia al final del fitxer.
+    parlat: "Pas quatre: afegim al final del fitxer."
+    accions:
+      - ordre: echo "Review the logs" >> reports/todo.txt
+        presenta: Tornem a escriure la primera tasca, ara amb dos signes més gran que.
+        parts:
+          - ['>>', afegeix al final, "Dos signes més gran que afegeixen el text al final, sense esborrar res."]
+        sortida: []
+        estat:
+          canals: {ordre: echo, sortida: fitxer, errors: pantalla, fitxer: reports/todo.txt, mode: '>>',
+                   contingut: [Back up the server, Review the logs]}
+      - ordre: cat reports/todo.txt
+        sortida: [Back up the server, Review the logs]
+        resultat: Ara hi ha les dues tasques. Per a llistes i registres, fem servir dos signes.
+
+  - titol: Els errors, a part
+    objectiu: El signe més gran que només envia la sortida normal. Per als errors, dos i més gran que.
+    parlat: "Pas cinc: separem els errors."
+    accions:
+      - ordre: ls missing > reports/files.txt
+        mostra: {canals: {ordre: ls, sortida: pantalla, errors: pantalla}}
+        presenta: Desem el llistat d’una carpeta que no existeix.
+        sortida:
+          - {text: "ls: cannot access 'missing': No such file or directory", tipus: error}
+        resultat: L’error surt igualment a la pantalla. El signe més gran que només ha desviat la sortida u.
+        estat:
+          canals: {ordre: ls, sortida: fitxer, errors: pantalla, fitxer: reports/files.txt, mode: '>',
+                   contingut: []}
+      - diu: I el fitxer s’ha creat, però és buit, perquè ls no ha trobat res per escriure-hi.
+      - ordre: ls missing 2> reports/errors.txt
+        presenta: Ara desviem els errors.
+        parts:
+          - ['2>', els errors al fitxer, "Dos i més gran que envia la sortida dos, la dels errors."]
+        sortida: []
+        resultat: La pantalla queda neta. L’error ha anat al fitxer.
+        estat:
+          canals: {ordre: ls, sortida: pantalla, errors: fitxer, fitxer: reports/errors.txt, mode: '>',
+                   contingut: ["ls: cannot access 'missing': No such file or directory"]}
+      - ordre: cat reports/errors.txt
+        sortida: ["ls: cannot access 'missing': No such file or directory"]
+
+  - titol: Llençar els errors
+    objectiu: Barra dev barra null és un fitxer especial que ho llença tot.
+    parlat: "Pas sis: llencem el que no volem veure."
+    accions:
+      - ordre: ls missing 2> /dev/null
+        mostra: {canals: {ordre: ls, sortida: pantalla, errors: pantalla}}
+        presenta: De vegades, els errors no ens interessen gens.
+        parts:
+          - [/dev/null, la paperera, "Barra [[dev]], barra [[null]] no guarda res: el que hi enviem desapareix."]
+        sortida: []
+        resultat: Ni a la pantalla ni en cap fitxer.
+        estat: {canals: {ordre: ls, sortida: pantalla, errors: 'null'}}
+      - ordre: ls logs > reports/files.txt
+        mostra: {canals: {ordre: ls, sortida: pantalla, errors: pantalla}}
+        presenta: Per acabar, desem un llistat que sí que funciona.
+        sortida: []
+        estat:
+          canals: {ordre: ls, sortida: fitxer, errors: pantalla, fitxer: reports/files.txt, mode: '>',
+                   contingut: [server.log]}
+      - ordre: cat reports/files.txt
+        sortida: [server.log]
+        resultat: El llistat de logs ha quedat desat al fitxer.
+
+resum:
+  - El signe més gran que envia la sortida a un fitxer, i en substitueix el contingut.
+  - Dos signes més gran que l’afegeixen al final.
+  - Dos i més gran que desvia els errors, i barra [[dev]], barra [[null]] els llença.
+practica: desa la sortida de ls docs en un fitxer i llegeix-lo amb cat.

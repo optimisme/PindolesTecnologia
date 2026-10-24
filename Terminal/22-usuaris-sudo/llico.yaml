@@ -1,0 +1,164 @@
+titol: Usuaris i sudo
+capcalera: [Usuaris i sudo, "Treballar com a administrador"]
+# Sortides reals de bash 5.2 i sudo 1.9 (ubuntu:24.04, usuari ermessenda, del grup sudo).
+# L’uid és 1001 perquè la imatge ja porta un usuari ubuntu; en un Ubuntu acabat d’instal·lar,
+# la primera usuària és la 1000. La contrasenya no es veu mai a la terminal.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Hi ha fitxers i carpetes que no són nostres, sinó del sistema. Per canviar-los, cal fer-ho com a administrador, i amb compte.
+
+passos:
+  - titol: Qui som
+    objectiu: id diu quin usuari som i de quins grups formem part.
+    parlat: "Pas u: qui som."
+    accions:
+      - ordre: whoami
+        presenta: Ja coneixem whoami.
+        sortida: [ermessenda]
+      - ordre: id
+        presenta: id ens en diu més.
+        parts:
+          - [id, la identitat, "id mostra el número d’usuari i els grups on som."]
+        sortida: ['uid=1001(ermessenda) gid=1001(ermessenda) groups=1001(ermessenda),27(sudo)']
+        resultat: Som l’usuària mil u, i som al grup sudo. Això vol dir que podem fer d’administradora.
+        estat:
+          destaca: {text: 27(sudo), nota: administradora}
+          diferencies:
+            titol: qui som
+            files: [[usuària, ermessenda], [grups, 'ermessenda, sudo']]
+      - diu: L’administrador de veritat es diu [[root]]. Pot llegir i canviar qualsevol fitxer del sistema.
+        estat:
+          diferencies:
+            titol: qui som
+            files: [[usuària, ermessenda], [grups, 'ermessenda, sudo'], [administrador, root]]
+
+  - titol: Com a administrador
+    objectiu: sudo executa una sola ordre com a root.
+    parlat: "Pas dos: executem una ordre com a administrador."
+    accions:
+      - ordre: head -n 1 /etc/shadow
+        mostra:
+          diferencies: null
+          permisos: &shadow {cadena: '-rw-r-----', propietari: root, grup: shadow, actiu: altres}
+        presenta: Recordem el fitxer de contrasenyes.
+        sortida:
+          - {text: "head: cannot open '/etc/shadow' for reading: Permission denied", tipus: error}
+        resultat: Per a nosaltres, que som la resta, no hi ha cap permís.
+      - ordre: sudo head -n 1 /etc/shadow
+        presenta: Ara hi posem sudo al davant.
+        parts:
+          - [sudo, com a administrador, "sudo executa l’ordre que ve després com a [[root]]."]
+        sortida: ['[sudo] password for ermessenda:']
+        resultat: sudo ens demana la nostra contrasenya, no la de root.
+        estat: {permisos: {<<: *shadow, nota: sudo demana la contrasenya}}
+      - diu: Mentre l’escrivim, no es veu res, ni tan sols asteriscs. És normal.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: ['root:*:20726:0:99999:7:::']
+        prompt: true
+        estat: {permisos: {<<: *shadow, actiu: usuari, nota: com a root}}
+        diu: Com a [[root]], sí que el podem llegir. La primera línia és la del mateix root.
+      - ordre: sudo whoami
+        presenta: Qui som, amb sudo?
+        sortida: [root]
+        resultat: Root. I ara no ens ha demanat la contrasenya. sudo la recorda uns minuts.
+      - diu: Si l’escrivim malament, sudo ens diu que ho tornem a provar, i la torna a demanar.
+
+  - titol: Les carpetes del sistema
+    objectiu: Fora de la carpeta personal, crear coses demana sudo.
+    parlat: "Pas tres: treballem fora de la carpeta personal."
+    accions:
+      - ordre: mkdir /opt/tools
+        mostra: {permisos: null}
+        presenta: Volem una carpeta per a eines a barra [[opt]], una carpeta del sistema.
+        sortida:
+          - {text: 'mkdir: cannot create directory ‘/opt/tools’: Permission denied', tipus: error}
+        resultat: Barra [[opt]] és de root, i no hi podem escriure.
+      - ordre: sudo mkdir /opt/tools
+        presenta: Amb sudo, sí.
+        sortida: []
+      - ordre: ls -l /opt
+        sortida: [total 4, 'drwxr-xr-x 2 root root 4096 Oct 24 17:02 tools']
+        resultat: La carpeta existeix, però és de root, perquè l’ha creada root.
+        estat:
+          destaca: {text: root root, nota: és de root}
+          permisos: &tools {cadena: drwxr-xr-x, propietari: root, grup: root, actiu: altres}
+      - ordre: touch /opt/tools/notes.txt
+        presenta: Hi intentem crear un fitxer.
+        sortida:
+          - {text: "touch: cannot touch '/opt/tools/notes.txt': Permission denied", tipus: error}
+        resultat: Per a nosaltres, que som la resta, no hi ha la doble ve.
+
+  - titol: Canviem el propietari
+    objectiu: chown canvia de qui és un fitxer o una carpeta.
+    parlat: "Pas quatre: canviem el propietari."
+    accions:
+      - ordre: sudo chown ermessenda /opt/tools
+        presenta: Fem que la carpeta sigui d’ermessenda.
+        parts:
+          - [chown, canvia el propietari, "chown vol dir [[change owner]]: canvia de qui és."]
+          - [ermessenda, la nova propietària, "Primer, de qui serà, i després, el fitxer o la carpeta."]
+        sortida: []
+        resultat: Canviar el propietari també demana sudo.
+      - ordre: ls -l /opt
+        sortida: [total 4, 'drwxr-xr-x 2 ermessenda root 4096 Oct 24 17:02 tools']
+        resultat: Ara la propietària és ermessenda, i el grup continua sent root.
+        estat:
+          destaca: {text: ermessenda root, nota: és nostra}
+          permisos: {<<: *tools, propietari: ermessenda, actiu: usuari}
+      - ordre: touch /opt/tools/notes.txt
+        presenta: Hi tornem a crear el fitxer, sense sudo.
+        sortida: []
+      - ordre: ls -l /opt/tools
+        sortida: [total 0, '-rw-r--r-- 1 ermessenda ermessenda 0 Oct 24 17:03 notes.txt']
+        resultat: Ara ja hi podem treballar com a casa nostra.
+
+  - titol: No tot amb sudo
+    objectiu: El que fem amb sudo queda en mans de root.
+    parlat: "Pas cinc: per què no ho fem tot amb sudo."
+    accions:
+      - ordre: sudo touch reports/admin.txt
+        mostra: {permisos: null}
+        presenta: Què passa si creem un fitxer nostre amb sudo, sense necessitat?
+        sortida: []
+      - ordre: ls -l reports/admin.txt
+        sortida: ['-rw-r--r-- 1 root root 0 Oct 24 17:03 reports/admin.txt']
+        resultat: És de root, encara que sigui a la nostra carpeta.
+        estat:
+          destaca: {text: root root, nota: és de root}
+          permisos: &admin {cadena: '-rw-r--r--', propietari: root, grup: root, actiu: altres}
+      - ordre: echo "Check the backups" >> reports/admin.txt
+        presenta: I ara no hi podem escriure.
+        sortida:
+          - {text: 'bash: reports/admin.txt: Permission denied', tipus: error}
+      - ordre: 'sudo chown ermessenda: reports/admin.txt'
+        presenta: Ho arreglem amb chown.
+        parts:
+          - ['ermessenda:', i el seu grup, "Amb els dos punts al darrere, també canvia el grup al de la propietària."]
+        sortida: []
+      - ordre: ls -l reports/admin.txt
+        sortida: ['-rw-r--r-- 1 ermessenda ermessenda 0 Oct 24 17:03 reports/admin.txt']
+        estat:
+          destaca: {text: ermessenda ermessenda, nota: torna a ser nostre}
+          permisos: {<<: *admin, propietari: ermessenda, grup: ermessenda, actiu: usuari}
+      - ordre: echo "Check the backups" >> reports/admin.txt
+        presenta: I ara sí.
+        sortida: []
+        resultat: Per això, sudo només quan cal. I amb compte, perquè com a root, un error a rm pot esborrar el sistema.
+      - diu: sudo funciona igual als tres sistemes. Sempre demana la nostra contrasenya.
+        estat:
+          permisos: null
+          diferencies:
+            titol: la contrasenya de sudo
+            files:
+              - [Linux, la de la nostra usuària]
+              - [macOS, la del Mac]
+              - [WSL, la que vam triar en instal·lar]
+
+resum:
+  - id diu qui som, i root és l’administrador.
+  - sudo executa una ordre com a root, amb la nostra contrasenya.
+  - chown canvia el propietari, i sudo només el fem servir quan cal.
+practica:
+  text: "mira de qui és /etc/hosts amb ls -l, i llegeix-lo amb cat: cal sudo?"
+  parlat: mira de qui és barra [[etc]], barra [[hosts]] amb ls guionet ela, i llegeix-lo amb cat. Cal sudo?

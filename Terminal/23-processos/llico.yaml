@@ -1,0 +1,143 @@
+titol: Processos
+capcalera: [Processos, "ps, top, kill, Control C i Control Z"]
+# Sortides reals de bash 5.2 i procps 4.0 (ubuntu:24.04, usuari ermessenda); la pantalla de
+# top, en una terminal de 62 columnes i 13 files, com la del vídeo. En un contenidor hi ha
+# pocs processos; en un ordinador n’hi ha centenars.
+estat:
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: Cada programa que s’executa és un procés. Avui veurem quins n’hi ha, i com aturar-los quan no responen.
+
+passos:
+  - titol: Els nostres processos
+    objectiu: ps mostra els processos de la terminal, cadascun amb el seu número.
+    parlat: "Pas u: quins processos tenim."
+    accions:
+      - ordre: ps
+        presenta: Mirem què hi ha en marxa en aquesta terminal.
+        parts:
+          - [ps, els processos, "ps vol dir [[process status]]: la llista de processos."]
+        sortida: ['  PID TTY          TIME CMD', '   35 pts/0    00:00:00 bash', '   45 pts/0    00:00:00 ps']
+        resultat: Dos processos. La shell, bash, i el mateix ps, que s’acaba tot just escriure la llista.
+        estat:
+          diferencies:
+            titol: els processos
+            files: [['35', bash, la shell], ['45', ps, acaba de sortir]]
+      - diu: Cada procés té un número, el [[PID]]. És el que farem servir per parlar-ne.
+        estat:
+          destaca: {text: PID, nota: el número}
+
+  - titol: Tot el sistema
+    objectiu: top mostra tots els processos, i s’actualitza sol.
+    parlat: "Pas dos: mirem tot el sistema."
+    accions:
+      - ordre: top
+        mostra: {diferencies: null}
+        presenta: Per veure tots els processos del sistema, fem servir top.
+        parts:
+          - [top, els de dalt, "top mostra a dalt els processos que treballen més."]
+        pantalla:
+          - 'top - 17:04:08 up 18:07,  0 user,  load average: 0.04, 0.03, 0'
+          - 'Tasks:   3 total,   1 running,   2 sleeping,   0 stopped,   0'
+          - '%Cpu(s):  0.0 us,  2.2 sy,  0.0 ni, 97.8 id,  0.0 wa,  0.0 hi,'
+          - 'MiB Mem :   3933.4 total,   2355.5 free,    832.3 used,   1229'
+          - 'MiB Swap:   1024.0 total,   1024.0 free,      0.0 used.   3101'
+          - ''
+          - {text: '  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM', tipus: barra}
+          - '    1 root      20   0    5380   2460   2180 S   0.0   0.1'
+          - '   35 ermesse+  20   0    4724   3836   3288 S   0.0   0.1'
+          - '   45 ermesse+  20   0    9040   4580   2696 R   0.0   0.1'
+          - ''
+          - ''
+          - ''
+        resultat: A dalt, el resum de la memòria i del processador. A sota, els processos, amb el que gasten.
+      - diu: Aquí n’hi ha molt pocs. En un ordinador de veritat, n’hi ha centenars, i els que gasten més surten primer.
+        estat:
+          destaca: {text: '%CPU', nota: el processador}
+      - tecla: q
+        surt: true
+        diu: Com a less, amb la q en sortim.
+
+  - titol: Aturar una ordre
+    objectiu: Control C atura l’ordre que s’està executant.
+    parlat: "Pas tres: aturem una ordre que no acaba."
+    accions:
+      - ordre: sleep 300
+        presenta: sleep espera els segons que li diem. Aquí, cinc minuts.
+        parts:
+          - [sleep, espera, "sleep vol dir dormir: no fa res durant aquests segons."]
+        sortida: []
+        resultat: El prompt no torna. La terminal està ocupada fins que sleep acabi.
+        estat:
+          diferencies:
+            titol: els processos
+            files: [['35', bash, la shell], ['46', sleep 300, en marxa]]
+      - tecla: Ctrl+C
+        sortida: ['^C']
+        prompt: true
+        estat:
+          diferencies:
+            titol: els processos
+            files: [['35', bash, la shell]]
+        diu: Control C l’atura, i el prompt torna. És el primer que provem quan una ordre no respon.
+
+  - titol: Pausar una ordre
+    objectiu: Control Z posa l’ordre en pausa, sense acabar-la.
+    parlat: "Pas quatre: posem una ordre en pausa."
+    accions:
+      - ordre: sleep 300
+        presenta: Tornem a començar.
+        sortida: []
+      - tecla: Ctrl+Z
+        sortida: ['^Z', '[1]+  Stopped                 sleep 300']
+        prompt: true
+        diu: Control Z no l’acaba. La deixa aturada, en pausa, i ens torna el prompt.
+      - ordre: ps
+        presenta: Ho comprovem.
+        sortida: ['  PID TTY          TIME CMD', '   35 pts/0    00:00:00 bash', '   47 pts/0    00:00:00 sleep',
+                  '   48 pts/0    00:00:00 ps']
+        resultat: sleep continua a la llista, amb el número quaranta-set.
+        estat:
+          destaca: {text: sleep, nota: en pausa}
+          diferencies:
+            titol: els processos
+            files: [['35', bash, la shell], ['47', sleep 300, en pausa]]
+
+  - titol: Acabar un procés
+    objectiu: kill envia un senyal a un procés pel seu número.
+    parlat: "Pas cinc: acabem un procés pel seu número."
+    accions:
+      - ordre: pgrep sleep
+        presenta: Si no sabem el número, pgrep el busca pel nom.
+        sortida: ['47']
+      - ordre: kill 47
+        presenta: kill li demana que acabi.
+        parts:
+          - [kill, acaba, "kill vol dir matar: envia un senyal al procés perquè acabi."]
+          - ['47', el número, "El número del procés, el [[PID]]."]
+        sortida: []
+      - ordre: ps
+        sortida: ['  PID TTY          TIME CMD', '   35 pts/0    00:00:00 bash', '   47 pts/0    00:00:00 sleep',
+                  '   50 pts/0    00:00:00 ps']
+        resultat: Encara hi és. Un procés en pausa no rep l’avís fins que continua.
+        estat: {destaca: {text: sleep, nota: encara hi és}}
+      - ordre: kill -9 47
+        presenta: Amb guionet nou, l’acabem sense preguntar.
+        parts:
+          - ['-9', sense preguntar, "Guionet nou és el senyal que no es pot ignorar: el sistema l’acaba de cop."]
+        sortida: []
+      - ordre: ps
+        sortida: ['  PID TTY          TIME CMD', '   35 pts/0    00:00:00 bash', '   51 pts/0    00:00:00 ps',
+                  '[1]+  Killed                  sleep 300']
+        resultat: Ara sí. Guionet nou és l’últim recurs, perquè el procés no pot desar res abans d’acabar.
+        estat:
+          diferencies:
+            titol: els processos
+            files: [['35', bash, la shell]]
+
+resum:
+  - ps mostra els processos de la terminal, i top, els de tot el sistema.
+  - Control C atura una ordre, i Control Z la posa en pausa.
+  - kill acaba un procés pel seu número, i guionet nou, de cop.
+practica:
+  text: executa sleep 100, posa’l en pausa amb Ctrl+Z i busca’l amb ps.
+  parlat: executa sleep cent, posa’l en pausa amb Control Z i busca’l amb ps.

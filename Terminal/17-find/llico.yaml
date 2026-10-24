@@ -1,0 +1,162 @@
+titol: Cercar fitxers
+capcalera: [Cercar fitxers, "find per nom, tipus i data"]
+# Sortides reals de GNU find 4.9 (ubuntu:24.04, usuari ermessenda); find escriu els noms en
+# l’ordre del disc, no en ordre alfabètic. La de macOS (find sense carpeta) és del find de
+# macOS. tasks.txt, february.txt i .settings són de fa dotze dies; la resta, d’avui.
+estat:
+  arbre: &arbre
+    home: {ermessenda: {HelloTerminal: {My Docs: {}, docs: [plan.txt, tasks.txt], logs: [server.log, visits.log],
+                                        reports: [errors.txt, february.txt, files.txt, pages.txt, todo.txt],
+                                        .settings: fitxer}}}
+  arrel: /home/ermessenda/HelloTerminal
+  aqui: /home/ermessenda/HelloTerminal
+inici_parlat: grep busca dins dels fitxers. Quan el que no trobem és el fitxer mateix, fem servir find.
+
+passos:
+  - titol: Tot el que hi ha
+    objectiu: find recorre una carpeta i totes les que té a dins.
+    parlat: "Pas u: find ho troba tot."
+    accions:
+      - ordre: find .
+        presenta: Comencem sense cap condició.
+        parts:
+          - [find, troba, find recorre les carpetes i escriu el que hi troba.]
+          - [., on comença, El primer argument és on comença a buscar. El punt és la carpeta actual.]
+        sortida: [., ./reports, ./reports/february.txt, ./reports/files.txt, ./reports/todo.txt, ./reports/pages.txt,
+                  ./reports/errors.txt, ./docs, ./docs/tasks.txt, ./docs/plan.txt, ./logs, ./logs/visits.log,
+                  ./logs/server.log, ./.settings, ./My Docs]
+        resultat: Totes les carpetes i tots els fitxers, un per línia, amb la ruta des d’on som.
+        estat:
+          ocults: true
+          nota_arbre: {ruta: /home/ermessenda/HelloTerminal/.settings, text: també els ocults}
+      - diu: find també mostra els fitxers ocults, com punt [[settings]], i no els escriu en ordre alfabètic, sinó en l’ordre que els troba al disc.
+
+  - titol: Per nom
+    objectiu: Guionet name busca els fitxers que es diuen d’una manera.
+    parlat: "Pas dos: cerquem per nom."
+    accions:
+      - ordre: find . -name plan.txt
+        mostra: {ocults: false, nota_arbre: null}
+        presenta: On és plan.txt?
+        parts:
+          - [-name plan.txt, amb aquest nom, "Guionet [[name]] és la condició: només el que es digui així."]
+        sortida: [./docs/plan.txt]
+        resultat: Dins de docs.
+        estat: {ressalta: [/home/ermessenda/HelloTerminal/docs/plan.txt]}
+      - ordre: find . -name "*.log"
+        presenta: I amb comodins, tots els registres.
+        parts:
+          - ['"*.log"', entre cometes, "Entre cometes, perquè l’asterisc arribi a find i no el canviï la shell."]
+        sortida: [./logs/visits.log, ./logs/server.log]
+        resultat: find busca el patró a totes les carpetes, cosa que la shell no fa.
+        estat: {ressalta: [/home/ermessenda/HelloTerminal/logs/visits.log, /home/ermessenda/HelloTerminal/logs/server.log]}
+      - ordre: find . -iname "*DOCS*"
+        presenta: Guionet [[iname]] fa el mateix sense distingir majúscules.
+        sortida: [./docs, ./My Docs]
+        estat: {ressalta: [/home/ermessenda/HelloTerminal/docs, '/home/ermessenda/HelloTerminal/My Docs']}
+
+  - titol: Per tipus
+    objectiu: Guionet type d són les carpetes, i guionet type f, els fitxers.
+    parlat: "Pas tres: cerquem per tipus."
+    accions:
+      - ordre: find . -type d
+        presenta: Només les carpetes.
+        parts:
+          - [-type d, carpetes, "Guionet [[type]] de: [[directory]], les carpetes."]
+        sortida: [., ./reports, ./docs, ./logs, ./My Docs]
+        estat:
+          ressalta: [/home/ermessenda/HelloTerminal, /home/ermessenda/HelloTerminal/reports,
+                     /home/ermessenda/HelloTerminal/docs, /home/ermessenda/HelloTerminal/logs,
+                     '/home/ermessenda/HelloTerminal/My Docs']
+      - ordre: find . -type f -name "*.txt"
+        presenta: I ara, dues condicions alhora.
+        parts:
+          - [-type f, fitxers, "Guionet [[type]] efa: [[file]], els fitxers."]
+          - ['-name "*.txt"', i acabats en .txt, "I, a més, que acabin en punt t x t."]
+        sortida: [./reports/february.txt, ./reports/files.txt, ./reports/todo.txt, ./reports/pages.txt,
+                  ./reports/errors.txt, ./docs/tasks.txt, ./docs/plan.txt]
+        resultat: Han de complir les dues. Per això no hi ha cap carpeta.
+        estat:
+          ressalta: [/home/ermessenda/HelloTerminal/docs/plan.txt, /home/ermessenda/HelloTerminal/docs/tasks.txt,
+                     /home/ermessenda/HelloTerminal/reports/errors.txt, /home/ermessenda/HelloTerminal/reports/february.txt,
+                     /home/ermessenda/HelloTerminal/reports/files.txt, /home/ermessenda/HelloTerminal/reports/pages.txt,
+                     /home/ermessenda/HelloTerminal/reports/todo.txt]
+
+  - titol: Per data
+    objectiu: Guionet mtime busca per quants dies fa que es van canviar.
+    parlat: "Pas quatre: cerquem per data."
+    accions:
+      - ordre: find . -mtime +7
+        presenta: Volem els fitxers que fa més d’una setmana que no toquem.
+        parts:
+          - [-mtime +7, fa més de 7 dies, "Guionet [[mtime]] més set: canviats fa més de set dies."]
+        sortida: [./reports/february.txt, ./docs/tasks.txt, ./.settings]
+        resultat: Tres fitxers antics, i un és ocult.
+        estat:
+          ocults: true
+          ressalta: [/home/ermessenda/HelloTerminal/reports/february.txt, /home/ermessenda/HelloTerminal/docs/tasks.txt,
+                     /home/ermessenda/HelloTerminal/.settings]
+      - ordre: find . -type f -mtime -1
+        presenta: Amb el signe menys, els d’avui.
+        parts:
+          - [-mtime -1, l’últim dia, "Guionet [[mtime]] menys u: canviats durant l’últim dia."]
+        sortida: [./reports/files.txt, ./reports/todo.txt, ./reports/pages.txt, ./reports/errors.txt, ./docs/plan.txt,
+                  ./logs/visits.log, ./logs/server.log]
+        resultat: Tots els fitxers amb què hem treballat aquests dies.
+        estat:
+          ocults: false
+          ressalta: [/home/ermessenda/HelloTerminal/docs/plan.txt, /home/ermessenda/HelloTerminal/logs/server.log,
+                     /home/ermessenda/HelloTerminal/logs/visits.log, /home/ermessenda/HelloTerminal/reports/errors.txt,
+                     /home/ermessenda/HelloTerminal/reports/files.txt, /home/ermessenda/HelloTerminal/reports/pages.txt,
+                     /home/ermessenda/HelloTerminal/reports/todo.txt]
+
+  - titol: A tot el disc
+    objectiu: find pot començar a qualsevol carpeta, fins i tot a l’arrel.
+    parlat: "Pas cinc: cerquem a tot el disc."
+    accions:
+      - ordre: find ~ -name todo.txt
+        mostra: {ressalta: null}
+        presenta: Si comencem a la carpeta personal, no cal saber on som.
+        sortida: [/home/ermessenda/HelloTerminal/reports/todo.txt]
+        resultat: Ara la ruta és sencera, perquè hem començat a la titlla.
+        estat: {ressalta: [/home/ermessenda/HelloTerminal/reports/todo.txt]}
+      - ordre: find / -name plan.txt
+        mostra: {ressalta: null}
+        presenta: I des de l’arrel, a tot el disc.
+        sortida:
+          - {text: 'find: ‘/home/ubuntu’: Permission denied', tipus: error}
+          - /home/ermessenda/HelloTerminal/docs/plan.txt
+          - {text: 'find: ‘/root’: Permission denied', tipus: error}
+          - {text: 'find: ‘/var/cache/apt/archives/partial’: Permission denied', tipus: error}
+          - {text: 'find: ‘/var/cache/ldconfig’: Permission denied', tipus: error}
+          - {text: 'find: ‘/proc/tty/driver’: Permission denied', tipus: error}
+          - {text: 'find: ‘/proc/1/task/1/fd’: Permission denied', tipus: error}
+          - {text: 'find: ‘/proc/1/task/1/fdinfo’: Permission denied', tipus: error}
+          - {text: 'find: ‘/proc/1/task/1/ns’: Permission denied', tipus: error}
+          - {text: 'find: ‘/proc/1/fd’: Permission denied', tipus: error}
+          - {text: 'find: ‘/proc/1/map_files’: Permission denied', tipus: error}
+          - {text: 'find: ‘/proc/1/fdinfo’: Permission denied', tipus: error}
+          - {text: 'find: ‘/proc/1/ns’: Permission denied', tipus: error}
+        resultat: Ha trobat el fitxer, però entre un munt d’errors de les carpetes on no podem entrar.
+      - ordre: find / -name plan.txt 2> /dev/null
+        presenta: Els errors van per la sortida dos, i ja sabem llençar-los.
+        sortida: [/home/ermessenda/HelloTerminal/docs/plan.txt]
+        resultat: Només el que buscàvem.
+        estat: {ressalta: [/home/ermessenda/HelloTerminal/docs/plan.txt]}
+      - diu: Escrivim sempre la carpeta on comença. A Linux, si no la posem, find fa servir el punt, però el find de macOS dona un error.
+        estat:
+          arbre: null
+          ressalta: null
+          diferencies:
+            titol: find -name plan.txt, sense carpeta
+            files:
+              - [Linux, ./docs/plan.txt]
+              - [macOS, 'find: illegal option -- n']
+
+resum:
+  - find busca fitxers a partir d’una carpeta.
+  - Guionet [[name]] busca pel nom, guionet [[type]] pel tipus i guionet [[mtime]] per la data.
+  - Els comodins van entre cometes, i dos i més gran que barra [[dev]], barra [[null]] amaga els errors.
+practica:
+  text: busca els fitxers i les carpetes buits de HelloTerminal amb find . -empty.
+  parlat: busca els fitxers i les carpetes buits de HelloTerminal amb find, punt, guionet [[empty]].
