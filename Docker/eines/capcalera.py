@@ -86,8 +86,11 @@ def genera_sintonia(cami):
         f.writeframes(mostres.tobytes())
 
 
-def targeta(tema, numero, titol, subtitol, sortida=None):
-    """Claus de la targeta (temps, objectes, opcions). `sortida` és quan es dissol."""
+def targeta(tema, numero, titol, subtitol, sortida=None, etiqueta=None):
+    """Claus de la targeta (temps, objectes, opcions). `sortida` és quan es dissol.
+
+    `etiqueta` substitueix «LLIÇÓ NN» a la pastilla (per exemple, «RESUM»).
+    """
     from motor.animacio import obj
     W, H = tema.mida
     c = tema.colors
@@ -111,7 +114,7 @@ def targeta(tema, numero, titol, subtitol, sortida=None):
             color='#D6E3FD', z=81, entra={'dx': 40, 'dy': 0}),
         obj('intro:numero:fons', 'rect', x=840, y=436, w=176, h=48, radi=24, fons='#FFFFFF', z=81,
             corba='rebot', entra={'escala': .5, 'dy': 0}),
-        obj('intro:numero', 'text', x=928, y=460, text=f'LLIÇÓ {numero:02}', mida=24, pes='negreta',
+        obj('intro:numero', 'text', x=928, y=460, text=etiqueta or f'LLIÇÓ {numero:02}', mida=24, pes='negreta',
             color=c['accent'], ancora='mm', z=82, corba='rebot', entra={'escala': .5, 'dy': 0}),
         obj('intro:titol', 'text', x=836, y=510 + (124 - mida) * .6, text=titol, mida=mida, pes='negreta', color='#FFFFFF', z=81,
             corba='rebot', entra={'dx': 60, 'dy': 0}),

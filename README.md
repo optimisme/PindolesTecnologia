@@ -28,6 +28,7 @@ Docker/                Sèrie de Docker: serie.yaml, guia d’estil (README.md) 
   eines/               llico.py (llico.yaml → vídeo), vistes.py (esquema «Què passa»), capcalera.py
   output/              Vídeos finals del tema Docker
 HTML-CSS/              Tema futur
+Summary/               Resum d’introducció a Docker (README.md) i les seves imatges (assets/)
 assets/                Imatges de marca
 .github/workflows/     Comprovacions automàtiques
 ```
