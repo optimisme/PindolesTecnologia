@@ -18,11 +18,14 @@ codificació: sense `<meta charset>`, els accents surten malament, cosa que amb 
 Chrome endevina. Vegeu `pagina` per a la resta del que es pot fer abans de capturar.
 `valida` passa un fitxer pel validador del W3C.
 """
+import base64
+from datetime import datetime
 import functools
 import hashlib
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import re
 import shutil
 import socket
 import subprocess
@@ -35,6 +38,7 @@ from urllib.parse import unquote
 PROJECTE = 'HelloWeb'
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 MOBIL = {'mida': (375, 600), 'escala': 1.1}
+RELLOTGE = datetime(2026, 10, 25, 10, 0, 0)  # l’hora de la pàgina quan es controla el rellotge (`temps`)
 
 
 class Captures:
@@ -82,6 +86,11 @@ class Captures:
             apreta: selector                el botó del ratolí apretat, sense deixar-lo anar (:active)
             clic: selector                  un clic (`punt`); si obre una pestanya, es captura aquesta;
                                             amb una llista, un clic a cada element, per ordre
+            temps: 3000                     passen aquests mil·lisegons (setTimeout, setInterval), amb
+                                            un rellotge que només avança quan es diu
+            recarrega: true                 es torna a carregar la pàgina (localStorage es queda)
+            atura: true | 'script.js:6'     el depurador s’atura a `debugger` (o en aquesta línia) durant
+                                            el clic; la captura és la pàgina aturada (`pausa`)
             avalua: [expressió, ...]        s’escriu a la consola i se’n veu el resultat
             inspecciona: selector           la caixa i alguns estils calculats (`caixa`); amb
             propietats: [padding, ...]      les propietats que es mostren a Computed
@@ -93,7 +102,8 @@ class Captures:
                                             animacions de Lottie que es reprodueixen), fotograma a fotograma
                                             (`fotogrames`: una captura cada 1/30 de segon)
 
-        Sempre torna `consola`: els console.log, els errors i el que s’hi ha avaluat.
+        Sempre torna `consola`: els console.log, els errors i el que s’hi ha avaluat, amb el
+        fitxer i la línia d’on surten (`lloc`).
 
         `recursos` són fitxers que no són text (imatges), {camí al projecte: camí al disc}.
         """
@@ -121,12 +131,42 @@ class Captures:
         pagina = context.new_page()
         # La consola del navegador: els console.log i els errors que no s’han atrapat.
         consola = []
-        pagina.on('console', lambda m: consola.append({'tipus': m.type, 'text': m.text}))
+        def missatge(m):
+            lloc = m.location or {}
+            if 'favicon.ico' in lloc.get('url', ''):
+                # Amb el servidor, el navegador demana una icona que no hi és: no és de la lliçó.
+                return
+            consola.append({'tipus': m.type, 'text': m.text, 'lloc': f"{Path(unquote(lloc['url'])).name}:"
+                            f"{lloc['lineNumber'] + 1}" if lloc.get('url') else None})
+        pagina.on('console', missatge)
         def error(err):
-            # Com Chrome: «Uncaught TypeError: ...». Alguns errors ja porten «Uncaught» al nom.
+            # Com Chrome: «Uncaught TypeError: ...». Alguns errors ja porten «Uncaught» al nom. A la
+            # pila, Playwright compta les línies des de zero.
             text = f'{err.name}: {err.message}'
-            consola.append({'tipus': 'error', 'text': text if text.startswith('Uncaught') else f'Uncaught {text}'})
+            lloc = re.search(r'([^/\s()]+):(\d+):\d+\)?$', (err.stack or '').split('\n    at ')[1:2][0]
+                             if '\n    at ' in (err.stack or '') else '')
+            consola.append({'tipus': 'error', 'text': text if text.startswith('Uncaught') else f'Uncaught {text}',
+                            'lloc': f'{unquote(lloc[1])}:{int(lloc[2]) + 1}' if lloc else None})
         pagina.on('pageerror', error)
+        if fer.get('temps'):
+            # Un rellotge que només avança quan es diu: cada captura veu el mateix instant.
+            pagina.clock.install(time=RELLOTGE)
+            pagina.clock.pause_at(RELLOTGE)
+        pausa, scripts = [], {}
+        if fer.get('atura'):
+            # El depurador de Chrome, per CDP: on s’atura i quines variables hi ha.
+            cdp = context.new_cdp_session(pagina)
+            cdp.on('Debugger.scriptParsed', lambda ev: scripts.__setitem__(ev['scriptId'], ev['url']))
+            cdp.on('Debugger.paused', lambda ev: pausa.append(ev))
+            for ordre in ('Debugger.enable', 'DOM.enable', 'Overlay.enable'):
+                cdp.send(ordre)
+            # La foto de la pàgina aturada es fa per aquesta sessió, que ha de saber l’escala.
+            cdp.send('Emulation.setDeviceMetricsOverride', {'width': mida[0], 'height': mida[1],
+                                                            'deviceScaleFactor': escala, 'mobile': mobil})
+            if isinstance(fer['atura'], str):
+                fitxer, linia = fer['atura'].rsplit(':', 1)
+                cdp.send('Debugger.setBreakpointByUrl', {'lineNumber': int(linia) - 1,
+                                                         'urlRegex': re.escape(fitxer) + '$'})
         http = None
         if servidor:
             gestor = functools.partial(Silenciós, directory=str(projecte))
@@ -138,6 +178,12 @@ class Captures:
             arrel = projecte.resolve().as_uri() + '/'
             pagina.goto((projecte/obre).resolve().as_uri())
         pagina.wait_for_load_state('load')
+        if servidor:
+            # fetch() porta dades després de la càrrega: s’espera que la xarxa calli.
+            try:
+                pagina.wait_for_load_state('networkidle', timeout=5000)
+            except Exception:
+                pass
         # Les animacions de Lottie carreguen el seu .json després: s’espera que hi siguin.
         pagina.evaluate("""() => typeof lottie === 'undefined' ? null : Promise.race([
             Promise.all(lottie.getRegisteredAnimations().map(a => a.isLoaded ? null
@@ -186,6 +232,24 @@ class Captures:
             }""")
             if avis:
                 dades['avis'] = {**avis, 'x': avis['x'] * escala, 'y': avis['y'] * escala, 'w': avis['w'] * escala}
+            elif fer.get('atura'):
+                # Un clic de debò esperaria que acabés el codi, i el codi queda aturat.
+                element.evaluate('e => setTimeout(() => e.click())')
+                for _ in range(60):
+                    if pausa:
+                        break
+                    pagina.wait_for_timeout(50)
+                if pausa:
+                    cdp.send('Overlay.setPausedInDebuggerMessage', {'message': 'Paused in debugger'})
+                    pagina.wait_for_timeout(100)
+                    imatge.write_bytes(base64.b64decode(cdp.send('Page.captureScreenshot',
+                                                                 {'format': 'png'})['data']))
+                    dades['pausa'] = self._pausa(cdp, pausa[0], scripts)
+                    dades['pausa'].update(consola=len(consola), punt=isinstance(fer['atura'], str))
+                    cdp.send('Debugger.setSkipAllPauses', {'skip': True})
+                    cdp.send('Debugger.resume')
+                    pagina.wait_for_timeout(100)
+                break
             else:
                 abans = len(context.pages)
                 element.click()
@@ -195,6 +259,11 @@ class Captures:
                     pagina = context.pages[-1]
                     dades['nova_pestanya'] = True
                 pagina.wait_for_load_state('load')
+        if fer.get('temps'):
+            pagina.clock.run_for(fer['temps'])
+        if fer.get('recarrega'):
+            pagina.reload()
+            pagina.wait_for_load_state('load')
         for expressio in fer.get('avalua') or []:
             # Com escriure a la consola: una avaluació global veu les variables dels scripts.
             resultat = pagina.evaluate("""x => {
@@ -305,8 +374,16 @@ class Captures:
         icona = pagina.evaluate("document.querySelector('link[rel~=icon]')?.href || null")
         # Dos fotogrames abans de la foto: la primera captura després d’obrir Chrome a vegades
         # surt a mig pintar (repetida en mosaic).
-        pagina.evaluate('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
-        pagina.screenshot(path=str(imatge))
+        if fer.get('temps'):
+            # Amb el rellotge aturat, requestAnimationFrame tampoc avança: s’espera de debò.
+            pagina.wait_for_timeout(100)
+        else:
+            pagina.evaluate('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
+        if dades.get('pausa'):
+            # La foto és la de la pàgina aturada, i la consola, la d’aquell moment.
+            del consola[dades['pausa'].pop('consola'):]
+        else:
+            pagina.screenshot(path=str(imatge))
         dades.update({'titol': titol, 'obre': ara + consulta + ('#' + pagina.url.split('#')[1] if '#' in pagina.url
                                                                  else ''), 'icona': None,
                       'mida': [round(mida[0] * escala), round(mida[1] * escala)]})
@@ -325,6 +402,32 @@ class Captures:
         dades['consola'] = consola
         info.write_text(json.dumps(dades, ensure_ascii=False), encoding='utf-8')
         return {**dades, 'imatge': imatge}
+
+    @staticmethod
+    def _pausa(cdp, ev, scripts):
+        """On s’ha aturat el depurador i les variables de cada àmbit, com el panell Scope."""
+        marc = ev['callFrames'][0]
+        url = scripts.get(marc['location']['scriptId']) or marc.get('url') or ''
+        ambits = []
+        for ambit in marc['scopeChain']:
+            if ambit['type'] not in ('local', 'block', 'closure', 'script'):
+                continue
+            props = cdp.send('Runtime.getProperties', {'objectId': ambit['object']['objectId'],
+                                                       'ownProperties': True})['result']
+            variables = []
+            for v in props:
+                valor = v.get('value', {})
+                if valor.get('subtype') == 'null':
+                    text = 'null'
+                elif valor.get('type') == 'string':
+                    text = f'"{valor["value"]}"'
+                elif 'value' in valor and valor.get('type') != 'object':
+                    text = json.dumps(valor['value'])
+                else:
+                    text = valor.get('description', valor.get('type', 'undefined'))
+                variables.append([v['name'], text, valor.get('type')])
+            ambits.append({'nom': ambit['type'].capitalize(), 'variables': variables})
+        return {'fitxer': Path(unquote(url)).name, 'linia': marc['location']['lineNumber'] + 1, 'ambits': ambits}
 
     def valida(self, text):
         """Els missatges del validador del W3C (Nu Html Checker, el mateix programa, sense xarxa)."""

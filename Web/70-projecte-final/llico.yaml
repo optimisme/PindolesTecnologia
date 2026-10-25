@@ -1,0 +1,243 @@
+titol: Projecte final
+capcalera: [Projecte final, "un club de lectura amb HTML, CSS i JavaScript"]
+presentacio: El projecte final
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+        <title>Book Club</title>
+      </head>
+      <body>
+      </body>
+    </html>
+  books.json: |
+    [
+      {"title": "Matilda", "author": "Roald Dahl"},
+      {"title": "The Hobbit", "author": "J. R. R. Tolkien"},
+      {"title": "Momo", "author": "Michael Ende"},
+      {"title": "Coraline", "author": "Neil Gaiman"},
+      {"title": "Wonder", "author": "R. J. Palacio"},
+      {"title": "Holes", "author": "Louis Sachar"}
+    ]
+estat: {actiu: index.html, servidor: true, adreca: localhost:8000}
+inici_parlat: Per acabar, farem un lloc petit amb tot el que hem vist. Un club de lectura, amb els llibres en targetes, que arriben d’un fitxer JSON, i un mode fosc que es recorda.
+
+passos:
+  - titol: L’HTML
+    objectiu: L’HTML diu què hi ha a la pàgina, amb etiquetes que expliquen cada part.
+    parlat: "Pas u: l’HTML."
+    accions:
+      - diu: Comencem amb l’esquelet de la lliçó quatre, i books.json, amb sis llibres.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport"
+                content="width=device-width, initial-scale=1">
+              <title>Book Club</title>
+              <link rel="stylesheet" href="styles.css">
+              <script src="script.js" defer></script>
+            </head>
+            <body>
+              <header>
+                <h1>Book Club</h1>
+                <button id="theme">Dark mode</button>
+              </header>
+              <main>
+                <ul id="books"></ul>
+              </main>
+              <footer>Made with HTML, CSS and JavaScript</footer>
+            </body>
+          </html>
+        presenta: Enllacem el CSS i el JavaScript, i fem les tres parts de la pàgina.
+        parts:
+          - ["<link rel=\"stylesheet\" href=\"styles.css\">", el CSS, "El full d’estil, de la lliçó setze,"]
+          - ["<script src=\"script.js\" defer></script>", el JavaScript, "i l’script, amb defer."]
+          - [<header>, la capçalera, "Una capçalera amb el títol i el botó,"]
+          - ["<ul id=\"books\"></ul>", la llista, "la llista de llibres, buida, que farà el JavaScript,"]
+          - [<footer>, el peu, "i el peu."]
+        resultat: Encara sense estil, i sense llibres.
+
+  - titol: Els colors
+    objectiu: Les variables de CSS guarden els colors, i la classe dark els canvia tots.
+    parlat: "Pas dos: els colors."
+    accions:
+      - codi: |
+          :root {
+            --bg: white;
+            --text: #222;
+            --card: #eee;
+          }
+
+          .dark {
+            --bg: #1e1e1e;
+            --text: #eee;
+            --card: #333;
+          }
+
+          body {
+            margin: 0;
+            font-family: system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+          }
+        fitxer: styles.css
+        presenta: Un fitxer nou, styles.css. Primer, els colors, en variables.
+        parts:
+          - [":root {", els colors, "A root, els colors clars, en variables, de la lliçó vint-i-tres."]
+          - [".dark {", fosc, "La classe dark dona un altre valor a les mateixes variables."]
+          - ["var(--bg)", fer-les servir, "El body fa servir les variables. Si canvien, canvia tot."]
+        resultat: Una lletra més neta, i sense marges.
+
+  - titol: La graella
+    objectiu: Flexbox col·loca la capçalera, i grid fa les targetes.
+    parlat: "Pas tres: la graella."
+    accions:
+      - codi: |
+          :root {
+            --bg: white;
+            --text: #222;
+            --card: #eee;
+          }
+
+          .dark {
+            --bg: #1e1e1e;
+            --text: #eee;
+            --card: #333;
+          }
+
+          body {
+            margin: 0;
+            font-family: system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+          }
+
+          header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 1rem;
+          }
+
+          #books {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+            gap: 1rem;
+            margin: 0;
+            padding: 1rem;
+            list-style: none;
+          }
+
+          #books li {
+            background: var(--card);
+            padding: 1rem;
+            border-radius: 8px;
+          }
+
+          footer {
+            padding: 1rem;
+            text-align: center;
+          }
+        presenta: Ara, la capçalera, les targetes i el peu.
+        parts:
+          - ["display: flex;", la capçalera, "La capçalera, amb flexbox: el títol a l’esquerra i el botó a la dreta."]
+          - ["repeat(auto-fill, minmax(10rem, 1fr))", les columnes, "La llista, una graella amb tantes columnes com hi càpiguen, de la lliçó trenta-set."]
+          - ["list-style: none;", sense punts, "Sense els punts de la llista,"]
+          - ["background: var(--card);", les targetes, "i cada llibre, una targeta amb el seu color."]
+        resultat: La capçalera ja és a lloc. Les targetes encara no hi són, perquè la llista és buida.
+
+  - titol: Els llibres
+    objectiu: fetch porta els llibres, i JavaScript en fa les targetes.
+    parlat: "Pas quatre: els llibres."
+    accions:
+      - codi: |
+          const list = document.querySelector('#books');
+
+          async function load() {
+            const response = await fetch('books.json');
+            const books = await response.json();
+            for (const book of books) {
+              const item = document.createElement('li');
+              const title = document.createElement('h2');
+              title.textContent = book.title;
+              const author = document.createElement('p');
+              author.textContent = book.author;
+              item.append(title, author);
+              list.append(item);
+            }
+          }
+
+          load();
+        fitxer: script.js
+        presenta: Un fitxer nou, script.js, que carrega books.json, com a la lliçó seixanta-vuit.
+        parts:
+          - ["fetch('books.json')", les dades, "fetch porta els llibres."]
+          - ["createElement('h2')", el títol, "Per a cada llibre, un títol,"]
+          - ["createElement('p')", l’autor, "un paràgraf amb l’autor,"]
+          - ["item.append(title, author)", la targeta, "tots dos dins del li, i el li, a la llista."]
+        resultat: Sis targetes, en tres columnes.
+
+  - titol: El mode fosc
+    objectiu: El botó posa la classe dark, i localStorage la recorda.
+    parlat: "Pas cinc: el mode fosc."
+    accions:
+      - codi: |
+          const list = document.querySelector('#books');
+          const theme = document.querySelector('#theme');
+
+          if (localStorage.getItem('dark') === 'true') {
+            document.body.classList.add('dark');
+          }
+
+          theme.addEventListener('click', () => {
+            const dark = document.body.classList.toggle('dark');
+            localStorage.setItem('dark', dark);
+          });
+
+          async function load() {
+            const response = await fetch('books.json');
+            const books = await response.json();
+            for (const book of books) {
+              const item = document.createElement('li');
+              const title = document.createElement('h2');
+              title.textContent = book.title;
+              const author = document.createElement('p');
+              author.textContent = book.author;
+              item.append(title, author);
+              list.append(item);
+            }
+          }
+
+          load();
+        presenta: Al començament, el botó del mode fosc, com a la lliçó seixanta-set.
+        parts:
+          - ["localStorage.getItem('dark')", en començar, "En començar, mirem si s’havia desat el mode fosc."]
+          - ["classList.toggle('dark')", el botó, "El botó posa o treu dark,"]
+          - ["localStorage.setItem('dark', dark)", desar, "i desa com ha quedat."]
+      - navegador: {clic: "#theme", recarrega: true}
+        presenta: Clic a Dark mode, i tornem a carregar.
+        resultat: Fosca, i es recorda. Totes les variables han canviat amb una sola classe.
+
+  - titol: Al mòbil
+    objectiu: La pàgina s’adapta al telèfon, i el validador diu que l’HTML és correcte.
+    parlat: "Pas sis: al mòbil."
+    accions:
+      - navegador: {mobil: true}
+        presenta: La veiem en un telèfon.
+        resultat: Hi caben dues columnes. La graella s’ha adaptat sola, sense cap media query.
+      - obre: index.html
+      - valida: true
+        presenta: Per acabar, passem l’HTML pel validador.
+        resultat: Cap error.
+
+resum:
+  - L’HTML diu què hi ha; el CSS, com es veu; i JavaScript, què fa.
+  - Les variables de CSS i una classe canvien tots els colors.
+  - fetch porta les dades, i localStorage recorda les preferències.
+practica: Afegeix a cada llibre un any, i un camp per buscar-ne per títol.

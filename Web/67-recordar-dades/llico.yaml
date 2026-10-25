@@ -1,0 +1,92 @@
+titol: Recordar dades
+capcalera: [Recordar dades, "localStorage: recordar el mode fosc"]
+presentacio: Recordar dades
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Theme</title>
+        <link rel="stylesheet" href="styles.css">
+        <script src="script.js" defer></script>
+      </head>
+      <body>
+        <h1>My notes</h1>
+        <button id="theme">Dark mode</button>
+      </body>
+    </html>
+  styles.css: |
+    .dark { background: #222; color: white; }
+  script.js: |
+    const theme = document.querySelector('#theme');
+
+    theme.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+    });
+estat: {actiu: script.js}
+inici_parlat: Quan tornem a carregar una pàgina, JavaScript comença de zero, i tot el que havia canviat es perd. El navegador ens deixa guardar dades petites, que es queden. Avui farem que la pàgina recordi el mode fosc.
+
+passos:
+  - titol: Tot s’oblida
+    objectiu: En tornar a carregar la pàgina, el codi torna a començar.
+    parlat: "Pas u: tot s’oblida."
+    accions:
+      - diu: Aquest és el botó de la lliçó seixanta-tres. Posa i treu la classe dark.
+      - navegador: {clic: "#theme"}
+        presenta: Clic a Dark mode.
+        resultat: Fosc.
+      - navegador: {clic: "#theme", recarrega: true}
+        presenta: Ara, clic i tornem a carregar la pàgina.
+        resultat: Torna a ser clara. La classe s’ha perdut.
+
+  - titol: Desar
+    objectiu: localStorage.setItem desa un valor amb un nom.
+    parlat: "Pas dos: desar."
+    accions:
+      - codi: |
+          const theme = document.querySelector('#theme');
+
+          theme.addEventListener('click', () => {
+            const dark = document.body.classList.toggle('dark');
+            localStorage.setItem('dark', dark);
+          });
+        presenta: Desem si és fosc o no.
+        parts:
+          - ["const dark = ", el resultat, "toggle torna true si ha posat la classe, i false si l’ha tret."]
+          - [localStorage.setItem, desar, "localStorage és el magatzem de la pàgina. setItem hi desa un valor,"]
+          - ["'dark', dark", nom i valor, "amb un nom, dark, i el valor."]
+      - navegador: {clic: "#theme", recarrega: true, consola: true, avalua: ["localStorage.getItem('dark')"]}
+        presenta: Clic, tornem a carregar, i a la consola preguntem què hi ha desat.
+        resultat: "'true', entre cometes: localStorage només desa textos. La pàgina, però, encara és clara."
+
+  - titol: Llegir
+    objectiu: localStorage.getItem llegeix el valor quan la pàgina comença.
+    parlat: "Pas tres: llegir."
+    accions:
+      - codi: |
+          const theme = document.querySelector('#theme');
+
+          if (localStorage.getItem('dark') === 'true') {
+            document.body.classList.add('dark');
+          }
+
+          theme.addEventListener('click', () => {
+            const dark = document.body.classList.toggle('dark');
+            localStorage.setItem('dark', dark);
+          });
+        presenta: En començar, mirem què hi ha desat.
+        parts:
+          - [localStorage.getItem, llegir, "getItem llegeix el valor pel seu nom."]
+          - ["=== 'true'", un text, "Com que és un text, el comparem amb true entre cometes."]
+          - ["classList.add('dark')", fosc, "Si hi és, la pàgina comença fosca."]
+      - navegador: {clic: "#theme", recarrega: true, consola: null}
+        presenta: Clic, i tornem a carregar.
+        resultat: Es queda fosca. Es recorda fins que tornem a fer clic, encara que tanquem el navegador.
+      - diu: removeItem esborra un valor. Cada lloc web té el seu localStorage, i els altres no el poden llegir.
+
+resum:
+  - En tornar a carregar, el codi torna a començar i oblida el que havia canviat.
+  - localStorage.setItem desa un valor amb un nom, i getItem el llegeix.
+  - localStorage desa textos, i es queda encara que tanquem el navegador.
+practica: Fes un comptador de visites que sumi un cada vegada que carregues la pàgina, amb localStorage.

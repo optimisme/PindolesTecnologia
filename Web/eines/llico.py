@@ -187,6 +187,8 @@ class Guio:
         missatges = self.captures.valida(self.text(self.e['actiu']))
         self.e['validacio'] = {'missatges': missatges}
         self.e['errors'] = sorted({m['linia'] for m in missatges if m.get('linia')})
+        if 'tornada' not in self.e:
+            self.e['tornada'] = self.e.get('adreca')
         self.e['adreca'] = 'validator.w3.org/nu'
         self.e['modificat'] = False
 
@@ -248,13 +250,17 @@ class Guio:
                 terminal.append({'id': f't{self.linies}', 'tipus': 'sortida', 'text': linia})
             self.e['terminal'] = terminal
             return
-        self.linies += 1
-        terminal.append({'id': f't{self.linies}', 'tipus': 'ordre', 'text': a['ordre'], 'inici': self.t + .3,
-                         'cps': 16})
+        # Una ordre llarga es parteix amb \ al final de la línia, i les següents porten el «>» de la shell.
+        inici = self.t + .3
+        for k, linia in enumerate(a['ordre'].rstrip('\n').split('\n')):
+            self.linies += 1
+            terminal.append({'id': f't{self.linies}', 'tipus': 'ordre', 'text': linia, 'inici': inici, 'cps': 16,
+                             **({'simbol': '>'} if k else {})})
+            inici += len(linia) / 16 + .2
         self.e['terminal'] = terminal
         self.clau(**({'subtitol': plain(a['presenta'])} if a.get('presenta') else {}))
         parla = self.veu.diu(self.t + .2, a['presenta']) + .2 + .5 if a.get('presenta') else 0
-        self.t += max(.3 + len(a['ordre']) / 16 + .7, parla)
+        self.t += max(inici - self.t + .5, parla)
         for part in a.get('parts', []):
             self.diu(part[2], nota={'part': part[0], 'text': part[1], 'terminal': True})
         self.neteja()
@@ -273,7 +279,7 @@ class Guio:
                 else:
                     self.e[clau] = navegador[clau]
         fer = {k: navegador.get(k) for k in ('clic', 'omple', 'passa', 'prem', 'selecciona', 'apreta', 'desplaça',
-                                             'fotogrames', 'avalua', 'focus')}
+                                             'fotogrames', 'avalua', 'focus', 'temps', 'recarrega', 'atura')}
         if 'codi' in a:
             self.escriu(a.get('fitxer', self.e['actiu']), a['codi'], a.get('presenta'), a.get('pega', False))
             for part in a.get('parts', []):
@@ -304,7 +310,7 @@ class Guio:
             self.neteja()
             # En sortir del validador, la barra torna a dir l’adreça de la pàgina.
             if self.e.pop('validacio', None) is not None:
-                self.e.pop('adreca', None)
+                self.e['adreca'] = self.e.pop('tornada', None)
             self.e.pop('errors', None)
             if a.get('presenta'):
                 self.diu(a['presenta'], estat=a.get('abans'))

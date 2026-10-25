@@ -9,7 +9,7 @@ que en produeix la veu, les animacions i els subtítols.
 | [Git](Git/README.md) | 38 lliçons amb guió revisat i exemples comprovats; vídeos pendents de produir |
 | [Docker](Docker/README.md) | 34 lliçons, de la 0 a la 33, produïdes amb veu |
 | [Terminal](Terminal/README.md) | 36 lliçons, de la 0 a la 35, produïdes amb veu |
-| [Web](Web/README.md) | Pla de 72 lliçons d’HTML, CSS i JavaScript; lliçons 0 a 4 produïdes amb veu, i 5 a 65 sense veu |
+| [Web](Web/README.md) | Pla de 72 lliçons d’HTML, CSS i JavaScript; lliçons 0 a 4 produïdes amb veu, i 5 a 71 sense veu |
 
 ## Organització
 

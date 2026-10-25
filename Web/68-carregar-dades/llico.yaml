@@ -1,0 +1,110 @@
+titol: Carregar dades
+capcalera: [Carregar dades, "fetch, un fitxer JSON i el servidor local"]
+presentacio: Carregar dades
+# fetch no pot llegir fitxers des de file://: la pàgina arriba del servidor local de la lliçó 1.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Books</title>
+        <script src="script.js" defer></script>
+      </head>
+      <body>
+        <h1>Books</h1>
+        <ul id="books"></ul>
+      </body>
+    </html>
+  script.js: ""
+estat: {actiu: index.html, servidor: true, adreca: localhost:8000}
+inici_parlat: Moltes pàgines no porten les dades escrites a l’HTML. Les demanen al servidor mentre funcionen, i les dibuixen amb JavaScript. Avui en carregarem d’un fitxer JSON.
+
+passos:
+  - titol: Un fitxer JSON
+    objectiu: JSON escriu dades amb la forma dels objectes i les llistes de JavaScript.
+    parlat: "Pas u: un fitxer JSON."
+    accions:
+      - codi: |
+          [
+            {"title": "Matilda", "year": 1988},
+            {"title": "The Hobbit", "year": 1937},
+            {"title": "Momo", "year": 1973}
+          ]
+        fitxer: data.json
+        presenta: Un fitxer nou, data.json, amb tres llibres.
+        parts:
+          - ["[", una llista, "Els claudàtors fan una llista, com els arrays de la lliçó cinquanta-vuit."]
+          - ["{\"title\": \"Matilda\", \"year\": 1988}", un objecte, "Cada llibre és un objecte, entre claus, amb noms i valors."]
+          - ["\"title\"", entre cometes, "A JSON, els noms van entre cometes dobles."]
+        desa: false
+      - diu: JSON és només text. Serveix per guardar dades i per enviar-les d’un ordinador a un altre.
+
+  - titol: Demanar el fitxer
+    objectiu: fetch demana un fitxer al servidor, i await espera que arribi.
+    parlat: "Pas dos: demanar el fitxer."
+    accions:
+      - codi: |
+          async function load() {
+            const response = await fetch('data.json');
+            const books = await response.json();
+            console.log(books.length, books[0].title);
+          }
+
+          load();
+        fitxer: script.js
+        presenta: Un fitxer nou, script.js, amb una funció que carrega les dades.
+        parts:
+          - ["fetch('data.json')", demanar, "fetch demana el fitxer al servidor."]
+          - [await, esperar, "Arribar triga una mica, i await espera la resposta."]
+          - [response.json(), convertir, "json converteix el text en objectes de JavaScript."]
+          - [async function, async, "await només es pot fer servir dins d’una funció async."]
+        desa: false
+      - navegador: {consola: true}
+        presenta: L’HTML ja enllaça script.js. Carreguem la pàgina, amb la consola oberta.
+        resultat: Tres llibres, i el títol del primer. Ja són objectes.
+
+  - titol: Dibuixar les dades
+    objectiu: Amb les dades, fem un element per a cada llibre.
+    parlat: "Pas tres: dibuixar les dades."
+    accions:
+      - codi: |
+          async function load() {
+            const response = await fetch('data.json');
+            const books = await response.json();
+            const list = document.querySelector('#books');
+            for (const book of books) {
+              const item = document.createElement('li');
+              item.textContent = `${book.title} (${book.year})`;
+              list.append(item);
+            }
+          }
+
+          load();
+        fitxer: script.js
+        presenta: En comptes d’escriure a la consola, fem la llista.
+        parts:
+          - ["for (const book of books)", cada llibre, "Per a cada llibre,"]
+          - ["createElement('li')", un element, "un element li, com a la lliçó seixanta-quatre,"]
+          - ["`${book.title} (${book.year})`", el text, "amb el títol i l’any,"]
+          - [list.append(item), a la llista, "i l’afegim a la llista."]
+      - navegador: {consola: null}
+        presenta: Tanquem la consola.
+        resultat: La llista ve del fitxer JSON.
+      - codi: |
+          [
+            {"title": "Matilda", "year": 1988},
+            {"title": "The Hobbit", "year": 1937},
+            {"title": "Momo", "year": 1973},
+            {"title": "Coraline", "year": 2002}
+          ]
+        fitxer: data.json
+        presenta: Afegim un llibre a data.json, sense tocar el JavaScript.
+        resultat: Ja surt. Les dades i el codi van per separat.
+      - diu: Amb file://, el navegador no deixa fer fetch, per seguretat. Per això cal el servidor de la lliçó u.
+
+resum:
+  - JSON escriu dades amb llistes i objectes, i els noms entre cometes.
+  - fetch demana un fitxer al servidor, i await n’espera la resposta.
+  - Per provar fetch, cal un servidor, com python3 -m http.server.
+practica: Afegeix un camp author a cada llibre de data.json, i mostra’l a la llista.

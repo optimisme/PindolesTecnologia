@@ -1,0 +1,105 @@
+titol: Temporitzadors
+capcalera: [Temporitzadors, "setTimeout, setInterval i un compte enrere"]
+presentacio: Els temporitzadors
+# A les captures, el rellotge de la pàgina només avança quan es diu (`temps`): cada instant
+# surt sempre igual.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Countdown</title>
+        <script src="script.js" defer></script>
+      </head>
+      <body>
+        <h1 id="countdown">10</h1>
+        <button>Start</button>
+      </body>
+    </html>
+  script.js: ""
+estat: {actiu: script.js}
+inici_parlat: Fins ara, el codi s’executava en carregar la pàgina o en fer un clic. Amb els temporitzadors, podem fer que s’executi més tard, o cada cert temps. Avui farem un compte enrere.
+
+passos:
+  - titol: Més tard
+    objectiu: setTimeout executa una funció una vegada, al cap d’un temps.
+    parlat: "Pas u: més tard."
+    accions:
+      - codi: |
+          const countdown = document.querySelector('#countdown');
+
+          setTimeout(() => {
+            countdown.textContent = 'Go!';
+          }, 3000);
+        presenta: Demanem una funció per d’aquí a una estona.
+        parts:
+          - [setTimeout, més tard, "setTimeout rep una funció,"]
+          - ["3000", el temps, "i quan l’ha d’executar, en mil·lisegons. Tres mil són tres segons."]
+        resultat: Acabem de carregar la pàgina, i encara diu deu.
+      - navegador: {temps: 3000}
+        presenta: Passen tres segons.
+        resultat: Go. La funció s’ha executat una sola vegada.
+
+  - titol: Cada segon
+    objectiu: setInterval executa una funció una vegada i una altra.
+    parlat: "Pas dos: cada segon."
+    accions:
+      - codi: |
+          const countdown = document.querySelector('#countdown');
+          let seconds = 10;
+
+          setInterval(() => {
+            seconds = seconds - 1;
+            countdown.textContent = seconds;
+          }, 1000);
+        presenta: Ara, una variable amb els segons, i setInterval.
+        parts:
+          - [let seconds, els segons, "seconds compta els segons que queden. És let, perquè canviarà."]
+          - [setInterval, cada vegada, "setInterval executa la funció cada mil mil·lisegons, cada segon,"]
+          - ["seconds - 1", un menys, "i cada vegada en resta un."]
+      - navegador: {temps: 3000}
+        presenta: Passen tres segons.
+        resultat: Set. Tres vegades, una per segon.
+      - navegador: {temps: 12000}
+        presenta: I si en passen dotze?
+        resultat: Menys dos. No s’atura mai, si no li diem.
+
+  - titol: Aturar-lo
+    objectiu: clearInterval atura un setInterval.
+    parlat: "Pas tres: aturar-lo."
+    accions:
+      - codi: |
+          const countdown = document.querySelector('#countdown');
+          const button = document.querySelector('button');
+          let seconds = 10;
+
+          button.addEventListener('click', () => {
+            const timer = setInterval(() => {
+              seconds = seconds - 1;
+              countdown.textContent = seconds;
+              if (seconds === 0) {
+                clearInterval(timer);
+                countdown.textContent = 'Go!';
+              }
+            }, 1000);
+          });
+        presenta: Comencem amb el botó, i ens aturem a zero.
+        parts:
+          - ["addEventListener('click'", amb el botó, "El compte comença en fer clic a Start."]
+          - [const timer, el temporitzador, "setInterval torna un número que l’identifica. El desem a timer."]
+          - ["seconds === 0", a zero, "Quan arriba a zero,"]
+          - [clearInterval(timer), aturar, "clearInterval l’atura, i escrivim Go."]
+      - navegador: {clic: button, temps: 4000}
+        presenta: Clic a Start, i passen quatre segons.
+        resultat: Sis.
+      - navegador: {clic: button, temps: 12000}
+        presenta: Tornem a començar, i ara en passen dotze.
+        resultat: Go, i es queda així. A zero, s’ha aturat.
+      - diu: També hi ha clearTimeout, per anul·lar un setTimeout abans que passi.
+
+resum:
+  - setTimeout executa una funció una vegada, al cap d’un temps.
+  - setInterval l’executa cada cert temps, fins que clearInterval l’atura.
+  - Els temps són en mil·lisegons; mil fan un segon.
+practica: Fes un rellotge que mostri l’hora i s’actualitzi cada segon, amb new Date().toLocaleTimeString().

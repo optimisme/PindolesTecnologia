@@ -36,6 +36,7 @@ FAMILIES = {
                     'negreta': [('dejavu/DejaVuSans-Bold.ttf', 0)]},
     'DejaVu Sans Mono': {p: [('dejavu/DejaVuSansMono.ttf', 0)] for p in ('regular', 'mitja', 'negreta')},
 }
+PESOS_SF = {'Regular': 400, 'Medium': 510, 'Semibold': 590, 'Bold': 700}
 RECANVIS = {'text': ['SF', 'Helvetica Neue', 'Arial', 'DejaVu Sans'],
             'codi': ['SF Mono', 'Menlo', 'DejaVu Sans Mono']}
 
@@ -49,6 +50,17 @@ def _carrega(fitxer, quin, mida):
             return ImageFont.truetype(str(cami), mida, index=quin)
         font = ImageFont.truetype(str(cami), mida)
         font.set_variation_by_name(quin)
+        eixos = font.get_variation_axes()
+        noms = [e['name'] for e in eixos]
+        if b'Optical Size' in noms:
+            # La instància amb nom és per a 28 punts: més petit, les lletres s’enganxen (el «:» de
+            # «localhost:8000» desapareix dins la «t»). La mida òptica ha de ser la del text.
+            valors = [e['default'] for e in eixos]
+            valors[noms.index(b'Optical Size')] = min(max(mida, eixos[noms.index(b'Optical Size')]['minimum']),
+                                                      eixos[noms.index(b'Optical Size')]['maximum'])
+            if b'Weight' in noms:
+                valors[noms.index(b'Weight')] = PESOS_SF.get(quin, 400)
+            font.set_variation_by_axes(valors)
         return font
     return None
 

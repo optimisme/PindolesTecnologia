@@ -8,7 +8,7 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
 ## Estat
 
 - **Pla de 72 lliçons**, numerades del 0 al 71.
-- **Lliçons 0 a 4 produïdes amb veu; lliçons 5 a 65 produïdes sense veu.** La lliçó 3 va ser el
+- **Lliçons 0 a 4 produïdes amb veu; lliçons 5 a 71 produïdes sense veu.** La lliçó 3 va ser el
   prototip que fixa l’aspecte i el format de la resta. A [serie.yaml](serie.yaml) només hi ha
   les lliçons que ja tenen carpeta.
 
@@ -80,6 +80,12 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
 | 63 | Canviar el CSS | [llico.yaml](63-canviar-css/llico.yaml) |
 | 64 | Canviar els fills | [llico.yaml](64-canviar-fills/llico.yaml) |
 | 65 | Formularis amb JavaScript | [llico.yaml](65-formularis-js/llico.yaml) |
+| 66 | Temporitzadors | [llico.yaml](66-temporitzadors/llico.yaml) |
+| 67 | Recordar dades | [llico.yaml](67-recordar-dades/llico.yaml) |
+| 68 | Carregar dades | [llico.yaml](68-carregar-dades/llico.yaml) |
+| 69 | Depurar | [llico.yaml](69-depurar/llico.yaml) |
+| 70 | Projecte final | [llico.yaml](70-projecte-final/llico.yaml) |
+| 71 | Publicar | [llico.yaml](71-publicar/llico.yaml) |
 
 - Els exemples són tan curts com es pugui, perquè qui mira el vídeo els pugui copiar.
 - Els fitxers d’exemple tenen noms en anglès (`index.html`, `styles.css`, `script.js`).
@@ -104,6 +110,9 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
   una cosa d’internet. El vídeo i el so de la lliçó 51 surten de la foto de la lliçó 41. La lliçó 55 porta el
   reproductor `lottie_light` de `lottie-web` 5.12.2 (MIT, amb la llicència al costat) i una
   animació `ball.json` feta a mà.
+- A la lliçó 71, les sortides de `git` i de Docker (`nginx:1.27`) són reals. El `push` es va
+  fer a un repositori local, amb la mateixa sortida que a GitHub i l’adreça canviada, i la
+  pàgina de GitHub Pages es mostra des del servidor local.
 - Les bombolles natives de validació no surten bé a les captures (a vegades no hi són, a
   vegades a mitges). Es dibuixen a sobre, al lloc del camp, amb el text real de Chrome.
 
@@ -136,7 +145,9 @@ Què hi ha fins ara, a més de l’editor i el navegador:
 - **Servidor local:** amb `servidor: true`, les pàgines arriben d’un servidor com el de la
   lliçó 1. Cal per ensenyar `charset`: Chrome endevina la codificació d’un fitxer obert amb
   doble clic, però no la d’una pàgina servida sense codificació (lliçó 4).
-- **Terminal:** una terminal a sota de l’editor, per a `python3 -m http.server` (lliçó 1).
+- **Terminal:** una terminal a sota de l’editor, per a `python3 -m http.server` (lliçó 1). Una
+  `ordre` de més d’una línia (amb `\` al final) continua amb el `>` de la shell, i les línies
+  de registre massa llargues es tallen (lliçó 71).
 - **Adreça:** `adreca` canvia el que diu la barra, i `nota_adreca` n’explica un tros amb una
   bafarada (`file://`, `localhost`, el port).
 - **Què passa:** `esquema` posa caixes i fletxes en lloc de la pàgina (navegador i servidor,
@@ -168,7 +179,18 @@ Què hi ha fins ara, a més de l’editor i el navegador:
 - **Consola:** `navegador: {consola: true}` obre la pestanya Console, amb els `console.log`,
   els avisos i els errors que no s’han atrapat, tal com els dona Chrome. `avalua: ['2 + 2']`
   hi escriu expressions i en mostra el resultat; veu les variables dels scripts, i els
-  elements surten com a Chrome (`<h1>…</h1>`, `NodeList(3)`) (lliçons 56 a 60).
+  elements surten com a Chrome (`<h1>…</h1>`, `NodeList(3)`) (lliçons 56 a 60). A la dreta,
+  el fitxer i la línia d’on surt cada missatge (`script.js:1`, lliçó 69). La petició de la
+  icona que no hi és (`favicon.ico`, amb el servidor) no hi surt.
+- **Temporitzadors:** `navegador: {temps: 3000}` fa passar el temps de la pàgina amb un
+  rellotge que només avança quan es diu, i cada captura surt igual (lliçó 66).
+- **Tornar a carregar:** `recarrega: true` torna a carregar la pàgina després dels clics;
+  `localStorage` es queda (lliçó 67). Amb el servidor, la captura espera que `fetch` porti les
+  dades (lliçó 68).
+- **Depurador:** `navegador: {clic: button, atura: 'script.js:7'}` posa un punt d’aturada, i
+  `atura: true` s’atura a `debugger`. La captura és la pàgina aturada de Chrome (amb «Paused in
+  debugger»), i a sota, un panell Sources simplificat amb la línia i les variables de Scope tal
+  com les dona el depurador, per CDP (lliçó 69).
 - **Més d’un clic:** `clic: [button, li]` fa els clics per ordre, i `focus: input` posa el
   focus en un camp abans de prémer tecles amb `prem` (lliçons 60 i 64).
 - **Fonts web:** la captura espera que arribin les fonts (`document.fonts.ready`). La lliçó 29

@@ -351,8 +351,59 @@ def sobre_pagina(o, e, pagina, tema, text, rect):
         inspector(o, e, pagina['caixa'], tema, text, rect)
     if e.get('arbre') and pagina.get('arbre'):
         arbre(o, pagina['arbre'], tema, text, rect)
-    if e.get('consola'):
+    if pagina.get('pausa'):
+        fonts(o, e, pagina['pausa'], tema, text, rect)
+    elif e.get('consola'):
         consola(o, pagina.get('consola') or [], tema, text, rect)
+
+
+def fonts(o, e, pausa, tema, text, rect):
+    """El panell Sources, aturat: el codi amb la línia on s’ha aturat (en blau) i, al costat,
+    Scope, les variables de cada àmbit tal com les veu el depurador."""
+    px, py, pw, ph = PAGINA
+    alt = 330
+    y0 = py + ph - alt
+    entra = {'dy': 40}
+    rect('fonts:panell', px, y0, pw, alt, '#FFFFFF', radi=0, z=5, entra=entra)
+    rect('fonts:vora', px, y0, pw, 2, '#DADCE0', radi=0, z=6, entra=entra)
+    meitat = px + pw * .6
+    rect('fonts:separa', meitat, y0, 2, alt, '#DADCE0', radi=0, z=6, entra=entra)
+    text('fonts:titol', px + 18, y0 + 24, 'Sources', 18, '#1A73E8', pes='mitja', ancora='lm', z=7, entra=entra)
+    text(f'fonts:fitxer:{pausa["fitxer"]}', px + 120, y0 + 24, pausa['fitxer'], 17, '#5F6368', codi=True,
+         ancora='lm', z=7, entra=entra)
+    text('fonts:scope', meitat + 18, y0 + 24, 'Scope', 18, '#1A73E8', pes='mitja', ancora='lm', z=7, entra=entra)
+    linies = [l['text'] for l in e.get('fitxers', {}).get(pausa['fitxer'], [])]
+    n, visibles = pausa['linia'], 11
+    primera = max(0, min(n - 1 - visibles // 2, len(linies) - visibles))
+    font = tema.font(16, codi=True)
+    for k, linia in enumerate(linies[primera:primera + visibles]):
+        num, ly = primera + k + 1, y0 + 56 + k * 24
+        if num == n:
+            rect('fonts:aturada', px + 2, ly - 3, meitat - px - 4, 24, '#D2E3FC', radi=0, z=6, entra={'dy': 0})
+            if pausa.get('punt'):
+                # El punt d’aturada: l’etiqueta blava del número de línia.
+                rect('fonts:punt', px + 6, ly - 1, 38, 20, '#4285F4', radi=3, z=7, entra={'dy': 0})
+        curt = linia
+        while font.getlength(curt) > meitat - px - 80:
+            curt = curt[:-2] + '…'
+        text(f'fonts:n{num}', px + 40, ly + 9, str(num), 15, '#FFFFFF' if num == n and pausa.get('punt')
+             else '#9AA0A6', codi=True, ancora='rm', z=8, entra=entra)
+        text(f'fonts:l{num}:{linia}', px + 58, ly + 9, curt, 16, '#202124', codi=True, ancora='lm', z=8,
+             entra=entra)
+    files = []
+    for ambit in pausa['ambits']:
+        files.append((ambit['nom'], None, None))
+        files += [(f'{nom}: ', valor, tipus) for nom, valor, tipus in ambit['variables']]
+    colors = {'number': '#1A1AA6', 'string': '#C41A16', 'boolean': '#1A1AA6'}
+    for k, (nom, valor, tipus) in enumerate(files[:11]):
+        ly = y0 + 64 + k * 24
+        if valor is None:
+            text(f'fonts:a{k}:{nom}', meitat + 18, ly, nom, 16, '#202124', pes='negreta', ancora='lm', z=7,
+                 entra=entra)
+            continue
+        text(f'fonts:v{k}:{nom}', meitat + 36, ly, nom, 16, '#881391', codi=True, ancora='lm', z=7, entra=entra)
+        text(f'fonts:w{k}:{nom}{valor}', meitat + 36 + font.getlength(nom), ly, valor, 16,
+             colors.get(tipus, '#202124'), codi=True, ancora='lm', z=7, entra=entra)
 
 
 def inspector(o, e, info, tema, text, rect):
@@ -470,7 +521,15 @@ def consola(o, missatges, tema, text, rect):
                  '#1A73E8' if marca == '>' else color if marca == '×' else '#80868B', codi=True, ancora='lm', z=7,
                  entra={'dy': 40})
         curt = m['text'].split('\n')[0]
-        while font.getlength(curt) > pw - 60:
+        lloc = m.get('lloc')
+        if lloc:
+            # D’on surt el missatge, a la dreta i subratllat, com un enllaç al codi.
+            lw = tema.font(15, codi=True).getlength(lloc)
+            text(f'consola:lloc{k}:{lloc}:{m["text"]}', px + pw - 16, ly + 17, lloc, 15, '#5F6368', codi=True,
+                 ancora='rm', z=7, entra={'dy': 40})
+            rect(f'consola:llocs{k}:{lloc}:{m["text"]}', px + pw - 16 - lw, ly + 25, lw, 1, '#9AA0A6', radi=0, z=7,
+                 entra={'dy': 40})
+        while font.getlength(curt) > pw - 60 - (tema.font(15, codi=True).getlength(lloc) + 24 if lloc else 0):
             curt = curt[:-2] + '…'
         text(f'consola:t{k}:{m["text"]}', px + 42, ly + 17, curt, 17,
              '#5F6368' if m['tipus'] == 'resultat' else color, codi=True, ancora='lm', z=7, entra={'dy': 40})
@@ -670,7 +729,7 @@ def editor(o, e, tema, text, rect):
         # Un fitxer buit: la línia 1, amb el cursor.
         text('buit:num', x0 + GUTTER - 20, y0 + CODI / 2 + 2, '1', 18, 'codi_comentari', ancora='rm', codi=True)
         o.append(obj('buit', 'codi', x=x0 + GUTTER, y=y0, trossos=[['', c['text']]], mida=CODI, cursor=True, z=1))
-    for i, l in enumerate(linies[primera:]):
+    for i, l in enumerate(linies[primera:primera + maxim]):
         n = primera + i + 1
         ly = y0 + i * LINIA_H
         text(f'{l["id"]}:num', x0 + GUTTER - 20, ly + CODI / 2 + 2, str(n), 18, 'codi_comentari', ancora='rm',
@@ -704,15 +763,20 @@ def terminal(o, e, tema, text, rect, linies, caixa):
         ly = y + 48 + i * 36
         if l['tipus'] == 'ordre':
             o.append(obj(l['id'], 'ordre', x=x + 18, y=ly, text=l['text'], inici=l.get('inici'), cps=l.get('cps', 16),
-                         mida=20, color=c['text'], prompt=c['accent'], simbol='HelloWeb $', z=1,
+                         mida=20, color=c['text'], prompt=c['accent'], simbol=l.get('simbol', 'HelloWeb $'), z=1,
                          cursor=l is visibles[-1], entra={'dy': 0}))
             n = e.get('nota')
             if n and n.get('terminal') and n['part'] in l['text']:
-                inici = x + 18 + font.getlength('HelloWeb $ ' + l['text'][:l['text'].find(n['part'])])
+                inici = x + 18 + font.getlength(l.get('simbol', 'HelloWeb $') + ' '
+                                                + l['text'][:l['text'].find(n['part'])])
                 bafarada(o, tema, text, rect, f'term:{n["part"]}', inici, font.getlength(n['part']), ly + 28,
                          n['text'], x + 10, x + w - 10, avall=False)
         else:
-            text(l['id'], x + 18, ly + 1, l['text'], 18, 'secundari', codi=True, z=1, entra={'dy': 8})
+            # Com que la terminal és estreta, una línia de registre massa llarga es talla.
+            curt, petita = l['text'], tema.font(18, codi=True)
+            while petita.getlength(curt) > w - 36:
+                curt = curt[:-2] + '…'
+            text(l['id'], x + 18, ly + 1, curt, 18, 'secundari', codi=True, z=1, entra={'dy': 8})
 
 
 @lru_cache(maxsize=64)
