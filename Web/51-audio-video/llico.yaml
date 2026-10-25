@@ -1,0 +1,133 @@
+titol: Àudio i vídeo
+capcalera: [Àudio i vídeo, "audio, video, poster i track"]
+presentacio: L’àudio i el vídeo
+# lake.mp4, poster.jpg i bell.mp3 són generats a partir de la foto de la lliçó 41.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Media</title>
+      </head>
+      <body>
+        <h1>Lake walk</h1>
+      </body>
+    </html>
+recursos:
+  media/lake.mp4: recursos/lake.mp4
+  media/poster.jpg: recursos/poster.jpg
+  media/bell.mp3: recursos/bell.mp3
+estat: {actiu: index.html, servidor: true, adreca: localhost:8000}
+inici_parlat: Com amb les imatges, l’àudio i el vídeo són fitxers a part que la pàgina enllaça. El navegador porta el reproductor, amb els botons i tot.
+
+passos:
+  - titol: Un vídeo
+    objectiu: video amb controls mostra un reproductor.
+    parlat: "Pas u: un vídeo."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Media</title>
+            </head>
+            <body>
+              <h1>Lake walk</h1>
+              <video src="media/lake.mp4" controls width="400"></video>
+            </body>
+          </html>
+        presenta: Un vídeo.
+        parts:
+          - [src=, el fitxer, "src és el fitxer, com a img."]
+          - [controls, els botons, "controls hi posa els botons: reproduir, el temps, el volum."]
+        resultat: Es veu el primer fotograma, amb la barra de botons.
+      - diu: La pàgina arriba del servidor de la lliçó u. Els subtítols del pas tres no es carreguen amb doble clic.
+      - diu: Sense controls, no hi hauria botons. Un vídeo no s’engega sol amb so; el navegador ho impedeix.
+
+  - titol: La portada
+    objectiu: poster és la imatge que es veu abans de reproduir.
+    parlat: "Pas dos: la portada."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Media</title>
+            </head>
+            <body>
+              <h1>Lake walk</h1>
+              <video src="media/lake.mp4" controls width="400"
+                     poster="media/poster.jpg"></video>
+            </body>
+          </html>
+        presenta: Hi afegim una portada.
+        parts:
+          - [poster=, la portada, "poster: la imatge d’abans de començar."]
+        resultat: Ara es veu la portada, amb el títol.
+
+  - titol: Subtítols
+    objectiu: track enllaça un fitxer de subtítols.
+    parlat: "Pas tres: subtítols."
+    accions:
+      - codi: |
+          WEBVTT
+
+          00:00.000 --> 00:05.000
+          A quiet morning at the lake.
+        fitxer: subtitles.vtt
+        presenta: Un fitxer nou, subtitles.vtt.
+        parts:
+          - [WEBVTT, el format, "La primera línia diu el format."]
+          - ["-->", quan, "Després, de quin moment a quin moment,"]
+          - [A quiet, el text, "i el text."]
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Media</title>
+            </head>
+            <body>
+              <h1>Lake walk</h1>
+              <video src="media/lake.mp4" controls width="400">
+                <track src="subtitles.vtt" srclang="en" label="English" default>
+              </video>
+            </body>
+          </html>
+        fitxer: index.html
+        presenta: Al vídeo, un track. Traiem la portada, per veure el subtítol.
+        parts:
+          - ["<track", els subtítols, "track enllaça els subtítols,"]
+          - [default, actius, "i default els activa sense haver de triar-los."]
+        resultat: El subtítol surt a sota de la imatge. Ajuden qui no sent el so, i qui mira el vídeo en silenci.
+
+  - titol: Un so
+    objectiu: audio funciona igual, sense imatge.
+    parlat: "Pas quatre: un so."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Media</title>
+            </head>
+            <body>
+              <h1>Lake walk</h1>
+              <video src="media/lake.mp4" controls width="400">
+                <track src="subtitles.vtt" srclang="en" label="English" default>
+              </video>
+              <audio src="media/bell.mp3" controls></audio>
+            </body>
+          </html>
+        presenta: Un àudio, amb controls.
+        resultat: Un reproductor petit, només amb la barra.
+
+resum:
+  - video i audio enllacen un fitxer; controls hi posa els botons.
+  - poster és la portada del vídeo.
+  - track afegeix subtítols en format WebVTT.
+practica: Posa un vídeo curt a la teva web, amb portada i subtítols.

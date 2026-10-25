@@ -1,0 +1,119 @@
+titol: Details, dialog i popover
+capcalera: ["Details, dialog i popover", "obrir i tancar sense JavaScript"]
+presentacio: Details, dialog i popover
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Open and close</title>
+      </head>
+      <body>
+        <h1>Help</h1>
+      </body>
+    </html>
+estat: {actiu: index.html}
+inici_parlat: L’HTML ja porta elements que s’obren i es tanquen. Una resposta que es desplega, una finestra al damunt de la pàgina, i un globus d’informació. Tot sense JavaScript.
+
+passos:
+  - titol: Desplegar
+    objectiu: details amaga el contingut, i summary és el que sempre es veu.
+    parlat: "Pas u: desplegar."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Open and close</title>
+            </head>
+            <body>
+              <h1>Help</h1>
+              <details>
+                <summary>How do I sign up?</summary>
+                <p>Write your email and press Send.</p>
+              </details>
+            </body>
+          </html>
+        presenta: Una pregunta amb la resposta amagada.
+        parts:
+          - ["<details>", el desplegable, "details és el desplegable,"]
+          - ["<summary>", el títol, "i summary, el que es veu tancat."]
+        resultat: Només hi ha la pregunta, amb un triangle.
+      - navegador: {clic: summary}
+        presenta: Hi fem clic.
+        resultat: S’obre. Funciona amb el teclat i amb els lectors de pantalla, perquè ho fa el navegador.
+
+  - titol: Una finestra al damunt
+    objectiu: dialog és una finestra que tapa la pàgina.
+    parlat: "Pas dos: una finestra al damunt."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Open and close</title>
+            </head>
+            <body>
+              <h1>Help</h1>
+              <details>
+                <summary>How do I sign up?</summary>
+                <p>Write your email and press Send.</p>
+              </details>
+              <button commandfor="news" command="show-modal">News</button>
+              <dialog id="news">
+                <p>We have a new course!</p>
+                <button commandfor="news" command="close">Close</button>
+              </dialog>
+            </body>
+          </html>
+        presenta: Un botó i una finestra.
+        parts:
+          - ['command="show-modal"', a qui i què, "commandfor diu a quin element mana el botó, i command, què hi fa: obrir-lo com a finestra."]
+          - ['command="close"', tancar, "El segon botó la tanca."]
+        resultat: La finestra no es veu fins que la cridem.
+      - navegador: {clic: "text=News"}
+        presenta: Clic a News.
+        resultat: La finestra surt al mig, i la resta de la pàgina queda enfosquida i no es pot tocar.
+
+  - titol: Un globus
+    objectiu: popover és un globus que es tanca en fer clic a fora.
+    parlat: "Pas tres: un globus."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Open and close</title>
+            </head>
+            <body>
+              <h1>Help</h1>
+              <details>
+                <summary>How do I sign up?</summary>
+                <p>Write your email and press Send.</p>
+              </details>
+              <button commandfor="news" command="show-modal">News</button>
+              <dialog id="news">
+                <p>We have a new course!</p>
+                <button commandfor="news" command="close">Close</button>
+              </dialog>
+              <button popovertarget="tip">?</button>
+              <p id="tip" popover>Free for students.</p>
+            </body>
+          </html>
+        presenta: Un botó d’ajuda i un paràgraf amb popover.
+        parts:
+          - [popovertarget, obre, "popovertarget obre l’element amb aquest id."]
+          - ["popover>", el globus, "L’atribut popover el converteix en globus."]
+      - navegador: {clic: "button[popovertarget]"}
+        presenta: Clic al botó de l’interrogant.
+        resultat: El globus surt per sobre de tot. A diferència del dialog, la pàgina es pot continuar fent servir.
+
+resum:
+  - details i summary fan un desplegable.
+  - dialog és una finestra que tapa la pàgina.
+  - popover és un globus que es tanca en fer clic a fora.
+practica: Fes una llista de preguntes freqüents amb details.

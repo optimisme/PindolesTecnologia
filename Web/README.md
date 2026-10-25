@@ -8,7 +8,7 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
 ## Estat
 
 - **Pla de 72 lliçons**, numerades del 0 al 71.
-- **Lliçons 0 a 4 produïdes amb veu; lliçons 5 a 44 produïdes sense veu.** La lliçó 3 va ser el
+- **Lliçons 0 a 4 produïdes amb veu; lliçons 5 a 54 produïdes sense veu.** La lliçó 3 va ser el
   prototip que fixa l’aspecte i el format de la resta. A [serie.yaml](serie.yaml) només hi ha
   les lliçons que ja tenen carpeta.
 
@@ -59,6 +59,16 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
 | 42 | Consultes de contenidor | [llico.yaml](42-consultes-contenidor/llico.yaml) |
 | 43 | Transformacions | [llico.yaml](43-transformacions/llico.yaml) |
 | 44 | Transicions | [llico.yaml](44-transicions/llico.yaml) |
+| 45 | Animacions | [llico.yaml](45-animacions/llico.yaml) |
+| 46 | Desplaçament | [llico.yaml](46-desplacament/llico.yaml) |
+| 47 | Errors de validació amb CSS | [llico.yaml](47-errors-validacio-css/llico.yaml) |
+| 48 | Interactivitat amb label | [llico.yaml](48-interactivitat-label/llico.yaml) |
+| 49 | El selector :has() | [llico.yaml](49-selector-has/llico.yaml) |
+| 50 | Details, dialog i popover | [llico.yaml](50-details-dialog-popover/llico.yaml) |
+| 51 | Àudio i vídeo | [llico.yaml](51-audio-video/llico.yaml) |
+| 52 | Iframes | [llico.yaml](52-iframes/llico.yaml) |
+| 53 | Dibuixar amb SVG | [llico.yaml](53-dibuixar-svg/llico.yaml) |
+| 54 | SVG i CSS | [llico.yaml](54-svg-css/llico.yaml) |
 
 - Els exemples són tan curts com es pugui, perquè qui mira el vídeo els pugui copiar.
 - Els fitxers d’exemple tenen noms en anglès (`index.html`, `styles.css`, `script.js`).
@@ -78,8 +88,9 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
   `<label>` o escriu en un `<input>` abans de capturar. Per a transicions i animacions,
   atura el rellotge del navegador i en captura cada fotograma.
 - **Sense xarxa:** `lottie-web`, les fonts i els vídeos d’exemple es guarden al repositori,
-  perquè les captures surtin sempre iguals. L’única excepció és el pas de Google Fonts de la
-  lliçó 29, que ensenya justament com es carrega una font d’internet.
+  perquè les captures surtin sempre iguals. Les excepcions són el pas de Google Fonts de la
+  lliçó 29 i el mapa d’OpenStreetMap de la lliçó 52, que ensenyen justament com es carrega
+  una cosa d’internet. El vídeo i el so de la lliçó 51 surten de la foto de la lliçó 41.
 - Les bombolles natives de validació no surten bé a les captures (a vegades no hi són, a
   vegades a mitges). Es dibuixen a sobre, al lloc del camp, amb el text real de Chrome.
 
@@ -135,7 +146,11 @@ Què hi ha fins ara, a més de l’editor i el navegador:
   imatges responsives (lliçons 40 i 41).
 - **Transicions a velocitat real:** `navegador: {passa: button, fotogrames: true}` atura les
   transicions i animacions de Chrome i en fa una captura cada 1/30 de segon, que el vídeo
-  reprodueix tal qual (lliçó 44).
+  reprodueix tal qual (lliçó 44). Sense `passa`, mostra les animacions que comencen en
+  carregar; una que es repeteix sempre surt una vegada (lliçó 45).
+- **Vídeos i iframes:** si la pàgina en té, la captura espera que la xarxa calli, que el
+  vídeo tingui imatge i que surtin els subtítols. Els subtítols (`track`) necessiten el
+  servidor local, perquè Chrome no els carrega amb doble clic (lliçons 51 i 52).
 - **Fonts web:** la captura espera que arribin les fonts (`document.fonts.ready`). La lliçó 29
   carrega Lobster de Google Fonts per la xarxa (la captura queda guardada) i una font del
   projecte amb `@font-face` (Pixelify Sans, llicència OFL, a `recursos/`).
@@ -245,10 +260,10 @@ títol, amb una sintonia pròpia (Do major, 112 pulsacions, marimba).
 | 44 | Transicions | `transition`, durada, corbes, què es pot animar |
 | 45 | Animacions | `@keyframes`, `animation`, repeticions; transicions o animacions, quan triar cada una |
 | 46 | Desplaçament | `scroll-behavior`, `scroll-snap`, `scroll-margin` |
-| 47 | Errors de validació amb CSS | `:invalid`, `:user-invalid`, `:valid`, `:placeholder-shown`, missatges amb `~` |
-| 48 | Interactivitat amb `<label>` | `:checked ~`: menú hamburguesa, pestanyes, acordió, amb transicions |
-| 49 | El selector `:has()` | Estils segons el contingut: una targeta marcada, un formulari amb errors |
-| 50 | Details, dialog i popover | `details` i `summary`, `dialog`, l’atribut `popover` |
+| 47 | Errors de validació amb CSS | `:invalid`, `:user-invalid`, `:valid`, missatges amb `~` |
+| 48 | Interactivitat amb `<label>` | `:checked ~`: un menú que s’obre i entra lliscant |
+| 49 | El selector `:has()` | Estils segons el contingut: una targeta marcada, un formulari amb errors, un botó apagat |
+| 50 | Details, dialog i popover | `details` i `summary`, `dialog` amb `command`, l’atribut `popover` |
 | 51 | Àudio i vídeo | `audio`, `video`, `controls`, `poster`, `track` per als subtítols |
 | 52 | Iframes | Incrustar un mapa o un vídeo, `loading="lazy"`, `sandbox` |
 | 53 | Dibuixar amb SVG | `viewBox`, `rect`, `circle`, `line`, `path` |

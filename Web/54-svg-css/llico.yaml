@@ -1,0 +1,103 @@
+titol: SVG i CSS
+capcalera: [SVG i CSS, "fill, stroke, currentColor i animacions"]
+presentacio: SVG i CSS
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Icons</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <button>
+          <svg viewBox="0 0 24 24" width="32">
+            <path d="M 12 3 L 21 21 L 3 21 Z"/>
+          </svg>
+          Upload
+        </button>
+      </body>
+    </html>
+  styles.css: |
+    button { font-size: 1.5rem; padding: 8px 16px; }
+estat: {actiu: styles.css}
+inici_parlat: Les formes d’un SVG escrit a l’HTML són elements com els altres, i el CSS les pot pintar i moure. Així es fan les icones.
+
+passos:
+  - titol: Pintar amb CSS
+    objectiu: fill i stroke també són propietats de CSS.
+    parlat: "Pas u: pintar amb CSS."
+    accions:
+      - diu: Una icona dins d’un botó. Sense color, el path és negre.
+      - codi: |
+          button { font-size: 1.5rem; padding: 8px 16px; }
+
+          svg {
+            fill: gold;
+            stroke: black;
+            stroke-width: 2;
+          }
+        presenta: Al CSS, fill i stroke.
+        parts:
+          - ["fill: gold", l’interior, "fill pinta l’interior,"]
+          - ["stroke: black", la vora, "stroke, la vora,"]
+          - ["stroke-width: 2", el gruix, "i stroke-width, el gruix."]
+        resultat: El triangle és groc amb vora negra.
+
+  - titol: El color del text
+    objectiu: currentColor fa servir el color del text.
+    parlat: "Pas dos: el color del text."
+    accions:
+      - codi: |
+          button { font-size: 1.5rem; padding: 8px 16px; }
+
+          svg {
+            fill: currentColor;
+          }
+
+          button:hover {
+            color: tomato;
+          }
+        presenta: L’interior, del color del text, i el text, vermell amb el ratolí.
+        parts:
+          - [currentColor, el del text, "currentColor és el color del text, sigui quin sigui."]
+      - navegador: {passa: button}
+        presenta: Hi passem el ratolí.
+        resultat: El text i la icona canvien junts. Només hem canviat el color del botó.
+
+  - titol: Animar una icona
+    objectiu: Les formes d’un SVG es poden animar com qualsevol element.
+    parlat: "Pas tres: animar una icona."
+    accions:
+      - codi: |
+          button { font-size: 1.5rem; padding: 8px 16px; }
+
+          svg {
+            fill: currentColor;
+          }
+
+          button:hover {
+            color: tomato;
+          }
+
+          button:hover svg {
+            animation: spin 1s;
+          }
+
+          @keyframes spin {
+            to { transform: rotate(360deg); }
+          }
+        presenta: Amb el ratolí, la icona fa una volta.
+        parts:
+          - ["animation: spin", l’animació, "Una animació de la lliçó quaranta-cinc,"]
+          - ["rotate(360deg)", una volta, "que gira tres-cents seixanta graus."]
+      - navegador: {passa: button, fotogrames: true}
+        presenta: Hi passem el ratolí.
+        resultat: La icona fa una volta sencera, i el text es queda quiet.
+
+resum:
+  - fill i stroke pinten les formes des del CSS.
+  - currentColor fa que la icona tingui el color del text.
+  - Un SVG dins de l’HTML es pot animar com els altres elements.
+practica: Fes un botó amb una icona d’estrella que s’ompli de groc amb el ratolí.

@@ -1,0 +1,103 @@
+titol: Dibuixar amb SVG
+capcalera: [Dibuixar amb SVG, "viewBox, rect, circle, line i path"]
+presentacio: Dibuixar amb SVG
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>SVG</title>
+      </head>
+      <body>
+      </body>
+    </html>
+estat: {actiu: index.html}
+inici_parlat: Una foto és una graella de punts. Un SVG és una llista de formes, escrita en text. Es veu nítid a qualsevol mida, i el podem escriure dins de l’HTML.
+
+passos:
+  - titol: El llenç
+    objectiu: viewBox diu quines coordenades fa servir el dibuix.
+    parlat: "Pas u: el llenç."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>SVG</title>
+            </head>
+            <body>
+              <svg viewBox="0 0 100 100" width="300" style="background: #eee">
+                <rect x="10" y="50" width="80" height="40" fill="gold"/>
+              </svg>
+            </body>
+          </html>
+        presenta: Un svg amb un rectangle.
+        parts:
+          - ['viewBox="0 0 100 100"', les coordenades, "viewBox: el dibuix va de zero a cent, d’ample i d’alt."]
+          - ['width="300"', la mida, "width és la mida a la pàgina: tres-cents píxels."]
+          - ["<rect", un rectangle, "rect és un rectangle: x i y, la cantonada; width i height, la mida."]
+        resultat: Cent unitats es dibuixen en tres-cents píxels. Si canviem width, tot creix igual.
+
+  - titol: Cercles i línies
+    objectiu: circle i line són altres formes bàsiques.
+    parlat: "Pas dos: cercles i línies."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>SVG</title>
+            </head>
+            <body>
+              <svg viewBox="0 0 100 100" width="300" style="background: #eee">
+                <rect x="10" y="50" width="80" height="40" fill="gold"/>
+                <circle cx="80" cy="20" r="10" fill="tomato"/>
+                <line x1="0" y1="90" x2="100" y2="90"
+                      stroke="seagreen" stroke-width="4"/>
+              </svg>
+            </body>
+          </html>
+        presenta: Un cercle i una línia.
+        parts:
+          - ["<circle", un cercle, "circle: cx i cy, el centre; r, el radi."]
+          - ["<line", una línia, "line va d’un punt a un altre."]
+          - [stroke=, el traç, "Una línia no té interior; stroke és el color del traç."]
+        resultat: El sol i el terra. L’ordre importa, i el que va després es dibuixa a sobre.
+
+  - titol: Qualsevol forma
+    objectiu: path dibuixa una forma amb ordres.
+    parlat: "Pas tres: qualsevol forma."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>SVG</title>
+            </head>
+            <body>
+              <svg viewBox="0 0 100 100" width="300" style="background: #eee">
+                <rect x="10" y="50" width="80" height="40" fill="gold"/>
+                <circle cx="80" cy="20" r="10" fill="tomato"/>
+                <line x1="0" y1="90" x2="100" y2="90"
+                      stroke="seagreen" stroke-width="4"/>
+                <path d="M 5 50 L 50 15 L 95 50 Z" fill="slategray"/>
+              </svg>
+            </body>
+          </html>
+        presenta: Una teulada amb path.
+        parts:
+          - ["M 5 50", moure, "M mou el llapis sense dibuixar,"]
+          - ["L 50 15", línia, "L fa una línia fins a un punt,"]
+          - [" Z", tancar, "i Z tanca la forma."]
+        resultat: Una casa. Amb path es pot dibuixar qualsevol cosa, també corbes.
+      - diu: Els programes de dibuix, com Inkscape o Figma, exporten SVG. No cal escriure els path a mà.
+
+resum:
+  - viewBox fixa les coordenades, i width la mida a la pàgina.
+  - rect, circle i line són formes bàsiques; fill omple i stroke fa el traç.
+  - path dibuixa qualsevol forma amb ordres.
+practica: Dibuixa una cara somrient amb cercles i un path.

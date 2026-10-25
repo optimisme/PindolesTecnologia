@@ -1,0 +1,136 @@
+titol: Iframes
+capcalera: [Iframes, "una pàgina dins d’una altra"]
+presentacio: Els iframes
+# El mapa ve d’OpenStreetMap per la xarxa; la captura queda guardada.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Contact</title>
+      </head>
+      <body>
+        <h1>Find us</h1>
+      </body>
+    </html>
+  card.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Card</title>
+      </head>
+      <body style="background: gold">
+        <p>Open every day, 9 to 5.</p>
+      </body>
+    </html>
+estat: {actiu: index.html}
+inici_parlat: Un iframe posa una pàgina sencera dins d’una altra, com una finestra. Així s’incrusten mapes, vídeos i pàgines d’altres webs.
+
+passos:
+  - titol: Una pàgina dins d’una altra
+    objectiu: iframe carrega una altra pàgina en un rectangle.
+    parlat: "Pas u: una pàgina dins d’una altra."
+    accions:
+      - diu: card.html és una pàgina petita, amb el fons groc.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Contact</title>
+            </head>
+            <body>
+              <h1>Find us</h1>
+              <iframe src="card.html" title="Opening hours"
+                      width="300" height="80"></iframe>
+            </body>
+          </html>
+        presenta: Un iframe amb card.html.
+        parts:
+          - [src=, la pàgina, "src és la pàgina que hi va a dins."]
+          - [title=, el títol, "title diu als lectors de pantalla què hi ha."]
+        resultat: La pàgina groga apareix dins d’un rectangle, amb una vora.
+
+  - titol: Un mapa
+    objectiu: Molts serveis donen un iframe per incrustar.
+    parlat: "Pas dos: un mapa."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Contact</title>
+            </head>
+            <body>
+              <h1>Find us</h1>
+              <iframe src="card.html" title="Opening hours"
+                      width="300" height="80"></iframe>
+              <iframe title="Map" width="400" height="250"
+                src="https://osm.org/export/embed.html?bbox=2.1,41.3,2.2,41.4">
+              </iframe>
+            </body>
+          </html>
+        presenta: Un mapa d’OpenStreetMap.
+        parts:
+          - [osm.org, una altra web, "L’adreça és d’una altra web. El mapa el dibuixa OpenStreetMap."]
+        resultat: El mapa es pot moure i ampliar dins de la nostra pàgina.
+      - diu: Els vídeos de YouTube o els mapes de Google es fan igual. Al botó Compartir, hi ha l’opció Incrustar, que dona l’iframe fet.
+
+  - titol: Carregar després
+    objectiu: loading lazy espera que l’iframe sigui a prop.
+    parlat: "Pas tres: carregar després."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Contact</title>
+            </head>
+            <body>
+              <h1>Find us</h1>
+              <iframe src="card.html" title="Opening hours"
+                      width="300" height="80"></iframe>
+              <iframe title="Map" width="400" height="250" loading="lazy"
+                src="https://osm.org/export/embed.html?bbox=2.1,41.3,2.2,41.4">
+              </iframe>
+            </body>
+          </html>
+        presenta: Hi afegim loading lazy.
+        parts:
+          - ['loading="lazy"', després, "lazy: el mapa no es carrega fins que t’hi acostes."]
+        resultat: Es veu igual. Però si el mapa fos al final, no gastaria dades a qui no hi arriba.
+
+  - titol: Posar límits
+    objectiu: sandbox treu permisos a la pàgina de dins.
+    parlat: "Pas quatre: posar límits."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Contact</title>
+            </head>
+            <body>
+              <h1>Find us</h1>
+              <iframe src="card.html" title="Opening hours"
+                      width="300" height="80" sandbox></iframe>
+              <iframe title="Map" width="400" height="250" loading="lazy"
+                src="https://osm.org/export/embed.html?bbox=2.1,41.3,2.2,41.4">
+              </iframe>
+            </body>
+          </html>
+        presenta: A la targeta, sandbox.
+        parts:
+          - [sandbox>, sense permisos, "sandbox: la pàgina de dins no pot executar scripts, enviar formularis ni obrir finestres."]
+        resultat: La targeta només és text, i es veu igual. Per a pàgines d’altres que no coneixem, és més segur.
+
+resum:
+  - iframe posa una pàgina dins d’una altra; cal un title.
+  - Els serveis donen l’iframe fet per incrustar mapes i vídeos.
+  - loading lazy espera, i sandbox treu permisos.
+practica: Incrusta un mapa del teu barri a la pàgina de contacte.

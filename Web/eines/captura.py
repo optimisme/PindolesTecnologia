@@ -96,7 +96,7 @@ class Captures:
         recursos = recursos or {}
         empremtes = {nom: hashlib.sha1(Path(origen).read_bytes()).hexdigest() for nom, origen in recursos.items()}
         clau = json.dumps({'fitxers': fitxers, 'mida': mida, 'obre': obre, 'escala': escala, 'mobil': mobil,
-                           'servidor': servidor, 'recursos': empremtes, 'fer': fer, 'versio': 7}, sort_keys=True)
+                           'servidor': servidor, 'recursos': empremtes, 'fer': fer, 'versio': 8}, sort_keys=True)
         empremta = hashlib.sha1(clau.encode()).hexdigest()[:12]
         imatge, info = self.carpeta/f'{empremta}.png', self.carpeta/f'{empremta}.json'
         if imatge.exists() and info.exists():
@@ -179,7 +179,11 @@ class Captures:
             final = pagina.evaluate("""() => {
                 const totes = document.getAnimations();
                 totes.forEach(a => { a.pause(); a.currentTime = 0; });
-                return Math.max(0, ...totes.map(a => a.effect.getComputedTiming().endTime));
+                // Una animació que es repeteix sempre es mostra una vegada.
+                return Math.max(0, ...totes.map(a => {
+                    const t = a.effect.getComputedTiming();
+                    return isFinite(t.endTime) ? t.endTime : t.delay + t.duration;
+                }));
             }""")
             n = min(90, round(final / 1000 * 30)) + 1 if final else 0
             dades['fotogrames'] = []
@@ -208,6 +212,24 @@ class Captures:
             pagina.evaluate(f"window.scrollTo(0, {int(fer['desplaça'])})")
         # Les fonts web (Google Fonts, @font-face) arriben després de la càrrega.
         pagina.evaluate('document.fonts.ready.then(() => true)')
+        if pagina.evaluate("!!document.querySelector('iframe, video, audio')"):
+            # Un mapa incrustat o un vídeo carreguen coses després: s’espera que la xarxa calli,
+            # que els vídeos tinguin imatge (sense la roda de càrrega) i que surtin els subtítols.
+            try:
+                pagina.wait_for_load_state('networkidle', timeout=10000)
+            except Exception:
+                pass
+            pagina.evaluate("""() => Promise.all([...document.querySelectorAll('video, audio')].map(v =>
+                new Promise(r => {
+                    const llest = () => {
+                        if (!v.textTracks.length) return r();
+                        v.addEventListener('seeked', () => r(), {once: true});
+                        v.currentTime = .1;
+                    };
+                    v.readyState >= 2 ? llest() : v.addEventListener('loadeddata', llest, {once: true});
+                    setTimeout(r, 5000);
+                })))""")
+            pagina.wait_for_timeout(600)
         if fer.get('arbre'):
             dades['arbre'] = pagina.locator(fer['arbre']).first.aria_snapshot()
         url = pagina.url

@@ -1,0 +1,118 @@
+titol: Animacions
+capcalera: [Animacions, "@keyframes i animation"]
+presentacio: Les animacions
+# Com a la lliçó 44, la captura atura les animacions i en fa una foto cada 1/30 de segon.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Animations</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <p class="ball"></p>
+      </body>
+    </html>
+  styles.css: |
+    .ball {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: tomato;
+    }
+estat: {actiu: styles.css}
+inici_parlat: Una transició va d’un estat a un altre quan alguna cosa canvia. Una animació no espera res, i pot tenir tants passos com vulguem. Avui farem moure una pilota.
+
+passos:
+  - titol: Els fotogrames clau
+    objectiu: "@keyframes descriu l’animació, i animation l’aplica."
+    parlat: "Pas u: els fotogrames clau."
+    accions:
+      - codi: |
+          .ball {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: tomato;
+            animation: move 2s;
+          }
+
+          @keyframes move {
+            from { transform: translateX(0); }
+            to { transform: translateX(300px); }
+          }
+        presenta: Una animació que es diu move.
+        parts:
+          - ["@keyframes move", el nom, "keyframes posa nom a l’animació,"]
+          - ["from {", l’inici, "from és com comença,"]
+          - ["to {", el final, "i to, com acaba."]
+          - ["animation: move 2s", l’aplica, "animation diu quina fem i quant dura."]
+      - navegador: {fotogrames: true}
+        presenta: Carreguem la pàgina.
+        resultat: La pilota va cap a la dreta i, en acabar, torna de cop al principi.
+
+  - titol: Repetir
+    objectiu: El nombre de repeticions i la direcció.
+    parlat: "Pas dos: repetir."
+    accions:
+      - codi: |
+          .ball {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: tomato;
+            animation: move 1s infinite alternate;
+          }
+
+          @keyframes move {
+            from { transform: translateX(0); }
+            to { transform: translateX(300px); }
+          }
+        presenta: Més ràpida, i que no s’aturi.
+        parts:
+          - [infinite, sempre, "infinite la repeteix sempre."]
+          - [alternate, anada i tornada, "alternate fa una volta endavant i l’altra enrere."]
+      - navegador: {fotogrames: true}
+        presenta: A veure.
+        resultat: Ara va i torna sense parar. Al vídeo en veiem un tros.
+
+  - titol: Més passos
+    objectiu: Els percentatges posen passos entremig.
+    parlat: "Pas tres: més passos."
+    accions:
+      - codi: |
+          .ball {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: tomato;
+            animation: jump 1s infinite;
+          }
+
+          @keyframes jump {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-60px); background: gold; }
+            100% { transform: translateY(0); }
+          }
+        presenta: Una altra animació, amb un pas al mig.
+        parts:
+          - ["50% {", a la meitat, "Al cinquanta per cent, la pilota és amunt, i groga."]
+        resultat: Salta i canvia de color a la meitat del salt.
+      - navegador: {fotogrames: true}
+        presenta: Mirem-la.
+        resultat: Es poden posar tants percentatges com calgui.
+
+  - titol: Transició o animació
+    objectiu: Cada una té el seu lloc.
+    parlat: "Pas quatre: transició o animació."
+    accions:
+      - diu: Si el canvi el provoca l’usuari, com passar el ratolí, va bé una transició.
+      - diu: Si s’ha de moure tot sol, repetir-se o tenir més de dos passos, cal una animació.
+
+resum:
+  - "@keyframes descriu els passos, de from a to o amb percentatges."
+  - animation aplica l’animació, amb la durada i les repeticions.
+  - Transició per als canvis d’estat; animació per al que es mou sol.
+practica: Fes que una icona bategui, més gran i més petita, sense parar.

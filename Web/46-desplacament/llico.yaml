@@ -1,0 +1,111 @@
+titol: Desplaçament
+capcalera: [Desplaçament, "scroll-margin, scroll-behavior i scroll-snap"]
+presentacio: El desplaçament
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Scroll</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <header><a href="#two">Go to Two</a></header>
+        <section><h2>One</h2></section>
+        <section id="two"><h2>Two</h2></section>
+        <section><h2>Three</h2></section>
+      </body>
+    </html>
+  styles.css: |
+    body { margin: 0; }
+    header { position: sticky; top: 0; background: gold; padding: 16px; }
+    section { height: 400px; border-top: 4px solid tomato; }
+    h2 { margin: 0; }
+estat: {actiu: styles.css}
+inici_parlat: Avui farem que els salts dins de la pàgina caiguin al lloc bo, que llisquin, i que el desplaçament s’aturi just a cada secció.
+
+passos:
+  - titol: Un salt amagat
+    objectiu: Una capçalera sticky tapa el lloc on saltem.
+    parlat: "Pas u: un salt amagat."
+    accions:
+      - diu: L’enllaç porta a la secció dos, com a la lliçó vuit. La capçalera és sticky, de la lliçó trenta-quatre.
+      - navegador: {clic: a}
+        presenta: Hi fem clic.
+        resultat: La pàgina salta, però el títol Two queda sota la capçalera.
+
+  - titol: Un marge per al salt
+    objectiu: scroll-margin deixa espai en saltar a un element.
+    parlat: "Pas dos: un marge per al salt."
+    accions:
+      - codi: |
+          body { margin: 0; }
+          header { position: sticky; top: 0; background: gold; padding: 16px; }
+          section { height: 400px; border-top: 4px solid tomato; }
+          h2 { margin: 0; }
+
+          section {
+            scroll-margin-top: 60px;
+          }
+        presenta: Les seccions, amb un marge per als salts.
+        parts:
+          - [scroll-margin-top, el marge, "scroll-margin-top: quan hi saltem, deixa seixanta píxels a dalt."]
+      - navegador: {clic: a}
+        presenta: Tornem a fer clic.
+        resultat: Ara el títol queda just a sota de la capçalera. El marge només compta per als salts.
+
+  - titol: Lliscar
+    objectiu: "scroll-behavior: smooth fa que el salt llisqui."
+    parlat: "Pas tres: lliscar."
+    accions:
+      - codi: |
+          body { margin: 0; }
+          header { position: sticky; top: 0; background: gold; padding: 16px; }
+          section { height: 400px; border-top: 4px solid tomato; }
+          h2 { margin: 0; }
+
+          section {
+            scroll-margin-top: 60px;
+          }
+
+          html {
+            scroll-behavior: smooth;
+          }
+        presenta: A l’html, scroll-behavior.
+        parts:
+          - [smooth, suau, "smooth: en lloc de saltar de cop, la pàgina hi llisca."]
+        resultat: El lloc d’arribada és el mateix; només canvia el camí.
+
+  - titol: Aturar-se a cada secció
+    objectiu: scroll-snap fa que el desplaçament acabi en un lloc concret.
+    parlat: "Pas quatre: aturar-se a cada secció."
+    accions:
+      - codi: |
+          body { margin: 0; }
+          header { position: sticky; top: 0; background: gold; padding: 16px; }
+          section { height: 400px; border-top: 4px solid tomato; }
+          h2 { margin: 0; }
+
+          section {
+            scroll-margin-top: 60px;
+            scroll-snap-align: start;
+          }
+
+          html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+          }
+        presenta: Dues propietats més.
+        parts:
+          - ["y mandatory", sempre, "scroll-snap-type, a l’html: en vertical, i sempre."]
+          - ["scroll-snap-align: start", per on, "scroll-snap-align: cada secció s’atura pel principi."]
+      - navegador: {desplaça: 250}
+        presenta: Baixem una mica, fins a la meitat de la primera secció.
+        resultat: La pàgina no es queda a mitges, i va a l’inici de la secció dos. Va bé per a galeries i presentacions.
+
+resum:
+  - scroll-margin deixa espai quan saltem a un element.
+  - "scroll-behavior: smooth fa que els salts llisquin."
+  - scroll-snap fa que el desplaçament s’aturi a cada element.
+practica: Fes una galeria horitzontal de fotos que s’aturi a cada foto.
