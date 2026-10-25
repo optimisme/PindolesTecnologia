@@ -1,0 +1,113 @@
+titol: Fonts
+capcalera: [Fonts, "famílies, Google Fonts i @font-face"]
+presentacio: Les fonts
+# La pàgina arriba del servidor local de la lliçó 1, com una web de debò. La de Google Fonts
+# arriba de la xarxa; la captura queda guardada a build/ i no cal tornar-hi.
+# recursos/pixelify.ttf és Pixelify Sans, de Google Fonts (llicència SIL Open Font License).
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Fonts</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <h1>Hello!</h1>
+        <p>This is my first page.</p>
+      </body>
+    </html>
+  styles.css: ""
+recursos:
+  fonts/pixelify.ttf: recursos/pixelify.ttf
+estat: {actiu: styles.css, servidor: true, adreca: localhost:8000}
+inici_parlat: La lletra canvia molt com es veu una pàgina. Avui farem servir les fonts que ja té l’ordinador, una de Google Fonts, i una de nostra.
+
+passos:
+  - titol: Les fonts de l’ordinador
+    objectiu: font-family porta una llista; si no hi ha la primera, prova la següent.
+    parlat: "Pas u: les fonts de l’ordinador."
+    accions:
+      - diu: Si no diem res, el navegador fa servir una lletra amb peus, Times.
+      - codi: |
+          body {
+            font-family: Arial, sans-serif;
+          }
+        presenta: Triem una font per a tota la pàgina.
+        parts:
+          - [Arial, la primera, "Primer, la que volem: Arial, que és a gairebé tots els ordinadors."]
+          - [sans-serif, la de reserva, "Al final, una família: sans-serif, una lletra sense peus. Si no hi ha Arial, n’agafa una d’aquesta família."]
+        resultat: Tota la pàgina canvia de lletra, perquè el body l’hereta als fills.
+      - diu: Les famílies són serif, sans-serif, monospace, i system-ui, la del sistema.
+
+  - titol: Google Fonts
+    objectiu: Un link a Google Fonts porta una font que no és a l’ordinador.
+    parlat: "Pas dos: Google Fonts."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Fonts</title>
+              <link rel="stylesheet"
+                href="https://fonts.googleapis.com/css2?family=Lobster">
+              <link rel="stylesheet" href="styles.css">
+            </head>
+            <body>
+              <h1>Hello!</h1>
+              <p>This is my first page.</p>
+            </body>
+          </html>
+        fitxer: index.html
+        presenta: A fonts.google.com triem una font, Lobster, i ens dona aquest link.
+        parts:
+          - [family=Lobster, la font, "Diu quina font volem."]
+      - codi: |
+          body {
+            font-family: Arial, sans-serif;
+          }
+
+          h1 {
+            font-family: Lobster, cursive;
+          }
+        fitxer: styles.css
+        presenta: I la fem servir al títol.
+        resultat: El títol, amb Lobster. La font arriba d’internet.
+
+  - titol: Una font nostra
+    objectiu: "@font-face fa servir un fitxer de font de la carpeta del projecte."
+    parlat: "Pas tres: una font nostra."
+    accions:
+      - diu: A la carpeta fonts, hi ha un fitxer de font, pixelify.ttf.
+      - codi: |
+          @font-face {
+            font-family: Pixel;
+            src: url(fonts/pixelify.ttf);
+            font-display: swap;
+          }
+
+          body {
+            font-family: Arial, sans-serif;
+          }
+
+          h1 {
+            font-family: Lobster, cursive;
+          }
+
+          p {
+            font-family: Pixel, monospace;
+          }
+        presenta: La declarem amb font-face, i la fem servir al paràgraf.
+        parts:
+          - ["Pixel;", el nom, "El nom amb què la farem servir."]
+          - [src, el fitxer, "src, on és el fitxer."]
+          - [swap, mentrestant, "I swap: mentre arriba, mostra el text amb una altra lletra."]
+        resultat: El paràgraf, amb una lletra de píxels. És el mateix que fa Google Fonts, però des de casa.
+
+resum:
+  - font-family porta una llista que acaba amb una família.
+  - Un link a Google Fonts porta fonts d’internet.
+  - "@font-face fa servir un fitxer de font nostre."
+practica: Tria una font a Google Fonts i posa-la als títols de la teva pàgina.

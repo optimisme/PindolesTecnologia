@@ -1,0 +1,138 @@
+titol: Validar formularis
+capcalera: [Validar formularis, "required, minlength i pattern"]
+presentacio: Validar formularis
+# Les bombolles no surten a les captures: es dibuixen a sobre, al lloc del camp, amb el text
+# que dona Chrome (validationMessage, en anglès). La resta és la captura real.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Sign up</title>
+      </head>
+      <body>
+        <form>
+          <p><label>Email
+            <input type="email" name="email">
+          </label></p>
+          <button>Send</button>
+        </form>
+      </body>
+    </html>
+inici_parlat: Abans d’enviar un formulari, el navegador pot comprovar que les dades tinguin sentit. Avui li direm què ha de comprovar, sense escriure gens de JavaScript.
+
+passos:
+  - titol: Camps obligatoris
+    objectiu: required no deixa enviar un camp buit.
+    parlat: "Pas u: camps obligatoris."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Sign up</title>
+            </head>
+            <body>
+              <form>
+                <p><label>Email
+                  <input type="email" name="email" required>
+                </label></p>
+                <button>Send</button>
+              </form>
+            </body>
+          </html>
+        presenta: Al camp del correu, hi afegim required.
+        parts:
+          - [required, obligatori, "required vol dir obligatori. No necessita valor."]
+      - navegador: {clic: button}
+        presenta: Premem el botó sense escriure res.
+        resultat: El navegador no l’envia, i ens avisa. [[Please fill out this field.]]
+
+  - titol: El tipus també valida
+    objectiu: type="email" comprova que sembli un correu.
+    parlat: "Pas dos: el tipus també valida."
+    accions:
+      - navegador:
+          omple: [[input, ada]]
+          clic: button
+        presenta: Hi escrivim un correu sense arrova.
+        resultat: Tampoc. El missatge diu que hi falta l’arrova.
+      - navegador:
+          omple: [[input, ada@example.com]]
+          clic: button
+        presenta: Amb un correu ben escrit,
+        resultat: s’envia, i el correu surt a l’adreça.
+
+  - titol: Una llargada mínima
+    objectiu: minlength demana un mínim de lletres.
+    parlat: "Pas tres: una llargada mínima."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Sign up</title>
+            </head>
+            <body>
+              <form>
+                <p><label>Email
+                  <input type="email" name="email" required>
+                </label></p>
+                <p><label>Password
+                  <input type="password" name="pass" minlength="8">
+                </label></p>
+                <button>Send</button>
+              </form>
+            </body>
+          </html>
+        presenta: Una contrasenya d’almenys vuit lletres.
+        navegador: {obre: index.html}
+        parts:
+          - ['type="password"', amaga el text, "password amaga el que escrivim."]
+          - ['minlength="8"', mínim vuit, "minlength és la llargada mínima."]
+      - navegador:
+          omple: [['input[name="email"]', ada@example.com], ['input[name="pass"]', abc]]
+          clic: button
+        presenta: En posem una de tres lletres.
+        resultat: El navegador diu quantes en fan falta, i quantes n’hem escrit.
+
+  - titol: Un format concret
+    objectiu: pattern demana un format, i title l’explica.
+    parlat: "Pas quatre: un format concret."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Sign up</title>
+            </head>
+            <body>
+              <form>
+                <p><label>Postcode
+                  <input name="zip" pattern="[0-9]{5}" title="Five digits">
+                </label></p>
+                <button>Send</button>
+              </form>
+            </body>
+          </html>
+        presenta: Ara, un codi postal de cinc xifres.
+        navegador: {obre: index.html}
+        parts:
+          - ['pattern="[0-9]{5}"', el format, "pattern és el format. Xifres del zero al nou, cinc vegades."]
+          - ['title="Five digits"', l’explicació, "I title, l’explicació que sortirà a l’avís."]
+      - navegador:
+          omple: [[input, "080"]]
+          clic: button
+        presenta: Hi escrivim només tres xifres.
+        resultat: El navegador demana el format, i a sota, el nostre title.
+      - diu: El navegador ajuda, però no n’hi ha prou. Qui rep les dades, el servidor, també les ha de comprovar.
+
+resum:
+  - required no deixa enviar un camp buit.
+  - type, minlength i pattern comproven el que s’hi escriu.
+  - El servidor també ha de comprovar les dades.
+practica: Fes obligatori el teu formulari, i demana un telèfon de nou xifres.

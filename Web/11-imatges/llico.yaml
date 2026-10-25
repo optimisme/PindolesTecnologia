@@ -1,0 +1,141 @@
+titol: Imatges
+capcalera: [Imatges, "img, alt, mida i figure"]
+presentacio: Les imatges
+# La foto és un dibuix fet amb PIL (800 × 500 píxels) a recursos/mountain.jpg.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Mountains</title>
+      </head>
+      <body>
+        <h1>Mountains</h1>
+      </body>
+    </html>
+recursos:
+  images/mountain.jpg: recursos/mountain.jpg
+estat: {explorador: true}
+inici_parlat: Una imatge és un fitxer a part, i l’HTML diu on és. Avui posarem una foto a la pàgina, amb el text alternatiu, la mida i un peu.
+
+passos:
+  - titol: Una imatge
+    objectiu: img mostra la imatge que diu src.
+    parlat: "Pas u: una imatge."
+    accions:
+      - diu: A la carpeta images, hi ha una foto, mountain.jpg.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Mountains</title>
+            </head>
+            <body>
+              <h1>Mountains</h1>
+              <img src="images/mountain.jpg">
+            </body>
+          </html>
+        presenta: L’etiqueta img la mostra.
+        parts:
+          - ["<img", la imatge, "img no es tanca, com br."]
+          - [src, d’on surt, "src diu on és el fitxer, com un camí de la lliçó dos."]
+        estat: {explorador: false}
+        resultat: La foto surt a la seva mida. Fa vuit-cents píxels, i no hi cap.
+
+  - titol: El text alternatiu
+    objectiu: alt descriu la imatge per a qui no la pot veure.
+    parlat: "Pas dos: el text alternatiu."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Mountains</title>
+            </head>
+            <body>
+              <h1>Mountains</h1>
+              <img src="images/mountian.jpg"
+                   alt="A lake between mountains">
+            </body>
+          </html>
+        presenta: Hi afegim un text alternatiu, i, sense voler, ens equivoquem en el nom.
+        parts:
+          - [alt, el text alternatiu, "alt descriu la imatge. El lector de pantalla el llegeix en veu alta."]
+          - [mountian, una errada, "I aquí, dues lletres girades."]
+        resultat: La imatge no es troba, i el navegador mostra el text alternatiu.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Mountains</title>
+            </head>
+            <body>
+              <h1>Mountains</h1>
+              <img src="images/mountain.jpg"
+                   alt="A lake between mountains">
+            </body>
+          </html>
+        presenta: Corregim el nom.
+        resultat: Torna a sortir la foto. El text alternatiu no es veu, però hi és.
+
+  - titol: La mida
+    objectiu: width i height diuen la mida en píxels.
+    parlat: "Pas tres: la mida."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Mountains</title>
+            </head>
+            <body>
+              <h1>Mountains</h1>
+              <img src="images/mountain.jpg"
+                   alt="A lake between mountains"
+                   width="320" height="200">
+            </body>
+          </html>
+        presenta: Diem quina mida ha de tenir.
+        parts:
+          - ['width="320"', l’amplada, "width és l’amplada en píxels,"]
+          - ['height="200"', l’alçada, "i height, l’alçada. La mateixa proporció que la foto."]
+        resultat: Ara és més petita, i el navegador li reserva el lloc abans de carregar-la.
+      - diu: Amb loading igual a lazy, una imatge de més avall no es carrega fins que ens hi acostem.
+
+  - titol: Una figura amb peu
+    objectiu: figure i figcaption posen un peu a la imatge.
+    parlat: "Pas quatre: una figura amb peu."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Mountains</title>
+            </head>
+            <body>
+              <h1>Mountains</h1>
+              <figure>
+                <img src="images/mountain.jpg"
+                     alt="A lake between mountains"
+                     width="320" height="200">
+                <figcaption>Lake in summer</figcaption>
+              </figure>
+            </body>
+          </html>
+        presenta: Per posar-li un peu, la posem dins d’un figure.
+        parts:
+          - ["<figure>", la figura, "figure agrupa la imatge i el seu peu."]
+          - ["<figcaption>", el peu, "figcaption és el peu, el text de sota."]
+        resultat: El peu surt sota la imatge, i tot plegat, una mica més a dins.
+
+resum:
+  - img mostra la imatge del camí que diu src.
+  - alt la descriu per a qui no la pot veure.
+  - width i height en diuen la mida.
+practica: Posa una foto teva a la pàgina, amb alt, mida i un peu.

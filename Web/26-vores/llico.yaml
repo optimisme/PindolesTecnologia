@@ -1,0 +1,149 @@
+titol: Vores
+capcalera: [Vores, "border, border-radius i outline"]
+presentacio: Les vores
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Borders</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <p class="a">Solid</p>
+        <p class="b">Dashed</p>
+        <p class="c">Round</p>
+      </body>
+    </html>
+  styles.css: |
+    p {
+      padding: 12px;
+      width: 200px;
+    }
+estat: {actiu: styles.css}
+inici_parlat: Ja vam veure que la vora és entre el farciment i el marge. Avui en canviarem el gruix, l’estil i el color, li arrodonirem les cantonades, i la compararem amb el contorn.
+
+passos:
+  - titol: Gruix, estil i color
+    objectiu: border porta tres valors, en qualsevol ordre.
+    parlat: "Pas u: gruix, estil i color."
+    accions:
+      - codi: |
+          p {
+            padding: 12px;
+            width: 200px;
+          }
+
+          .a {
+            border: 3px solid tomato;
+          }
+        presenta: Una vora per al primer paràgraf.
+        parts:
+          - [3px, el gruix, "Primer, el gruix: tres píxels."]
+          - [solid, l’estil, "Després, l’estil: sòlida, una línia contínua."]
+          - [tomato, el color, "I el color."]
+        resultat: Una vora vermella. Amb border-bottom, només la de sota.
+
+  - titol: Altres estils
+    objectiu: dashed fa ratlles, i dotted, punts.
+    parlat: "Pas dos: altres estils."
+    accions:
+      - codi: |
+          p {
+            padding: 12px;
+            width: 200px;
+          }
+
+          .a {
+            border: 3px solid tomato;
+          }
+
+          .b {
+            border: 3px dashed tomato;
+          }
+        presenta: Al segon, dashed.
+        resultat: Una vora de ratlles. Amb dotted, seria de punts, i amb double, doble.
+
+  - titol: Cantonades rodones
+    objectiu: border-radius arrodoneix les cantonades.
+    parlat: "Pas tres: cantonades rodones."
+    accions:
+      - codi: |
+          p {
+            padding: 12px;
+            width: 200px;
+          }
+
+          .a {
+            border: 3px solid tomato;
+          }
+
+          .b {
+            border: 3px dashed tomato;
+          }
+
+          .c {
+            border: 3px solid teal;
+            border-radius: 12px;
+          }
+        presenta: Al tercer, una vora i border-radius.
+        parts:
+          - [12px, el radi, "És el radi de cada cantonada: com més gran, més rodona."]
+        resultat: Les cantonades, rodones. També arrodoneix el fons, encara que no hi hagi vora.
+      - codi: |
+          p {
+            padding: 12px;
+            width: 200px;
+          }
+
+          .a {
+            border: 3px solid tomato;
+          }
+
+          .b {
+            border: 3px dashed tomato;
+          }
+
+          .c {
+            border: 3px solid teal;
+            border-radius: 999px;
+          }
+        presenta: Amb un radi molt gran,
+        resultat: els costats són mitges llunes, com una píndola.
+
+  - titol: El contorn
+    objectiu: outline és un contorn que no ocupa lloc.
+    parlat: "Pas quatre: el contorn."
+    accions:
+      - codi: |
+          p {
+            padding: 12px;
+            width: 200px;
+          }
+
+          .a {
+            border: 3px solid tomato;
+            outline: 3px solid gold;
+            outline-offset: 4px;
+          }
+
+          .b {
+            border: 3px dashed tomato;
+          }
+
+          .c {
+            border: 3px solid teal;
+            border-radius: 999px;
+          }
+        presenta: Al primer, a més de la vora, un contorn.
+        parts:
+          - ["outline: 3px", el contorn, "outline es dibuixa per fora, i no mou res."]
+          - [outline-offset, la distància, "outline-offset el separa de la vora."]
+        resultat: El contorn daurat va per fora, i els paràgrafs no s’han mogut. Per això és el que marca el focus.
+
+resum:
+  - border porta gruix, estil i color.
+  - border-radius arrodoneix les cantonades.
+  - outline és un contorn que no ocupa lloc.
+practica: Fes un botó amb vora de dos píxels i cantonades rodones.

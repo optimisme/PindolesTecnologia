@@ -1,0 +1,138 @@
+titol: Llistes
+capcalera: [Llistes, "ul, ol i li"]
+presentacio: Les llistes
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Pancakes</title>
+      </head>
+      <body>
+        <h1>Pancakes</h1>
+      </body>
+    </html>
+inici_parlat: Ingredients, passos, menús. A les pàgines hi ha llistes per tot arreu. Avui en farem de les dues menes, i una dins d’una altra.
+
+passos:
+  - titol: Una llista sense ordre
+    objectiu: ul és una llista; cada element és un li.
+    parlat: "Pas u: una llista sense ordre."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Pancakes</title>
+            </head>
+            <body>
+              <h1>Pancakes</h1>
+              <ul>
+                <li>Flour</li>
+                <li>Milk</li>
+                <li>Eggs</li>
+              </ul>
+            </body>
+          </html>
+        presenta: Els ingredients, en una llista.
+        parts:
+          - ["<ul>", la llista, "ul és una llista on l’ordre no importa."]
+          - ["<li>", un element, "Cada element va dins d’un li."]
+        resultat: Cada ingredient surt amb un punt al davant.
+
+  - titol: Una llista ordenada
+    objectiu: ol numera els elements.
+    parlat: "Pas dos: una llista ordenada."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Pancakes</title>
+            </head>
+            <body>
+              <h1>Pancakes</h1>
+              <ul>
+                <li>Flour</li>
+                <li>Milk</li>
+                <li>Eggs</li>
+              </ul>
+              <ol>
+                <li>Mix</li>
+                <li>Cook</li>
+              </ol>
+            </body>
+          </html>
+        presenta: Els passos sí que van en ordre.
+        parts:
+          - ["<ol>", ordenada, "ol és una llista ordenada. Els li són els mateixos."]
+        resultat: Ara, en lloc de punts, números. Els posa el navegador.
+
+  - titol: Una llista dins d’una altra
+    objectiu: Una llista pot anar dins d’un li.
+    parlat: "Pas tres: una llista dins d’una altra."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Pancakes</title>
+            </head>
+            <body>
+              <h1>Pancakes</h1>
+              <ul>
+                <li>Flour</li>
+                <li>Milk</li>
+                <li>Eggs</li>
+              </ul>
+              <ol>
+                <li>Mix</li>
+                <li>Cook
+                  <ul>
+                    <li>Two minutes</li>
+                  </ul>
+                </li>
+              </ol>
+            </body>
+          </html>
+        presenta: Un pas pot tenir detalls. Posem una altra llista dins del seu li.
+        parts:
+          - ["<li>Cook", el pas, "La llista nova va dins del li,"]
+          - ["</li>", es tanca després, "i el li es tanca després de la llista."]
+        resultat: La llista de dins surt més a la dreta, amb un altre punt.
+
+  - titol: Un menú
+    objectiu: Un menú és una llista d’enllaços.
+    parlat: "Pas quatre: un menú."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Pancakes</title>
+            </head>
+            <body>
+              <nav>
+                <ul>
+                  <li><a href="#">Recipes</a></li>
+                  <li><a href="#">About</a></li>
+                </ul>
+              </nav>
+              <h1>Pancakes</h1>
+            </body>
+          </html>
+        presenta: Molts menús són una llista d’enllaços, dins d’un nav.
+        parts:
+          - ['<a href="#">', un enllaç, "Cada element de la llista és un enllaç."]
+        resultat: De moment es veu com una llista. Amb CSS en farem una barra.
+
+resum:
+  - ul és una llista sense ordre, i ol, numerada.
+  - Cada element va dins d’un li.
+  - Una llista pot anar dins d’un li d’una altra.
+practica: Fes la llista de la compra, i una recepta amb els passos numerats.

@@ -15,6 +15,7 @@ Format de `llico.yaml`:
     titol: ...
     capcalera: [títol, subtítol]
     fitxers: {index.html: ''}       # els fitxers del punt de partida (el primer és l’obert)
+    recursos: {images/mountain.jpg: recursos/mountain.jpg}   # fitxers que no són text
     inici_parlat: ...
     passos:
       - titol: ...
@@ -34,6 +35,12 @@ Format de `llico.yaml`:
             fitxer: styles.css      # un fitxer nou: surt a l’explorador i en una pestanya
             navegador: {clic: a}    # en desar, es fa clic a l’element (selector CSS)
           - navegador: {clic: a}    # només al navegador; també {mobil: true} o {obre: about.html}
+            # omple: [[input, Ada]] escriu en camps; passa: a (el ratolí a sobre); marca: [header, main]
+            # (vores amb el nom); inspector: {selector: h1, linia: 7, estil: 'color: tomato;'} (eines,
+            # amb `propietats: [padding, border]` per triar què surt a Computed); prem: [Tab] (teclat);
+            # apreta: button (:active); selecciona: p; arbre: body (accessibilitat); fosc: true;
+            # desplaça: 300 (la pàgina baixa)
+          - valida: true            # passa el fitxer pel validador; amb `codi`, en lloc de desar
             presenta: ...           # abans del clic
             resultat: ...
           - obre: styles.css        # canvia el fitxer obert a l’editor
@@ -107,7 +114,7 @@ class Guio:
 
     def __init__(self, tema, inicial, veu, captures):
         self.tema, self.e, self.veu, self.captures = tema, inicial, veu, captures
-        self.linia, self.t, self.linies = Linia(durada=.7), 0, 0
+        self.linia, self.t, self.linies, self.recursos = Linia(durada=.7), 0, 0, {}
 
     def clau(self, opcions=None, estat=None, **canvis):
         for clau, valor in (estat or {}).items():
@@ -133,23 +140,47 @@ class Guio:
     def text(self, nom):
         return ''.join(l['text'] + '\n' for l in self.e['fitxers'][nom])
 
-    def carrega(self, clic=None):
-        """El navegador torna a carregar la pàgina amb els fitxers tal com són ara. Amb `clic`
-        (un selector), primer es fa clic a l’element i després es mostra on porta."""
+    def carrega(self, **fer):
+        """El navegador torna a carregar la pàgina amb els fitxers tal com són ara. `fer` és el que
+        es fa a la pàgina abans de capturar-la (vegeu captura.py): amb `clic`, primer es veu on es
+        fa clic i després on porta."""
         fitxers = {nom: self.text(nom) for nom in self.e['fitxers']}
-        p = self.captures.pagina(fitxers, MIDA_PAGINA, obre=self.e.get('obre', 'index.html'), clic=clic,
-                                 mobil=self.e.get('mobil', False), servidor=self.e.get('servidor', False))
-        if clic:
+        fer = {k: v for k, v in fer.items() if v}
+        if self.e.get('marca'):
+            fer['marca'] = self.e['marca']
+        if self.e.get('inspector'):
+            fer['inspecciona'] = self.e['inspector']['selector']
+            if self.e['inspector'].get('estil'):
+                fer['estil'] = f"{self.e['inspector']['selector']} {{ {self.e['inspector']['estil']} }}"
+            if self.e['inspector'].get('propietats'):
+                fer['propietats'] = self.e['inspector']['propietats']
+        for clau in ('arbre', 'fosc'):
+            if self.e.get(clau):
+                fer[clau] = self.e[clau]
+        p = self.captures.pagina(fitxers, MIDA_PAGINA, obre=self.e.get('obre', 'index.html'),
+                                 mobil=self.e.get('mobil', False), servidor=self.e.get('servidor', False),
+                                 recursos=self.recursos, **fer)
+        if fer.get('clic') or fer.get('apreta'):
             self.e['pagina'] = {**self.e['pagina'], 'punt': p['punt'], 'clic_t': self.t}
             self.clau()
             self.t += .7
-        self.e['obre'] = p['obre'].split('#')[0]
+        if p.get('nova_pestanya'):
+            self.e['pestanya_anterior'] = self.e['pagina'].get('titol')
+        self.e['obre'] = p['obre'].split('#')[0].split('?')[0]
         self.e['pagina'] = {**p, 'id': p['imatge'].stem, 'mobil': self.e.get('mobil', False)}
         self.e['modificat'] = False
 
-    def escriu(self, nom, codi, text=None):
+    def valida(self):
+        """Passa el fitxer obert pel validador i en mostra els missatges, amb les línies marcades."""
+        missatges = self.captures.valida(self.text(self.e['actiu']))
+        self.e['validacio'] = {'missatges': missatges}
+        self.e['errors'] = sorted({m['linia'] for m in missatges if m.get('linia')})
+        self.e['adreca'] = 'validator.w3.org/nu'
+        self.e['modificat'] = False
+
+    def escriu(self, nom, codi, text=None, pega=False):
         """Canvia el fitxer pel codi nou: les línies noves s’escriuen una darrere l’altra mentre
-        la veu presenta què farem."""
+        la veu presenta què farem. Amb `pega`, surten totes de cop, com un text enganxat."""
         self.neteja()
         self.e['actiu'] = nom
         if nom not in self.e['fitxers']:
@@ -171,6 +202,9 @@ class Guio:
                 continue
             for text_nou in nou[b0:b1]:
                 self.linies += 1
+                if pega:
+                    linies.append({'id': f'l{self.linies}', 'text': text_nou})
+                    continue
                 linies.append({'id': f'l{self.linies}', 'text': text_nou, 'inici': inici, 'cps': CPS})
                 inici += len(text_nou.strip()) / CPS + .25
                 escrites += 1
@@ -219,20 +253,33 @@ class Guio:
 
     def accio(self, a):
         navegador = a.get('navegador') or {}
-        for clau in ('mobil', 'obre'):
+        # Es queden: la vista de telèfon, la pàgina oberta, les seccions marcades i les eines.
+        for clau in ('mobil', 'obre', 'marca', 'inspector', 'arbre', 'fosc'):
             if clau in navegador:
-                self.e[clau] = navegador[clau]
+                if navegador[clau] is None:
+                    self.e.pop(clau, None)
+                else:
+                    self.e[clau] = navegador[clau]
+        fer = {k: navegador.get(k) for k in ('clic', 'omple', 'passa', 'prem', 'selecciona', 'apreta', 'desplaça')}
         if 'codi' in a:
-            self.escriu(a.get('fitxer', self.e['actiu']), a['codi'], a.get('presenta'))
+            self.escriu(a.get('fitxer', self.e['actiu']), a['codi'], a.get('presenta'), a.get('pega', False))
             for part in a.get('parts', []):
                 if len(part) != 3:
                     raise ValueError(f'Cada part ha de tenir [part, nota, frase]; posa entre cometes les frases '
                                      f'amb comes: {part}')
                 self.diu(part[2], nota={'part': part[0], 'text': part[1]})
-            # Desem: el punt de la pestanya desapareix i el navegador es torna a carregar.
+            # Desem: el punt de la pestanya desapareix i el navegador es torna a carregar (o, si
+            # som al validador, es torna a validar).
             self.neteja()
-            if a.get('desa', True):
-                self.carrega(navegador.get('clic'))
+            if a.get('valida'):
+                self.valida()
+            elif a.get('desa', True):
+                self.carrega(**fer)
+        elif 'valida' in a:
+            self.neteja()
+            if a.get('presenta'):
+                self.diu(a['presenta'])
+            self.valida()
         elif 'ordre' in a or 'sortida' in a:
             self.ordre(a)
         elif 'obre' in a:
@@ -240,12 +287,14 @@ class Guio:
             self.neteja()
             self.e['actiu'] = a['obre']
         elif 'navegador' in a:
-            # Al navegador: un clic, canviar de pàgina o passar a la vista de telèfon.
+            # Al navegador: un clic, escriure en un camp, canviar de pàgina, el telèfon, les eines...
             self.neteja()
+            for clau in ('validacio', 'errors', 'adreca'):
+                self.e.pop(clau, None)
             if a.get('presenta'):
                 self.diu(a['presenta'], estat=a.get('abans'))
-            self.carrega(navegador.get('clic'))
-        if any(k in a for k in ('codi', 'ordre', 'sortida', 'obre', 'navegador')):
+            self.carrega(**fer)
+        if any(k in a for k in ('codi', 'valida', 'ordre', 'sortida', 'obre', 'navegador')):
             if a.get('resultat'):
                 self.diu(a['resultat'], estat=a.get('estat'))
             else:
@@ -268,6 +317,9 @@ def guio(carpeta, config, tema, veu, captures):
     inicial = {'llico': (numero, ll['titol']), 'pas': (0, len(passos)), 'fitxers': fitxers,
                'actiu': next(iter(fitxers), None), **(ll.get('estat') or {})}
     g = Guio(tema, inicial, veu, captures)
+    # Fitxers que no són text (imatges): a la carpeta `recursos/` de la lliçó.
+    g.recursos = {nom: str(carpeta/origen) for nom, origen in (ll.get('recursos') or {}).items()}
+    g.e['recursos'] = list(g.recursos)
     if g.e.get('actiu'):
         g.carrega()
     for t, objectes, opcions in capcalera.targeta(tema, numero, titol, subtitol):

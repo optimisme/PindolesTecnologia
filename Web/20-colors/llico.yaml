@@ -1,0 +1,96 @@
+titol: Colors
+capcalera: [Colors, "hexadecimal, rgb, hsl i transparència"]
+presentacio: Els colors
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Colors</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <h1>Hello!</h1>
+        <p>This is my first page.</p>
+      </body>
+    </html>
+  styles.css: |
+    h1 {
+      color: tomato;
+    }
+estat: {actiu: styles.css}
+inici_parlat: Fins ara hem fet servir noms de colors, com tomato. N’hi ha uns cent cinquanta, però una pantalla en sap fer milions. Avui escriurem colors amb números, de tres maneres, i amb transparència.
+
+passos:
+  - titol: Hexadecimal
+    objectiu: "#rrggbb diu quant vermell, verd i blau hi ha, de 00 a ff."
+    parlat: "Pas u: hexadecimal."
+    accions:
+      - codi: |
+          h1 {
+            color: #ff6347;
+          }
+        presenta: El mateix tomàquet, en hexadecimal.
+        parts:
+          - [ff, vermell, "Els dos primers són el vermell: ff, el màxim."]
+          - ["63", verd, "Després, el verd,"]
+          - ["47", blau, "i el blau. Cada parell va de zero zero a ef ef."]
+        resultat: El mateix color. És la manera que trobarem més sovint.
+
+  - titol: rgb
+    objectiu: rgb() diu el mateix amb números de 0 a 255.
+    parlat: "Pas dos: rgb."
+    accions:
+      - codi: |
+          h1 {
+            color: rgb(255 99 71);
+          }
+        presenta: Ara, amb rgb.
+        parts:
+          - ["rgb(255 99 71)", "tres números", "Vermell, verd i blau, de zero a dos-cents cinquanta-cinc."]
+        resultat: Exactament el mateix color.
+
+  - titol: hsl
+    objectiu: hsl() tria el to, la saturació i la llum; és el més fàcil de retocar.
+    parlat: "Pas tres: hsl."
+    accions:
+      - codi: |
+          h1 {
+            color: hsl(10 100% 60%);
+          }
+        presenta: Ara, amb hsl.
+        parts:
+          - ["10", el to, "El to és un angle a la roda dels colors. Deu graus, vermell ataronjat."]
+          - [100% 60%, saturació i llum, "Després, la saturació i la llum, en percentatge."]
+        resultat: Gairebé el mateix tomàquet.
+      - codi: |
+          h1 {
+            color: hsl(200 100% 40%);
+          }
+        presenta: Si canviem el to a dos-cents, i baixem la llum,
+        resultat: tenim un blau. Per fer una paleta, només canviem el to.
+
+  - titol: Transparència
+    objectiu: Un quart número, després de la barra, és la transparència.
+    parlat: "Pas quatre: transparència."
+    accions:
+      - codi: |
+          h1 {
+            color: hsl(200 100% 40%);
+          }
+
+          p {
+            background: rgb(255 99 71 / 30%);
+          }
+        presenta: Un fons per al paràgraf.
+        parts:
+          - [/ 30%, transparència, "Després d’una barra, quant es veu: un trenta per cent."]
+        resultat: Un tomàquet clar, perquè s’hi veu el blanc de sota.
+      - diu: La propietat opacity fa transparent l’element sencer, amb el text i tot.
+
+resum:
+  - "#ff6347 és vermell, verd i blau en hexadecimal."
+  - rgb() diu el mateix de 0 a 255; hsl(), amb to, saturació i llum.
+  - Una barra i un percentatge hi afegeixen transparència.
+practica: Fes tres colors amb hsl que només canviïn el to.

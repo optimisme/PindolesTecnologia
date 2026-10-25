@@ -1,0 +1,140 @@
+titol: Text
+capcalera: [Text, "títols, paràgrafs i èmfasi"]
+presentacio: El text
+# A partir d’aquí, l’esquelet és el curt (sense viewport), perquè el contingut hi càpiga.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>My trip</title>
+      </head>
+      <body>
+      </body>
+    </html>
+inici_parlat: La major part d’una pàgina és text. Avui veurem les etiquetes que diuen què és cada tros, del títol a una paraula important.
+
+passos:
+  - titol: Títols
+    objectiu: De h1 a h6, per ordre d’importància.
+    parlat: "Pas u: els títols."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My trip</title>
+            </head>
+            <body>
+              <h1>My trip</h1>
+              <h2>Day one</h2>
+              <h3>Morning</h3>
+            </body>
+          </html>
+        presenta: Al body, tres títols.
+        parts:
+          - ["<h1>", el principal, "h1 és el títol de la pàgina. N’hi ha d’haver un."]
+          - ["<h2>", una secció, "h2, el de cada secció,"]
+          - ["<h3>", una part, "i h3, una part de la secció. N’hi ha fins a h6."]
+        resultat: Cada nivell surt una mica més petit.
+      - diu: Però es trien per importància, no per mida. La mida, la canviarem amb CSS.
+
+  - titol: Paràgrafs
+    objectiu: El navegador ajunta els espais; br fa un salt de línia.
+    parlat: "Pas dos: els paràgrafs."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My trip</title>
+            </head>
+            <body>
+              <h1>My trip</h1>
+              <h2>Day one</h2>
+              <h3>Morning</h3>
+              <p>We walked     to the
+                 lake.</p>
+            </body>
+          </html>
+        presenta: Un paràgraf, amb molts espais i un salt de línia al mig.
+        resultat: El navegador ho ajunta tot. Diversos espais o salts de línia valen per un sol espai.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My trip</title>
+            </head>
+            <body>
+              <h1>My trip</h1>
+              <h2>Day one</h2>
+              <h3>Morning</h3>
+              <p>We walked to the lake.<br>It was cold.</p>
+            </body>
+          </html>
+        presenta: Per saltar de línia dins d’un paràgraf, br.
+        parts:
+          - ["<br>", salt de línia, "br no es tanca, perquè no té res a dins."]
+        resultat: La segona frase comença a la línia de sota.
+
+  - titol: Important i èmfasi
+    objectiu: strong per al que és important, em per remarcar.
+    parlat: "Pas tres: important i èmfasi."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My trip</title>
+            </head>
+            <body>
+              <h1>My trip</h1>
+              <h2>Day one</h2>
+              <h3>Morning</h3>
+              <p>We walked to the lake.<br>It was <em>very</em> cold.</p>
+              <p><strong>Bring a coat!</strong></p>
+            </body>
+          </html>
+        presenta: Hi afegim èmfasi a una paraula, i un avís important.
+        parts:
+          - ["<em>", èmfasi, "em remarca una paraula, com quan la diem més fort."]
+          - ["<strong>", important, "strong vol dir important."]
+        resultat: em surt en cursiva, i strong, en negreta.
+
+  - titol: Separadors i codi
+    objectiu: hr separa temes; code marca codi dins del text.
+    parlat: "Pas quatre: separadors i codi."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My trip</title>
+            </head>
+            <body>
+              <h1>My trip</h1>
+              <h2>Day one</h2>
+              <h3>Morning</h3>
+              <p>We walked to the lake.<br>It was <em>very</em> cold.</p>
+              <p><strong>Bring a coat!</strong></p>
+              <hr>
+              <p>Photos are in <code>trip/photos</code>.</p>
+            </body>
+          </html>
+        presenta: Per acabar, una línia de separació i un tros de codi.
+        parts:
+          - ["<hr>", una separació, "hr és una línia que separa dos temes. Tampoc no es tanca."]
+          - ["<code>", codi, "code marca un nom de fitxer o una ordre dins del text."]
+        resultat: El codi surt amb lletra d’ample fix, com a la terminal.
+
+resum:
+  - Els títols van de h1 a h6, per importància.
+  - El navegador ajunta els espais; br salta de línia.
+  - strong és important, i em, èmfasi.
+practica: Escriu una pàgina d’un viatge amb un h1, dos h2 i un paràgraf a cada un.

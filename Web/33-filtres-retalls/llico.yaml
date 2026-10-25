@@ -1,0 +1,102 @@
+titol: Filtres i retalls
+capcalera: [Filtres i retalls, "filter, clip-path i backdrop-filter"]
+presentacio: Filtres i retalls
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Filters</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <img src="images/mountain.jpg" width="320" height="200">
+      </body>
+    </html>
+  styles.css: ""
+recursos:
+  images/mountain.jpg: recursos/mountain.jpg
+estat: {actiu: styles.css}
+inici_parlat: Amb CSS podem canviar com es veu una imatge, com en un programa de fotos, i retallar-la amb qualsevol forma. Avui ho provarem amb la foto de la muntanya.
+
+passos:
+  - titol: Filtres
+    objectiu: filter aplica efectes, com el blanc i negre o el difuminat.
+    parlat: "Pas u: filtres."
+    accions:
+      - codi: |
+          img {
+            filter: grayscale(100%);
+          }
+        presenta: Un filtre per a la imatge.
+        resultat: En blanc i negre.
+      - codi: |
+          img {
+            filter: blur(4px);
+          }
+        presenta: Si canviem el filtre per blur,
+        resultat: es difumina. També hi ha brightness, contrast i sepia, i se’n poden posar uns quants.
+
+  - titol: Retallar
+    objectiu: clip-path només deixa veure una forma.
+    parlat: "Pas dos: retallar."
+    accions:
+      - codi: |
+          img {
+            clip-path: circle(40%);
+          }
+        presenta: Traiem el filtre, i hi posem un retall.
+        parts:
+          - [circle(40%), un cercle, "Un cercle, amb un radi del quaranta per cent."]
+        resultat: Només es veu un cercle. La imatge ocupa el mateix lloc.
+      - codi: |
+          img {
+            clip-path: polygon(50% 0, 100% 100%, 0 100%);
+          }
+        presenta: Amb polygon, els punts d’una forma.
+        resultat: Un triangle. Cada parell de números és un punt.
+
+  - titol: Difuminar el que hi ha darrere
+    objectiu: backdrop-filter aplica el filtre al que es veu darrere de l’element.
+    parlat: "Pas tres: difuminar el que hi ha darrere."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Filters</title>
+              <link rel="stylesheet" href="styles.css">
+            </head>
+            <body>
+              <div class="photo">
+                <p>Mountains</p>
+              </div>
+            </body>
+          </html>
+        fitxer: index.html
+        presenta: Canviem la imatge per una caixa amb un text.
+      - codi: |
+          .photo {
+            background: url(images/mountain.jpg) center / cover;
+            padding: 80px 20px;
+          }
+
+          .photo p {
+            padding: 12px;
+            background: rgb(255 255 255 / 30%);
+            backdrop-filter: blur(6px);
+          }
+        fitxer: styles.css
+        presenta: La foto de fons, i el text amb un fons transparent.
+        parts:
+          - [backdrop-filter, darrere, "backdrop-filter difumina el que es veu a través del fons."]
+        resultat: Com un vidre glaçat. El text es llegeix millor sobre la foto.
+      - diu: I mix-blend-mode barreja els colors d’un element amb els de sota, com les capes d’un programa de dibuix.
+
+resum:
+  - filter canvia com es veu un element.
+  - clip-path el retalla amb una forma.
+  - backdrop-filter difumina el que hi ha darrere.
+practica: Posa la foto en blanc i negre, i fes que torni a color amb :hover.

@@ -1,0 +1,120 @@
+titol: Taules
+capcalera: [Taules, "table, tr, th i td"]
+presentacio: Les taules
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Prices</title>
+      </head>
+      <body>
+        <h1>Prices</h1>
+      </body>
+    </html>
+inici_parlat: Quan les dades tenen files i columnes, van en una taula. Avui en farem una de preus, fila a fila.
+
+passos:
+  - titol: Files i cel·les
+    objectiu: Una taula són files (tr) amb cel·les (td).
+    parlat: "Pas u: files i cel·les."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Prices</title>
+            </head>
+            <body>
+              <h1>Prices</h1>
+              <table>
+                <tr>
+                  <td>Apple</td>
+                  <td>1 €</td>
+                </tr>
+                <tr>
+                  <td>Pear</td>
+                  <td>2 €</td>
+                </tr>
+              </table>
+            </body>
+          </html>
+        presenta: Una taula de dues files.
+        parts:
+          - ["<table>", la taula, "table és la taula sencera."]
+          - ["<tr>", una fila, "tr, de [[table row]], és una fila."]
+          - ["<td>", una cel·la, "I td, de [[table data]], una cel·la."]
+        resultat: Les dades queden alineades en columnes, però sense línies. Les posarem amb CSS.
+
+  - titol: Capçaleres
+    objectiu: th és una cel·la de capçalera.
+    parlat: "Pas dos: les capçaleres."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Prices</title>
+            </head>
+            <body>
+              <h1>Prices</h1>
+              <table>
+                <tr>
+                  <th>Fruit</th>
+                  <th>Price</th>
+                </tr>
+                <tr>
+                  <td>Apple</td>
+                  <td>1 €</td>
+                </tr>
+                <tr>
+                  <td>Pear</td>
+                  <td>2 €</td>
+                </tr>
+              </table>
+            </body>
+          </html>
+        presenta: Una primera fila amb el nom de cada columna.
+        parts:
+          - ["<th>", capçalera, "th, de [[table header]], és una cel·la de capçalera."]
+        resultat: Les capçaleres surten en negreta i centrades.
+
+  - titol: Les parts de la taula
+    objectiu: caption, thead i tbody organitzen la taula.
+    parlat: "Pas tres: les parts de la taula."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Prices</title>
+            </head>
+            <body>
+              <table>
+                <caption>Fruit prices</caption>
+                <thead>
+                  <tr><th>Fruit</th><th>Price</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Apple</td><td>1 €</td></tr>
+                  <tr><td>Pear</td><td>2 €</td></tr>
+                </tbody>
+              </table>
+            </body>
+          </html>
+        presenta: Escrivim cada fila en una línia, i hi afegim les parts.
+        parts:
+          - ["<caption>", el títol, "caption és el títol de la taula, i substitueix el h1."]
+          - ["<thead>", la capçalera, "thead agrupa la fila de capçalera,"]
+          - ["<tbody>", el cos, "i tbody, les files de dades."]
+        resultat: El títol surt a sobre. thead i tbody no es veuen, però ajuden els lectors de pantalla i el CSS.
+
+resum:
+  - Una taula són files, tr, amb cel·les, td.
+  - th és una cel·la de capçalera.
+  - caption, thead i tbody n’organitzen les parts.
+practica: Fes una taula amb el teu horari de la setmana.

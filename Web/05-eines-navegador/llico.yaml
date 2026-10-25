@@ -1,0 +1,84 @@
+titol: Les eines del navegador
+capcalera: [Les eines del navegador, "inspeccionar i provar canvis"]
+presentacio: Les eines del navegador
+# Les eines del navegador no es poden capturar: el panell és un dibuix simplificat. El que
+# hi surt és de debò: la caixa de l’element, la mida i els estils calculats que dona Chrome, i
+# la pàgina amb l’estil afegit.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+        <title>My page</title>
+      </head>
+      <body>
+        <h1>Hello!</h1>
+        <p>This is my first page.</p>
+      </body>
+    </html>
+inici_parlat: Tots els navegadors porten eines per veure com és una pàgina per dins. Avui les obrirem, i provarem canvis sense tocar el fitxer.
+
+passos:
+  - titol: Obrir les eines
+    objectiu: Clic dret i Inspecciona, o F12.
+    parlat: "Pas u: obrir les eines."
+    accions:
+      - diu: Fem clic dret sobre el títol, i triem Inspecciona.
+      - navegador:
+          inspector: {selector: h1, linia: 10}
+        presenta: També hi ha drecera. F12 a Windows i Linux, i Command Opció I al Mac.
+        resultat: S’obre un panell. Aquí en veiem una versió simplificada.
+      - diu: A l’esquerra, el panell Elements, amb l’HTML de la pàgina. La línia del títol està triada.
+
+  - titol: L’element triat
+    objectiu: El navegador ressalta l’element i en diu la mida.
+    parlat: "Pas dos: l’element triat."
+    accions:
+      - diu: A la pàgina, el títol es veu ressaltat. En blau, el que ocupa l’element.
+        estat: {ressalta: [10]}
+      - diu: En taronja, el marge, l’espai que deixa a dalt i a baix.
+        estat: {ressalta: [10]}
+      - diu: I l’etiqueta diu de quina mena és, h1, i quant fa d’ample i d’alt, en píxels.
+        estat: {ressalta: [10]}
+
+  - titol: Els estils
+    objectiu: Els estils calculats diuen com el dibuixa el navegador.
+    parlat: "Pas tres: els estils."
+    accions:
+      - diu: A la dreta, els estils calculats. No n’hem escrit cap, però el navegador en posa per defecte.
+      - diu: Un h1 té la lletra de trenta-dos píxels, en negreta, i marges a dalt i a baix.
+      - diu: Per això el títol es veu gran sense que ho haguem demanat.
+
+  - titol: Provar un canvi
+    objectiu: Un canvi a les eines es veu a l’instant, però no es desa.
+    parlat: "Pas quatre: provar un canvi."
+    accions:
+      - navegador:
+          inspector: {selector: h1, linia: 10, estil: "color: tomato;"}
+        presenta: Al panell d’estils, hi escrivim un color per al títol.
+        resultat: El títol canvia a l’instant. És la manera més ràpida de provar coses.
+      - diu: Però fixem-nos en l’editor. index.html no ha canviat.
+        estat: {ressalta: [10]}
+      - navegador:
+          inspector: {selector: h1, linia: 10}
+        presenta: Si tornem a carregar la pàgina,
+        resultat: el canvi desapareix. Per guardar-lo, cal escriure’l al fitxer.
+
+  - titol: Com en un telèfon
+    objectiu: Les eines també fan veure la pàgina com en un mòbil.
+    parlat: "Pas cinc: com en un telèfon."
+    accions:
+      - navegador: {inspector: null, mobil: true}
+        presenta: El botó del mòbil, o Control Majúscules M, mostra la pàgina com en un telèfon.
+        resultat: Així podem provar la pàgina en mides diferents sense sortir de l’ordinador.
+      - navegador: {mobil: false}
+        presenta: El tornem a prémer per sortir-ne.
+
+resum:
+  - Clic dret i Inspecciona obre les eines del navegador.
+  - Hi veiem l’HTML, la mida i els estils de cada element.
+  - Els canvis que hi fem es perden en tornar a carregar.
+practica: Obre les eines en una web qualsevol i canvia el color d’un títol.

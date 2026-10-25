@@ -27,6 +27,12 @@ Estat (claus de `estat`):
     obert: [index.html]               les pestanyes de l’editor (per defecte, tots els fitxers)
     terminal: [{id, tipus: ordre | sortida, text, inici}]   una terminal a sota de l’editor
     nota: {part, text, terminal: true}  la nota pot anar a l’ordre de la terminal
+    pagina: {..., caixes, avis, passa, caixa, nova_pestanya}   el que torna captura.py, dibuixat a sobre
+    pestanya_anterior: My page        la pestanya que queda quan un enllaç n’obre una de nova
+    inspector: {linia, estil, fitxer} les eines del navegador obertes (lliçó 5)
+    validacio: {missatges: [...]}     els resultats del validador en lloc de la pàgina (lliçó 6)
+    errors: [7, 8]                    línies de l’editor marcades en vermell
+    recursos: [images/mountain.jpg]   fitxers que no són text, només a l’explorador
     camera: {x, y, zoom}              apropament a un punt
 """
 import re
@@ -48,6 +54,7 @@ CAP_ED, CODI, LINIA_H, GUTTER = 52, 22, 40, 72
 EXPL, TERMINAL_H = 230, 250              # explorador de fitxers i terminal, quan hi són
 FRANJA = 944
 ADRECA = 'HelloWeb/'
+PROJECTE_ADRECA = '/HelloWeb/'
 
 # Colors del codi, per tipus de tros (vegeu `trossos`).
 COLORS_CODI = {'etiqueta': 'codi_etiqueta', 'atribut': 'codi_atribut', 'valor': 'codi_valor',
@@ -200,6 +207,12 @@ def navegador(o, e, tema, text, rect):
     titol = pagina.get('titol') or e.get('actiu', 'index.html')
     # La pestanya, amb la icona i el títol de la pàgina; sense <title>, hi surt el fitxer.
     tx, tw = x + 112, 300
+    if pagina.get('nova_pestanya') and e.get('pestanya_anterior'):
+        # target="_blank": la pestanya d’abans es queda, i la nova s’obre al costat.
+        anterior = e['pestanya_anterior']
+        text(f'nav:anterior:{anterior}', tx + 18, y + 27, anterior, 20, 'secundari', pes='mitja', ancora='lm', z=1,
+             entra={'dy': 0})
+        tx, tw = tx + 230, 280
     rect('nav:pestanya', tx, y + 8, tw, 38, 'fons', radi=10)
     ix = tx + 18
     if pagina.get('icona'):
@@ -217,7 +230,9 @@ def navegador(o, e, tema, text, rect):
     rect('nav:adreca', x + 20, y + 52, w - 40, 36, 'fons', radi=18)
     text(f'nav:adreca:{adreca}', ax, ay, adreca, 18, 'secundari', ancora='lm', z=1, entra={'dy': 0}, durada=.3)
     px, py, pw, ph = PAGINA
-    if e.get('esquema'):
+    if e.get('validacio') is not None:
+        validador(o, e['validacio'], tema, text, rect)
+    elif e.get('esquema'):
         # Què passa: un esquema ocupa el lloc de la pàgina.
         esquema(o, e['esquema'], tema, text, rect)
     elif pagina.get('mobil'):
@@ -234,6 +249,7 @@ def navegador(o, e, tema, text, rect):
         if pagina.get('imatge'):
             o.append(obj(f'pagina:{pagina["id"]}', 'imatge', x=px, y=py, w=pw, h=ph, cami=str(pagina['imatge']),
                          z=1, durada=.35, entra={'dy': 0}, surt={'opacitat': 0}))
+        sobre_pagina(o, e, pagina, tema, text, rect)
         if pagina.get('punt') and pagina.get('clic_t') is not None:
             # On hem fet clic: un punt que s’expandeix.
             cx, cy = pagina['punt']
@@ -262,6 +278,190 @@ def navegador(o, e, tema, text, rect):
         inici = ax + fa.getlength(adreca[:adreca.find(n['part'])])
         ample = fa.getlength(n['part'])
         bafarada(o, tema, text, rect, f'adreca:{n["part"]}', inici, ample, ay + 14, n['text'], x + 24, x + w - 24, z=6)
+
+
+def sobre_pagina(o, e, pagina, tema, text, rect):
+    """El que el navegador dibuixa damunt de la pàgina: seccions marcades, la bombolla de
+    validació, l’adreça d’un enllaç i les eines del navegador."""
+    c = tema.colors
+    px, py, pw, ph = PAGINA
+    for k, m in enumerate(pagina.get('caixes') or []):
+        # Una vora i el nom de l’etiqueta, a cada element marcat (lliçó 8).
+        bx, by, bw, bh = m['caixa']
+        color = ('destacat', 'en_marxa', 'avis', 'accent', 'codi_etiqueta')[k % 5]
+        o.append(obj(f'marca:{m["selector"]}', 'contorn', x=px + bx, y=py + by, w=bw, h=bh, color=c[color], gruix=3,
+                     radi=4, z=3, retard=k * .15, entra={'escala': .97, 'dy': 0}))
+        ample = tema.font(17, 'negreta', codi=True).getlength(m['selector']) + 16
+        rect(f'marca:{m["selector"]}:fons', px + bx + bw - ample - 4, py + by + 4, ample, 26, color, radi=6, z=4,
+             retard=k * .15)
+        text(f'marca:{m["selector"]}:text', px + bx + bw - ample / 2 - 4, py + by + 17, m['selector'], 17, 'fons',
+             pes='negreta', codi=True, ancora='mm', z=5, retard=k * .15)
+    avis = pagina.get('avis')
+    if avis:
+        # La bombolla de Chrome quan un camp no és vàlid: el text és el que diu Chrome.
+        linies = [avis['text']] + ([avis['titol']] if avis.get('titol') else [])
+        font = tema.font(19)
+        bw = max(font.getlength(l) for l in linies) + 76
+        bx, by = px + avis['x'], py + avis['y'] + 14
+        bh = 22 + 28 * len(linies)
+        rect('avis:fons', bx, by, bw, bh, '#FFFFFF', vora='#C9CDD3', gruix=1, radi=6, z=5, corba='rebot',
+             entra={'escala': .9, 'dy': -6})
+        rect('avis:punta', bx + 22, by - 7, 16, 16, '#FFFFFF', radi=2, z=5, corba='rebot', entra={'escala': .9, 'dy': -6})
+        rect('avis:icona', bx + 14, by + 13, 26, 26, '#F29900', radi=4, z=6, corba='rebot', entra={'escala': .9, 'dy': -6})
+        text('avis:icona:text', bx + 27, by + 26, '!', 20, '#FFFFFF', pes='negreta', ancora='mm', z=7, corba='rebot',
+             entra={'escala': .9, 'dy': -6})
+        for k, linia in enumerate(linies):
+            text(f'avis:text:{k}:{linia}', bx + 52, by + 26 + k * 28, linia, 19, '#202124' if k == 0 else '#5F6368',
+                 ancora='lm', z=7, corba='rebot', entra={'escala': .9, 'dy': -6})
+    passa = pagina.get('passa')
+    if passa and passa.get('href'):
+        # Com Chrome, a baix a l’esquerra, on porta l’enllaç que té el ratolí a sobre.
+        href = passa['href']
+        if href.startswith('file://'):
+            href = href.split(PROJECTE_ADRECA, 1)[-1] if PROJECTE_ADRECA in href else href
+        bw = tema.font(18).getlength(href) + 28
+        rect('estat:fons', px, py + ph - 34, bw, 34, '#F1F3F4', vora='#DADCE0', gruix=1, radi=4, z=5,
+             entra={'dy': 8})
+        text(f'estat:text:{href}', px + 14, py + ph - 17, href, 18, '#202124', ancora='lm', z=6, entra={'dy': 8})
+        bx, by, bw2, bh = passa['caixa']
+        o.append(obj('passa:punter', 'punter', x=px + bx + bw2 * .6, y=py + by + bh * .55, z=6,
+                     entra={'dy': 10, 'opacitat': 0}))
+    insp = e.get('inspector')
+    if insp and pagina.get('caixa'):
+        inspector(o, e, pagina['caixa'], tema, text, rect)
+    if e.get('arbre') and pagina.get('arbre'):
+        arbre(o, pagina['arbre'], tema, text, rect)
+
+
+def inspector(o, e, info, tema, text, rect):
+    """Les eines del navegador, simplificades: l’element ressaltat a la pàgina i, a sota, el panell
+    Elements (el codi) i el panell Computed (alguns estils calculats de debò per Chrome)."""
+    c = tema.colors
+    px, py, pw, ph = PAGINA
+    bx, by, bw, bh = info['caixa']
+    estils = info['estils']
+    # Ressaltat com el de Chrome: el marge en taronja, la vora en groc, el farciment en verd i el
+    # contingut en blau. La caixa de Chrome és la de la vora.
+    mt, mr, mb, ml = costats(estils['margin'])
+    vt, vr, vb, vl = costats(estils.get('border', '0px'))
+    ft, fr, fb, fl = costats(estils.get('padding', '0px'))
+    def anell(nom, fora, dins, color):
+        # Una franja al voltant, sense tapar el que hi ha a dins (com a Chrome).
+        (x0, y0, x1, y1), (i0, j0, i1, j1) = fora, dins
+        for k, (rx, ry, rw, rh) in enumerate(((x0, y0, x1 - x0, j0 - y0), (x0, j1, x1 - x0, y1 - j1),
+                                              (x0, j0, i0 - x0, j1 - j0), (i1, j0, x1 - i1, j1 - j0))):
+            if rw > 0 and rh > 0:
+                rect(f'insp:{nom}{k}', px + rx, py + ry, rw, rh, color, radi=0, z=4, entra={'dy': 0})
+
+    vora = (bx, by, bx + bw, by + bh)
+    farciment = (bx + vl, by + vt, bx + bw - vr, by + bh - vb)
+    contingut = (farciment[0] + fl, farciment[1] + ft, farciment[2] - fr, farciment[3] - fb)
+    anell('marge', (bx - ml, by - mt, bx + bw + mr, by + bh + mb), vora, '#F6B26B90')
+    anell('vora', vora, farciment, '#FFE599B0')
+    anell('farciment', farciment, contingut, '#93C47D90')
+    rect('insp:caixa', px + contingut[0], py + contingut[1], contingut[2] - contingut[0],
+         contingut[3] - contingut[1], '#6FA8DC80', radi=0, z=4, entra={'dy': 0})
+    etiqueta = f"{estils['etiqueta']}  {estils['amplada']:g} × {estils['alcada']:g}"
+    tw = tema.font(19, 'mitja').getlength(etiqueta) + 28
+    ty = py + by + bh + mb + 10
+    rect('insp:etiqueta', px + bx, ty, tw, 36, '#FFFFFF', vora='#DADCE0', gruix=1, radi=4, z=5, entra={'dy': 6})
+    text(f'insp:etiqueta:{etiqueta}', px + bx + 14, ty + 18, etiqueta, 19, '#881391', pes='mitja', ancora='lm', z=6,
+         entra={'dy': 6})
+    # El panell, a la part de baix de la pàgina.
+    alt = 300
+    y0 = py + ph - alt
+    rect('insp:panell', px, y0, pw, alt, '#FFFFFF', radi=0, z=5, entra={'dy': 40})
+    rect('insp:panell:vora', px, y0, pw, 2, '#DADCE0', radi=0, z=6, entra={'dy': 40})
+    meitat = px + pw * .52
+    rect('insp:separa', meitat, y0, 2, alt, '#DADCE0', radi=0, z=6, entra={'dy': 40})
+    for nom, xx in (('Elements', px + 18), ('Computed', meitat + 18)):
+        text(f'insp:{nom}', xx, y0 + 24, nom, 18, '#1A73E8', pes='mitja', ancora='lm', z=7, entra={'dy': 40})
+    linies = [l['text'] for l in e.get('fitxers', {}).get(e['inspector'].get('fitxer', 'index.html'), [])]
+    triada = e['inspector'].get('linia')
+    font = tema.font(16, codi=True)
+    for k, linia in enumerate(linies[:11]):
+        ly = y0 + 56 + k * 22
+        if k + 1 == triada:
+            rect('insp:triada', px + 6, ly - 4, meitat - px - 12, 22, '#CFE8FC', radi=0, z=6, entra={'dy': 0})
+        curt = linia
+        while font.getlength(curt) > meitat - px - 30:
+            curt = curt[:-2] + '…'
+        text(f'insp:l{k}:{linia}', px + 18, ly, curt, 16, '#881280', codi=True, z=7, entra={'dy': 40})
+    files = []
+    if e['inspector'].get('estil'):
+        files.append((e['inspector']['estil'], True))
+    if estils.get('propietats'):
+        files += [(f'{k}: {v};', False) for k, v in estils['propietats'].items()]
+    else:
+        files += [(f'{k}: {estils[k]};', False) for k in ('display', 'font-size', 'font-weight', 'margin', 'color')]
+    for k, (fila, nova) in enumerate(files):
+        ly = y0 + 56 + k * 30
+        if nova:
+            rect('insp:nova', meitat + 8, ly - 5, pw - (meitat - px) - 16, 28, '#FFF4E5', radi=4, z=6,
+                 entra={'escala': .9, 'dy': 0})
+        text(f'insp:e:{fila}', meitat + 18, ly, fila, 17, '#C80000' if nova else '#202124', codi=True, z=7,
+             entra={'dy': 40})
+
+
+def costats(valor):
+    """Un `margin` o `padding` calculat ('8px 16px') en píxels de pantalla: dalt, dreta, baix, esquerra."""
+    v = [float(x.removesuffix('px')) * 1.5 for x in valor.split()]
+    return {1: v * 4, 2: v * 2, 3: v + v[1:2], 4: v}[len(v)]
+
+
+def arbre(o, text_arbre, tema, text, rect):
+    """L’arbre d’accessibilitat de Chrome: el que llegeix un lector de pantalla (rol i nom)."""
+    px, py, pw, ph = PAGINA
+    linies = text_arbre.split('\n')[:12]
+    alt = 70 + 26 * len(linies)
+    y0 = py + ph - alt
+    rect('arbre:panell', px, y0, pw, alt, '#FFFFFF', radi=0, z=5, entra={'dy': 40})
+    rect('arbre:vora', px, y0, pw, 2, '#DADCE0', radi=0, z=6, entra={'dy': 40})
+    text('arbre:titol', px + 18, y0 + 26, 'Accessibility tree', 18, '#1A73E8', pes='mitja', ancora='lm', z=7,
+         entra={'dy': 40})
+    for k, linia in enumerate(linies):
+        text(f'arbre:l{k}:{linia}', px + 18, y0 + 56 + k * 26, linia, 17, '#202124', codi=True, z=7,
+             entra={'dy': 40})
+
+
+def validador(o, v, tema, text, rect):
+    """Els resultats del validador del W3C, en lloc de la pàgina."""
+    c = tema.colors
+    px, py, pw, ph = PAGINA
+    rect('nav:pagina', px, py, pw, ph, '#FFFFFF', radi=0)
+    text('val:titol', px + 32, py + 40, 'Nu Html Checker', 30, '#202124', pes='negreta', ancora='lm', z=1)
+    missatges = v.get('missatges', [])
+    if not missatges:
+        rect('val:ok', px + 32, py + 90, pw - 64, 80, '#E6F4EA', radi=8, z=1, corba='rebot', entra={'escala': .95})
+        text('val:ok:text', px + 56, py + 130, 'Document checking completed. No errors or warnings to show.', 21,
+             '#137333', pes='mitja', ancora='lm', z=2, corba='rebot', entra={'escala': .95})
+        return
+    font = tema.font(20)
+    yy = py + 90
+    for k, m in enumerate(missatges[:v.get('visibles', 99)]):
+        # Els missatges llargs es parteixen en línies.
+        paraules, linies, ara = m['text'].split(), [], ''
+        for p in paraules:
+            if font.getlength(f'{ara} {p}'.strip()) > pw - 220:
+                linies.append(ara)
+                ara = p
+            else:
+                ara = f'{ara} {p}'.strip()
+        linies.append(ara)
+        alt = 30 + 28 * len(linies)
+        error = m['tipus'] == 'error'
+        rect(f'val:{k}', px + 32, yy, pw - 64, alt, '#FCE8E6' if error else '#FEF7E0', radi=8, z=1, entra={'dy': 12})
+        rect(f'val:{k}:pill', px + 48, yy + 15, 84, 30, '#C5221F' if error else '#E37400', radi=15, z=2,
+             entra={'dy': 12})
+        text(f'val:{k}:tipus', px + 90, yy + 30, 'Error' if error else 'Info', 17, '#FFFFFF', pes='negreta',
+             ancora='mm', z=3, entra={'dy': 12})
+        for n, linia in enumerate(linies):
+            text(f'val:{k}:text:{n}', px + 150, yy + 30 + n * 28, linia, 20, '#202124', ancora='lm', z=2,
+                 entra={'dy': 12})
+        if m.get('linia'):
+            text(f'val:{k}:linia', px + pw - 52, yy + 30, f'line {m["linia"]}', 17, '#5F6368', ancora='rm', z=2,
+                 entra={'dy': 12})
+        yy += alt + 14
 
 
 def bafarada(o, tema, text, rect, id, inici, ample, y, nota, minx, maxx, avall=True, z=3):
@@ -338,7 +538,7 @@ def explorador(o, e, tema, text, rect, x, y, h):
     """Explorador de fitxers: la carpeta HelloWeb i el que hi ha a dins, amb el fitxer obert ressaltat."""
     rect('expl', x, y, EXPL - 8, h, 'terminal_capcalera', radi=10)
     text('expl:titol', x + 16, y + 24, 'HELLOWEB', 16, 'secundari', pes='negreta', ancora='lm', z=1)
-    noms = sorted(e.get('fitxers', {}), key=lambda n: (n.count('/'), n))
+    noms = sorted(list(e.get('fitxers', {})) + list(e.get('recursos') or []), key=lambda n: (n.count('/'), n))
     carpetes = sorted({n.rsplit('/', 1)[0] for n in noms if '/' in n})
     files = [(n, 0, False) for n in noms if '/' not in n]
     for carpeta in carpetes:
@@ -363,7 +563,7 @@ def editor(o, e, tema, text, rect):
     rect('ed:cap', x + 1, y + 1, w - 2, CAP_ED, 'terminal_capcalera', radi=17)
     fitxers, actiu = e.get('fitxers', {}), e.get('actiu')
     tx = x + 20
-    for nom in [n for n in fitxers if n in e.get('obert', fitxers)]:
+    for nom in [n for n in fitxers if n in e.get('obert', fitxers)][-5:]:
         curt = nom.rsplit('/', 1)[-1]
         marca = ' ●' if nom == actiu and e.get('modificat') else ''
         ample = tema.font(19, 'mitja').getlength(curt + ' ●') + 36
@@ -384,8 +584,19 @@ def editor(o, e, tema, text, rect):
         terminal(o, e, tema, text, rect, terminal_, (x + 10, y + CAP_ED + alt, w - 20, TERMINAL_H - 10))
     linies = fitxers.get(actiu, []) if actiu else []
     maxim = (alt - 40) // LINIA_H
-    # Si el fitxer no hi cap, es veuen les últimes línies.
-    primera = max(0, len(linies) - maxim)
+    # Si el fitxer no hi cap, l’editor es desplaça fins a la línia on passa alguna cosa: la que
+    # té el cursor o la nota, les ressaltades o, si no, l’última que s’ha escrit.
+    focus = None
+    if e.get('nota') and not e['nota'].get('terminal'):
+        focus = max((k for k, l in enumerate(linies) if e['nota']['part'] in l['text']),
+                    key=lambda k: linies[k].get('inici', -1), default=None)
+    marcades = [n - 1 for n in list(e.get('ressalta') or []) + list(e.get('errors') or [])]
+    if focus is None and marcades:
+        focus = max(marcades)
+    if focus is None:
+        focus = max(range(len(linies)), key=lambda k: (linies[k].get('cursor', False),
+                                                       linies[k].get('inici') or -1), default=0)
+    primera = max(0, min(len(linies) - maxim, focus - maxim + 4))
     # Si una línia no hi cap, tot el fitxer es redueix una mica (fins a 18 píxels).
     mida = CODI
     while mida > 18 and max((tema.font(mida, codi=True).getlength(l['text']) for l in linies), default=0) \
@@ -410,6 +621,9 @@ def editor(o, e, tema, text, rect):
         ly = y0 + i * LINIA_H
         text(f'{l["id"]}:num', x0 + GUTTER - 20, ly + CODI / 2 + 2, str(n), 18, 'codi_comentari', ancora='rm',
              codi=True, entra={'dy': 0})
+        if n in (e.get('errors') or []):
+            rect(f'error:{l["id"]}', x0 + GUTTER - 4, ly - 8, x + w - x0 - GUTTER - 16, LINIA_H - 2, 'error_suau',
+                 radi=6, z=0, entra={'dy': 0})
         if n in ressalta:
             rect(f'ressalta:{l["id"]}', x0 + GUTTER - 4, ly - 8, x + w - x0 - GUTTER - 16, LINIA_H - 2, 'accent_suau',
                  radi=6, z=0, entra={'dy': 0})
@@ -489,6 +703,13 @@ def tipus(pintor):
                                                          and t >= o['inici']):
             d.rectangle((x + 1, o['y'] - 3, x + 3, o['y'] + o['mida'] + 5), fill=pintor.color('accent'))
 
+    def punter(im, o, t):
+        """La fletxa del ratolí, blanca amb vora negra."""
+        x, y, m = o['x'], o['y'], 1.6
+        punts = [(0, 0), (0, 17), (4.5, 13), (7.5, 20), (10, 19), (7, 12.5), (12.5, 12.5)]
+        d = ImageDraw.Draw(im)
+        d.polygon([(x + a * m, y + b * m) for a, b in punts], fill='#FFFFFF', outline='#000000', width=2)
+
     def contorn(im, o, t):
         """Només la vora d’un rectangle arrodonit, suavitzada, per marcar alguna cosa sense tapar-la."""
         e, w, h = 3, round(o['w']), round(o['h'])
@@ -499,4 +720,4 @@ def tipus(pintor):
         capa.putalpha(mascara.resize((w + 8, h + 8), Image.LANCZOS))
         im.paste(capa, (round(o['x']) - 4, round(o['y']) - 4), capa)
 
-    return {'imatge': imatge, 'icona': icona, 'codi': codi, 'contorn': contorn}
+    return {'imatge': imatge, 'icona': icona, 'codi': codi, 'contorn': contorn, 'punter': punter}

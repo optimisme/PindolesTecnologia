@@ -1,0 +1,109 @@
+titol: Pseudoelements
+capcalera: [Pseudoelements, "::before, ::after, ::marker i ::selection"]
+presentacio: Els pseudoelements
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Tips</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <h1>Tips</h1>
+        <ul>
+          <li>Drink water</li>
+          <li>Sleep well</li>
+        </ul>
+        <p><a href="more.html">Read more</a></p>
+      </body>
+    </html>
+  styles.css: ""
+estat: {actiu: styles.css}
+inici_parlat: Un pseudoelement és un tros d’un element que podem pintar com si fos un element de debò. Avui afegirem text abans i després, pintarem les vinyetes d’una llista i el text seleccionat.
+
+passos:
+  - titol: Abans
+    objectiu: "::before posa un contingut a l’inici de l’element."
+    parlat: "Pas u: abans."
+    accions:
+      - codi: |
+          h1::before {
+            content: "» ";
+            color: tomato;
+          }
+        presenta: Dos cops dos punts i before.
+        parts:
+          - ["::before", abans, "Els dobles dos punts diuen: un tros de l’element. before, el començament."]
+          - [content, el contingut, "content és què hi posem: unes cometes angulars i un espai."]
+        resultat: Un signe vermell davant del títol, sense tocar l’HTML.
+
+  - titol: Després
+    objectiu: "::after posa un contingut al final."
+    parlat: "Pas dos: després."
+    accions:
+      - codi: |
+          h1::before {
+            content: "» ";
+            color: tomato;
+          }
+
+          a::after {
+            content: " →";
+          }
+        presenta: I ara, after, per a l’enllaç.
+        resultat: Una fletxa al final. És decoració; el que és important va a l’HTML.
+
+  - titol: Les vinyetes
+    objectiu: "::marker és la vinyeta o el número d’una llista."
+    parlat: "Pas tres: les vinyetes."
+    accions:
+      - codi: |
+          h1::before {
+            content: "» ";
+            color: tomato;
+          }
+
+          a::after {
+            content: " →";
+          }
+
+          li::marker {
+            color: tomato;
+          }
+        presenta: El marker de cada li.
+        resultat: Els punts, vermells, i el text es queda negre.
+
+  - titol: El text seleccionat
+    objectiu: "::selection és el text que hem seleccionat."
+    parlat: "Pas quatre: el text seleccionat."
+    accions:
+      - codi: |
+          h1::before {
+            content: "» ";
+            color: tomato;
+          }
+
+          a::after {
+            content: " →";
+          }
+
+          li::marker {
+            color: tomato;
+          }
+
+          ::selection {
+            background: gold;
+          }
+        presenta: Sense selector davant, val per a tota la pàgina.
+      - navegador: {selecciona: ul}
+        presenta: Seleccionem la llista.
+        resultat: El fons de la selecció és daurat, en lloc del blau de sempre.
+      - diu: I placeholder pinta el text d’exemple d’un camp de formulari.
+
+resum:
+  - "::before i ::after afegeixen contingut amb content."
+  - "::marker és la vinyeta d’una llista."
+  - "::selection és el text seleccionat."
+practica: Posa una icona amb ::before a cada enllaç del teu menú.

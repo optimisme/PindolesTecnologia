@@ -1,0 +1,178 @@
+titol: Enllaços
+capcalera: [Enllaços, "href, target, #, mailto i tel"]
+presentacio: Els enllaços
+# La barra de baix amb l’adreça és la que Chrome mostra quan el ratolí és sobre un enllaç;
+# l’adreça és la real de l’enllaç. Les captures no surten a internet: l’enllaç a example.com
+# només es mira, no s’hi fa clic.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Links</title>
+      </head>
+      <body>
+        <h1>Links</h1>
+      </body>
+    </html>
+  about.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>About</title>
+      </head>
+      <body>
+        <h1>About me</h1>
+      </body>
+    </html>
+estat: {obert: [index.html]}
+inici_parlat: Els enllaços són el que fa que la web sigui una xarxa. Avui farem enllaços a altres webs, a una altra pestanya, a un punt de la pàgina, i per escriure o trucar.
+
+passos:
+  - titol: Un enllaç a una altra web
+    objectiu: L’adreça sencera, amb https, porta a una altra web.
+    parlat: "Pas u: un enllaç a una altra web."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Links</title>
+            </head>
+            <body>
+              <h1>Links</h1>
+              <p><a href="https://example.com">Example</a></p>
+            </body>
+          </html>
+        presenta: Un enllaç a una altra web.
+        parts:
+          - ['href="https://example.com"', l’adreça sencera, "Per anar a una altra web, l’adreça sencera, amb https."]
+          - [Example, el text, "I entre les etiquetes, el text que es veu."]
+      - navegador: {passa: a}
+        presenta: Si hi posem el ratolí a sobre,
+        resultat: a baix, el navegador ens diu on porta abans de fer-hi clic.
+
+  - titol: Una pestanya nova
+    objectiu: target="_blank" obre l’enllaç en una altra pestanya.
+    parlat: "Pas dos: una pestanya nova."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Links</title>
+            </head>
+            <body>
+              <h1>Links</h1>
+              <p><a href="https://example.com">Example</a></p>
+              <p><a href="about.html" target="_blank">About me</a></p>
+            </body>
+          </html>
+        presenta: Ara, un enllaç a about.html, una altra pàgina de la carpeta.
+        parts:
+          - ['target="_blank"', una pestanya nova, "target guió baix blank vol dir: obre’l en una pestanya nova."]
+      - navegador: {clic: 'a[target]'}
+        presenta: Hi fem clic.
+        resultat: La pàgina s’obre en una pestanya nova, i l’anterior es queda oberta.
+      - diu: Sense target, o amb guió baix self, l’enllaç s’obre a la mateixa pestanya. És el que fan quasi tots.
+
+  - titol: Un punt de la pàgina
+    objectiu: Amb href="#id", l’enllaç porta a l’element que té aquest id.
+    parlat: "Pas tres: un punt de la pàgina."
+    accions:
+      - navegador: {obre: index.html}
+        presenta: Tornem a la primera pestanya.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Links</title>
+            </head>
+            <body>
+              <h1>Links</h1>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+            </body>
+          </html>
+        pega: true
+        presenta: Per fer una pàgina llarga, hi enganxem text de farciment, el lorem ipsum.
+        resultat: El text no hi cap, i la pàgina fa scroll.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Links</title>
+            </head>
+            <body>
+              <h1>Links</h1>
+              <p><a href="#contact">Contact</a></p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <h2 id="contact">Contact</h2>
+            </body>
+          </html>
+        presenta: A dalt, un enllaç; a baix de tot, un títol amb un id.
+        parts:
+          - ['id="contact"', el nom, "id dona un nom a l’element. No es pot repetir a la pàgina."]
+          - ['href="#contact"', ves-hi, "I l’enllaç hi porta amb un coixinet i el mateix nom."]
+        resultat: El títol queda fora de la pantalla.
+      - navegador: {clic: 'a[href="#contact"]'}
+        presenta: Hi fem clic.
+        resultat: La pàgina baixa fins al títol, i l’adreça acaba amb coixinet contact.
+
+  - titol: Escriure i trucar
+    objectiu: mailto obre el correu, i tel, el telèfon.
+    parlat: "Pas quatre: escriure i trucar."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Links</title>
+            </head>
+            <body>
+              <h1>Links</h1>
+              <p><a href="mailto:ada@example.com">Email me</a></p>
+              <p><a href="tel:+34600000000">Call me</a></p>
+            </body>
+          </html>
+        presenta: Dos enllaços especials.
+        parts:
+          - ["mailto:", el correu, "mailto, i una adreça, obre el programa de correu amb un missatge nou."]
+          - ["tel:", el telèfon, "tel, i un número, truca. Al mòbil, és molt pràctic."]
+      - navegador: {passa: 'a[href^="mailto"]'}
+        presenta: Amb el ratolí a sobre,
+        resultat: el navegador mostra l’adreça de correu.
+
+resum:
+  - href diu on porta l’enllaç.
+  - target="_blank" l’obre en una pestanya nova.
+  - "#id porta a un punt de la pàgina; mailto i tel, al correu i al telèfon."
+practica: Fes un índex amb enllaços a tres títols de la mateixa pàgina.

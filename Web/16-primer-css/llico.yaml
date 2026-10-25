@@ -1,0 +1,120 @@
+titol: El primer CSS
+capcalera: [El primer CSS, "style, <style>, <link> i les regles"]
+presentacio: El primer CSS
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>My page</title>
+      </head>
+      <body>
+        <h1>Hello!</h1>
+        <p>This is my first page.</p>
+      </body>
+    </html>
+estat: {explorador: true}
+inici_parlat: L’HTML diu què és cada cosa. El CSS diu com es veu. Avui farem el primer canvi d’estil, de tres maneres, i veurem quina és la bona.
+
+passos:
+  - titol: Dins de l’etiqueta
+    objectiu: L’atribut style canvia l’estil d’un sol element.
+    parlat: "Pas u: dins de l’etiqueta."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My page</title>
+            </head>
+            <body>
+              <h1 style="color: tomato">Hello!</h1>
+              <p>This is my first page.</p>
+            </body>
+          </html>
+        presenta: Al h1, l’atribut style.
+        parts:
+          - ['style="color: tomato"', l’estil, "style porta l’estil d’aquest element: el color, tomàquet."]
+        resultat: El títol canvia de color. Però si en tinguéssim vint, l’hauríem d’escriure vint vegades.
+
+  - titol: Una regla
+    objectiu: Dins de <style>, una regla diu a quins elements s’aplica.
+    parlat: "Pas dos: una regla."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My page</title>
+              <style>
+                h1 { color: tomato; }
+              </style>
+            </head>
+            <body>
+              <h1>Hello!</h1>
+              <p>This is my first page.</p>
+            </body>
+          </html>
+        presenta: Traiem l’atribut, i al head, posem una etiqueta style.
+        parts:
+          - ["h1 {", el selector, "Primer, el selector: a quins elements s’aplica. Aquí, a tots els h1."]
+          - [color, la propietat, "Dins de les claus, la propietat que canviem,"]
+          - [tomato, el valor, "dos punts i el valor. Acaba amb punt i coma."]
+        resultat: El mateix resultat, i ara val per a tots els h1 de la pàgina.
+
+  - titol: Un fitxer a part
+    objectiu: Amb <link>, totes les pàgines comparteixen el mateix CSS.
+    parlat: "Pas tres: un fitxer a part."
+    accions:
+      - codi: |
+          h1 {
+            color: tomato;
+          }
+        fitxer: styles.css
+        presenta: Fem un fitxer nou, styles.css, amb la mateixa regla. Escrita en tres línies, es llegeix millor.
+        resultat: Encara no fa res. La pàgina no sap que existeix.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My page</title>
+              <link rel="stylesheet" href="styles.css">
+            </head>
+            <body>
+              <h1>Hello!</h1>
+              <p>This is my first page.</p>
+            </body>
+          </html>
+        fitxer: index.html
+        presenta: A l’HTML, canviem el style per un link.
+        parts:
+          - ['rel="stylesheet"', un full d’estil, "rel diu què és: un full d’estil."]
+          - ['href="styles.css"', on és, "I href, on és el fitxer."]
+        resultat: El títol continua vermell, ara des del fitxer. Totes les pàgines poden fer servir aquest link.
+
+  - titol: Els estils del navegador
+    objectiu: Sense CSS, el navegador ja aplica uns estils per defecte.
+    parlat: "Pas quatre: els estils del navegador."
+    accions:
+      - navegador:
+          inspector: {selector: h1, linia: 9, propietats: [color, font-size, font-weight, margin]}
+        presenta: Inspeccionem el títol.
+        resultat: El color és el nostre. La mida, la negreta i el marge els posa el navegador.
+      - codi: |
+          h1 {
+            color: tomato;
+            margin: 0;
+          }
+        fitxer: styles.css
+        presenta: Els podem canviar com qualsevol altre. Traiem el marge.
+        resultat: El títol puja a dalt de tot.
+
+resum:
+  - Una regla té un selector, i propietats amb el seu valor.
+  - El CSS va en un fitxer a part, enllaçat amb link.
+  - El navegador ja posa estils per defecte, i es poden canviar.
+practica: Fes un styles.css que canviï el color del h1 i del p.

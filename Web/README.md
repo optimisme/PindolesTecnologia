@@ -8,8 +8,9 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
 ## Estat
 
 - **Pla de 72 lliçons**, numerades del 0 al 71.
-- **Lliçons 0 a 4 produïdes amb veu.** La lliçó 3 va ser el prototip que fixa l’aspecte i el
-  format de la resta. A [serie.yaml](serie.yaml) només hi ha les lliçons que ja tenen carpeta.
+- **Lliçons 0 a 4 produïdes amb veu; lliçons 5 a 34 produïdes sense veu.** La lliçó 3 va ser el
+  prototip que fixa l’aspecte i el format de la resta. A [serie.yaml](serie.yaml) només hi ha
+  les lliçons que ja tenen carpeta.
 
 | Lliçó | Tema | Guió |
 | ---: | --- | --- |
@@ -18,9 +19,41 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
 | 2 | Carpetes i fitxers | [llico.yaml](02-carpetes-fitxers/llico.yaml) |
 | 3 | Estructura d’un fitxer HTML (model de la resta) | [llico.yaml](03-estructura-html/llico.yaml) |
 | 4 | Metadades | [llico.yaml](04-metadades/llico.yaml) |
+| 5 | Les eines del navegador | [llico.yaml](05-eines-navegador/llico.yaml) |
+| 6 | Validar l’HTML | [llico.yaml](06-validar-html/llico.yaml) |
+| 7 | Text | [llico.yaml](07-text/llico.yaml) |
+| 8 | Seccions | [llico.yaml](08-seccions/llico.yaml) |
+| 9 | Llistes | [llico.yaml](09-llistes/llico.yaml) |
+| 10 | Enllaços | [llico.yaml](10-enllacos/llico.yaml) |
+| 11 | Imatges | [llico.yaml](11-imatges/llico.yaml) |
+| 12 | Taules | [llico.yaml](12-taules/llico.yaml) |
+| 13 | Formularis | [llico.yaml](13-formularis/llico.yaml) |
+| 14 | Validar formularis | [llico.yaml](14-validar-formularis/llico.yaml) |
+| 15 | Accessibilitat | [llico.yaml](15-accessibilitat/llico.yaml) |
+| 16 | El primer CSS | [llico.yaml](16-primer-css/llico.yaml) |
+| 17 | Selectors | [llico.yaml](17-selectors/llico.yaml) |
+| 18 | Cascada | [llico.yaml](18-cascada/llico.yaml) |
+| 19 | Unitats | [llico.yaml](19-unitats/llico.yaml) |
+| 20 | Colors | [llico.yaml](20-colors/llico.yaml) |
+| 21 | Pseudoclasses | [llico.yaml](21-pseudoclasses/llico.yaml) |
+| 22 | Pseudoelements | [llico.yaml](22-pseudoelements/llico.yaml) |
+| 23 | Variables de CSS | [llico.yaml](23-variables-css/llico.yaml) |
+| 24 | Marge, vora i farciment | [llico.yaml](24-marge-vora-farciment/llico.yaml) |
+| 25 | Display | [llico.yaml](25-display/llico.yaml) |
+| 26 | Vores | [llico.yaml](26-vores/llico.yaml) |
+| 27 | Fons | [llico.yaml](27-fons/llico.yaml) |
+| 28 | Ombres | [llico.yaml](28-ombres/llico.yaml) |
+| 29 | Fonts | [llico.yaml](29-fonts/llico.yaml) |
+| 30 | Text amb CSS | [llico.yaml](30-text/llico.yaml) |
+| 31 | Llistes i enllaços amb CSS | [llico.yaml](31-llistes-enllacos-css/llico.yaml) |
+| 32 | Formularis amb CSS | [llico.yaml](32-formularis-css/llico.yaml) |
+| 33 | Filtres i retalls | [llico.yaml](33-filtres-retalls/llico.yaml) |
+| 34 | Posicionament | [llico.yaml](34-posicionament/llico.yaml) |
 
 - Els exemples són tan curts com es pugui, perquè qui mira el vídeo els pugui copiar.
 - Els fitxers d’exemple tenen noms en anglès (`index.html`, `styles.css`, `script.js`).
+- Des de la lliçó 7, l’esquelet és més curt: sense `viewport`, que ja s’ha explicat, perquè el
+  codi de la lliçó hi càpiga sencer.
 
 ## Com es veurà
 
@@ -34,10 +67,11 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
 - **Interacció:** Playwright passa el ratolí per sobre, dona el focus, fa clic en un
   `<label>` o escriu en un `<input>` abans de capturar. Per a transicions i animacions,
   atura el rellotge del navegador i en captura cada fotograma.
-- **Sense xarxa:** les fonts de Google, `lottie-web` i els vídeos d’exemple es guarden al
-  repositori, perquè les captures surtin sempre iguals.
-- Les bombolles natives de validació del navegador no surten a les captures. Per això la
-  lliçó de validació mostra els errors amb `:user-invalid` i CSS propi.
+- **Sense xarxa:** `lottie-web`, les fonts i els vídeos d’exemple es guarden al repositori,
+  perquè les captures surtin sempre iguals. L’única excepció és el pas de Google Fonts de la
+  lliçó 29, que ensenya justament com es carrega una font d’internet.
+- Les bombolles natives de validació no surten bé a les captures (a vegades no hi són, a
+  vegades a mitges). Es dibuixen a sobre, al lloc del camp, amb el text real de Chrome.
 
 ## Producció
 
@@ -48,7 +82,10 @@ python Web/eines/llico.py Web/03-estructura-html --veu     # amb la veu d’Azur
 ```
 
 Cal Playwright (`requirements.txt`) i Google Chrome instal·lat: les captures es fan amb el
-Chrome de l’ordinador, sense descarregar cap navegador. A `llico.yaml`, cada acció `codi`
+Chrome de l’ordinador, sense descarregar cap navegador. El motor obre Chrome amb la interfície
+en anglès (`-AppleLanguages (en-US)`, a macOS) i s’hi connecta per CDP, perquè els missatges
+del navegador surtin en anglès, com les pàgines. El validador és el Nu Html Checker del W3C
+(`vnu.jar`, que porta el paquet `html5validator`), i funciona sense xarxa amb Java. A `llico.yaml`, cada acció `codi`
 porta el fitxer sencer tal com queda; el motor compara amb la versió anterior, escriu només
 les línies noves (les que només canvien de sagnat no es tornen a escriure), les explica per
 parts i, en desar, torna a capturar la pàgina. El format és al començament de
@@ -70,6 +107,38 @@ Què hi ha fins ara, a més de l’editor i el navegador:
   bafarada (`file://`, `localhost`, el port).
 - **Què passa:** `esquema` posa caixes i fletxes en lloc de la pàgina (navegador i servidor,
   fitxers i pàgina), amb paquets que van i vénen.
+- **Eines del navegador:** `navegador: {inspector: {inspecciona: h1, linia: 10, estil: ...}}`
+  mostra l’element amb la caixa i el marge, i un panell Elements i Computed amb els estils reals
+  (lliçó 5). El panell és simplificat i dibuixat per nosaltres; les mides i els estils són els
+  de Chrome. El ressaltat té els colors de Chrome (contingut blau, farciment verd, vora groga,
+  marge taronja), i `propietats: [padding, border-width]` tria què surt a Computed (lliçó 24).
+- **Arbre d’accessibilitat:** `navegador: {arbre: body}` mostra el que llegeix un lector de
+  pantalla, amb el rol i el nom de cada element, tal com el dona Chrome (lliçó 15).
+- **Teclat:** `navegador: {prem: [Tab, Tab]}` prem tecles abans de capturar; el focus es veu
+  (lliçons 15 i 21).
+- **Estats del ratolí:** `passa` fa `:hover` i `apreta: button` deixa el botó apretat
+  (`:active`); `selecciona: ul` selecciona el text (`::selection`) (lliçons 21 i 22).
+- **Desplaçar:** `navegador: {desplaça: 300}` baixa la pàgina abans de capturar, per veure
+  un element `sticky` (lliçó 34).
+- **Fonts web:** la captura espera que arribin les fonts (`document.fonts.ready`). La lliçó 29
+  carrega Lobster de Google Fonts per la xarxa (la captura queda guardada) i una font del
+  projecte amb `@font-face` (Pixelify Sans, llicència OFL, a `recursos/`).
+- **Mode fosc:** `navegador: {fosc: true}` posa el sistema en mode fosc, i la pàgina rep
+  `prefers-color-scheme: dark` (lliçó 23).
+- **Validador:** `valida: true`, o `valida` dins d’un `codi`, passa el fitxer pel Nu Html
+  Checker i en mostra els missatges reals, amb les línies marcades a l’editor (lliçó 6).
+- **Seccions:** `navegador: {marca: [header, main, footer]}` dibuixa el contorn real de cada
+  element amb el seu nom (lliçó 8).
+- **Ratolí a sobre:** `navegador: {passa: a}` mostra la barra de baix de Chrome amb l’adreça de
+  l’enllaç (lliçó 10).
+- **Pestanya nova:** un clic a un enllaç amb `target="_blank"` obre una segona pestanya.
+- **Text enganxat:** `pega: true` en un `codi` fa sortir les línies noves de cop, per al text
+  de farciment (lliçó 10).
+- **Recursos:** `recursos: {images/mountain.jpg: recursos/mountain.jpg}` copia fitxers que no
+  s’escriuen, com fotos, al projecte (lliçó 11).
+- **Formularis:** `omple: [[selector, text]]` escriu als camps, i un clic al botó envia el
+  formulari: les dades surten a l’adreça (lliçó 13). Si el formulari té errors, no s’envia i
+  surt la bombolla del primer camp erroni (lliçó 14).
 - **Icona de la pestanya:** si la pàgina té `<link rel="icon">`, la captura també en treu la
   icona i surt a la pestanya.
 

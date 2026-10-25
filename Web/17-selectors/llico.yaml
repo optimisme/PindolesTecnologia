@@ -1,0 +1,108 @@
+titol: Selectors
+capcalera: [Selectors, "etiqueta, .classe, #id i combinacions"]
+presentacio: Els selectors
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Fruits</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <h1>Fruits</h1>
+        <ul>
+          <li>Apple</li>
+          <li class="sale">Pear</li>
+          <li id="best">Cherry</li>
+        </ul>
+        <p>Prices change <em>every</em> day.</p>
+      </body>
+    </html>
+  styles.css: ""
+estat: {actiu: styles.css}
+inici_parlat: El selector és la primera part d’una regla, i diu a quins elements s’aplica. Avui triarem elements per l’etiqueta, per la classe, per l’id, i pel lloc on són.
+
+passos:
+  - titol: Per l’etiqueta
+    objectiu: El nom d’una etiqueta tria tots els elements d’aquest tipus.
+    parlat: "Pas u: per l’etiqueta."
+    accions:
+      - diu: L’HTML ja està fet. Una llista de fruites, una amb classe i una amb id. Escriurem només a styles.css.
+      - codi: |
+          li {
+            color: gray;
+          }
+        presenta: El selector li.
+        resultat: Totes les fruites, en gris.
+
+  - titol: Per la classe
+    objectiu: .classe tria els elements que porten aquesta classe.
+    parlat: "Pas dos: per la classe."
+    accions:
+      - codi: |
+          li {
+            color: gray;
+          }
+
+          .sale {
+            color: tomato;
+          }
+        presenta: Un punt i el nom d’una classe.
+        parts:
+          - [.sale, la classe, "El punt vol dir classe. Tria els elements amb class igual a sale."]
+        resultat: Només la pera. Una classe es pot posar a tants elements com vulguem.
+
+  - titol: Per l’id
+    objectiu: "#id tria l’únic element amb aquest id."
+    parlat: "Pas tres: per l’id."
+    accions:
+      - codi: |
+          li {
+            color: gray;
+          }
+
+          .sale {
+            color: tomato;
+          }
+
+          #best {
+            font-weight: bold;
+          }
+        presenta: Un coixinet i un id.
+        parts:
+          - ["#best", l’id, "El coixinet vol dir id. Només n’hi pot haver un a la pàgina."]
+        resultat: La cirera, en negreta. Per a l’estil, millor les classes; l’id, per als enllaços amb coixinet.
+
+  - titol: Pel lloc on és
+    objectiu: Dos selectors separats per un espai trien un element que és dins d’un altre.
+    parlat: "Pas quatre: pel lloc on és."
+    accions:
+      - codi: |
+          li {
+            color: gray;
+          }
+
+          .sale {
+            color: tomato;
+          }
+
+          #best {
+            font-weight: bold;
+          }
+
+          p em {
+            color: tomato;
+          }
+        presenta: Dos selectors amb un espai.
+        parts:
+          - [p em, dins de, "Vol dir: els em que són dins d’un p."]
+        resultat: El em del paràgraf canvia; un em fora d’un p no canviaria.
+      - diu: També hi ha el signe més gran que, per als fills directes, i el més, per al germà que ve just després.
+
+resum:
+  - li tria per l’etiqueta.
+  - .classe tria per la classe, i #id, per l’id.
+  - "p em tria els em que són dins d’un p."
+practica: Posa la classe sale a dues fruites més i mira com canvien.

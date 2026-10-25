@@ -15,16 +15,25 @@ píxels de la imatge, i `obre`, la pàgina on s’ha anat a parar. Amb `mobil`, 
 carrega com en un telèfon (375 píxels d’amplada, respectant o no el `viewport`). Amb
 `servidor`, la pàgina arriba d’un servidor local (com `python3 -m http.server`), que no diu la
 codificació: sense `<meta charset>`, els accents surten malament, cosa que amb un fitxer local
-Chrome endevina.
+Chrome endevina. Vegeu `pagina` per a la resta del que es pot fer abans de capturar.
+`valida` passa un fitxer pel validador del W3C.
 """
 import functools
 import hashlib
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import shutil
+import socket
+import subprocess
+import tempfile
 import threading
+import time
+import urllib.request
+from urllib.parse import unquote
 
 PROJECTE = 'HelloWeb'
+CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 MOBIL = {'mida': (375, 600), 'escala': 1.1}
 
 
@@ -35,18 +44,57 @@ class Captures:
         self._navegador = self._pw = None
 
     def _obre(self):
+        """Engega el Chrome de l’ordinador (no cal descarregar cap navegador) i s’hi connecta.
+
+        L’engeguem nosaltres, i no Playwright, perquè a macOS l’idioma de Chrome surt del sistema i
+        només `-AppleLanguages` el canvia: així els missatges del navegador són en anglès, com
+        les pàgines d’exemple, sigui quin sigui l’idioma de l’ordinador.
+        """
         if self._navegador is None:
             from playwright.sync_api import sync_playwright
+            with socket.socket() as lliure:
+                lliure.bind(('127.0.0.1', 0))
+                port = lliure.getsockname()[1]
+            self._perfil = tempfile.mkdtemp(prefix='web-chrome-')
+            self._chrome = subprocess.Popen(
+                [CHROME, '-AppleLanguages', '(en-US)', '--headless=new', f'--remote-debugging-port={port}',
+                 f'--user-data-dir={self._perfil}', '--no-first-run', '--lang=en-US', '--hide-scrollbars'],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            for _ in range(100):
+                try:
+                    urllib.request.urlopen(f'http://127.0.0.1:{port}/json/version')
+                    break
+                except OSError:
+                    time.sleep(.1)
             self._pw = sync_playwright().start()
-            # El Chrome de l’ordinador: no cal descarregar cap navegador.
-            self._navegador = self._pw.chromium.launch(channel='chrome')
+            self._navegador = self._pw.chromium.connect_over_cdp(f'http://127.0.0.1:{port}')
         return self._navegador
 
-    def pagina(self, fitxers, mida, obre='index.html', clic=None, mobil=False, servidor=False):
+    def pagina(self, fitxers, mida, obre='index.html', mobil=False, servidor=False, recursos=None, **fer):
+        """Captura la pàgina `obre`. `fer` diu què es fa abans de capturar-la, en aquest ordre:
+
+            estil: 'h1 { color: tomato }'   CSS afegit des de les eines del navegador (lliçó 5)
+            omple: [[selector, text], ...]  s’escriu en camps de formulari
+            prem: [Tab, Tab]                tecles, com qui navega amb el teclat (el focus es veu)
+            selecciona: selector            el text de l’element queda seleccionat (::selection)
+            passa: selector                 el ratolí a sobre d’un element (enllaç: `estat`)
+            apreta: selector                el botó del ratolí apretat, sense deixar-lo anar (:active)
+            clic: selector                  un clic (`punt`); si obre una pestanya, es captura aquesta
+            inspecciona: selector           la caixa i alguns estils calculats (`caixa`); amb
+            propietats: [padding, ...]      les propietats que es mostren a Computed
+            marca: [selector, ...]          les caixes de diversos elements (`caixes`)
+            arbre: selector                 l’arbre d’accessibilitat, el que llegeix un lector de pantalla
+            fosc: true                      el sistema en mode fosc (prefers-color-scheme)
+            desplaça: 300                   la pàgina baixa aquests píxels abans de capturar
+
+        `recursos` són fitxers que no són text (imatges), {camí al projecte: camí al disc}.
+        """
         escala = MOBIL['escala'] if mobil else self.escala
         mida = MOBIL['mida'] if mobil else mida
-        clau = json.dumps({'fitxers': fitxers, 'mida': mida, 'obre': obre, 'escala': escala, 'clic': clic,
-                           'mobil': mobil, 'servidor': servidor, 'versio': 3}, sort_keys=True)
+        recursos = recursos or {}
+        empremtes = {nom: hashlib.sha1(Path(origen).read_bytes()).hexdigest() for nom, origen in recursos.items()}
+        clau = json.dumps({'fitxers': fitxers, 'mida': mida, 'obre': obre, 'escala': escala, 'mobil': mobil,
+                           'servidor': servidor, 'recursos': empremtes, 'fer': fer, 'versio': 6}, sort_keys=True)
         empremta = hashlib.sha1(clau.encode()).hexdigest()[:12]
         imatge, info = self.carpeta/f'{empremta}.png', self.carpeta/f'{empremta}.json'
         if imatge.exists() and info.exists():
@@ -55,8 +103,13 @@ class Captures:
         for nom, text in fitxers.items():
             (projecte/nom).parent.mkdir(parents=True, exist_ok=True)
             (projecte/nom).write_text(text, encoding='utf-8')
-        context = self._obre().new_context(viewport={'width': mida[0], 'height': mida[1]},
-                                           device_scale_factor=escala, is_mobile=mobil, has_touch=mobil)
+        for nom, origen in recursos.items():
+            (projecte/nom).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(origen, projecte/nom)
+        # En anglès, com les pàgines d’exemple: els missatges del navegador també ho són.
+        context = self._obre().new_context(viewport={'width': mida[0], 'height': mida[1]}, locale='en-US',
+                                           device_scale_factor=escala, is_mobile=mobil, has_touch=mobil,
+                                           color_scheme='dark' if fer.get('fosc') else 'light')
         pagina = context.new_page()
         http = None
         if servidor:
@@ -66,27 +119,91 @@ class Captures:
             arrel = f'http://localhost:{http.server_port}/'
             pagina.goto(arrel + obre)
         else:
+            arrel = projecte.resolve().as_uri() + '/'
             pagina.goto((projecte/obre).resolve().as_uri())
         pagina.wait_for_load_state('load')
-        punt = None
-        if clic:
-            caixa = pagina.locator(clic).first.bounding_box()
-            punt = ((caixa['x'] + caixa['width'] / 2) * escala, (caixa['y'] + caixa['height'] / 2) * escala)
-            pagina.locator(clic).first.click()
-            pagina.wait_for_load_state('load')
-            pagina.wait_for_timeout(100)
-        # Com Chrome: sense <title>, la pestanya mostra el nom del fitxer.
+
+        def caixa(element):
+            c = element.bounding_box()
+            return [c['x'] * escala, c['y'] * escala, c['width'] * escala, c['height'] * escala]
+
+        dades = {'punt': None, 'nova_pestanya': False}
+        if fer.get('estil'):
+            pagina.add_style_tag(content=fer['estil'])
+        for selector, text in fer.get('omple') or []:
+            pagina.locator(selector).first.fill(text)
+        for tecla in fer.get('prem') or []:
+            pagina.keyboard.press(tecla)
+        if fer.get('selecciona'):
+            pagina.locator(fer['selecciona']).first.select_text()
+        if fer.get('passa'):
+            element = pagina.locator(fer['passa']).first
+            element.hover()
+            dades['passa'] = {'caixa': caixa(element), 'href': element.evaluate('e => e.href || null')}
+        if fer.get('apreta'):
+            element = pagina.locator(fer['apreta']).first
+            x, y, w, h = caixa(element)
+            dades['punt'] = (x + w / 2, y + h / 2)
+            pagina.mouse.move((x + w / 2) / escala, (y + h / 2) / escala)
+            pagina.mouse.down()
+        if fer.get('clic'):
+            element = pagina.locator(fer['clic']).first
+            x, y, w, h = caixa(element)
+            dades['punt'] = (x + w / 2, y + h / 2)
+            # Un formulari amb errors no s’envia: Chrome posa el focus al primer camp erroni i en
+            # mostra el missatge. La bombolla de Chrome no surt sempre a la captura, i a vegades
+            # a mitges; per això no es prem el botó, es posa el focus i la bombolla es dibuixa.
+            avis = element.evaluate("""b => {
+                if (!b.form || b.form.checkValidity()) return null;
+                const e = b.form.querySelector(':invalid');
+                e.focus();
+                const c = e.getBoundingClientRect();
+                return {text: e.validationMessage, titol: e.title || null, x: c.left, y: c.bottom, w: c.width};
+            }""")
+            if avis:
+                dades['avis'] = {**avis, 'x': avis['x'] * escala, 'y': avis['y'] * escala, 'w': avis['w'] * escala}
+            else:
+                abans = len(context.pages)
+                element.click()
+                pagina.wait_for_timeout(150)
+                if len(context.pages) > abans:
+                    # target="_blank": el navegador obre una pestanya nova, i és la que es veu.
+                    pagina = context.pages[-1]
+                    dades['nova_pestanya'] = True
+                pagina.wait_for_load_state('load')
+        if fer.get('inspecciona'):
+            element = pagina.locator(fer['inspecciona']).first
+            dades['caixa'] = {'caixa': caixa(element), 'estils': element.evaluate("""(e, propietats) => {
+                const s = getComputedStyle(e), r = e.getBoundingClientRect();
+                const valors = {};
+                for (const p of propietats) valors[p] = s.getPropertyValue(p);
+                return {etiqueta: e.tagName.toLowerCase(), amplada: Math.round(r.width * 100) / 100,
+                        alcada: Math.round(r.height * 100) / 100, 'font-size': s.fontSize,
+                        'font-weight': s.fontWeight, margin: s.margin, color: s.color, display: s.display,
+                        padding: s.padding, border: s.borderWidth, propietats: valors};
+            }""", fer.get('propietats') or [])}
+        if fer.get('marca'):
+            dades['caixes'] = [{'selector': sel, 'caixa': caixa(pagina.locator(sel).first)} for sel in fer['marca']]
+        if fer.get('desplaça'):
+            pagina.evaluate(f"window.scrollTo(0, {int(fer['desplaça'])})")
+        # Les fonts web (Google Fonts, @font-face) arriben després de la càrrega.
+        pagina.evaluate('document.fonts.ready.then(() => true)')
+        if fer.get('arbre'):
+            dades['arbre'] = pagina.locator(fer['arbre']).first.aria_snapshot()
         url = pagina.url
-        if servidor:
-            ara = url.split('#')[0].removeprefix(arrel)
-        else:
-            ara = Path(url.split('#')[0].removeprefix('file://')).resolve()
-            ara = ara.relative_to(projecte.resolve()).as_posix() if ara.is_relative_to(projecte.resolve()) else url
+        consulta = ''
+        if '?' in url.split('#')[0]:
+            url, consulta = url.split('?', 1)
+            consulta = '?' + consulta.split('#')[0]
+        ara = url.split('#')[0].removeprefix(arrel)
+        ara = unquote(ara)
+        # Com Chrome: sense <title>, la pestanya mostra el nom del fitxer.
         titol = pagina.title() or Path(ara).name
         icona = pagina.evaluate("document.querySelector('link[rel~=icon]')?.href || null")
         pagina.screenshot(path=str(imatge))
-        dades = {'titol': titol, 'obre': ara + ('#' + url.split('#')[1] if '#' in url else ''), 'punt': punt,
-                 'icona': None, 'mida': [round(mida[0] * escala), round(mida[1] * escala)]}
+        dades.update({'titol': titol, 'obre': ara + consulta + ('#' + pagina.url.split('#')[1] if '#' in pagina.url
+                                                                 else ''), 'icona': None,
+                      'mida': [round(mida[0] * escala), round(mida[1] * escala)]})
         if icona:
             # La icona de la pestanya, a 32 píxels, amb el fons transparent.
             petita = context.new_page()
@@ -102,10 +219,30 @@ class Captures:
         info.write_text(json.dumps(dades, ensure_ascii=False), encoding='utf-8')
         return {**dades, 'imatge': imatge}
 
+    def valida(self, text):
+        """Els missatges del validador del W3C (Nu Html Checker, el mateix programa, sense xarxa)."""
+        clau = hashlib.sha1(text.encode()).hexdigest()[:12]
+        desat = self.carpeta/f'valida-{clau}.json'
+        if desat.exists():
+            return json.loads(desat.read_text(encoding='utf-8'))
+        import vnujar
+        fitxer = self.carpeta/f'valida-{clau}.html'
+        fitxer.write_text(text, encoding='utf-8')
+        jar = Path(vnujar.__file__).parent/'vnu.jar'
+        sortida = subprocess.run(['java', '-jar', str(jar), '--format', 'json', str(fitxer)], capture_output=True,
+                                 text=True)
+        missatges = [{'tipus': m['type'], 'linia': m.get('lastLine'), 'text': m['message']}
+                     for m in json.loads(sortida.stderr or sortida.stdout or '{"messages": []}')['messages']]
+        desat.write_text(json.dumps(missatges, ensure_ascii=False), encoding='utf-8')
+        return missatges
+
     def tanca(self):
         if self._navegador is not None:
             self._navegador.close()
             self._pw.stop()
+            self._chrome.terminate()
+            self._chrome.wait()
+            shutil.rmtree(self._perfil, ignore_errors=True)
             self._navegador = self._pw = None
 
 

@@ -1,0 +1,138 @@
+titol: Formularis
+capcalera: [Formularis, "form, label, input i button"]
+presentacio: Els formularis
+# Els camps s’omplen i el botó es prem de debò (captura.py). Sense action, el formulari
+# s’envia a la mateixa pàgina, i les dades surten a l’adreça.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Sign up</title>
+      </head>
+      <body>
+        <h1>Sign up</h1>
+      </body>
+    </html>
+inici_parlat: Amb un formulari, qui visita la pàgina ens pot enviar dades. Avui en farem un, camp a camp, i veurem què s’envia.
+
+passos:
+  - titol: Un camp amb etiqueta
+    objectiu: input és el camp, i label, el seu nom.
+    parlat: "Pas u: un camp amb etiqueta."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Sign up</title>
+            </head>
+            <body>
+              <h1>Sign up</h1>
+              <label for="name">Name</label>
+              <input id="name">
+            </body>
+          </html>
+        presenta: Un camp per escriure, amb el seu nom.
+        parts:
+          - ["<input", el camp, "input és un camp. No es tanca."]
+          - ['for="name"', a quin camp, "label és el nom del camp, i for diu de quin: el que té l’id name."]
+        resultat: El nom, i al costat, una caixa buida.
+      - navegador: {clic: label}
+        presenta: Si fem clic al nom,
+        resultat: el cursor va al camp. Per això cal el label, i ajuda els lectors de pantalla.
+
+  - titol: Tipus de camp
+    objectiu: type canvia el camp i el que s’hi pot escriure.
+    parlat: "Pas dos: tipus de camp."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Sign up</title>
+            </head>
+            <body>
+              <h1>Sign up</h1>
+              <p><label>Name <input></label></p>
+              <p><label>Email <input type="email"></label></p>
+              <p><label>Birthday <input type="date"></label></p>
+              <p><label><input type="checkbox"> News</label></p>
+            </body>
+          </html>
+        presenta: Més camps. Ara cada input va dins del seu label, i així no cal ni for ni id.
+        parts:
+          - ['type="email"', un correu, "type diu de quina mena és. email, per a un correu,"]
+          - ['type="date"', una data, "date, per a una data,"]
+          - ['type="checkbox"', una casella, "i checkbox, una casella per marcar."]
+        resultat: El de la data porta un calendari. Al mòbil, el d’email mostra un teclat amb arrova.
+
+  - titol: Triar i escriure més
+    objectiu: select és una llista per triar; textarea, un text llarg.
+    parlat: "Pas tres: triar i escriure més."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Sign up</title>
+            </head>
+            <body>
+              <h1>Sign up</h1>
+              <p><label>Name <input></label></p>
+              <p><label>Level
+                <select>
+                  <option>Beginner</option>
+                  <option>Expert</option>
+                </select>
+              </label></p>
+              <p><label>About you <textarea></textarea></label></p>
+            </body>
+          </html>
+        presenta: Traiem uns quants camps, i n’afegim dos de nous.
+        parts:
+          - ["<select>", una llista, "select és una llista desplegable,"]
+          - ["<option>", una opció, "i cada option, una opció."]
+          - ["<textarea>", un text llarg, "textarea és per a un text de diverses línies. Aquest sí que es tanca."]
+        resultat: Una llista per triar el nivell, i una caixa més gran.
+
+  - titol: Enviar
+    objectiu: El botó envia el formulari, i cada camp va amb el seu name.
+    parlat: "Pas quatre: enviar."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Sign up</title>
+            </head>
+            <body>
+              <h1>Sign up</h1>
+              <form>
+                <p><label>Name <input name="name"></label></p>
+                <p><label>Email <input type="email" name="email"></label></p>
+                <button>Send</button>
+              </form>
+            </body>
+          </html>
+        presenta: Tot dins d’un form, amb un botó.
+        parts:
+          - ["<form>", el formulari, "form agrupa els camps que s’envien junts."]
+          - ['name="name"', el nom de la dada, "name és el nom amb què s’envia cada camp."]
+          - ["<button>", envia, "I button, dins d’un form, l’envia."]
+      - navegador:
+          omple: [['input[name="name"]', Ada], ['input[name="email"]', ada@example.com]]
+          clic: button
+        presenta: L’omplim i premem el botó.
+        resultat: Com que no hem dit on enviar-lo, torna a la mateixa pàgina. I les dades surten a l’adreça, amb el seu name.
+
+resum:
+  - input és un camp, i label, el seu nom.
+  - type diu de quina mena és cada camp.
+  - El botó envia el form, i cada camp va amb el seu name.
+practica: Fes un formulari amb el teu nom, el correu i un missatge.

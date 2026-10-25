@@ -1,0 +1,171 @@
+titol: Seccions
+capcalera: [Seccions, "header, main, footer i div"]
+presentacio: Les seccions d’una pàgina
+# Les seccions no canvien l’aspecte: les vores amb el nom són les caixes reals que en dona
+# Chrome, dibuixades a sobre de la captura.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>My blog</title>
+      </head>
+      <body>
+        <h1>My blog</h1>
+        <p>Welcome!</p>
+        <p>2026</p>
+      </body>
+    </html>
+inici_parlat: Una pàgina té parts, com un diari. La capçalera, el contingut i el peu. Avui les marcarem amb etiquetes que diuen què és cada part.
+
+passos:
+  - titol: Capçalera, contingut i peu
+    objectiu: header, main i footer divideixen la pàgina.
+    parlat: "Pas u: capçalera, contingut i peu."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My blog</title>
+            </head>
+            <body>
+              <header>
+                <h1>My blog</h1>
+              </header>
+              <main>
+                <p>Welcome!</p>
+              </main>
+              <footer>
+                <p>2026</p>
+              </footer>
+            </body>
+          </html>
+        presenta: Posem cada part dins de la seva etiqueta.
+        parts:
+          - ["<header>", la capçalera, "header és la capçalera, amb el nom de la web."]
+          - ["<main>", el contingut, "main, el contingut principal. Només n’hi ha un."]
+          - ["<footer>", el peu, "I footer, el peu de pàgina."]
+        resultat: Es veu igual. Aquestes etiquetes no canvien l’aspecte, diuen què és cada part.
+      - navegador:
+          marca: [header, main, footer]
+        presenta: Marquem on és cada una.
+        resultat: Tres caixes, una sota l’altra.
+
+  - titol: La navegació
+    objectiu: nav agrupa els enllaços que porten a les parts de la web.
+    parlat: "Pas dos: la navegació."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My blog</title>
+            </head>
+            <body>
+              <header>
+                <h1>My blog</h1>
+                <nav>
+                  <a href="#">Home</a>
+                  <a href="#">About</a>
+                </nav>
+              </header>
+              <main>
+                <p>Welcome!</p>
+              </main>
+              <footer>
+                <p>2026</p>
+              </footer>
+            </body>
+          </html>
+        presenta: A la capçalera, un menú.
+        parts:
+          - ["<nav>", la navegació, "nav agrupa els enllaços principals de la web."]
+        navegador:
+          marca: [header, nav, main, footer]
+        resultat: nav és dins de header, i la caixa ho mostra.
+
+  - titol: Articles
+    objectiu: article és un contingut que s’entén sol, com una entrada del blog.
+    parlat: "Pas tres: els articles."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My blog</title>
+            </head>
+            <body>
+              <header>
+                <h1>My blog</h1>
+                <nav>
+                  <a href="#">Home</a>
+                  <a href="#">About</a>
+                </nav>
+              </header>
+              <main>
+                <article>
+                  <h2>First post</h2>
+                  <p>Welcome!</p>
+                </article>
+              </main>
+              <footer>
+                <p>2026</p>
+              </footer>
+            </body>
+          </html>
+        presenta: Al main, una entrada del blog.
+        parts:
+          - ["<article>", una entrada, "article és un contingut que s’entén sol, com un article d’un diari."]
+        navegador:
+          marca: [header, nav, main, article, footer]
+        resultat: Si n’hi hagués més, cada entrada seria un article.
+      - diu: Per agrupar parts d’un mateix tema, hi ha section. I per a un contingut del costat, aside.
+
+  - titol: div i span
+    objectiu: div i span agrupen sense dir què és.
+    parlat: "Pas quatre: div i span."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My blog</title>
+            </head>
+            <body>
+              <header>
+                <h1>My blog</h1>
+                <nav>
+                  <a href="#">Home</a>
+                  <a href="#">About</a>
+                </nav>
+              </header>
+              <main>
+                <article>
+                  <h2>First post</h2>
+                  <p>Welcome to <span>Girona</span>!</p>
+                </article>
+              </main>
+              <footer>
+                <p>2026</p>
+              </footer>
+            </body>
+          </html>
+        presenta: Quan cap etiqueta no encaixa, hi ha div, per a blocs, i span, per a un tros de text.
+        parts:
+          - ["<span>", un tros de text, "span marca un tros de text, sense dir què és."]
+        navegador:
+          marca: [main, span]
+        resultat: No canvia res. Serviran per donar-los estil amb CSS.
+      - diu: Primer, sempre l’etiqueta que diu què és. Només si no n’hi ha cap, div o span.
+
+resum:
+  - header, main i footer divideixen la pàgina.
+  - nav és el menú, i article, un contingut que s’entén sol.
+  - div i span agrupen sense dir què és.
+practica: Divideix el teu index.html en header, main i footer.

@@ -1,0 +1,121 @@
+titol: Variables de CSS
+capcalera: [Variables de CSS, "--accent, var() i el mode fosc"]
+presentacio: Les variables de CSS
+# El mode fosc és el del sistema: Chrome rep prefers-color-scheme: dark, com en un ordinador
+# amb l’aspecte fosc.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>My page</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <h1>Hello!</h1>
+        <button>Like</button>
+      </body>
+    </html>
+  styles.css: |
+    h1 {
+      color: tomato;
+    }
+
+    button {
+      background: tomato;
+    }
+estat: {actiu: styles.css}
+inici_parlat: Quan un color es repeteix per tot el CSS, canviar-lo vol dir buscar-lo a tot arreu. Amb una variable, el posem en un lloc i el fem servir allà on calgui. I així també farem un mode fosc.
+
+passos:
+  - titol: Una variable
+    objectiu: --nom guarda un valor, i var(--nom) el fa servir.
+    parlat: "Pas u: una variable."
+    accions:
+      - diu: El mateix color, dues vegades.
+      - codi: |
+          :root {
+            --accent: tomato;
+          }
+
+          h1 {
+            color: var(--accent);
+          }
+
+          button {
+            background: var(--accent);
+          }
+        presenta: El guardem en una variable.
+        parts:
+          - [":root", l’arrel, "root és l’arrel de la pàgina. El que hi definim val a tot arreu."]
+          - ["--accent: tomato", la variable, "Una variable comença amb dos guions."]
+          - [var(--accent), fes-la servir, "I var, amb el nom, en llegeix el valor."]
+        resultat: Es veu igual.
+
+  - titol: Canviar-la un cop
+    objectiu: Si canvia la variable, canvia a tot arreu.
+    parlat: "Pas dos: canviar-la un cop."
+    accions:
+      - codi: |
+          :root {
+            --accent: teal;
+          }
+
+          h1 {
+            color: var(--accent);
+          }
+
+          button {
+            background: var(--accent);
+          }
+        presenta: Canviem el valor de la variable.
+        resultat: El títol i el botó canvien alhora.
+
+  - titol: El mode fosc
+    objectiu: "@media (prefers-color-scheme: dark) canvia les variables quan el sistema és fosc."
+    parlat: "Pas tres: el mode fosc."
+    accions:
+      - codi: |
+          :root {
+            --accent: teal;
+            --bg: white;
+            --text: black;
+          }
+
+          @media (prefers-color-scheme: dark) {
+            :root {
+              --bg: #222;
+              --text: #eee;
+            }
+          }
+
+          body {
+            background: var(--bg);
+            color: var(--text);
+          }
+
+          h1 {
+            color: var(--accent);
+          }
+
+          button {
+            background: var(--accent);
+          }
+        presenta: Dues variables més, per al fons i el text, i una regla nova.
+        parts:
+          - [prefers-color-scheme, el sistema, "media pregunta pel sistema: si prefereix l’aspecte fosc."]
+          - ["--bg: #222", fosc, "Si és així, el fons i el text canvien de valor."]
+        resultat: L’ordinador té l’aspecte clar. No canvia res.
+      - navegador: {fosc: true}
+        presenta: Posem el sistema en mode fosc.
+        resultat: La pàgina es torna fosca tota sola. Només hem canviat dues variables.
+      - navegador: {fosc: null}
+        presenta: I si el tornem a posar clar,
+        resultat: torna a ser blanca.
+
+resum:
+  - Una variable comença amb dos guions, i es llegeix amb var().
+  - Si es canvia en un lloc, canvia a tot arreu.
+  - "Amb prefers-color-scheme: dark, les variables fan el mode fosc."
+practica: Posa els colors del teu styles.css en variables, i fes-ne un mode fosc.

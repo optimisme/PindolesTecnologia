@@ -1,0 +1,125 @@
+titol: Formularis amb CSS
+capcalera: [Formularis amb CSS, "accent-color, camps, focus i botons"]
+presentacio: Els formularis amb CSS
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Sign up</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <form>
+          <p><label>Name <input name="name"></label></p>
+          <p><label><input type="checkbox" checked> News</label></p>
+          <button>Send</button>
+        </form>
+      </body>
+    </html>
+  styles.css: |
+    body {
+      font-family: Arial, sans-serif;
+    }
+estat: {actiu: styles.css}
+inici_parlat: Els camps i els botons tenen l’aspecte que els dona el sistema. Avui els donarem el nostre, sense oblidar que s’ha de veure on som.
+
+passos:
+  - titol: El color dels controls
+    objectiu: accent-color canvia el color de caselles, botons d’opció i barres.
+    parlat: "Pas u: el color dels controls."
+    accions:
+      - codi: |
+          body {
+            font-family: Arial, sans-serif;
+            accent-color: tomato;
+          }
+        presenta: Una sola propietat al body.
+        resultat: La casella marcada, en vermell. És la manera més fàcil.
+
+  - titol: Els camps
+    objectiu: Un camp és una caixa, amb farciment, vora i cantonades.
+    parlat: "Pas dos: els camps."
+    accions:
+      - codi: |
+          body {
+            font-family: Arial, sans-serif;
+            accent-color: tomato;
+          }
+
+          input[name] {
+            padding: 8px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+          }
+        presenta: Una regla per al camp de text.
+        parts:
+          - ["input[name]", amb atribut, "Entre claudàtors, un atribut: els input que tenen name. Així no toquem la casella."]
+        resultat: Un camp més gran, amb una vora suau.
+
+  - titol: El focus
+    objectiu: ":focus diu com es veu el camp on escrivim."
+    parlat: "Pas tres: el focus."
+    accions:
+      - codi: |
+          body {
+            font-family: Arial, sans-serif;
+            accent-color: tomato;
+          }
+
+          input[name] {
+            padding: 8px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+          }
+
+          input[name]:focus {
+            border-color: tomato;
+            outline: 3px solid rgb(255 99 71 / 30%);
+          }
+        presenta: Una vora i un contorn quan té el focus.
+      - navegador: {clic: 'input[name]'}
+        presenta: Hi fem clic.
+        resultat: La vora i el contorn diuen on escrivim. Es pot canviar, però mai treure.
+
+  - titol: El botó
+    objectiu: Un botó es pinta com una caixa; cursor diu quina fletxa surt a sobre.
+    parlat: "Pas quatre: el botó."
+    accions:
+      - codi: |
+          body {
+            font-family: Arial, sans-serif;
+            accent-color: tomato;
+          }
+
+          input[name] {
+            padding: 8px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+          }
+
+          input[name]:focus {
+            border-color: tomato;
+            outline: 3px solid rgb(255 99 71 / 30%);
+          }
+
+          button {
+            padding: 8px 20px;
+            background: tomato;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+          }
+        presenta: Un botó amb els nostres colors.
+        parts:
+          - ["border: none", sense vora, "border none treu la vora del sistema."]
+          - [cursor, la fletxa, "I cursor pointer posa la mà, com en un enllaç."]
+        resultat: Un botó vermell i rodó. appearance none, si cal, treu tot l’estil del sistema.
+
+resum:
+  - accent-color pinta caselles i controls.
+  - Els camps i els botons es pinten com qualsevol caixa.
+  - ":focus ha de deixar veure on escrivim."
+practica: Dona estil als camps i al botó del formulari de la lliçó tretze.

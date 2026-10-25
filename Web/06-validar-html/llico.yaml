@@ -1,0 +1,93 @@
+titol: Validar l’HTML
+capcalera: [Validar l’HTML, "el validador del W3C"]
+presentacio: Validar l’HTML
+# Els missatges són els reals del Nu Html Checker, el programa de validator.w3.org, executat
+# sense xarxa (captura.py). Es llegeixen en català; a la pantalla surten en anglès.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>My page</title>
+      </head>
+      <body>
+        <h1>Hello!</h2>
+        <p>This is <strong>my first page.</p>
+      </body>
+    </html>
+inici_parlat: Quan l’HTML té errors, el navegador no avisa. Avui veurem una eina que els troba tots, i els corregirem.
+
+passos:
+  - titol: Errors que no es veuen
+    objectiu: El navegador arregla els errors com pot, sense dir res.
+    parlat: "Pas u: errors que no es veuen."
+    accions:
+      - diu: Aquest fitxer té dos errors. Els veieu?
+        estat: {ressalta: [8, 9]}
+      - diu: El títol s’obre amb h1, però es tanca amb h2. I el strong no es tanca mai.
+        estat: {ressalta: [8, 9]}
+      - diu: Doncs el navegador mostra la pàgina igualment, i sembla que estigui bé. Ha endevinat què volíem.
+
+  - titol: El validador
+    objectiu: El validador del W3C troba els errors i en diu la línia.
+    parlat: "Pas dos: el validador."
+    accions:
+      - valida: true
+        presenta: El W3C, que fa les normes de la web, té un validador a validator.w3.org. Hi passem el fitxer.
+        resultat: Surten quatre errors, cadascun amb la seva línia. A l’editor, les línies queden marcades.
+      - diu: El primer, a la línia vuit. Diu que hi ha un tancament de h2, però hi havia una altra etiqueta oberta.
+      - diu: Els altres tres surten tots del mateix lloc, de la línia nou. Un error en pot fer sortir més d’un.
+
+  - titol: Corregir
+    objectiu: Es corregeix un error cada vegada, i es torna a validar.
+    parlat: "Pas tres: corregir."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My page</title>
+            </head>
+            <body>
+              <h1>Hello!</h1>
+              <p>This is <strong>my first page.</p>
+            </body>
+          </html>
+        presenta: Primer, el títol. El tanquem amb h1.
+        valida: true
+        resultat: En queden tres, tots per culpa del strong.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My page</title>
+            </head>
+            <body>
+              <h1>Hello!</h1>
+              <p>This is <strong>my</strong> first page.</p>
+            </body>
+          </html>
+        presenta: I tanquem el strong abans que el paràgraf.
+        parts:
+          - ["</strong>", es tanca aquí, "La de dins, sempre primer."]
+        valida: true
+        resultat: Cap error. El fitxer és correcte.
+
+  - titol: Per què validar
+    objectiu: Un altre navegador podria endevinar-ho diferent.
+    parlat: "Pas quatre: per què validar."
+    accions:
+      - navegador: {}
+        presenta: Tornem a la pàgina.
+        resultat: Es veu igual que abans. Llavors, per què cal?
+      - diu: Perquè cada navegador, i cada lector de pantalla, pot endevinar els errors d’una manera diferent. Sense errors, tots ho entenen igual.
+      - diu: Quan alguna cosa es vegi estranya, el primer pas és validar.
+
+resum:
+  - El navegador amaga els errors de l’HTML.
+  - El validador del W3C els troba i en diu la línia.
+  - Es corregeix el primer i es torna a validar.
+practica: Passa el teu index.html per validator.w3.org i corregeix el que hi surti.

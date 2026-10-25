@@ -1,0 +1,164 @@
+titol: Accessibilitat
+capcalera: [Accessibilitat, "alt, títols, teclat i aria-label"]
+presentacio: L’accessibilitat
+# El panell «Accessibility tree» és dibuixat, però el text és el que dona Chrome: l’arbre
+# d’accessibilitat de la pàgina (Playwright, aria_snapshot), el que llegeix un lector de pantalla.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>My trip</title>
+      </head>
+      <body>
+        <h1>My trip</h1>
+      </body>
+    </html>
+recursos:
+  images/mountain.jpg: recursos/mountain.jpg
+inici_parlat: Hi ha qui no veu la pantalla, i fa servir un lector que la llegeix en veu alta. Hi ha qui no fa servir el ratolí. Avui veurem què llegeix el navegador, i com fer una pàgina que funcioni per a tothom.
+
+passos:
+  - titol: El text alternatiu
+    objectiu: Sense alt, el lector de pantalla no sap què hi ha a la imatge.
+    parlat: "Pas u: el text alternatiu."
+    accions:
+      - navegador: {arbre: body}
+        presenta: Primer, obrim l’arbre d’accessibilitat.
+        resultat: És el que el navegador passa al lector de pantalla. Cada element, amb el seu rol i el seu nom.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My trip</title>
+            </head>
+            <body>
+              <h1>My trip</h1>
+              <img src="images/mountain.jpg" width="320" height="200">
+            </body>
+          </html>
+        presenta: Hi posem una imatge sense alt.
+        resultat: La foto es veu, però a l’arbre, la imatge no té nom. El lector no pot dir què hi ha.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My trip</title>
+            </head>
+            <body>
+              <h1>My trip</h1>
+              <img src="images/mountain.jpg" width="320" height="200"
+                   alt="A lake between mountains">
+            </body>
+          </html>
+        presenta: Hi afegim el text alternatiu.
+        resultat: Ara té nom. Si la imatge només decora, alt buit, i el lector se la salta.
+
+  - titol: Títols en ordre
+    objectiu: Els títols són l’índex de la pàgina; no es poden saltar nivells.
+    parlat: "Pas dos: títols en ordre."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My trip</title>
+            </head>
+            <body>
+              <h1>My trip</h1>
+              <h3>Day one</h3>
+              <p>We walked to the lake.</p>
+            </body>
+          </html>
+        presenta: Traiem la imatge, i hi posem un h3 perquè ens agrada com es veu.
+        resultat: A l’arbre, surt de nivell tres, i ens hem saltat el dos.
+      - diu: Qui fa servir un lector salta de títol en títol per trobar el que busca. Un nivell que falta el fa dubtar.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My trip</title>
+            </head>
+            <body>
+              <h1>My trip</h1>
+              <h2>Day one</h2>
+              <p>We walked to the lake.</p>
+            </body>
+          </html>
+        presenta: El canviem per un h2.
+        resultat: Ara l’ordre és bo. La mida, si no ens agrada, es canvia amb CSS.
+
+  - titol: Navegar amb el teclat
+    objectiu: Amb la tecla Tab, el focus va d’un element a l’altre.
+    parlat: "Pas tres: navegar amb el teclat."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My trip</title>
+            </head>
+            <body>
+              <h1>My trip</h1>
+              <p><a href="about.html">About me</a></p>
+              <button>Like</button>
+            </body>
+          </html>
+        presenta: Un enllaç i un botó.
+        navegador: {arbre: null}
+      - navegador: {prem: [Tab]}
+        presenta: Premem la tecla Tab.
+        resultat: L’enllaç queda envoltat. És el focus, i diu on som.
+      - navegador: {prem: [Tab, Tab]}
+        presenta: Un altre Tab,
+        resultat: i el focus passa al botó. Amb Enter, l’activem com amb un clic.
+      - diu: Enllaços, botons i camps ja funcionen amb el teclat. I mai no s’ha d’amagar el contorn del focus.
+
+  - titol: Un nom per a una icona
+    objectiu: aria-label dona nom a un element que no té text.
+    parlat: "Pas quatre: un nom per a una icona."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My trip</title>
+            </head>
+            <body>
+              <h1>My trip</h1>
+              <button>×</button>
+            </body>
+          </html>
+        presenta: Un botó per tancar, amb només una creu.
+        navegador: {arbre: body}
+        resultat: El lector diria el nom del símbol, i no se sap què fa.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My trip</title>
+            </head>
+            <body>
+              <h1>My trip</h1>
+              <button aria-label="Close">×</button>
+            </body>
+          </html>
+        presenta: Li donem un nom.
+        parts:
+          - ['aria-label="Close"', el nom, "aria-label és el nom que llegirà el lector."]
+        resultat: A la pantalla no canvia res, però el botó ara es diu Close.
+      - diu: Si l’element ja té text, no cal. Primer, sempre, l’etiqueta que toca.
+
+resum:
+  - Cada imatge, amb el seu alt.
+  - Títols en ordre, sense saltar nivells.
+  - Tot s’ha de poder fer amb el teclat; aria-label, quan no hi ha text.
+practica: Navega una web qualsevol només amb Tab i Enter.

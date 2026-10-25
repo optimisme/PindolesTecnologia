@@ -1,0 +1,116 @@
+titol: Pseudoclasses
+capcalera: [Pseudoclasses, ":hover, :focus-visible, :active i :nth-child"]
+presentacio: Les pseudoclasses
+# El ratolí a sobre, el teclat i el botó apretat es fan de debò a Chrome abans de capturar.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>States</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <p><a href="about.html">About me</a></p>
+        <button>Like</button>
+        <ul>
+          <li>Apple</li>
+          <li>Pear</li>
+          <li>Cherry</li>
+          <li>Plum</li>
+        </ul>
+      </body>
+    </html>
+  styles.css: ""
+estat: {actiu: styles.css}
+inici_parlat: Un element canvia d’estat. Té el ratolí a sobre, té el focus, o l’estem apretant. Les pseudoclasses diuen com es veu en cada estat, o segons el lloc que ocupa.
+
+passos:
+  - titol: El ratolí a sobre
+    objectiu: ":hover s’aplica mentre el ratolí és a sobre."
+    parlat: "Pas u: el ratolí a sobre."
+    accions:
+      - codi: |
+          a:hover {
+            color: tomato;
+          }
+        presenta: Dos punts i hover, després del selector.
+        parts:
+          - [":hover", l’estat, "Els dos punts diuen: quan l’element és en aquest estat."]
+        resultat: No canvia res. El ratolí no hi és.
+      - navegador: {passa: a}
+        presenta: Hi passem el ratolí,
+        resultat: i l’enllaç es torna vermell. En un mòbil, sense ratolí, no hi ha hover.
+
+  - titol: El focus del teclat
+    objectiu: ":focus-visible s’aplica quan s’arriba a l’element amb el teclat."
+    parlat: "Pas dos: el focus del teclat."
+    accions:
+      - codi: |
+          a:hover {
+            color: tomato;
+          }
+
+          button:focus-visible {
+            outline: 3px solid tomato;
+          }
+        presenta: Un contorn per al botó amb el focus.
+        parts:
+          - [outline, el contorn, "outline és un contorn que no ocupa lloc: tres píxels, sòlid i vermell."]
+      - navegador: {prem: [Tab, Tab]}
+        presenta: Premem Tab dues vegades.
+        resultat: El botó té el focus, amb el nostre contorn. Amb un clic de ratolí, no sortiria.
+
+  - titol: Apretat
+    objectiu: ":active s’aplica mentre l’apretem."
+    parlat: "Pas tres: apretat."
+    accions:
+      - codi: |
+          a:hover {
+            color: tomato;
+          }
+
+          button:focus-visible {
+            outline: 3px solid tomato;
+          }
+
+          button:active {
+            background: gold;
+          }
+        presenta: Un fons per al botó apretat.
+      - navegador: {apreta: button}
+        presenta: Apretem el botó, sense deixar-lo anar.
+        resultat: Es torna groc, mentre l’apretem. Així sabem que el clic ha arribat.
+
+  - titol: Pel lloc que ocupa
+    objectiu: ":nth-child() tria elements per la posició."
+    parlat: "Pas quatre: pel lloc que ocupa."
+    accions:
+      - codi: |
+          a:hover {
+            color: tomato;
+          }
+
+          button:focus-visible {
+            outline: 3px solid tomato;
+          }
+
+          button:active {
+            background: gold;
+          }
+
+          li:nth-child(odd) {
+            background: gold;
+          }
+        presenta: Una regla per a les fruites.
+        parts:
+          - [nth-child(odd), els senars, "nth-child tria per la posició. odd vol dir senars: la primera, la tercera..."]
+        resultat: Una fila sí, una no, com en una taula fàcil de llegir.
+      - diu: Amb even, les parells. I not, entre parèntesis, tria tots els que no són un selector.
+
+resum:
+  - ":hover, amb el ratolí a sobre; :active, mentre l’apretem."
+  - ":focus-visible, quan s’hi arriba amb el teclat."
+  - ":nth-child() tria per la posició."
+practica: Fes que els enllaços del teu menú canviïn amb :hover i :focus-visible.

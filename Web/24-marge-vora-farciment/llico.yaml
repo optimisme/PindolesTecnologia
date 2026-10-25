@@ -1,0 +1,110 @@
+titol: Marge, vora i farciment
+capcalera: ["Marge, vora i farciment", "padding, border, margin i box-sizing"]
+presentacio: Marge, vora i farciment
+# Els colors del ressaltat són els de les eines de Chrome: contingut blau, farciment verd,
+# vora groga i marge taronja. Les mides són les que dona Chrome.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Box</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <p class="card">Hello!</p>
+        <p>Next</p>
+      </body>
+    </html>
+  styles.css: |
+    .card {
+      background: gold;
+    }
+estat: {actiu: styles.css}
+inici_parlat: Cada element és una capsa. A dins, el contingut. Al voltant, el farciment, la vora i el marge. Avui els posarem un a un, i els veurem amb les eines del navegador.
+
+passos:
+  - titol: El farciment
+    objectiu: padding és l’espai entre el contingut i la vora.
+    parlat: "Pas u: el farciment."
+    accions:
+      - navegador:
+          inspector: {selector: .card, linia: 9, propietats: [width, padding, border-width, margin]}
+        presenta: Inspeccionem la targeta.
+        resultat: El contingut, en blau. A dalt i a baix, en taronja, el marge que hi posa el navegador.
+      - codi: |
+          .card {
+            background: gold;
+            padding: 20px;
+          }
+        presenta: Li donem farciment.
+        parts:
+          - [padding, el farciment, "padding és l’espai de dins: vint píxels a cada costat."]
+        resultat: El farciment, en verd. El fons groc també el pinta.
+
+  - titol: La vora
+    objectiu: border és la línia que envolta el farciment.
+    parlat: "Pas dos: la vora."
+    accions:
+      - codi: |
+          .card {
+            background: gold;
+            padding: 20px;
+            border: 4px solid black;
+          }
+        presenta: Una vora.
+        parts:
+          - [4px solid black, "gruix, estil i color", "Gruix, estil i color: quatre píxels, sòlida i negra."]
+        resultat: La vora va per fora del farciment.
+
+  - titol: El marge
+    objectiu: margin és l’espai de fora, que separa dels altres elements.
+    parlat: "Pas tres: el marge."
+    accions:
+      - codi: |
+          .card {
+            background: gold;
+            padding: 20px;
+            border: 4px solid black;
+            margin: 30px;
+          }
+        presenta: I un marge.
+        parts:
+          - [margin, el marge, "margin és l’espai de fora, i és transparent."]
+        resultat: La targeta s’allunya de les vores i del paràgraf de sota.
+      - diu: Quan dos marges verticals es toquen, no se sumen. Queda el més gran.
+
+  - titol: La mida de la capsa
+    objectiu: "Amb box-sizing: border-box, l’amplada inclou el farciment i la vora."
+    parlat: "Pas quatre: la mida de la capsa."
+    accions:
+      - codi: |
+          .card {
+            background: gold;
+            padding: 20px;
+            border: 4px solid black;
+            margin: 30px;
+            width: 200px;
+          }
+        presenta: Li donem dos-cents píxels d’amplada.
+        resultat: Però en fa dos-cents quaranta-vuit. Hi sumem el farciment i la vora dels dos costats.
+      - codi: |
+          .card {
+            background: gold;
+            padding: 20px;
+            border: 4px solid black;
+            margin: 30px;
+            width: 200px;
+            box-sizing: border-box;
+          }
+        presenta: Hi afegim box-sizing.
+        parts:
+          - [border-box, fins a la vora, "border-box vol dir que l’amplada arriba fins a la vora."]
+        resultat: Ara fa dos-cents, i el contingut s’encongeix. Molta gent ho posa a tots els elements.
+
+resum:
+  - padding és l’espai de dins, i margin, el de fora.
+  - border és la línia entre els dos.
+  - "Amb box-sizing: border-box, width inclou el farciment i la vora."
+practica: Fes una targeta amb farciment, vora i marge, i mira-la amb les eines.
