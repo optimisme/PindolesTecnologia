@@ -86,6 +86,8 @@ class Captures:
             arbre: selector                 l’arbre d’accessibilitat, el que llegeix un lector de pantalla
             fosc: true                      el sistema en mode fosc (prefers-color-scheme)
             desplaça: 300                   la pàgina baixa aquests píxels abans de capturar
+            fotogrames: true                les transicions que s’han engegat, fotograma a fotograma
+                                            (`fotogrames`: una captura cada 1/30 de segon)
 
         `recursos` són fitxers que no són text (imatges), {camí al projecte: camí al disc}.
         """
@@ -94,7 +96,7 @@ class Captures:
         recursos = recursos or {}
         empremtes = {nom: hashlib.sha1(Path(origen).read_bytes()).hexdigest() for nom, origen in recursos.items()}
         clau = json.dumps({'fitxers': fitxers, 'mida': mida, 'obre': obre, 'escala': escala, 'mobil': mobil,
-                           'servidor': servidor, 'recursos': empremtes, 'fer': fer, 'versio': 6}, sort_keys=True)
+                           'servidor': servidor, 'recursos': empremtes, 'fer': fer, 'versio': 7}, sort_keys=True)
         empremta = hashlib.sha1(clau.encode()).hexdigest()[:12]
         imatge, info = self.carpeta/f'{empremta}.png', self.carpeta/f'{empremta}.json'
         if imatge.exists() and info.exists():
@@ -171,6 +173,24 @@ class Captures:
                     pagina = context.pages[-1]
                     dades['nova_pestanya'] = True
                 pagina.wait_for_load_state('load')
+        if fer.get('fotogrames'):
+            # Les transicions es posen en pausa i es mouen a mà: així cada captura és un instant
+            # exacte, encara que fer-la trigui més que un fotograma.
+            final = pagina.evaluate("""() => {
+                const totes = document.getAnimations();
+                totes.forEach(a => { a.pause(); a.currentTime = 0; });
+                return Math.max(0, ...totes.map(a => a.effect.getComputedTiming().endTime));
+            }""")
+            n = min(90, round(final / 1000 * 30)) + 1 if final else 0
+            dades['fotogrames'] = []
+            for k in range(n):
+                pagina.evaluate(f"""() => new Promise(r => {{
+                    document.getAnimations().forEach(a => {{ a.currentTime = {final * k / max(1, n - 1)}; }});
+                    requestAnimationFrame(() => requestAnimationFrame(r));
+                }})""")
+                cami = self.carpeta/f'{empremta}-{k:02d}.png'
+                pagina.screenshot(path=str(cami))
+                dades['fotogrames'].append(str(cami))
         if fer.get('inspecciona'):
             element = pagina.locator(fer['inspecciona']).first
             dades['caixa'] = {'caixa': caixa(element), 'estils': element.evaluate("""(e, propietats) => {

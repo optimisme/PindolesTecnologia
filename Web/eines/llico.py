@@ -39,7 +39,8 @@ Format de `llico.yaml`:
             # (vores amb el nom); inspector: {selector: h1, linia: 7, estil: 'color: tomato;'} (eines,
             # amb `propietats: [padding, border]` per triar què surt a Computed); prem: [Tab] (teclat);
             # apreta: button (:active); selecciona: p; arbre: body (accessibilitat); fosc: true;
-            # desplaça: 300 (la pàgina baixa)
+            # desplaça: 300 (la pàgina baixa); fotogrames: true (la transició, fotograma a fotograma);
+            # costat: true (escriptori i telèfon de costat)
           - valida: true            # passa el fitxer pel validador; amb `codi`, en lloc de desar
             presenta: ...           # abans del clic
             resultat: ...
@@ -167,7 +168,18 @@ class Guio:
         if p.get('nova_pestanya'):
             self.e['pestanya_anterior'] = self.e['pagina'].get('titol')
         self.e['obre'] = p['obre'].split('#')[0].split('?')[0]
-        self.e['pagina'] = {**p, 'id': p['imatge'].stem, 'mobil': self.e.get('mobil', False)}
+        for cami in p.get('fotogrames') or []:
+            # Una transició: cada captura dura un fotograma del vídeo.
+            self.e['pagina'] = {**p, 'imatge': Path(cami), 'id': Path(cami).stem, 'durada': 0}
+            self.clau()
+            self.t += 1 / 30
+        self.e['pagina'] = {**p, 'id': p['imatge'].stem, 'mobil': self.e.get('mobil', False),
+                            **({'durada': 0} if p.get('fotogrames') else {})}
+        if self.e.get('costat'):
+            # Escriptori i telèfon de costat: la mateixa pàgina en dues amplades.
+            t = self.captures.pagina(fitxers, MIDA_PAGINA, obre=self.e.get('obre', 'index.html'), mobil=True,
+                                     servidor=self.e.get('servidor', False), recursos=self.recursos)
+            self.e['pagina']['costat'] = {'imatge': str(t['imatge']), 'mida': t['mida'], 'id': t['imatge'].stem}
         self.e['modificat'] = False
 
     def valida(self):
@@ -254,13 +266,13 @@ class Guio:
     def accio(self, a):
         navegador = a.get('navegador') or {}
         # Es queden: la vista de telèfon, la pàgina oberta, les seccions marcades i les eines.
-        for clau in ('mobil', 'obre', 'marca', 'inspector', 'arbre', 'fosc'):
+        for clau in ('mobil', 'obre', 'marca', 'inspector', 'arbre', 'fosc', 'costat'):
             if clau in navegador:
                 if navegador[clau] is None:
                     self.e.pop(clau, None)
                 else:
                     self.e[clau] = navegador[clau]
-        fer = {k: navegador.get(k) for k in ('clic', 'omple', 'passa', 'prem', 'selecciona', 'apreta', 'desplaça')}
+        fer = {k: navegador.get(k) for k in ('clic', 'omple', 'passa', 'prem', 'selecciona', 'apreta', 'desplaça', 'fotogrames')}
         if 'codi' in a:
             self.escriu(a.get('fitxer', self.e['actiu']), a['codi'], a.get('presenta'), a.get('pega', False))
             for part in a.get('parts', []):

@@ -1,0 +1,107 @@
+titol: Àrees de grid
+capcalera: [Àrees de grid, "grid-template-areas i grid-area"]
+presentacio: Les àrees de grid
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Layout</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <header>Header</header>
+        <nav>Nav</nav>
+        <main>Main</main>
+        <footer>Footer</footer>
+      </body>
+    </html>
+  styles.css: |
+    header, footer { background: gold; }
+    nav { background: lightblue; }
+    main { background: #eee; height: 200px; }
+estat: {actiu: styles.css}
+inici_parlat: Amb grid, podem dibuixar la forma de la pàgina amb noms, com un mapa, i després dir quin element va a cada lloc.
+
+passos:
+  - titol: El mapa
+    objectiu: grid-template-areas dibuixa les zones amb noms.
+    parlat: "Pas u: el mapa."
+    accions:
+      - diu: Quatre parts, cada una d’un color. Ara són una sota l’altra.
+      - codi: |
+          header, footer { background: gold; }
+          nav { background: lightblue; }
+          main { background: #eee; height: 200px; }
+
+          body {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            grid-template-areas:
+              "header header"
+              "nav    main"
+              "footer footer";
+          }
+        presenta: Al body, dues columnes i un mapa.
+        parts:
+          - ['"header header"', una fila, "Cada cadena és una fila, i cada paraula, una columna. La capçalera ocupa les dues."]
+          - ['"nav    main"', dues zones, "A la segona fila, el menú a l’esquerra i el contingut a la dreta."]
+        resultat: Encara no canvia gaire. Els elements no saben quina zona és la seva.
+
+  - titol: Cada element al seu lloc
+    objectiu: grid-area diu a quina zona va un element.
+    parlat: "Pas dos: cada element al seu lloc."
+    accions:
+      - codi: |
+          header, footer { background: gold; }
+          nav { background: lightblue; }
+          main { background: #eee; height: 200px; }
+
+          body {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            grid-template-areas:
+              "header header"
+              "nav    main"
+              "footer footer";
+          }
+
+          header { grid-area: header; }
+          nav { grid-area: nav; }
+          main { grid-area: main; }
+          footer { grid-area: footer; }
+        presenta: A cada element, el nom de la seva zona.
+        resultat: La pàgina pren la forma del mapa.
+
+  - titol: Canviar el mapa
+    objectiu: Per moure les zones, només cal canviar el mapa.
+    parlat: "Pas tres: canviar el mapa."
+    accions:
+      - codi: |
+          header, footer { background: gold; }
+          nav { background: lightblue; }
+          main { background: #eee; height: 200px; }
+
+          body {
+            display: grid;
+            grid-template-columns: 1fr 150px;
+            grid-template-areas:
+              "header header"
+              "main   nav"
+              "footer footer";
+          }
+
+          header { grid-area: header; }
+          nav { grid-area: nav; }
+          main { grid-area: main; }
+          footer { grid-area: footer; }
+        presenta: Posem el menú a la dreta, al mapa i a les columnes.
+        resultat: El menú passa a la dreta, i l’HTML no ha canviat.
+      - diu: També es pot col·locar un element per números, amb grid-column. Per exemple, de la línia u a la tres.
+
+resum:
+  - grid-template-areas dibuixa la pàgina amb noms.
+  - grid-area diu on va cada element.
+  - Per canviar la forma, només cal canviar el mapa.
+practica: Fes una pàgina amb capçalera, contingut, un costat i peu amb àrees.

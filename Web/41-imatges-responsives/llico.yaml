@@ -1,0 +1,115 @@
+titol: Imatges responsives
+capcalera: [Imatges responsives, "max-width, object-fit, aspect-ratio i picture"]
+presentacio: Les imatges responsives
+# mountain-square.jpg és un retall quadrat de mountain.jpg.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+        <title>Photos</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <h1>Mountains</h1>
+        <img src="images/mountain.jpg" alt="A lake between mountains">
+      </body>
+    </html>
+  styles.css: ""
+recursos:
+  images/mountain.jpg: recursos/mountain.jpg
+  images/mountain-square.jpg: recursos/mountain-square.jpg
+estat: {actiu: styles.css, costat: true}
+inici_parlat: Una foto de vuit-cents píxels no cap en un telèfon. Avui farem que les imatges s’adaptin a la pantalla, que es retallin bé, i que el telèfon en rebi una altra.
+
+passos:
+  - titol: Que no surti
+    objectiu: "max-width: 100% no deixa que la imatge sigui més ampla que el seu pare."
+    parlat: "Pas u: que no surti."
+    accions:
+      - diu: A l’ordinador i al telèfon, la foto surt per la dreta.
+      - codi: |
+          img {
+            max-width: 100%;
+            height: auto;
+          }
+        presenta: Una regla per a totes les imatges.
+        parts:
+          - [max-width, com a màxim, "max-width cent per cent: com a màxim, l’amplada del pare."]
+          - [auto, proporció, "height auto manté la proporció."]
+        resultat: Ara cap a tots dos llocs. Aquesta regla va bé a gairebé totes les webs.
+
+  - titol: Retallar sense deformar
+    objectiu: aspect-ratio tria la forma, i object-fit com hi encaixa la imatge.
+    parlat: "Pas dos: retallar sense deformar."
+    accions:
+      - codi: |
+          img {
+            max-width: 100%;
+            height: auto;
+            width: 300px;
+            aspect-ratio: 1;
+          }
+        presenta: La volem quadrada.
+        parts:
+          - [aspect-ratio, la proporció, "aspect-ratio u: tan ampla com alta."]
+        resultat: És quadrada, però la muntanya s’aixafa.
+      - codi: |
+          img {
+            max-width: 100%;
+            height: auto;
+            width: 300px;
+            aspect-ratio: 1;
+            object-fit: cover;
+          }
+        presenta: Hi afegim object-fit.
+        parts:
+          - [cover, cobreix, "cover omple el quadrat i retalla el que sobra, com al fons de la lliçó vint-i-set."]
+        resultat: Quadrada i sense deformar.
+
+  - titol: Una altra imatge al telèfon
+    objectiu: picture tria una imatge diferent segons la pantalla.
+    parlat: "Pas tres: una altra imatge al telèfon."
+    accions:
+      - codi: |
+          img {
+            max-width: 100%;
+            height: auto;
+          }
+        presenta: Traiem el retall.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport"
+                content="width=device-width, initial-scale=1">
+              <title>Photos</title>
+              <link rel="stylesheet" href="styles.css">
+            </head>
+            <body>
+              <h1>Mountains</h1>
+              <picture>
+                <source media="(max-width: 600px)"
+                        srcset="images/mountain-square.jpg">
+                <img src="images/mountain.jpg" alt="A lake between mountains">
+              </picture>
+            </body>
+          </html>
+        fitxer: index.html
+        presenta: A l’HTML, posem la imatge dins d’un picture.
+        parts:
+          - ["<source", una alternativa, "source és una alternativa,"]
+          - ['media="(max-width: 600px)"', quan, "per a pantalles de sis-cents píxels o menys,"]
+          - [mountain-square.jpg, quina, "amb la foto quadrada."]
+        resultat: El telèfon rep la foto quadrada, i l’ordinador, l’ampla. L’img és el que es fa servir si cap source encaixa.
+      - diu: Amb srcset i sizes a l’img, el navegador tria entre mides de la mateixa foto, i el telèfon no baixa la més gran.
+
+resum:
+  - "max-width: 100% fa que la imatge càpiga."
+  - aspect-ratio i object-fit la retallen sense deformar.
+  - picture dona una altra imatge a cada pantalla.
+practica: Posa max-width 100% a les imatges de la teva web i prova-la al telèfon.

@@ -8,7 +8,7 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
 ## Estat
 
 - **Pla de 72 lliçons**, numerades del 0 al 71.
-- **Lliçons 0 a 4 produïdes amb veu; lliçons 5 a 34 produïdes sense veu.** La lliçó 3 va ser el
+- **Lliçons 0 a 4 produïdes amb veu; lliçons 5 a 44 produïdes sense veu.** La lliçó 3 va ser el
   prototip que fixa l’aspecte i el format de la resta. A [serie.yaml](serie.yaml) només hi ha
   les lliçons que ja tenen carpeta.
 
@@ -49,6 +49,16 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
 | 32 | Formularis amb CSS | [llico.yaml](32-formularis-css/llico.yaml) |
 | 33 | Filtres i retalls | [llico.yaml](33-filtres-retalls/llico.yaml) |
 | 34 | Posicionament | [llico.yaml](34-posicionament/llico.yaml) |
+| 35 | Flexbox | [llico.yaml](35-flexbox/llico.yaml) |
+| 36 | Justify i align | [llico.yaml](36-justify-align/llico.yaml) |
+| 37 | Grid | [llico.yaml](37-grid/llico.yaml) |
+| 38 | Àrees de grid | [llico.yaml](38-arees-grid/llico.yaml) |
+| 39 | Flex dins de grid | [llico.yaml](39-flex-dins-grid/llico.yaml) |
+| 40 | Disseny responsiu | [llico.yaml](40-disseny-responsiu/llico.yaml) |
+| 41 | Imatges responsives | [llico.yaml](41-imatges-responsives/llico.yaml) |
+| 42 | Consultes de contenidor | [llico.yaml](42-consultes-contenidor/llico.yaml) |
+| 43 | Transformacions | [llico.yaml](43-transformacions/llico.yaml) |
+| 44 | Transicions | [llico.yaml](44-transicions/llico.yaml) |
 
 - Els exemples són tan curts com es pugui, perquè qui mira el vídeo els pugui copiar.
 - Els fitxers d’exemple tenen noms en anglès (`index.html`, `styles.css`, `script.js`).
@@ -120,6 +130,12 @@ Què hi ha fins ara, a més de l’editor i el navegador:
   (`:active`); `selecciona: ul` selecciona el text (`::selection`) (lliçons 21 i 22).
 - **Desplaçar:** `navegador: {desplaça: 300}` baixa la pàgina abans de capturar, per veure
   un element `sticky` (lliçó 34).
+- **Mòbil i escriptori de costat:** `navegador: {costat: true}` mostra la mateixa pàgina a
+  l’escriptori (reduïda, a l’esquerra) i al telèfon (a la dreta), per comparar `@media` i
+  imatges responsives (lliçons 40 i 41).
+- **Transicions a velocitat real:** `navegador: {passa: button, fotogrames: true}` atura les
+  transicions i animacions de Chrome i en fa una captura cada 1/30 de segon, que el vídeo
+  reprodueix tal qual (lliçó 44).
 - **Fonts web:** la captura espera que arribin les fonts (`document.fonts.ready`). La lliçó 29
   carrega Lobster de Google Fonts per la xarxa (la captura queda guardada) i una font del
   projecte amb `@font-face` (Pixelify Sans, llicència OFL, a `recursos/`).

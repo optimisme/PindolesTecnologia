@@ -1,0 +1,117 @@
+titol: Flex dins de grid
+capcalera: [Flex dins de grid, "una pàgina sencera"]
+presentacio: Flex dins de grid
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>My blog</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <header>
+          <strong>My blog</strong>
+          <nav><a href="#">Home</a> <a href="#">About</a></nav>
+        </header>
+        <main>
+          <p class="card">Post 1</p>
+          <p class="card">Post 2</p>
+          <p class="card">Post 3</p>
+        </main>
+        <aside>About me</aside>
+      </body>
+    </html>
+  styles.css: |
+    body { font-family: Arial, sans-serif; margin: 0; }
+    header { background: gold; padding: 12px; }
+    aside { background: #eee; padding: 12px; }
+    .card { background: lightblue; padding: 12px; margin: 0; }
+estat: {actiu: styles.css}
+inici_parlat: Grid i flexbox no competeixen, es complementen. Grid per a la forma de la pàgina, i flex per a les files de dins. Avui muntarem una pàgina sencera amb els dos.
+
+passos:
+  - titol: La pàgina amb grid
+    objectiu: Grid fa les zones grans de la pàgina.
+    parlat: "Pas u: la pàgina amb grid."
+    accions:
+      - diu: Una capçalera, unes entrades i un costat. Ara tot va en columna.
+      - codi: |
+          body { font-family: Arial, sans-serif; margin: 0; }
+          header { background: gold; padding: 12px; }
+          aside { background: #eee; padding: 12px; }
+          .card { background: lightblue; padding: 12px; margin: 0; }
+
+          body {
+            display: grid;
+            grid-template-columns: 1fr 180px;
+            gap: 16px;
+          }
+
+          header { grid-column: 1 / 3; }
+        presenta: El body, en dues columnes, i la capçalera, a sobre de totes dues.
+        parts:
+          - [1 / 3, de la línia u a la tres, "grid-column u barra tres: de la primera línia a la tercera, les dues columnes."]
+        resultat: El contingut a l’esquerra, i el costat a la dreta.
+
+  - titol: La capçalera amb flex
+    objectiu: Flex, amb space-between, posa el nom a un costat i el menú a l’altre.
+    parlat: "Pas dos: la capçalera amb flex."
+    accions:
+      - codi: |
+          body { font-family: Arial, sans-serif; margin: 0; }
+          header { background: gold; padding: 12px; }
+          aside { background: #eee; padding: 12px; }
+          .card { background: lightblue; padding: 12px; margin: 0; }
+
+          body {
+            display: grid;
+            grid-template-columns: 1fr 180px;
+            gap: 16px;
+          }
+
+          header {
+            grid-column: 1 / 3;
+            display: flex;
+            justify-content: space-between;
+          }
+        presenta: A la capçalera, flex i space-between.
+        resultat: El nom a l’esquerra, i el menú a la dreta. La capçalera és alhora una cel·la de grid i un contenidor flex.
+
+  - titol: Les entrades amb flex
+    objectiu: Una fila flex amb gap col·loca les targetes.
+    parlat: "Pas tres: les entrades amb flex."
+    accions:
+      - codi: |
+          body { font-family: Arial, sans-serif; margin: 0; }
+          header { background: gold; padding: 12px; }
+          aside { background: #eee; padding: 12px; }
+          .card { background: lightblue; padding: 12px; margin: 0; }
+
+          body {
+            display: grid;
+            grid-template-columns: 1fr 180px;
+            gap: 16px;
+          }
+
+          header {
+            grid-column: 1 / 3;
+            display: flex;
+            justify-content: space-between;
+          }
+
+          main {
+            display: flex;
+            gap: 12px;
+          }
+
+          .card { flex: 1; }
+        presenta: Al main, una fila flex, i les targetes iguals.
+        resultat: Tres targetes en fila. Grid per a la pàgina, flex per a les files.
+
+resum:
+  - Grid fa la forma de la pàgina.
+  - Flex col·loca les coses en fila dins de cada zona.
+  - Un element pot ser cel·la de grid i contenidor flex alhora.
+practica: Afegeix un peu a la pàgina, a sota de totes dues columnes.

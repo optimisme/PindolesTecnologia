@@ -1,0 +1,81 @@
+titol: Consultes de contenidor
+capcalera: [Consultes de contenidor, "container-type i @container"]
+presentacio: Les consultes de contenidor
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Cards</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <main>
+          <div class="card"><b>Post</b> <span>A walk to the lake.</span></div>
+        </main>
+        <aside>
+          <div class="card"><b>Post</b> <span>A walk to the lake.</span></div>
+        </aside>
+      </body>
+    </html>
+  styles.css: |
+    body { display: grid; grid-template-columns: 1fr 160px; gap: 16px; }
+    .card { background: gold; padding: 12px; }
+    .card b { display: block; }
+estat: {actiu: styles.css}
+inici_parlat: Una media query mira la pantalla. Però una mateixa targeta pot anar en una columna ampla o en un costat estret. Les consultes de contenidor miren el lloc on és l’element.
+
+passos:
+  - titol: La mateixa targeta, dos llocs
+    objectiu: Una media query no veu la diferència entre els dos llocs.
+    parlat: "Pas u: la mateixa targeta, dos llocs."
+    accions:
+      - diu: Una targeta al contingut, ample, i la mateixa al costat, estret. El títol va a sobre del text a totes dues.
+      - diu: La pantalla és la mateixa per a les dues. Amb media, canviarien totes dues alhora.
+
+  - titol: Un contenidor
+    objectiu: container-type fa que un element es pugui consultar.
+    parlat: "Pas dos: un contenidor."
+    accions:
+      - codi: |
+          body { display: grid; grid-template-columns: 1fr 160px; gap: 16px; }
+          .card { background: gold; padding: 12px; }
+          .card b { display: block; }
+
+          main, aside {
+            container-type: inline-size;
+          }
+        presenta: El main i l’aside, contenidors.
+        parts:
+          - [inline-size, l’amplada, "inline-size vol dir que es podrà consultar la seva amplada."]
+        resultat: No canvia res encara. Només els hem preparat.
+
+  - titol: Una consulta
+    objectiu: "@container aplica regles segons l’amplada del contenidor."
+    parlat: "Pas tres: una consulta."
+    accions:
+      - codi: |
+          body { display: grid; grid-template-columns: 1fr 160px; gap: 16px; }
+          .card { background: gold; padding: 12px; }
+          .card b { display: block; }
+
+          main, aside {
+            container-type: inline-size;
+          }
+
+          @container (min-width: 300px) {
+            .card { display: flex; gap: 12px; }
+            .card b { display: inline; }
+          }
+        presenta: Una regla per a contenidors de tres-cents píxels o més.
+        parts:
+          - ["@container", el contenidor, "container pregunta pel contenidor, no per la pantalla."]
+        resultat: Al contingut, ample, la targeta posa el títol al costat. Al costat estret, continua igual.
+      - diu: Així, una targeta sap adaptar-se al lloc on la posem, sense saber res de la pàgina.
+
+resum:
+  - Una media query mira la pantalla.
+  - container-type fa que un element es pugui consultar.
+  - "@container adapta un element a l’espai que té."
+practica: Fes una targeta que posi la imatge al costat només quan hi ha espai.

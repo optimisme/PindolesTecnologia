@@ -235,6 +235,24 @@ def navegador(o, e, tema, text, rect):
     elif e.get('esquema'):
         # Què passa: un esquema ocupa el lloc de la pàgina.
         esquema(o, e['esquema'], tema, text, rect)
+    elif pagina.get('costat'):
+        # Escriptori i telèfon de costat (disseny responsiu).
+        rect('nav:pagina', px, py, pw, ph, 'fons', radi=0)
+        # El telèfon a la dreta, i l’escriptori, reduït a l’espai que queda.
+        t = pagina['costat']
+        mw, mh = t['mida']
+        s2 = min(1, (ph - 80) / mh)
+        mw, mh = mw * s2, mh * s2
+        fx, fy = px + pw - mw - 30, py + (ph - mh) / 2
+        s = (fx - 12 - 32 - (px + 24 + 8)) / pw
+        dw, dh = pw * s, ph * s
+        dx, dy = px + 24 + 8, py + (ph - dh) / 2
+        rect('nav:escriptori', dx - 8, dy - 8, dw + 16, dh + 16, 'terminal_capcalera', vora='vora', gruix=2, radi=12)
+        o.append(obj(f'pagina:{pagina["id"]}', 'imatge', x=dx, y=dy, w=dw, h=dh, cami=str(pagina['imatge']),
+                     redueix=True, z=1, durada=pagina.get('durada', .35), entra={'dy': 0}, surt={'opacitat': 0}))
+        rect('nav:telefon', fx - 12, fy - 12, mw + 24, mh + 24, 'terminal_capcalera', vora='vora', gruix=2, radi=30)
+        o.append(obj(f'pagina:{t["id"]}', 'imatge', x=fx, y=fy, w=mw, h=mh, cami=t['imatge'], redueix=True, z=1,
+                     durada=.35, entra={'dy': 0}, surt={'opacitat': 0}))
     elif pagina.get('mobil'):
         # Un telèfon al mig, amb la pàgina tal com la veu.
         mw, mh = pagina['mida']
@@ -248,7 +266,7 @@ def navegador(o, e, tema, text, rect):
         rect('nav:pagina', px, py, pw, ph, '#FFFFFF', radi=0)
         if pagina.get('imatge'):
             o.append(obj(f'pagina:{pagina["id"]}', 'imatge', x=px, y=py, w=pw, h=ph, cami=str(pagina['imatge']),
-                         z=1, durada=.35, entra={'dy': 0}, surt={'opacitat': 0}))
+                         z=1, durada=pagina.get('durada', .35), entra={'dy': 0}, surt={'opacitat': 0}))
         sobre_pagina(o, e, pagina, tema, text, rect)
         if pagina.get('punt') and pagina.get('clic_t') is not None:
             # On hem fet clic: un punt que s’expandeix.
@@ -323,6 +341,7 @@ def sobre_pagina(o, e, pagina, tema, text, rect):
         rect('estat:fons', px, py + ph - 34, bw, 34, '#F1F3F4', vora='#DADCE0', gruix=1, radi=4, z=5,
              entra={'dy': 8})
         text(f'estat:text:{href}', px + 14, py + ph - 17, href, 18, '#202124', ancora='lm', z=6, entra={'dy': 8})
+    if passa:
         bx, by, bw2, bh = passa['caixa']
         o.append(obj('passa:punter', 'punter', x=px + bx + bw2 * .6, y=py + by + bh * .55, z=6,
                      entra={'dy': 10, 'opacitat': 0}))
@@ -662,8 +681,10 @@ def terminal(o, e, tema, text, rect, linies, caixa):
 
 
 @lru_cache(maxsize=64)
-def _imatge(cami, w, h):
+def _imatge(cami, w, h, redueix=False):
     im = Image.open(cami).convert('RGB')
+    if redueix:
+        return im.resize((w, h), Image.LANCZOS)
     return im.crop((0, 0, min(w, im.width), min(h, im.height)))
 
 
@@ -676,7 +697,8 @@ def tipus(pintor):
     """Tipus que la sèrie afegeix al Pintor: `imatge` (la captura), `codi` (una línia) i `contorn`."""
 
     def imatge(im, o, t):
-        im.paste(_imatge(o['cami'], round(o['w']), round(o['h'])), (round(o['x']), round(o['y'])))
+        im.paste(_imatge(o['cami'], round(o['w']), round(o['h']), o.get('redueix', False)),
+                 (round(o['x']), round(o['y'])))
 
     def icona(im, o, t):
         petita = _icona(o['cami'], round(o['w']), round(o['h']))
