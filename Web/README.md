@@ -8,7 +8,7 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
 ## Estat
 
 - **Pla de 72 lliçons**, numerades del 0 al 71.
-- **Lliçons 0 a 4 produïdes amb veu; lliçons 5 a 71 produïdes sense veu.** La lliçó 3 va ser el
+- **Totes les lliçons, de la 0 a la 71, produïdes amb veu.** La lliçó 3 va ser el
   prototip que fixa l’aspecte i el format de la resta. A [serie.yaml](serie.yaml) només hi ha
   les lliçons que ja tenen carpeta.
 
@@ -152,13 +152,16 @@ Què hi ha fins ara, a més de l’editor i el navegador:
   bafarada (`file://`, `localhost`, el port).
 - **Què passa:** `esquema` posa caixes i fletxes en lloc de la pàgina (navegador i servidor,
   fitxers i pàgina), amb paquets que van i vénen.
-- **Eines del navegador:** `navegador: {inspector: {inspecciona: h1, linia: 10, estil: ...}}`
-  mostra l’element amb la caixa i el marge, i un panell Elements i Computed amb els estils reals
-  (lliçó 5). El panell és simplificat i dibuixat per nosaltres; les mides i els estils són els
-  de Chrome. El ressaltat té els colors de Chrome (contingut blau, farciment verd, vora groga,
-  marge taronja), i `propietats: [padding, border-width]` tria què surt a Computed (lliçó 24).
-- **Arbre d’accessibilitat:** `navegador: {arbre: body}` mostra el que llegeix un lector de
-  pantalla, amb el rol i el nom de cada element, tal com el dona Chrome (lliçó 15).
+- **Eines del navegador:** són les de debò. La captura obre la interfície de DevTools que porta
+  Chrome, connectada a la pàgina, i la posa a sota, amb la pàgina més baixa.
+  `navegador: {inspector: {selector: h1, linia: 10, estil: 'color: tomato;'}}` tria l’element al
+  panell Elements, amb Styles a la dreta, i Chrome el ressalta a la pàgina amb la seva etiqueta
+  (mida, lletra, accessibilitat). `estil` s’escriu a `element.style` (lliçó 5), i
+  `lateral: Computed` mostra la caixa amb les mides (lliçó 24).
+- **Arbre d’accessibilitat:** `navegador: {arbre: img}` obre la pestanya Accessibility amb
+  «Show accessibility tree» activat i l’element triat: l’arbre que llegeix un lector de
+  pantalla, amb el rol i el nom de cada element (lliçó 15). Amb el servidor, les eines veuen la
+  pàgina a `http://localhost:8000/`, sempre la mateixa adreça.
 - **Teclat:** `navegador: {prem: [Tab, Tab]}` prem tecles abans de capturar; el focus es veu
   (lliçons 15 i 21).
 - **Estats del ratolí:** `passa` fa `:hover` i `apreta: button` deixa el botó apretat
@@ -176,21 +179,20 @@ Què hi ha fins ara, a més de l’editor i el navegador:
 - **Vídeos i iframes:** si la pàgina en té, la captura espera que la xarxa calli, que el
   vídeo tingui imatge i que surtin els subtítols. Els subtítols (`track`) necessiten el
   servidor local, perquè Chrome no els carrega amb doble clic (lliçons 51 i 52).
-- **Consola:** `navegador: {consola: true}` obre la pestanya Console, amb els `console.log`,
-  els avisos i els errors que no s’han atrapat, tal com els dona Chrome. `avalua: ['2 + 2']`
-  hi escriu expressions i en mostra el resultat; veu les variables dels scripts, i els
-  elements surten com a Chrome (`<h1>…</h1>`, `NodeList(3)`) (lliçons 56 a 60). A la dreta,
-  el fitxer i la línia d’on surt cada missatge (`script.js:1`, lliçó 69). La petició de la
-  icona que no hi és (`favicon.ico`, amb el servidor) no hi surt.
+- **Consola:** `navegador: {consola: true}` obre el panell Console de les eines, amb els
+  `console.log` i els errors, i el fitxer i la línia de cada missatge (`script.js:1`).
+  `avalua: ['2 + 2']` hi escriu expressions, com qui les tecleja (lliçons 56 a 60). Amb el
+  servidor, la icona que no hi és (`favicon.ico`) torna buida, i no surt cap error.
 - **Temporitzadors:** `navegador: {temps: 3000}` fa passar el temps de la pàgina amb un
   rellotge que només avança quan es diu, i cada captura surt igual (lliçó 66).
 - **Tornar a carregar:** `recarrega: true` torna a carregar la pàgina després dels clics;
   `localStorage` es queda (lliçó 67). Amb el servidor, la captura espera que `fetch` porti les
   dades (lliçó 68).
 - **Depurador:** `navegador: {clic: button, atura: 'script.js:7'}` posa un punt d’aturada, i
-  `atura: true` s’atura a `debugger`. La captura és la pàgina aturada de Chrome (amb «Paused in
-  debugger»), i a sota, un panell Sources simplificat amb la línia i les variables de Scope tal
-  com les dona el depurador, per CDP (lliçó 69).
+  `atura: true` s’atura a `debugger`. Les eines s’obren abans del clic, al panell Sources, i
+  el punt d’aturada s’hi posa com qui fa clic al número de la línia. La captura és la pàgina
+  aturada (amb «Paused in debugger») i, a sota, el codi aturat i les variables de Scope
+  (lliçó 69).
 - **Més d’un clic:** `clic: [button, li]` fa els clics per ordre, i `focus: input` posa el
   focus en un camp abans de prémer tecles amb `prem` (lliçons 60 i 64).
 - **Fonts web:** la captura espera que arribin les fonts (`document.fonts.ready`). La lliçó 29

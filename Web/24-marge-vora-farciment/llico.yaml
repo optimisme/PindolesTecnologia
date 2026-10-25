@@ -1,8 +1,8 @@
 titol: Marge, vora i farciment
 capcalera: ["Marge, vora i farciment", "padding, border, margin i box-sizing"]
 presentacio: Marge, vora i farciment
-# Els colors del ressaltat són els de les eines de Chrome: contingut blau, farciment verd,
-# vora groga i marge taronja. Les mides són les que dona Chrome.
+# Les eines del navegador són les de debò: el ressaltat de Chrome (contingut blau, farciment
+# verd, vora groga i marge taronja) i, a la pestanya Computed, la caixa amb les mides.
 fitxers:
   index.html: |
     <!doctype html>
@@ -30,7 +30,7 @@ passos:
     parlat: "Pas u: el farciment."
     accions:
       - navegador:
-          inspector: {selector: .card, linia: 9, propietats: [width, padding, border-width, margin]}
+          inspector: {selector: .card, linia: 9, lateral: Computed}
         presenta: Inspeccionem la targeta.
         resultat: El contingut, en blau. A dalt i a baix, en taronja, el marge que hi posa el navegador.
       - codi: |

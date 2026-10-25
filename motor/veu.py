@@ -6,7 +6,7 @@ import subprocess
 import wave
 import xml.etree.ElementTree as ET
 
-from motor.alineacio import original_words
+from motor.alineacio import normalized as spoken_text, original_words
 from motor.credencials import credentials
 
 SYNTH = 'http://www.w3.org/2001/10/synthesis'
@@ -50,7 +50,19 @@ def identity_words(words, narration):
     return original_words(words, narration, transform=lambda token: token)
 
 
-def synthesize(scene, config, folder):
+def synthesize(scene, config, folder, attempts=3):
+    """Sintetitza l'escena. A vegades el servei torna marques de paraula que no quadren amb el text;
+    tornar-ho a demanar ho arregla, i per això es reintenta abans de fallar."""
+    for attempt in range(attempts):
+        try:
+            return synthesize_once(scene, config, folder)
+        except ValueError as error:
+            if attempt == attempts - 1 or 'marques TTS' not in str(error):
+                raise
+            print(f"Veu Azure: {scene['id']} no quadra, es torna a demanar", flush=True)
+
+
+def synthesize_once(scene, config, folder):
     import azure.cognitiveservices.speech as sdk
     folder.mkdir(parents=True, exist_ok=True)
     audio, metadata = folder / f"{scene['id']}.wav", folder / f"{scene['id']}.json"
@@ -98,7 +110,8 @@ def synthesize(scene, config, folder):
     beat_times, cursor = {}, 0
     for beat in scene.get('beats') or [{'id': 'speech', 'narration': scene['narration']}]:
         beat_times[beat['id']] = aligned[cursor]['start']
-        cursor += len(beat['narration'].split())
+        # Un signe sol (com «%») s'enganxa al mot anterior i no compta com a mot.
+        cursor += sum(1 for token in beat['narration'].split() if spoken_text(token))
     assert cursor == len(aligned)
     temporary = audio.with_suffix('.partial.wav')
     temporary.write_bytes(bytes(result.audio_data))

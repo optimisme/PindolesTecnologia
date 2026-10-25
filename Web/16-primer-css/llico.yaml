@@ -101,7 +101,7 @@ passos:
     parlat: "Pas quatre: els estils del navegador."
     accions:
       - navegador:
-          inspector: {selector: h1, linia: 9, propietats: [color, font-size, font-weight, margin]}
+          inspector: {selector: h1, linia: 9}
         presenta: Inspeccionem el títol.
         resultat: El color és el nostre. La mida, la negreta i el marge els posa el navegador.
       - codi: |

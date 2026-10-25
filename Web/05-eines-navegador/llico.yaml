@@ -1,9 +1,8 @@
 titol: Les eines del navegador
 capcalera: [Les eines del navegador, "inspeccionar i provar canvis"]
 presentacio: Les eines del navegador
-# Les eines del navegador no es poden capturar: el panell és un dibuix simplificat. El que
-# hi surt és de debò: la caixa de l’element, la mida i els estils calculats que dona Chrome, i
-# la pàgina amb l’estil afegit.
+# Les eines del navegador són les de debò: la interfície de DevTools de Chrome, connectada a la
+# pàgina, i el ressaltat que Chrome dibuixa sobre l’element triat.
 fitxers:
   index.html: |
     <!doctype html>
@@ -30,7 +29,7 @@ passos:
       - navegador:
           inspector: {selector: h1, linia: 10}
         presenta: També hi ha drecera. F12 a Windows i Linux, i Command Opció I al Mac.
-        resultat: S’obre un panell. Aquí en veiem una versió simplificada.
+        resultat: S’obre un panell a sota de la pàgina.
       - diu: A l’esquerra, el panell Elements, amb l’HTML de la pàgina. La línia del títol està triada.
 
   - titol: L’element triat
@@ -41,15 +40,16 @@ passos:
         estat: {ressalta: [10]}
       - diu: En taronja, el marge, l’espai que deixa a dalt i a baix.
         estat: {ressalta: [10]}
-      - diu: I l’etiqueta diu de quina mena és, h1, i quant fa d’ample i d’alt, en píxels.
+      - diu: I l’etiqueta diu de quina mena és, h1, quant fa d’ample i d’alt, en píxels, i quina lletra fa servir.
         estat: {ressalta: [10]}
 
   - titol: Els estils
-    objectiu: Els estils calculats diuen com el dibuixa el navegador.
+    objectiu: El panell Styles diu quins estils té l’element, i d’on surten.
     parlat: "Pas tres: els estils."
     accions:
-      - diu: A la dreta, els estils calculats. No n’hem escrit cap, però el navegador en posa per defecte.
-      - diu: Un h1 té la lletra de trenta-dos píxels, en negreta, i marges a dalt i a baix.
+      - diu: A la dreta, el panell Styles. No n’hem escrit cap, però el navegador en posa per defecte. És el que diu user agent stylesheet.
+      - diu: Un h1 té la lletra de dos em, el doble de la normal, en negreta, i marges a dalt i a baix.
+      - diu: L’etiqueta de la pàgina ho diu en píxels. Dos em són trenta-dos píxels.
       - diu: Per això el títol es veu gran sense que ho haguem demanat.
 
   - titol: Provar un canvi
@@ -58,7 +58,7 @@ passos:
     accions:
       - navegador:
           inspector: {selector: h1, linia: 10, estil: "color: tomato;"}
-        presenta: Al panell d’estils, hi escrivim un color per al títol.
+        presenta: A Styles, a element.style, hi escrivim un color per al títol.
         resultat: El títol canvia a l’instant. És la manera més ràpida de provar coses.
       - diu: Però fixem-nos en l’editor. index.html no ha canviat.
         estat: {ressalta: [10]}

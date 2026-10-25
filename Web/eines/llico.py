@@ -151,11 +151,11 @@ class Guio:
             fer['marca'] = self.e['marca']
         if self.e.get('inspector'):
             fer['inspecciona'] = self.e['inspector']['selector']
-            if self.e['inspector'].get('estil'):
-                fer['estil'] = f"{self.e['inspector']['selector']} {{ {self.e['inspector']['estil']} }}"
-            if self.e['inspector'].get('propietats'):
-                fer['propietats'] = self.e['inspector']['propietats']
-        for clau in ('arbre', 'fosc'):
+            # Les eines de debò: l’estil va a element.style, i `lateral` tria la pestanya de la dreta.
+            for clau in ('estil', 'lateral'):
+                if self.e['inspector'].get(clau):
+                    fer[clau] = self.e['inspector'][clau]
+        for clau in ('arbre', 'fosc', 'consola'):
             if self.e.get(clau):
                 fer[clau] = self.e[clau]
         p = self.captures.pagina(fitxers, MIDA_PAGINA, obre=self.e.get('obre', 'index.html'),

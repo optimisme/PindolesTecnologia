@@ -1,8 +1,9 @@
 titol: Accessibilitat
 capcalera: [Accessibilitat, "alt, títols, teclat i aria-label"]
 presentacio: L’accessibilitat
-# El panell «Accessibility tree» és dibuixat, però el text és el que dona Chrome: l’arbre
-# d’accessibilitat de la pàgina (Playwright, aria_snapshot), el que llegeix un lector de pantalla.
+# L’arbre d’accessibilitat és el de les eines de Chrome (Elements, pestanya Accessibility, amb
+# «Show accessibility tree» activat), amb l’element de cada pas triat. La pàgina arriba del
+# servidor local, i l’arbre en mostra l’adreça curta.
 fitxers:
   index.html: |
     <!doctype html>
@@ -17,6 +18,7 @@ fitxers:
     </html>
 recursos:
   images/mountain.jpg: recursos/mountain.jpg
+estat: {actiu: index.html, servidor: true, adreca: localhost:8000}
 inici_parlat: Hi ha qui no veu la pantalla, i fa servir un lector que la llegeix en veu alta. Hi ha qui no fa servir el ratolí. Avui veurem què llegeix el navegador, i com fer una pàgina que funcioni per a tothom.
 
 passos:
@@ -24,8 +26,8 @@ passos:
     objectiu: Sense alt, el lector de pantalla no sap què hi ha a la imatge.
     parlat: "Pas u: el text alternatiu."
     accions:
-      - navegador: {arbre: body}
-        presenta: Primer, obrim l’arbre d’accessibilitat.
+      - navegador: {arbre: h1}
+        presenta: A les eines, a la pestanya Accessibility, activem Show accessibility tree.
         resultat: És el que el navegador passa al lector de pantalla. Cada element, amb el seu rol i el seu nom.
       - codi: |
           <!doctype html>
@@ -40,6 +42,7 @@ passos:
             </body>
           </html>
         presenta: Hi posem una imatge sense alt.
+        navegador: {arbre: img}
         resultat: La foto es veu, però a l’arbre, la imatge no té nom. El lector no pot dir què hi ha.
       - codi: |
           <!doctype html>
@@ -75,7 +78,8 @@ passos:
             </body>
           </html>
         presenta: Traiem la imatge, i hi posem un h3 perquè ens agrada com es veu.
-        resultat: A l’arbre, surt de nivell tres, i ens hem saltat el dos.
+        navegador: {arbre: h3}
+        resultat: A l’arbre és un títol, però de nivell tres. Ens hem saltat el dos.
       - diu: Qui fa servir un lector salta de títol en títol per trobar el que busca. Un nivell que falta el fa dubtar.
       - codi: |
           <!doctype html>
@@ -91,6 +95,7 @@ passos:
             </body>
           </html>
         presenta: El canviem per un h2.
+        navegador: {arbre: h2}
         resultat: Ara l’ordre és bo. La mida, si no ens agrada, es canvia amb CSS.
 
   - titol: Navegar amb el teclat
@@ -137,7 +142,7 @@ passos:
             </body>
           </html>
         presenta: Un botó per tancar, amb només una creu.
-        navegador: {arbre: body}
+        navegador: {arbre: button}
         resultat: El lector diria el nom del símbol, i no se sap què fa.
       - codi: |
           <!doctype html>

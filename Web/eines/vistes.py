@@ -31,6 +31,7 @@ Estat (claus de `estat`):
     pestanya_anterior: My page        la pestanya que queda quan un enllaç n’obre una de nova
     inspector: {linia, estil, fitxer} les eines del navegador obertes (lliçó 5)
     consola: true                     la pestanya Console, amb `pagina.consola` (lliçó 56)
+                                      (amb `pagina.eines`, les eines són la captura de DevTools)
     validacio: {missatges: [...]}     els resultats del validador en lloc de la pàgina (lliçó 6)
     errors: [7, 8]                    línies de l’editor marcades en vermell
     recursos: [images/mountain.jpg]   fitxers que no són text, només a l’explorador
@@ -51,6 +52,7 @@ NAVEGADOR = (M, 96, 920, 830)            # x, y, amplada, alçada
 EDITOR = (1016, 96, 840, 830)
 CAP_NAV = 96                             # pestanya i barra d’adreces
 PAGINA = (NAVEGADOR[0] + 1, NAVEGADOR[1] + CAP_NAV, NAVEGADOR[2] - 2, NAVEGADOR[3] - CAP_NAV - 16)
+EINES = 360  # l’alçada de les eines del navegador, a sota de la pàgina (240 píxels CSS a escala 1,5)
 CAP_ED, CODI, LINIA_H, GUTTER = 52, 22, 40, 72
 EXPL, TERMINAL_H = 230, 250              # explorador de fitxers i terminal, quan hi són
 FRANJA = 944
@@ -265,8 +267,13 @@ def navegador(o, e, tema, text, rect):
     else:
         # La pàgina: fons blanc (com el navegador) i, a sobre, la captura de Chrome.
         rect('nav:pagina', px, py, pw, ph, '#FFFFFF', radi=0)
+        # Amb les eines obertes, la pàgina és més baixa i les eines (la captura de DevTools) van a sota.
+        alt = ph - EINES if pagina.get('eines') else ph
         if pagina.get('imatge'):
-            o.append(obj(f'pagina:{pagina["id"]}', 'imatge', x=px, y=py, w=pw, h=ph, cami=str(pagina['imatge']),
+            o.append(obj(f'pagina:{pagina["id"]}', 'imatge', x=px, y=py, w=pw, h=alt, cami=str(pagina['imatge']),
+                         z=1, durada=pagina.get('durada', .35), entra={'dy': 0}, surt={'opacitat': 0}))
+        if pagina.get('eines'):
+            o.append(obj(f'eines:{pagina["id"]}', 'imatge', x=px, y=py + alt, w=pw, h=EINES, cami=pagina['eines'],
                          z=1, durada=pagina.get('durada', .35), entra={'dy': 0}, surt={'opacitat': 0}))
         sobre_pagina(o, e, pagina, tema, text, rect)
         if pagina.get('punt') and pagina.get('clic_t') is not None:
@@ -346,6 +353,9 @@ def sobre_pagina(o, e, pagina, tema, text, rect):
         bx, by, bw2, bh = passa['caixa']
         o.append(obj('passa:punter', 'punter', x=px + bx + bw2 * .6, y=py + by + bh * .55, z=6,
                      entra={'dy': 10, 'opacitat': 0}))
+    if pagina.get('eines'):
+        # Les eines de debò ja hi són, a la captura.
+        return
     insp = e.get('inspector')
     if insp and pagina.get('caixa'):
         inspector(o, e, pagina['caixa'], tema, text, rect)
