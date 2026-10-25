@@ -30,6 +30,7 @@ Estat (claus de `estat`):
     pagina: {..., caixes, avis, passa, caixa, nova_pestanya}   el que torna captura.py, dibuixat a sobre
     pestanya_anterior: My page        la pestanya que queda quan un enllaç n’obre una de nova
     inspector: {linia, estil, fitxer} les eines del navegador obertes (lliçó 5)
+    consola: true                     la pestanya Console, amb `pagina.consola` (lliçó 56)
     validacio: {missatges: [...]}     els resultats del validador en lloc de la pàgina (lliçó 6)
     errors: [7, 8]                    línies de l’editor marcades en vermell
     recursos: [images/mountain.jpg]   fitxers que no són text, només a l’explorador
@@ -350,6 +351,8 @@ def sobre_pagina(o, e, pagina, tema, text, rect):
         inspector(o, e, pagina['caixa'], tema, text, rect)
     if e.get('arbre') and pagina.get('arbre'):
         arbre(o, pagina['arbre'], tema, text, rect)
+    if e.get('consola'):
+        consola(o, pagina.get('consola') or [], tema, text, rect)
 
 
 def inspector(o, e, info, tema, text, rect):
@@ -441,6 +444,38 @@ def arbre(o, text_arbre, tema, text, rect):
     for k, linia in enumerate(linies):
         text(f'arbre:l{k}:{linia}', px + 18, y0 + 56 + k * 26, linia, 17, '#202124', codi=True, z=7,
              entra={'dy': 40})
+
+
+def consola(o, missatges, tema, text, rect):
+    """La pestanya Console de les eines del navegador: els console.log, els errors (en vermell),
+    els avisos (en groc) i el que s’hi escriu (>) amb el resultat (<)."""
+    px, py, pw, ph = PAGINA
+    missatges = missatges[-8:]
+    alt = 100 + 34 * len(missatges)
+    y0 = py + ph - alt
+    rect('consola:panell', px, y0, pw, alt, '#FFFFFF', radi=0, z=5, entra={'dy': 40})
+    rect('consola:vora', px, y0, pw, 2, '#DADCE0', radi=0, z=6, entra={'dy': 40})
+    text('consola:titol', px + 18, y0 + 26, 'Console', 18, '#1A73E8', pes='mitja', ancora='lm', z=7, entra={'dy': 40})
+    rect('consola:titol:ratlla', px + 12, y0 + 46, 82, 3, '#1A73E8', radi=0, z=7, entra={'dy': 40})
+    colors = {'error': ('#FCEBEB', '#D93025'), 'warning': ('#FEF7E0', '#7A5300')}
+    font = tema.font(17, codi=True)
+    for k, m in enumerate(missatges):
+        ly = y0 + 52 + k * 34
+        fons, color = colors.get(m['tipus'], ('#FFFFFF', '#202124'))
+        rect(f'consola:f{k}:{m["text"]}', px, ly, pw, 34, fons, radi=0, z=6, entra={'dy': 40})
+        rect(f'consola:s{k}:{m["text"]}', px, ly + 33, pw, 1, '#ECEDEF', radi=0, z=7, entra={'dy': 40})
+        marca = {'entrada': '>', 'resultat': '<', 'error': '×'}.get(m['tipus'], '')
+        if marca:
+            text(f'consola:m{k}:{m["text"]}', px + 18, ly + 17, marca, 17,
+                 '#1A73E8' if marca == '>' else color if marca == '×' else '#80868B', codi=True, ancora='lm', z=7,
+                 entra={'dy': 40})
+        curt = m['text'].split('\n')[0]
+        while font.getlength(curt) > pw - 60:
+            curt = curt[:-2] + '…'
+        text(f'consola:t{k}:{m["text"]}', px + 42, ly + 17, curt, 17,
+             '#5F6368' if m['tipus'] == 'resultat' else color, codi=True, ancora='lm', z=7, entra={'dy': 40})
+    ly = y0 + 52 + len(missatges) * 34
+    text('consola:indicador', px + 18, ly + 17, '>', 17, '#1A73E8', codi=True, ancora='lm', z=7, entra={'dy': 40})
 
 
 def validador(o, v, tema, text, rect):

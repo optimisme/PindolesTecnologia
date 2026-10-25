@@ -1,0 +1,84 @@
+titol: Canviar textos
+capcalera: [Canviar textos, "textContent i innerHTML"]
+presentacio: Canviar textos
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Greeting</title>
+        <script src="script.js" defer></script>
+      </head>
+      <body>
+        <input placeholder="Your name">
+        <p id="greeting">Hello!</p>
+      </body>
+    </html>
+  script.js: ""
+estat: {actiu: script.js}
+inici_parlat: Fins ara, JavaScript escrivia a la consola. Ara escriurà a la pàgina. Canviarem el text d’un paràgraf mentre l’usuari escriu.
+
+passos:
+  - titol: Canviar el text
+    objectiu: Si donem un valor a textContent, el text de l’element canvia.
+    parlat: "Pas u: canviar el text."
+    accions:
+      - codi: |
+          const greeting = document.querySelector('#greeting');
+          greeting.textContent = 'Hello, world!';
+        presenta: Busquem el paràgraf, i li donem un text nou.
+        parts:
+          - ["greeting.textContent =", escriure, "Abans llegíem textContent; amb un igual, l’escrivim."]
+        resultat: El paràgraf diu Hello, world. L’HTML no ha canviat; ha canviat el DOM.
+
+  - titol: Mentre s’escriu
+    objectiu: Amb l’esdeveniment input, el text segueix el que s’escriu.
+    parlat: "Pas dos: mentre s’escriu."
+    accions:
+      - codi: |
+          const greeting = document.querySelector('#greeting');
+          const input = document.querySelector('input');
+
+          input.addEventListener('input', () => {
+            greeting.textContent = `Hello, ${input.value}!`;
+          });
+        presenta: Cada vegada que el camp canvia, posem el nom a la salutació.
+        parts:
+          - ["`Hello, ${input.value}!`", la plantilla, "Una plantilla de la lliçó cinquanta-set, amb el valor del camp."]
+      - navegador: {omple: [[input, Anna]]}
+        presenta: Hi escrivim Anna.
+        resultat: Hello, Anna! La pàgina respon a l’usuari.
+
+  - titol: Amb etiquetes
+    objectiu: innerHTML interpreta el text com a HTML.
+    parlat: "Pas tres: amb etiquetes."
+    accions:
+      - codi: |
+          const greeting = document.querySelector('#greeting');
+          const input = document.querySelector('input');
+
+          input.addEventListener('input', () => {
+            greeting.innerHTML = `Hello, <b>${input.value}</b>!`;
+          });
+        presenta: Volem el nom en negreta. Canviem textContent per innerHTML.
+        parts:
+          - [innerHTML, com a HTML, "innerHTML llegeix les etiquetes, i b fa la negreta."]
+      - navegador: {omple: [[input, Anna]]}
+        presenta: Tornem a escriure Anna.
+        resultat: El nom surt en negreta.
+
+  - titol: El risc
+    objectiu: Amb innerHTML, el que escriu l’usuari també es converteix en HTML.
+    parlat: "Pas quatre: el risc."
+    accions:
+      - navegador: {omple: [[input, "<i>Anna</i>"]]}
+        presenta: Però si algú escriu etiquetes al camp,
+        resultat: també es fan servir. Aquí només és una cursiva, però algú hi podria posar un script.
+      - diu: Per això, el que escriu l’usuari va amb textContent, que no interpreta res. innerHTML, només amb textos que hem escrit nosaltres.
+
+resum:
+  - textContent llegeix i escriu el text d’un element.
+  - innerHTML interpreta les etiquetes.
+  - El que escriu l’usuari, sempre amb textContent.
+practica: Fes un comptador de caràcters que digui quantes lletres porta un camp de text.

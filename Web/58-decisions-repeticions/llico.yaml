@@ -1,0 +1,110 @@
+titol: Decisions i repeticions
+capcalera: [Decisions i repeticions, "if, funcions, llistes i for…of"]
+presentacio: Les decisions i les repeticions
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Logic</title>
+        <script src="script.js" defer></script>
+      </head>
+      <body>
+        <h1>Logic</h1>
+      </body>
+    </html>
+  script.js: ""
+estat: {actiu: script.js, consola: true}
+inici_parlat: Fins ara, el programa feia les línies una darrere l’altra. Avui farem que triï què fa, que es repeteixi, i que guardi feina en una funció.
+
+passos:
+  - titol: Triar
+    objectiu: if fa una cosa o una altra segons una condició.
+    parlat: "Pas u: triar."
+    accions:
+      - codi: |
+          const age = 15;
+
+          if (age >= 18) {
+            console.log('You can vote');
+          } else {
+            console.log('Not yet');
+          }
+        presenta: Una edat, i una decisió.
+        parts:
+          - ["age >= 18", la condició, "Entre parèntesis, la condició: l’edat és divuit o més?"]
+          - ["} else {", si no, "Si no, el que va després d’else."]
+        resultat: Not yet. Si canviéssim l’edat a vint, diria You can vote.
+
+  - titol: Una funció
+    objectiu: Una funció guarda unes línies amb un nom, per fer-les servir moltes vegades.
+    parlat: "Pas dos: una funció."
+    accions:
+      - codi: |
+          function canVote(age) {
+            if (age >= 18) {
+              return 'You can vote';
+            }
+            return 'Not yet';
+          }
+
+          console.log(canVote(15));
+          console.log(canVote(20));
+        presenta: Posem la decisió dins d’una funció.
+        parts:
+          - ["function canVote(age)", la funció, "function, el nom, i entre parèntesis, el que rep."]
+          - ["return 'You can vote'", torna, "return torna el resultat i acaba la funció."]
+          - ["canVote(20)", cridar-la, "Per fer-la servir, el nom i un valor."]
+        resultat: Una vegada Not yet, i l’altra You can vote. Les mateixes línies, amb valors diferents.
+
+  - titol: Una llista
+    objectiu: Una llista (array) guarda molts valors en ordre.
+    parlat: "Pas tres: una llista."
+    accions:
+      - codi: |
+          function canVote(age) {
+            if (age >= 18) {
+              return 'You can vote';
+            }
+            return 'Not yet';
+          }
+
+          const ages = [15, 20, 32];
+          console.log(ages.length);
+          console.log(ages[0]);
+        presenta: En lloc de les dues crides, una llista d’edats.
+        parts:
+          - ["[15, 20, 32]", la llista, "Entre claudàtors, els valors separats per comes."]
+          - [ages.length, quants, "length diu quants n’hi ha."]
+          - ["ages[0]", el primer, "I entre claudàtors, la posició. Es comença a comptar per zero."]
+        resultat: Tres, i quinze.
+
+  - titol: Repetir
+    objectiu: for…of fa el mateix amb cada element d’una llista.
+    parlat: "Pas quatre: repetir."
+    accions:
+      - codi: |
+          function canVote(age) {
+            if (age >= 18) {
+              return 'You can vote';
+            }
+            return 'Not yet';
+          }
+
+          const ages = [15, 20, 32];
+
+          for (const age of ages) {
+            console.log(age, canVote(age));
+          }
+        presenta: En lloc dels dos console.log, cridem la funció per a cada edat.
+        parts:
+          - ["for (const age of ages)", per a cada una, "Per a cada age de la llista ages,"]
+          - ["console.log(age, canVote(age))", el cos, "fes el que hi ha entre les claus."]
+        resultat: Tres línies, una per edat. Si la llista en tingués mil, el codi seria igual de curt.
+
+resum:
+  - if i else trien què es fa segons una condició.
+  - Una funció guarda unes línies amb un nom, i return en torna el resultat.
+  - Una llista guarda valors en ordre, i for…of en recorre cada un.
+practica: Fes una funció que digui si un nombre és parell, i prova-la amb una llista de nombres.

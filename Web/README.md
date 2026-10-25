@@ -8,7 +8,8 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
 ## Estat
 
 - **Pla de 72 lliçons**, numerades del 0 al 71.
-- **Lliçons 0 a 4 produïdes amb veu; lliçons 5 a 54 produïdes sense veu.** La lliçó 3 va ser el
+- **Lliçons 0 a 4 produïdes amb veu; lliçons 5 a 54 i 56 a 65 produïdes sense veu (la 55, Lottie, espera la
+  llibreria `lottie-web`).** La lliçó 3 va ser el
   prototip que fixa l’aspecte i el format de la resta. A [serie.yaml](serie.yaml) només hi ha
   les lliçons que ja tenen carpeta.
 
@@ -69,6 +70,16 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
 | 52 | Iframes | [llico.yaml](52-iframes/llico.yaml) |
 | 53 | Dibuixar amb SVG | [llico.yaml](53-dibuixar-svg/llico.yaml) |
 | 54 | SVG i CSS | [llico.yaml](54-svg-css/llico.yaml) |
+| 56 | El primer script | [llico.yaml](56-primer-script/llico.yaml) |
+| 57 | Valors i variables | [llico.yaml](57-valors-variables/llico.yaml) |
+| 58 | Decisions i repeticions | [llico.yaml](58-decisions-repeticions/llico.yaml) |
+| 59 | El DOM | [llico.yaml](59-dom/llico.yaml) |
+| 60 | Esdeveniments | [llico.yaml](60-esdeveniments/llico.yaml) |
+| 61 | Canviar textos | [llico.yaml](61-canviar-textos/llico.yaml) |
+| 62 | Canviar atributs | [llico.yaml](62-canviar-atributs/llico.yaml) |
+| 63 | Canviar el CSS | [llico.yaml](63-canviar-css/llico.yaml) |
+| 64 | Canviar els fills | [llico.yaml](64-canviar-fills/llico.yaml) |
+| 65 | Formularis amb JavaScript | [llico.yaml](65-formularis-js/llico.yaml) |
 
 - Els exemples són tan curts com es pugui, perquè qui mira el vídeo els pugui copiar.
 - Els fitxers d’exemple tenen noms en anglès (`index.html`, `styles.css`, `script.js`).
@@ -151,6 +162,12 @@ Què hi ha fins ara, a més de l’editor i el navegador:
 - **Vídeos i iframes:** si la pàgina en té, la captura espera que la xarxa calli, que el
   vídeo tingui imatge i que surtin els subtítols. Els subtítols (`track`) necessiten el
   servidor local, perquè Chrome no els carrega amb doble clic (lliçons 51 i 52).
+- **Consola:** `navegador: {consola: true}` obre la pestanya Console, amb els `console.log`,
+  els avisos i els errors que no s’han atrapat, tal com els dona Chrome. `avalua: ['2 + 2']`
+  hi escriu expressions i en mostra el resultat; veu les variables dels scripts, i els
+  elements surten com a Chrome (`<h1>…</h1>`, `NodeList(3)`) (lliçons 56 a 60).
+- **Més d’un clic:** `clic: [button, li]` fa els clics per ordre, i `focus: input` posa el
+  focus en un camp abans de prémer tecles amb `prem` (lliçons 60 i 64).
 - **Fonts web:** la captura espera que arribin les fonts (`document.fonts.ready`). La lliçó 29
   carrega Lobster de Google Fonts per la xarxa (la captura queda guardada) i una font del
   projecte amb `@font-face` (Pixelify Sans, llicència OFL, a `recursos/`).

@@ -266,13 +266,14 @@ class Guio:
     def accio(self, a):
         navegador = a.get('navegador') or {}
         # Es queden: la vista de telèfon, la pàgina oberta, les seccions marcades i les eines.
-        for clau in ('mobil', 'obre', 'marca', 'inspector', 'arbre', 'fosc', 'costat'):
+        for clau in ('mobil', 'obre', 'marca', 'inspector', 'arbre', 'fosc', 'costat', 'consola'):
             if clau in navegador:
                 if navegador[clau] is None:
                     self.e.pop(clau, None)
                 else:
                     self.e[clau] = navegador[clau]
-        fer = {k: navegador.get(k) for k in ('clic', 'omple', 'passa', 'prem', 'selecciona', 'apreta', 'desplaça', 'fotogrames')}
+        fer = {k: navegador.get(k) for k in ('clic', 'omple', 'passa', 'prem', 'selecciona', 'apreta', 'desplaça',
+                                             'fotogrames', 'avalua', 'focus')}
         if 'codi' in a:
             self.escriu(a.get('fitxer', self.e['actiu']), a['codi'], a.get('presenta'), a.get('pega', False))
             for part in a.get('parts', []):

@@ -1,0 +1,84 @@
+titol: El primer script
+capcalera: [El primer script, "script, console.log i la consola"]
+presentacio: El primer script
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Hello JS</title>
+      </head>
+      <body>
+        <h1>Hello</h1>
+      </body>
+    </html>
+estat: {actiu: index.html}
+inici_parlat: L’HTML diu què hi ha a la pàgina, i el CSS, com es veu. JavaScript és un llenguatge de programació, i fa que la pàgina faci coses. Avui escriurem el primer script, i veurem on parla.
+
+passos:
+  - titol: Un fitxer de JavaScript
+    objectiu: script enllaça un fitxer .js, com link enllaça el CSS.
+    parlat: "Pas u: un fitxer de JavaScript."
+    accions:
+      - codi: |
+          console.log('Hello from JavaScript');
+        fitxer: script.js
+        presenta: Un fitxer nou, script.js, amb una línia.
+        parts:
+          - [console.log, escriu, "console.log escriu un missatge a la consola del navegador."]
+          - ["'Hello from JavaScript'", un text, "Entre cometes, el text."]
+        desa: false
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Hello JS</title>
+              <script src="script.js" defer></script>
+            </head>
+            <body>
+              <h1>Hello</h1>
+            </body>
+          </html>
+        fitxer: index.html
+        presenta: A l’head, l’enllacem.
+        parts:
+          - [src=, el fitxer, "src diu quin fitxer,"]
+          - [defer, espera, "i defer, que l’executi quan la pàgina ja s’ha llegit."]
+        resultat: La pàgina es veu igual. El missatge no surt a la pàgina.
+
+  - titol: La consola
+    objectiu: La consola de les eines del navegador mostra els missatges.
+    parlat: "Pas dos: la consola."
+    accions:
+      - navegador: {consola: true}
+        presenta: Obrim les eines del navegador, amb F12, i triem la pestanya Console.
+        resultat: Aquí és. La consola és on JavaScript ens parla.
+      - navegador: {avalua: ["2 + 2"]}
+        presenta: A la consola, també hi podem escriure. Provem dos més dos.
+        resultat: Respon quatre. Va bé per provar coses petites.
+
+  - titol: Un error
+    objectiu: Els errors també surten a la consola, en vermell.
+    parlat: "Pas tres: un error."
+    accions:
+      - codi: |
+          console.log('Hello from JavaScript');
+          console.lg('Second line');
+        fitxer: script.js
+        presenta: Una segona línia, amb una lletra de menys.
+        parts:
+          - [console.lg, l’error, "lg en lloc de log."]
+        resultat: Un error en vermell. Diu que console.lg no és una funció.
+      - codi: |
+          console.log('Hello from JavaScript');
+          console.log('Second line');
+        presenta: Ho arreglem.
+        resultat: Els dos missatges. Quan alguna cosa no funciona, el primer lloc on mirar és la consola.
+
+resum:
+  - "<script src defer> enllaça un fitxer de JavaScript."
+  - console.log escriu a la consola, a les eines del navegador.
+  - Els errors surten a la consola, en vermell.
+practica: Afegeix un script a la teva web que escrigui el teu nom a la consola.

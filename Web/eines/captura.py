@@ -75,11 +75,14 @@ class Captures:
 
             estil: 'h1 { color: tomato }'   CSS afegit des de les eines del navegador (lliçó 5)
             omple: [[selector, text], ...]  s’escriu en camps de formulari
+            focus: selector                 el focus en un element, abans de prémer tecles
             prem: [Tab, Tab]                tecles, com qui navega amb el teclat (el focus es veu)
             selecciona: selector            el text de l’element queda seleccionat (::selection)
             passa: selector                 el ratolí a sobre d’un element (enllaç: `estat`)
             apreta: selector                el botó del ratolí apretat, sense deixar-lo anar (:active)
-            clic: selector                  un clic (`punt`); si obre una pestanya, es captura aquesta
+            clic: selector                  un clic (`punt`); si obre una pestanya, es captura aquesta;
+                                            amb una llista, un clic a cada element, per ordre
+            avalua: [expressió, ...]        s’escriu a la consola i se’n veu el resultat
             inspecciona: selector           la caixa i alguns estils calculats (`caixa`); amb
             propietats: [padding, ...]      les propietats que es mostren a Computed
             marca: [selector, ...]          les caixes de diversos elements (`caixes`)
@@ -88,6 +91,8 @@ class Captures:
             desplaça: 300                   la pàgina baixa aquests píxels abans de capturar
             fotogrames: true                les transicions que s’han engegat, fotograma a fotograma
                                             (`fotogrames`: una captura cada 1/30 de segon)
+
+        Sempre torna `consola`: els console.log, els errors i el que s’hi ha avaluat.
 
         `recursos` són fitxers que no són text (imatges), {camí al projecte: camí al disc}.
         """
@@ -113,6 +118,14 @@ class Captures:
                                            device_scale_factor=escala, is_mobile=mobil, has_touch=mobil,
                                            color_scheme='dark' if fer.get('fosc') else 'light')
         pagina = context.new_page()
+        # La consola del navegador: els console.log i els errors que no s’han atrapat.
+        consola = []
+        pagina.on('console', lambda m: consola.append({'tipus': m.type, 'text': m.text}))
+        def error(err):
+            # Com Chrome: «Uncaught TypeError: ...». Alguns errors ja porten «Uncaught» al nom.
+            text = f'{err.name}: {err.message}'
+            consola.append({'tipus': 'error', 'text': text if text.startswith('Uncaught') else f'Uncaught {text}'})
+        pagina.on('pageerror', error)
         http = None
         if servidor:
             gestor = functools.partial(Silenciós, directory=str(projecte))
@@ -134,6 +147,8 @@ class Captures:
             pagina.add_style_tag(content=fer['estil'])
         for selector, text in fer.get('omple') or []:
             pagina.locator(selector).first.fill(text)
+        if fer.get('focus'):
+            pagina.locator(fer['focus']).first.focus()
         for tecla in fer.get('prem') or []:
             pagina.keyboard.press(tecla)
         if fer.get('selecciona'):
@@ -148,8 +163,9 @@ class Captures:
             dades['punt'] = (x + w / 2, y + h / 2)
             pagina.mouse.move((x + w / 2) / escala, (y + h / 2) / escala)
             pagina.mouse.down()
-        if fer.get('clic'):
-            element = pagina.locator(fer['clic']).first
+        clics = fer.get('clic') or []
+        for selector in [clics] if isinstance(clics, str) else clics:
+            element = pagina.locator(selector).first
             x, y, w, h = caixa(element)
             dades['punt'] = (x + w / 2, y + h / 2)
             # Un formulari amb errors no s’envia: Chrome posa el focus al primer camp erroni i en
@@ -173,6 +189,23 @@ class Captures:
                     pagina = context.pages[-1]
                     dades['nova_pestanya'] = True
                 pagina.wait_for_load_state('load')
+        for expressio in fer.get('avalua') or []:
+            # Com escriure a la consola: una avaluació global veu les variables dels scripts.
+            resultat = pagina.evaluate("""x => {
+                try {
+                    const r = (0, eval)(x);
+                    if (typeof r === 'string') return {text: `'${r}'`};
+                    if (Array.isArray(r)) return {text: `(${r.length}) ${JSON.stringify(r).replace(/,/g, ', ')}`};
+                    if (r instanceof Element) return {text: r.outerHTML.replace(/\\s+/g, ' ')};
+                    if (r instanceof NodeList) {
+                        const noms = [...r].map(n => n.tagName.toLowerCase());
+                        return {text: `NodeList(${r.length}) [${noms.join(', ')}]`};
+                    }
+                    return {text: String(r)};
+                } catch (e) { return {text: `Uncaught ${e.name}: ${e.message}`, error: true}; }
+            }""", expressio)
+            consola.append({'tipus': 'entrada', 'text': expressio})
+            consola.append({'tipus': 'error' if resultat.get('error') else 'resultat', 'text': resultat['text']})
         if fer.get('fotogrames'):
             # Les transicions es posen en pausa i es mouen a mà: així cada captura és un instant
             # exacte, encara que fer-la trigui més que un fotograma.
@@ -242,6 +275,9 @@ class Captures:
         # Com Chrome: sense <title>, la pestanya mostra el nom del fitxer.
         titol = pagina.title() or Path(ara).name
         icona = pagina.evaluate("document.querySelector('link[rel~=icon]')?.href || null")
+        # Dos fotogrames abans de la foto: la primera captura després d’obrir Chrome a vegades
+        # surt a mig pintar (repetida en mosaic).
+        pagina.evaluate('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
         pagina.screenshot(path=str(imatge))
         dades.update({'titol': titol, 'obre': ara + consulta + ('#' + pagina.url.split('#')[1] if '#' in pagina.url
                                                                  else ''), 'icona': None,
@@ -258,6 +294,7 @@ class Captures:
         if http:
             http.shutdown()
             http.server_close()
+        dades['consola'] = consola
         info.write_text(json.dumps(dades, ensure_ascii=False), encoding='utf-8')
         return {**dades, 'imatge': imatge}
 

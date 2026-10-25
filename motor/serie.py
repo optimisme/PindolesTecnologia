@@ -9,7 +9,8 @@ FIRST = ['zero', 'Primera', 'Segona', 'Tercera', 'Quarta', 'Cinquena', 'Sisena',
          'Desena', 'Onzena', 'Dotzena', 'Tretzena', 'Catorzena', 'Quinzena', 'Setzena', 'Dissetena',
          'Divuitena', 'Dinovena']
 TENS = {2: ('Vintena', 'Vint-i-'), 3: ('Trentena', 'Trenta-'), 4: ('Quarantena', 'Quaranta-'),
-        5: ('Cinquantena', 'Cinquanta-')}
+        5: ('Cinquantena', 'Cinquanta-'), 6: ('Seixantena', 'Seixanta-'), 7: ('Setantena', 'Setanta-'),
+        8: ('Vuitantena', 'Vuitanta-'), 9: ('Norantena', 'Noranta-')}
 
 
 def ordinal(number):

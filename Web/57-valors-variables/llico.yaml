@@ -1,0 +1,95 @@
+titol: Valors i variables
+capcalera: [Valors i variables, "let, const, nombres i textos"]
+presentacio: Els valors i les variables
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Values</title>
+        <script src="script.js" defer></script>
+      </head>
+      <body>
+        <h1>Values</h1>
+      </body>
+    </html>
+  script.js: ""
+estat: {actiu: script.js, consola: true}
+inici_parlat: Un programa treballa amb valors, com nombres i textos. Una variable és un nom per a un valor, per poder-lo fer servir després.
+
+passos:
+  - titol: Nombres i textos
+    objectiu: Els nombres es poden calcular, i els textos van entre cometes.
+    parlat: "Pas u: nombres i textos."
+    accions:
+      - codi: |
+          console.log(3 + 4);
+          console.log('3' + '4');
+        presenta: Dues sumes.
+        parts:
+          - ["3 + 4", nombres, "Amb nombres, set."]
+          - ["'3' + '4'", textos, "Amb textos, un enganxat a l’altre: trenta-quatre."]
+        resultat: El mateix signe fa coses diferents segons el tipus de valor.
+
+  - titol: Una variable
+    objectiu: const posa nom a un valor que no canviarà.
+    parlat: "Pas dos: una variable."
+    accions:
+      - codi: |
+          const name = 'Anna';
+          console.log('Hello, ' + name);
+        presenta: Una constant que es diu name.
+        parts:
+          - ["const name", el nom, "const crea un nom,"]
+          - ["= 'Anna'", el valor, "i l’igual li dona un valor."]
+          - ["+ name", fer-la servir, "Després, on posem name, hi ha Anna."]
+        resultat: Hello, Anna.
+      - codi: |
+          const name = 'Anna';
+          console.log('Hello, ' + name);
+          name = 'Pau';
+        presenta: Si la provem de canviar,
+        parts:
+          - ["name = 'Pau'", canviar-la, "li donem un altre valor."]
+        resultat: Error. Una constant no es pot canviar.
+
+  - titol: Una variable que canvia
+    objectiu: let crea una variable que sí que pot canviar.
+    parlat: "Pas tres: una variable que canvia."
+    accions:
+      - codi: |
+          const name = 'Anna';
+          console.log('Hello, ' + name);
+          let points = 0;
+          points = points + 10;
+          console.log(points);
+        presenta: Traiem el canvi de name, i fem una variable de punts.
+        parts:
+          - ["let points", let, "let crea una variable que pot canviar."]
+          - ["points + 10", sumar, "Agafa el valor d’ara, hi suma deu, i el desa a points."]
+        resultat: Deu. Fem servir const sempre que puguem, i let quan el valor ha de canviar.
+
+  - titol: Plantilles
+    objectiu: Amb accents greus, un text pot portar valors a dins.
+    parlat: "Pas quatre: plantilles."
+    accions:
+      - codi: |
+          const name = 'Anna';
+          console.log('Hello, ' + name);
+          let points = 0;
+          points = points + 10;
+          console.log(`${name} has ${points} points`);
+        presenta: Un text amb accents greus.
+        parts:
+          - ["`${name}", "${}", "Entre accents greus, el dòlar i les claus posen un valor dins del text."]
+        resultat: Anna has 10 points. És més clar que anar sumant trossos.
+      - navegador: {avalua: [points, typeof name]}
+        presenta: A la consola, podem preguntar quant val points, i quin tipus és name.
+        resultat: Deu, i string, que vol dir text.
+
+resum:
+  - Els nombres es calculen; els textos van entre cometes.
+  - const per a valors fixos, let per als que canvien.
+  - "Una plantilla, amb accents greus i ${}, posa valors dins d’un text."
+practica: Fes un script que calculi l’any en què tindràs cent anys, i l’escrigui en una frase.
