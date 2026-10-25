@@ -8,7 +8,8 @@ que en produeix la veu, les animacions i els subtítols.
 | --- | --- |
 | [Git](Git/README.md) | 38 lliçons amb guió revisat i exemples comprovats; vídeos pendents de produir |
 | [Docker](Docker/README.md) | 34 lliçons, de la 0 a la 33, produïdes amb veu |
-| HTML-CSS | Carpeta reservada |
+| [Terminal](Terminal/README.md) | 36 lliçons, de la 0 a la 35, produïdes amb veu |
+| [Web](Web/README.md) | Pla de 72 lliçons d’HTML, CSS i JavaScript; lliçons 0 a 4 produïdes amb veu |
 
 ## Organització
 
@@ -27,7 +28,8 @@ Git/                   Sèrie de Git (contingut, eines pròpies i arxiu)
 Docker/                Sèrie de Docker: serie.yaml, guia d’estil (README.md) i NN-nom/llico.yaml
   eines/               llico.py (llico.yaml → vídeo), vistes.py (esquema «Què passa»), capcalera.py
   output/              Vídeos finals del tema Docker
-HTML-CSS/              Tema futur
+Terminal/              Sèrie de Terminal, amb la mateixa estructura que Docker
+Web/                   Sèrie de Web (HTML, CSS i JavaScript): pla de lliçons a README.md
 Summary/               Resum d’introducció a Docker (README.md) i les seves imatges (assets/)
 assets/                Imatges de marca
 .github/workflows/     Comprovacions automàtiques
@@ -68,7 +70,7 @@ quan s’aprova, la versió final amb `--veu`.
 
 ## Vídeos i mitjans
 
-Cada tema (Git, Docker, HTML-CSS...) té la seva carpeta de vídeos finals: `<tema>/output/` (per exemple,
+Cada tema (Git, Docker, Terminal, Web...) té la seva carpeta de vídeos finals: `<tema>/output/` (per exemple,
 `Git/output/08-branques.mp4`). Es pot canviar amb `videos` a `serie.yaml`. La resta del que
 es produeix per a cada lliçó (subtítols, narració, portada, informes) queda a
 `<tema>/NN-nom/output/`.

@@ -1,0 +1,78 @@
+titol: Com funciona una web
+capcalera: [Com funciona una web, "fitxers, servidors i adreces"]
+presentacio: Com funciona una web
+# La sortida de la terminal és la real de Python 3.14 (python3 -u -m http.server) amb una
+# petició de Chrome. La pàgina es veu igual des de file:// i des del servidor.
+fitxers:
+  index.html: |
+    <h1>Hello!</h1>
+estat:
+  adreca: file:///Users/ermessenda/HelloWeb/index.html
+inici_parlat: Una pàgina pot arribar al navegador de dues maneres. Des d’un fitxer de l’ordinador, o des d’un servidor. Avui veurem les dues.
+
+passos:
+  - titol: Un fitxer de l’ordinador
+    objectiu: Amb file://, el navegador llegeix el fitxer del disc.
+    parlat: "Pas u: un fitxer de l’ordinador."
+    accions:
+      - diu: Si fem doble clic a index.html, el navegador l’obre directament del disc.
+      - diu: L’adreça comença amb file, que vol dir fitxer.
+        estat: {nota_adreca: {part: "file://", text: un fitxer}}
+      - diu: I després hi ha la carpeta on és, com a la terminal.
+        estat: {nota_adreca: {part: /Users/ermessenda/HelloWeb/, text: la carpeta}}
+      - diu: Per començar, n’hi ha prou. Però així no és com arriba una web d’internet.
+
+  - titol: Una web d’internet
+    objectiu: Un servidor envia la pàgina al navegador que la demana.
+    parlat: "Pas dos: una web d’internet."
+    accions:
+      - diu: A internet, la pàgina és en un altre ordinador, un servidor.
+        estat:
+          adreca: https://example.com/index.html
+          esquema: &xarxa
+            caixes:
+              - {id: nav, text: Navegador, sub: el teu ordinador, x: .2, y: .5, w: 230}
+              - {id: srv, text: Servidor, sub: example.com, x: .8, y: .5, w: 230, color: en_marxa}
+            fletxes:
+              - {de: nav, a: srv, text: GET /index.html, codi: true, costat: dalt, flux: true}
+              - {de: srv, a: nav, text: index.html, codi: true, costat: baix, flux: true, color: en_marxa}
+            visibles: 2
+      - diu: El navegador li demana un fitxer. És una petició.
+        estat: {esquema: {<<: *xarxa, visibles: 3, actiu: srv}}
+      - diu: I el servidor li envia. És la resposta. Després, el navegador la dibuixa igual que abans.
+        estat: {esquema: {<<: *xarxa, visibles: 4, actiu: nav}}
+      - diu: "L’adreça ho diu tot. Primer, el protocol: [[https]], la manera de parlar amb el servidor."
+        estat: {esquema: {<<: *xarxa, visibles: 4}, nota_adreca: {part: "https://", text: el protocol}}
+      - diu: Després, el nom del servidor,
+        estat: {esquema: {<<: *xarxa, visibles: 4}, nota_adreca: {part: example.com, text: el servidor}}
+      - diu: i el fitxer que demanem.
+        estat: {esquema: {<<: *xarxa, visibles: 4}, nota_adreca: {part: /index.html, text: el fitxer}}
+
+  - titol: Un servidor a l’ordinador
+    objectiu: python3 -m http.server serveix la carpeta on som.
+    parlat: "Pas tres: un servidor al teu ordinador."
+    accions:
+      - diu: Podem tenir un servidor al nostre ordinador. Obrim una terminal a la carpeta HelloWeb.
+        estat: {adreca: file:///Users/ermessenda/HelloWeb/index.html, terminal: [], esquema: null}
+      - ordre: python3 -m http.server
+        presenta: Python en porta un.
+        parts:
+          - [python3, Python, "python3 és Python. A Windows, potser és python, sense el tres."]
+          - [-m http.server, un servidor web, "Guionet [[M]] [[http.server]] engega un servidor web."]
+        sortida: ["Serving HTTP on :: port 8000 (http://[::]:8000/) ..."]
+        resultat: Ja escolta, al port vuit mil.
+      - diu: Al navegador, hi escrivim l’adreça localhost dos punts vuit mil.
+        estat:
+          adreca: localhost:8000
+          nota_adreca: {part: localhost, text: aquest ordinador}
+      - diu: Localhost vol dir aquest ordinador, i vuit mil és el port on escolta.
+        estat: {adreca: localhost:8000, nota_adreca: {part: "8000", text: el port}}
+      - sortida: ['::1 - - [25/Oct/2026 06:56:12] "GET / HTTP/1.1" 200 -']
+        resultat: A la terminal, el servidor apunta la petició. Com que no hem dit cap fitxer, envia index.html.
+      - diu: Per aturar-lo, premem Control C a la terminal.
+
+resum:
+  - file:// obre un fitxer del disc.
+  - Amb http, un servidor envia la pàgina al navegador.
+  - python3 -m http.server en fa un al teu ordinador.
+practica: A la carpeta HelloWeb, engega python3 -m http.server i obre localhost:8000.

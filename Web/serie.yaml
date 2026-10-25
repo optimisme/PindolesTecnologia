@@ -1,0 +1,104 @@
+# Sèrie «Píndoles de Web». L’ordre de `llicons` determina la numeració dels vídeos,
+# la capçalera i la presentació parlada. Pla complet i estat: vegeu README.md.
+nom: Píndoles de Web
+etiqueta_curta: Web
+fps: 30
+veu:
+  nom: en-US-AndrewMultilingualNeural
+  velocitats: {ca-ES: "+5%", en-US: "+0%"}
+  pausa_canvi_idioma_ms: 250
+  endpoint: https://optimisme-6938-resource.cognitiveservices.azure.com/
+videos: output
+web: ""
+# Aspecte «Nit»: fosc com un editor de codi, amb un accent corall. El navegador mostra la
+# pàgina tal com és, normalment blanca, i fa de contrast. Vegeu README.md.
+tema:
+  nom: nit
+  resolucio: [1920, 1080]
+  colors:
+    fons: "#12141B"
+    panell: "#1A1D26"
+    vora: "#2A2F3B"
+    ombra: "#00000000"
+    text: "#DCE1E8"
+    secundari: "#8E97A6"
+    accent: "#FF8A65"        # corall: el subratllat, les bafarades i el progrés
+    accent_suau: "#3A2622"
+    sobre_accent: "#2A1008"  # text damunt de l’accent
+    en_marxa: "#7EE787"
+    aturat: "#8E97A6"
+    error: "#F87171"
+    error_suau: "#3A1E22"
+    avis: "#F5C26B"          # el que es marca al navegador
+    avis_suau: "#2A2414"
+    destacat: "#C4A7FF"
+    terminal_fons: "#0E1016" # fons de l’editor
+    terminal_capcalera: "#171A22"
+    codi_etiqueta: "#7CB7FF" # <h1>, </p>
+    codi_atribut: "#C4A7FF"  # lang=, color:
+    codi_valor: "#A5E07B"    # "en", red
+    codi_comentari: "#6B7585"
+    codi_puntuacio: "#8E97A6"
+  fonts: {text: Inter, codi: JetBrains Mono}
+youtube:
+  llista: Píndoles de Web
+  etiquetes: [html, css, javascript, web, català, tutorial]
+
+# De moment només hi ha les lliçons que tenen carpeta; el pla complet és a README.md.
+llicons:
+  - introduccio
+  - com-funciona-web
+  - carpetes-fitxers
+  - estructura-html
+  - metadades
+
+# Formes parlades: el que s’escriu a l’esquerra es diu com a la dreta. Els noms de fitxer
+# van primer, perquè «styles.css» no es llegeixi com «styles» i «CSS» per separat.
+formes_parlades:
+  index.html: "[[index]] punt [[HTML]]"
+  about.html: "[[about]] punt [[HTML]]"
+  styles.css: "[[styles]] punt [[C S S]]"
+  script.js: "[[script]] punt [[J S]]"
+  logo.svg: "[[logo]] punt [[S V G]]"
+  icon.svg: "[[icon]] punt [[S V G]]"
+  python3: "[[python]] tres"
+  CSS: "[[C S S]]"
+  UTF-8: "[[U T F 8]]"
+  h1: "[[H 1]]"
+  img: "[[I M G]]"
+  src: "[[source]]"
+  href: "[[H ref]]"
+  ../: dos punts i barra
+
+# Termes que la veu llegeix en anglès. Els textos de les pàgines d’exemple són en anglès.
+termes_angles:
+  - HTML
+  - JavaScript
+  - HelloWeb
+  - doctype
+  - html
+  - head
+  - body
+  - title
+  - strong
+  - Hello
+  - My page
+  - button
+  - Chrome
+  - Firefox
+  - Safari
+  - Python
+  - Windows
+  - localhost
+  - example.com
+  - pages
+  - images
+  - Home
+  - meta
+  - charset
+  - viewport
+  - description
+  - lang
+  - rel
+  - link
+  - onclick

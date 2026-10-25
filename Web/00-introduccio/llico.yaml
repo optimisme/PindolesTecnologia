@@ -1,0 +1,104 @@
+titol: Introducció
+capcalera: [Introducció, "HTML, CSS i JavaScript"]
+presentacio: Introducció a la web
+# Tres fitxers mínims: el que fa cada llenguatge, sense explicar-ne encara la sintaxi. El
+# <link> i el <script> van dins del body perquè l’esquelet és a la lliçó 3.
+fitxers:
+  index.html: ''
+inici_parlat: Totes les pàgines web es fan amb tres llenguatges. Avui els veurem treballar junts en una pàgina molt petita.
+
+passos:
+  - titol: El navegador
+    objectiu: Llegeix els fitxers i en dibuixa una pàgina.
+    parlat: "Pas u: què fa el navegador."
+    accions:
+      - diu: Una pàgina web són fitxers de text. Els escrivim a l’editor, aquí a la dreta.
+        estat:
+          esquema: &esquema
+            caixes:
+              - {id: codi, text: Fitxers, sub: el que escrivim, x: .2, y: .45, w: 230}
+              - {id: nav, text: Navegador, sub: els llegeix, x: .5, y: .45, w: 230}
+              - {id: pagina, text: Pàgina, sub: el que veiem, x: .8, y: .45, w: 230, color: en_marxa}
+            fletxes:
+              - {de: codi, a: nav}
+              - {de: nav, a: pagina, color: en_marxa}
+            visibles: 1
+      - diu: El navegador, com Chrome, Firefox o Safari, els llegeix,
+        estat: {esquema: {<<: *esquema, visibles: 3, actiu: nav}}
+      - diu: i en dibuixa la pàgina que veiem. Aquí a l’esquerra hi haurà el navegador.
+        estat: {esquema: {<<: *esquema, visibles: 5, actiu: pagina}}
+      - diu: De moment, index.html és buit, i la pàgina també.
+        estat: {esquema: null}
+
+  - titol: HTML
+    objectiu: L’HTML diu què hi ha a la pàgina.
+    parlat: "Pas dos: l’HTML."
+    accions:
+      - codi: |
+          <h1>Hello!</h1>
+          <button>Click me</button>
+        presenta: Primer, l’HTML. Diu què hi ha a la pàgina.
+        parts:
+          - ["<h1>", un títol, "Un títol,"]
+          - ["<button>", un botó, "i un botó."]
+        resultat: El navegador els dibuixa amb el seu estil de sempre, molt senzill.
+      - diu: L’HTML és el contingut. Les lliçons 3 a 15 en parlen.
+
+  - titol: CSS
+    objectiu: El CSS diu quin aspecte té cada cosa.
+    parlat: "Pas tres: el CSS."
+    accions:
+      - codi: |
+          h1 {
+            color: tomato;
+          }
+        fitxer: styles.css
+        presenta: Ara, un fitxer nou, styles.css, amb el CSS.
+        parts:
+          - [h1, a qui, "Primer diu a qui afecta: al títol."]
+          - ["color: tomato;", com, "I després com ha de ser: de color tomàquet."]
+        resultat: Encara no canvia res. L’HTML no sap que aquest fitxer existeix.
+      - codi: |
+          <link rel="stylesheet" href="styles.css">
+          <h1>Hello!</h1>
+          <button>Click me</button>
+        fitxer: index.html
+        presenta: Ho diem a l’HTML amb una línia.
+        parts:
+          - ['href="styles.css"', el fitxer, "Aquesta línia enllaça styles.css."]
+        resultat: Ara el títol és vermell. El CSS és l’aspecte.
+
+  - titol: JavaScript
+    objectiu: El JavaScript fa que la pàgina reaccioni.
+    parlat: "Pas quatre: el JavaScript."
+    accions:
+      - codi: |
+          document.querySelector("button").onclick = function () {
+            document.querySelector("h1").textContent = "Thanks!";
+          };
+        fitxer: script.js
+        presenta: L’últim fitxer, script.js, té el JavaScript.
+        parts:
+          - ['querySelector("button")', el botó, "Busca el botó,"]
+          - [onclick, en fer clic, "i quan hi fem clic,"]
+          - ['"Thanks!"', el text nou, "canvia el text del títol."]
+        resultat: Com abans, cal dir-ho a l’HTML.
+      - codi: |
+          <link rel="stylesheet" href="styles.css">
+          <h1>Hello!</h1>
+          <button>Click me</button>
+          <script src="script.js"></script>
+        fitxer: index.html
+        presenta: Al final de l’HTML, una línia per al JavaScript.
+        parts:
+          - ['src="script.js"', el fitxer, "Aquesta línia carrega script.js."]
+        resultat: La pàgina es veu igual, fins que fem clic al botó.
+      - navegador: {clic: button}
+        presenta: Hi fem clic.
+        resultat: El títol ha canviat. El JavaScript és el comportament.
+
+resum:
+  - L’HTML diu què hi ha a la pàgina.
+  - El CSS diu quin aspecte té.
+  - El JavaScript la fa reaccionar.
+practica: En una web qualsevol, fes clic dret i mira’n el codi font.

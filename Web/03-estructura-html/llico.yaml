@@ -1,0 +1,120 @@
+titol: Estructura d’un fitxer HTML
+capcalera: [Estructura HTML, "etiquetes, head i body"]
+presentacio: L’estructura d’un fitxer HTML
+# Les captures del navegador són reals: Chrome sense finestra (Web/eines/captura.py). Els
+# textos de la pàgina són en anglès i només fan servir lletres sense accents: la codificació
+# (charset) és a la lliçó 4.
+fitxers:
+  index.html: ''
+inici_parlat: Una pàgina web és un fitxer de text. Avui n’escriurem una pas a pas, i a l’esquerra veurem què en fa el navegador.
+
+passos:
+  - titol: Un fitxer de text
+    objectiu: El navegador mostra el text que hi ha al fitxer.
+    parlat: "Pas u: un fitxer de text."
+    accions:
+      - diu: A la dreta, l’editor amb index.html, que és buit. A l’esquerra, el navegador l’ha obert, i la pàgina surt en blanc.
+      - codi: |
+          Hello!
+        presenta: Hi escrivim una paraula i desem.
+        resultat: El navegador la mostra tal qual.
+
+  - titol: Etiquetes
+    objectiu: Una etiqueta diu què és cada tros de text.
+    parlat: "Pas dos: les etiquetes."
+    accions:
+      - codi: |
+          <h1>Hello!</h1>
+        presenta: Ara l’envoltem amb una etiqueta.
+        parts:
+          - ["<h1>", obre el títol, "Aquesta etiqueta obre un títol. h1 és el títol principal."]
+          - ["</h1>", el tanca, "I aquesta el tanca. És igual, però amb una barra."]
+        resultat: La paraula és la mateixa, però ara el navegador la dibuixa com un títol.
+      - codi: |
+          <h1>Hello!</h1>
+          <p>This is my first page.</p>
+        presenta: A sota, hi afegim una altra etiqueta.
+        parts:
+          - ["<p>", paràgraf, "[[P]] vol dir paràgraf."]
+        resultat: El paràgraf surt amb lletra normal, sota el títol.
+
+  - titol: Una etiqueta dins d’una altra
+    objectiu: La de dins es tanca abans que la de fora.
+    parlat: "Pas tres: una etiqueta dins d’una altra."
+    accions:
+      - codi: |
+          <h1>Hello!</h1>
+          <p>This is <strong>my</strong> first page.</p>
+        presenta: Dins del paràgraf, marquem una paraula.
+        parts:
+          - ["<strong>", important, "strong vol dir important."]
+          - ["</strong>", es tanca primer, "Es tanca abans que el paràgraf: la de dins, sempre primer."]
+        resultat: El navegador posa la paraula en negreta.
+
+  - titol: L’esquelet
+    objectiu: Tota pàgina té un head i un body dins d’html.
+    parlat: "Pas quatre: l’esquelet de la pàgina."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html>
+            <head>
+            </head>
+            <body>
+              <h1>Hello!</h1>
+              <p>This is <strong>my</strong> first page.</p>
+            </body>
+          </html>
+        presenta: Ara hi posem l’esquelet que té tota pàgina.
+        parts:
+          - ["<!doctype html>", és HTML, "La primera línia diu al navegador que és una pàgina HTML."]
+          - ["<html>", tota la pàgina, "L’etiqueta html ho conté tot."]
+          - ["<head>", informació, "head, el cap, guarda informació sobre la pàgina, que no es veu."]
+          - ["<body>", el que es veu, "I body, el cos, té tot el que es veu."]
+        resultat: El navegador mostra el mateix, però ara la pàgina està ben construïda.
+      - diu: Els espais del principi no canvien res. Només ens ajuden a veure què hi ha dins de què.
+        estat: {ressalta: [6, 7]}
+
+  - titol: El títol i els comentaris
+    objectiu: El title surt a la pestanya, i els comentaris no surten enlloc.
+    parlat: "Pas cinc: el títol de la pestanya i els comentaris."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html>
+            <head>
+              <title>My page</title>
+            </head>
+            <body>
+              <h1>Hello!</h1>
+              <p>This is <strong>my</strong> first page.</p>
+            </body>
+          </html>
+        presenta: Dins del head, hi posem un títol.
+        parts:
+          - ["<title>", el nom de la pàgina, "title és el nom de la pàgina."]
+        resultat: No surt a la pàgina, sinó a la pestanya del navegador.
+        estat: {destaca: {lloc: pestanya, nota: el title}}
+      - codi: |
+          <!doctype html>
+          <html>
+            <head>
+              <title>My page</title>
+            </head>
+            <body>
+              <!-- A greeting -->
+              <h1>Hello!</h1>
+              <p>This is <strong>my</strong> first page.</p>
+            </body>
+          </html>
+        presenta: I per acabar, un comentari.
+        parts:
+          - ["<!--", obre, "Un comentari comença amb menor que, exclamació i dos guions,"]
+          - ["-->", tanca, "i acaba amb dos guions i més gran que."]
+        resultat: El navegador no el mostra. És una nota per a qui llegeix el codi.
+
+resum:
+  - Una pàgina web és un fitxer de text amb etiquetes.
+  - Cada etiqueta s’obre i es tanca; la de dins, primer.
+  - El head té informació, i el body, el que es veu.
+practica: Fes un index.html amb un títol, dos paràgrafs i un nom a la pestanya.

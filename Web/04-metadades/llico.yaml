@@ -1,0 +1,171 @@
+titol: Metadades
+capcalera: [Metadades, "lang, charset i viewport"]
+presentacio: Les metadades
+# Parteix de la pàgina de la lliçó 3, servida amb un servidor local com el de la lliçó 1. Sense
+# charset, Chrome llegeix la pàgina com a windows-1252 i els accents surten malament (captura
+# real). Obert amb doble clic, Chrome ho endevina i surt bé. El telèfon és Chrome en mode mòbil
+# (375 píxels): sense viewport, dibuixa la pàgina a 980 píxels i la redueix.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html>
+      <head>
+        <title>My page</title>
+      </head>
+      <body>
+        <h1>Hello!</h1>
+        <p>This is my first page.</p>
+      </body>
+    </html>
+estat: {servidor: true, adreca: localhost:8000}
+inici_parlat: El head guarda informació sobre la pàgina. No es veu, però canvia com es veu. Avui hi posarem les metadades que ha de tenir tota pàgina, i l’obrirem des del servidor de la lliçó u.
+
+passos:
+  - titol: Els atributs
+    objectiu: Un atribut afegeix un detall a una etiqueta.
+    parlat: "Pas u: els atributs."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <title>My page</title>
+            </head>
+            <body>
+              <h1>Hello!</h1>
+              <p>This is my first page.</p>
+            </body>
+          </html>
+        presenta: A l’etiqueta html, hi afegim un atribut.
+        parts:
+          - [lang, el nom, "Un atribut té un nom,"]
+          - ['"en"', el valor, "un igual, i un valor entre cometes."]
+        resultat: No canvia res a la vista.
+      - diu: lang diu l’idioma de la pàgina, aquí, l’anglès. El fan servir els lectors de pantalla, per pronunciar bé, i els traductors.
+        estat: {ressalta: [2]}
+
+  - titol: Els accents
+    objectiu: meta charset utf-8 fa que els accents surtin bé.
+    parlat: "Pas dos: els accents."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <title>My page</title>
+            </head>
+            <body>
+              <h1>Hello!</h1>
+              <p>Bon dia, què tal?</p>
+            </body>
+          </html>
+        presenta: Canviem el paràgraf per una frase amb accent.
+        resultat: L’accent surt malament. El servidor no diu com està escrit el fitxer, i el navegador s’equivoca.
+        estat: {destaca: {lloc: pagina, nota: "què tal?"}}
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My page</title>
+            </head>
+            <body>
+              <h1>Hello!</h1>
+              <p>Bon dia, què tal?</p>
+            </body>
+          </html>
+        presenta: Li ho diem amb una etiqueta meta, la primera del head.
+        parts:
+          - ["<meta", informació, "meta vol dir informació sobre la pàgina."]
+          - ['charset="utf-8"', la codificació, "charset és com està escrit el text. [[UTF-8]] té totes les lletres de tots els idiomes."]
+        resultat: Ara l’accent surt bé. meta no es tanca, perquè no té res a dins.
+      - diu: Si obrim el fitxer amb doble clic, Chrome ho sol endevinar. Però des d’un servidor, no sempre. Per això sempre la posem.
+
+  - titol: El mòbil
+    objectiu: meta viewport fa que la pàgina s’adapti al telèfon.
+    parlat: "Pas tres: el mòbil."
+    accions:
+      - navegador: {mobil: true}
+        presenta: Mirem la pàgina en un telèfon.
+        resultat: Es veu petitíssima. Sense cap avís, el telèfon fa la pàgina d’amplada d’ordinador i la redueix.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport"
+                content="width=device-width, initial-scale=1">
+              <title>My page</title>
+            </head>
+            <body>
+              <h1>Hello!</h1>
+              <p>Bon dia, què tal?</p>
+            </body>
+          </html>
+        presenta: Una altra meta, en dues línies perquè és llarga.
+        parts:
+          - ['name="viewport"', la finestra, "viewport és la finestra on es veu la pàgina."]
+          - [width=device-width, l’amplada del telèfon, "Ha de fer l’amplada del dispositiu,"]
+          - [initial-scale=1, sense zoom, "i començar sense zoom."]
+        resultat: Ara el text té la mida de debò.
+      - navegador: {mobil: false}
+        presenta: A l’ordinador, no canvia res.
+        resultat: Per això sempre la posem.
+
+  - titol: Descripció i icona
+    objectiu: La descripció és per als cercadors, i la icona, per a la pestanya.
+    parlat: "Pas quatre: la descripció i la icona."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport"
+                content="width=device-width, initial-scale=1">
+              <meta name="description" content="My first page">
+              <title>My page</title>
+            </head>
+            <body>
+              <h1>Hello!</h1>
+              <p>Bon dia, què tal?</p>
+            </body>
+          </html>
+        presenta: La descripció resumeix la pàgina.
+        parts:
+          - [description, la descripció, "No es veu. La fan servir els cercadors, sota el títol de cada resultat."]
+      - codi: |
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
+            <circle cx="5" cy="5" r="5" fill="tomato"/>
+          </svg>
+        fitxer: icon.svg
+        presenta: Per a la icona, un dibuix petit, icon.svg.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport"
+                content="width=device-width, initial-scale=1">
+              <meta name="description" content="My first page">
+              <link rel="icon" href="icon.svg">
+              <title>My page</title>
+            </head>
+            <body>
+              <h1>Hello!</h1>
+              <p>Bon dia, què tal?</p>
+            </body>
+          </html>
+        fitxer: index.html
+        presenta: I una etiqueta link per fer-lo servir.
+        parts:
+          - ['rel="icon"', és la icona, "rel diu què és: la icona."]
+          - ['href="icon.svg"', el fitxer, "I href, quin fitxer."]
+        resultat: El cercle surt a la pestanya, al costat del títol.
+        estat: {destaca: {lloc: pestanya, nota: la icona}}
+
+resum:
+  - Un atribut és un nom, un igual i un valor entre cometes.
+  - meta charset utf-8 fa que els accents surtin bé.
+  - meta viewport fa que la pàgina s’adapti al mòbil.
+practica: Posa aquestes metadades al teu index.html i escriu-hi una frase amb accents.

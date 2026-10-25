@@ -1,0 +1,99 @@
+titol: Carpetes i fitxers
+capcalera: [Carpetes i fitxers, "camins relatius i ../"]
+presentacio: Carpetes i fitxers
+# El dibuix és un SVG de tres línies perquè sigui text; els SVG es veuen a la lliçó 53.
+fitxers:
+  index.html: |
+    <h1>Hello!</h1>
+estat: {explorador: true}
+inici_parlat: Una web té més d’un fitxer, i uns es fan servir des dels altres. Avui veurem com s’escriu on és cada fitxer.
+
+passos:
+  - titol: La carpeta del projecte
+    objectiu: Tota la web és dins d’una carpeta, amb index.html.
+    parlat: "Pas u: la carpeta del projecte."
+    accions:
+      - diu: A l’esquerra de l’editor, l’explorador. Hi ha la carpeta HelloWeb, i tota la web hi és a dins.
+      - diu: La pàgina principal es diu index.html. Si l’adreça no diu cap fitxer, és la que s’obre.
+      - diu: Els noms, millor en minúscules, sense espais ni accents. Així funcionen a tots els servidors.
+
+  - titol: Un enllaç a una carpeta
+    objectiu: Un camí com pages/about.html entra a la carpeta pages.
+    parlat: "Pas dos: un enllaç a una pàgina d’una carpeta."
+    accions:
+      - codi: |
+          <h1>About</h1>
+          <a href="../index.html">Home</a>
+        fitxer: pages/about.html
+        presenta: Creem una carpeta, pages, i a dins, about.html.
+        parts:
+          - ["<a", un enllaç, "a és un enllaç, i href diu on porta."]
+          - ["../", puja una carpeta, "Dos punts i barra vol dir: surt de la carpeta pages."]
+        resultat: El navegador encara mostra index.html.
+      - codi: |
+          <h1>Hello!</h1>
+          <a href="pages/about.html">About</a>
+        fitxer: index.html
+        presenta: Des d’index.html, hi fem un enllaç.
+        parts:
+          - [pages/, entra a la carpeta, "Ara el camí entra a la carpeta pages,"]
+          - [about.html, el fitxer, "i hi busca about.html."]
+        resultat: L’enllaç surt subratllat i en blau.
+      - navegador: {clic: a}
+        presenta: Hi fem clic.
+        resultat: Som a about.html, dins de pages. Ho diu l’adreça.
+      - navegador: {clic: a}
+        presenta: I l’enllaç Home,
+        resultat: ens torna a index.html.
+
+  - titol: Una imatge en una carpeta
+    objectiu: Les imatges, a la seva carpeta, amb el camí des del fitxer que les fa servir.
+    parlat: "Pas tres: una imatge en una carpeta."
+    accions:
+      - codi: |
+          <svg xmlns="http://www.w3.org/2000/svg"
+               width="100" height="100">
+            <circle cx="50" cy="50" r="50" fill="tomato"/>
+          </svg>
+        fitxer: images/logo.svg
+        presenta: A una carpeta images, hi posem un dibuix, logo.svg.
+        resultat: És un cercle vermell. Els dibuixos d’aquesta mena, els veurem més endavant.
+      - codi: |
+          <h1>Hello!</h1>
+          <img src="images/logo.svg">
+          <a href="pages/about.html">About</a>
+        fitxer: index.html
+        presenta: A index.html, una etiqueta img el mostra.
+        parts:
+          - [src, d’on surt, "src diu d’on surt la imatge:"]
+          - [images/logo.svg, el camí, "de la carpeta images, el fitxer logo.svg."]
+        resultat: El cercle surt entre el títol i l’enllaç.
+
+  - titol: Camins des d’una carpeta
+    objectiu: Des de pages, ../ puja una carpeta abans de baixar a images.
+    parlat: "Pas quatre: camins des d’una carpeta."
+    accions:
+      - codi: |
+          <h1>About</h1>
+          <img src="images/logo.svg">
+          <a href="../index.html">Home</a>
+        fitxer: pages/about.html
+        presenta: Volem el cercle també a about.html. Copiem la mateixa línia.
+        navegador: {obre: pages/about.html}
+        resultat: No surt. El navegador ha buscat la carpeta images dins de pages, i no hi és.
+        estat: {destaca: {lloc: pagina, nota: no la troba}}
+      - codi: |
+          <h1>About</h1>
+          <img src="../images/logo.svg">
+          <a href="../index.html">Home</a>
+        presenta: El camí comença a la carpeta del fitxer. Cal sortir de pages primer.
+        parts:
+          - ["../", surt de pages, "Dos punts i barra surt de pages,"]
+          - [images/logo.svg, i baixa, "i després entra a images."]
+        resultat: Ara sí que surt.
+
+resum:
+  - Tota la web és dins d’una carpeta, amb index.html.
+  - Un camí comença a la carpeta del fitxer on l’escrivim.
+  - ../ puja a la carpeta de sobre.
+practica: Fes pages/contact.html, amb un enllaç d’anada i un de tornada.
