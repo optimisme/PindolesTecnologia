@@ -302,8 +302,10 @@ class Guio:
         elif 'navegador' in a:
             # Al navegador: un clic, escriure en un camp, canviar de pàgina, el telèfon, les eines...
             self.neteja()
-            for clau in ('validacio', 'errors', 'adreca'):
-                self.e.pop(clau, None)
+            # En sortir del validador, la barra torna a dir l’adreça de la pàgina.
+            if self.e.pop('validacio', None) is not None:
+                self.e.pop('adreca', None)
+            self.e.pop('errors', None)
             if a.get('presenta'):
                 self.diu(a['presenta'], estat=a.get('abans'))
             self.carrega(**fer)

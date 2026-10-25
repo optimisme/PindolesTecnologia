@@ -89,7 +89,8 @@ class Captures:
             arbre: selector                 l’arbre d’accessibilitat, el que llegeix un lector de pantalla
             fosc: true                      el sistema en mode fosc (prefers-color-scheme)
             desplaça: 300                   la pàgina baixa aquests píxels abans de capturar
-            fotogrames: true                les transicions que s’han engegat, fotograma a fotograma
+            fotogrames: true                les transicions que s’han engegat (o una volta de les
+                                            animacions de Lottie que es reprodueixen), fotograma a fotograma
                                             (`fotogrames`: una captura cada 1/30 de segon)
 
         Sempre torna `consola`: els console.log, els errors i el que s’hi ha avaluat.
@@ -137,6 +138,11 @@ class Captures:
             arrel = projecte.resolve().as_uri() + '/'
             pagina.goto((projecte/obre).resolve().as_uri())
         pagina.wait_for_load_state('load')
+        # Les animacions de Lottie carreguen el seu .json després: s’espera que hi siguin.
+        pagina.evaluate("""() => typeof lottie === 'undefined' ? null : Promise.race([
+            Promise.all(lottie.getRegisteredAnimations().map(a => a.isLoaded ? null
+                : new Promise(r => a.addEventListener('DOMLoaded', r)))),
+            new Promise(r => setTimeout(r, 5000))])""")
 
         def caixa(element):
             c = element.bounding_box()
@@ -206,7 +212,29 @@ class Captures:
             }""", expressio)
             consola.append({'tipus': 'entrada', 'text': expressio})
             consola.append({'tipus': 'error' if resultat.get('error') else 'resultat', 'text': resultat['text']})
-        if fer.get('fotogrames'):
+        lottie = fer.get('fotogrames') and pagina.evaluate("""() => {
+            // Les animacions de Lottie que s’estan reproduint: quants fotogrames de vídeo fa una volta.
+            if (typeof lottie === 'undefined') return 0;
+            const totes = lottie.getRegisteredAnimations().filter(a => !a.isPaused);
+            return Math.max(0, ...totes.map(a => a.totalFrames / a.frameRate / a.playSpeed * 30));
+        }""")
+        if lottie:
+            # Lottie es mou amb el seu rellotge: s’atura i es porta a cada instant amb goToAndStop.
+            n = min(90, round(lottie)) + 1
+            dades['fotogrames'] = []
+            for k in range(n):
+                pagina.evaluate(f"""() => new Promise(r => {{
+                    for (const a of lottie.getRegisteredAnimations()) {{
+                        if (a.isPaused && !a.capturant) continue;
+                        a.capturant = true;
+                        a.goToAndStop(Math.min({k} / 30 * a.frameRate * a.playSpeed, a.totalFrames - 1), true);
+                    }}
+                    requestAnimationFrame(() => requestAnimationFrame(r));
+                }})""")
+                cami = self.carpeta/f'{empremta}-{k:02d}.png'
+                pagina.screenshot(path=str(cami))
+                dades['fotogrames'].append(str(cami))
+        elif fer.get('fotogrames'):
             # Les transicions es posen en pausa i es mouen a mà: així cada captura és un instant
             # exacte, encara que fer-la trigui més que un fotograma.
             final = pagina.evaluate("""() => {

@@ -1,0 +1,128 @@
+titol: Animacions Lottie
+capcalera: [Animacions Lottie, "lottie-web, un fitxer .json, reproduir i aturar"]
+presentacio: Les animacions Lottie
+# lottie.min.js és el reproductor lottie_light de lottie-web 5.12.2 (MIT). ball.json és fet a mà.
+# El .json es carrega amb fetch, i per això cal el servidor local.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Lottie</title>
+      </head>
+      <body>
+        <div id="ball" style="width: 200px"></div>
+      </body>
+    </html>
+recursos:
+  lib/lottie.min.js: recursos/lottie.min.js
+  animations/ball.json: recursos/ball.json
+estat: {actiu: index.html, servidor: true, adreca: localhost:8000}
+inici_parlat: Una animació Lottie és un fitxer JSON que descriu formes i com es mouen. Les fan els dissenyadors amb programes d’animació, i a la web les reprodueix una biblioteca de JavaScript, lottie-web.
+
+passos:
+  - titol: La biblioteca
+    objectiu: Una biblioteca és JavaScript escrit per altres, que enllacem com un script més.
+    parlat: "Pas u: la biblioteca."
+    accions:
+      - diu: A la carpeta lib, hi ha lottie.min.js, la biblioteca. A animations, ball.json, una pilota que bota.
+      - diu: Els fitxers JSON d’animació s’exporten des d’After Effects, o es baixen de llocs com LottieFiles.
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Lottie</title>
+              <script src="lib/lottie.min.js" defer></script>
+              <script src="script.js" defer></script>
+            </head>
+            <body>
+              <div id="ball" style="width: 200px"></div>
+            </body>
+          </html>
+        presenta: Enllacem la biblioteca, i després el nostre script.
+        parts:
+          - [lib/lottie.min.js, la biblioteca, "Primer la biblioteca. Amb defer, els scripts s’executen en ordre."]
+          - ["script.js", el nostre, "Després, el nostre, que la farà servir."]
+        desa: false
+      - diu: El div és on es dibuixarà l’animació. La pàgina arriba del servidor local, perquè la biblioteca ha de llegir el fitxer JSON.
+
+  - titol: Carregar l’animació
+    objectiu: lottie.loadAnimation dibuixa una animació dins d’un element.
+    parlat: "Pas dos: carregar l’animació."
+    accions:
+      - codi: |
+          const anim = lottie.loadAnimation({
+            container: document.querySelector('#ball'),
+            renderer: 'svg',
+            loop: true,
+            autoplay: true,
+            path: 'animations/ball.json',
+          });
+        fitxer: script.js
+        presenta: Un fitxer nou, script.js, amb una crida a la biblioteca.
+        parts:
+          - [lottie.loadAnimation, carregar, "loadAnimation rep un objecte amb les opcions, entre claus:"]
+          - ["container:", on va, "container, l’element on va,"]
+          - ["renderer: 'svg'", com, "renderer, que la dibuixi amb SVG, de la lliçó cinquanta-tres,"]
+          - ["loop: true", repetir, "loop, que es repeteixi,"]
+          - ["autoplay: true", començar, "autoplay, que comenci sola,"]
+          - ["path:", el fitxer, "i path, el fitxer JSON."]
+      - navegador: {fotogrames: true}
+        presenta: Carreguem la pàgina.
+        resultat: La pilota bota, s’aixafa contra el terra, i l’ombra creix i s’encongeix.
+
+  - titol: Reproduir i aturar
+    objectiu: L’objecte que torna loadAnimation té play, pause i stop.
+    parlat: "Pas tres: reproduir i aturar."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Lottie</title>
+              <script src="lib/lottie.min.js" defer></script>
+              <script src="script.js" defer></script>
+            </head>
+            <body>
+              <div id="ball" style="width: 200px"></div>
+              <button id="play">Play</button>
+              <button id="pause">Pause</button>
+            </body>
+          </html>
+        fitxer: index.html
+        presenta: Dos botons.
+        desa: false
+      - codi: |
+          const anim = lottie.loadAnimation({
+            container: document.querySelector('#ball'),
+            renderer: 'svg',
+            loop: true,
+            autoplay: false,
+            path: 'animations/ball.json',
+          });
+
+          const play = document.querySelector('#play');
+          const pause = document.querySelector('#pause');
+
+          play.addEventListener('click', () => anim.play());
+          pause.addEventListener('click', () => anim.pause());
+        fitxer: script.js
+        presenta: Sense autoplay, i un esdeveniment a cada botó.
+        parts:
+          - ["autoplay: false", quieta, "Ara no comença sola."]
+          - ["anim.play()", reproduir, "play la posa en marxa,"]
+          - ["anim.pause()", aturar, "i pause l’atura on és."]
+        resultat: La pilota és quieta, al primer fotograma.
+      - navegador: {clic: "#play", fotogrames: true}
+        presenta: Clic a Play.
+        resultat: Bota. Pause l’aturaria allà on sigui, i stop la tornaria al principi.
+      - diu: També hi ha setSpeed, per anar més de pressa o més a poc a poc, i goToAndStop, per anar a un fotograma concret.
+
+resum:
+  - Una animació Lottie és un fitxer JSON, i lottie-web la reprodueix.
+  - lottie.loadAnimation la dibuixa dins d’un element, amb les opcions entre claus.
+  - play, pause i stop la controlen des de JavaScript.
+practica: Baixa una animació gratuïta de LottieFiles i fes que es reprodueixi en passar-hi el ratolí.

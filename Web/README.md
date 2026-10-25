@@ -8,8 +8,7 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
 ## Estat
 
 - **Pla de 72 lliçons**, numerades del 0 al 71.
-- **Lliçons 0 a 4 produïdes amb veu; lliçons 5 a 54 i 56 a 65 produïdes sense veu (la 55, Lottie, espera la
-  llibreria `lottie-web`).** La lliçó 3 va ser el
+- **Lliçons 0 a 4 produïdes amb veu; lliçons 5 a 65 produïdes sense veu.** La lliçó 3 va ser el
   prototip que fixa l’aspecte i el format de la resta. A [serie.yaml](serie.yaml) només hi ha
   les lliçons que ja tenen carpeta.
 
@@ -70,6 +69,7 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
 | 52 | Iframes | [llico.yaml](52-iframes/llico.yaml) |
 | 53 | Dibuixar amb SVG | [llico.yaml](53-dibuixar-svg/llico.yaml) |
 | 54 | SVG i CSS | [llico.yaml](54-svg-css/llico.yaml) |
+| 55 | Animacions Lottie | [llico.yaml](55-animacions-lottie/llico.yaml) |
 | 56 | El primer script | [llico.yaml](56-primer-script/llico.yaml) |
 | 57 | Valors i variables | [llico.yaml](57-valors-variables/llico.yaml) |
 | 58 | Decisions i repeticions | [llico.yaml](58-decisions-repeticions/llico.yaml) |
@@ -101,7 +101,9 @@ estructura de **guia pas a pas** que les sèries de [Docker](../Docker/README.md
 - **Sense xarxa:** `lottie-web`, les fonts i els vídeos d’exemple es guarden al repositori,
   perquè les captures surtin sempre iguals. Les excepcions són el pas de Google Fonts de la
   lliçó 29 i el mapa d’OpenStreetMap de la lliçó 52, que ensenyen justament com es carrega
-  una cosa d’internet. El vídeo i el so de la lliçó 51 surten de la foto de la lliçó 41.
+  una cosa d’internet. El vídeo i el so de la lliçó 51 surten de la foto de la lliçó 41. La lliçó 55 porta el
+  reproductor `lottie_light` de `lottie-web` 5.12.2 (MIT, amb la llicència al costat) i una
+  animació `ball.json` feta a mà.
 - Les bombolles natives de validació no surten bé a les captures (a vegades no hi són, a
   vegades a mitges). Es dibuixen a sobre, al lloc del camp, amb el text real de Chrome.
 
@@ -158,7 +160,8 @@ Què hi ha fins ara, a més de l’editor i el navegador:
 - **Transicions a velocitat real:** `navegador: {passa: button, fotogrames: true}` atura les
   transicions i animacions de Chrome i en fa una captura cada 1/30 de segon, que el vídeo
   reprodueix tal qual (lliçó 44). Sense `passa`, mostra les animacions que comencen en
-  carregar; una que es repeteix sempre surt una vegada (lliçó 45).
+  carregar; una que es repeteix sempre surt una vegada (lliçó 45). Les animacions de Lottie
+  van amb el seu rellotge: la captura les porta a cada instant amb `goToAndStop` (lliçó 55).
 - **Vídeos i iframes:** si la pàgina en té, la captura espera que la xarxa calli, que el
   vídeo tingui imatge i que surtin els subtítols. Els subtítols (`track`) necessiten el
   servidor local, perquè Chrome no els carrega amb doble clic (lliçons 51 i 52).
