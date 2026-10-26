@@ -1,0 +1,144 @@
+titol: Columnes JSON
+capcalera: [Columnes JSON, "Una columna JSON, -> i ->>"]
+# Sortides reals de mysql:8.4 (8.4.13), amb la base de dades de la lliçó 44.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 4}
+  taules:
+    - {nom: books, compacta: true, columnes: &columnes [[id, INT AUTO_INCREMENT], [title, TEXT], [year, INT]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905], [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004], [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: Hi ha dades que no tenen sempre les mateixes parts, com les etiquetes d’un llibre. Avui les guardarem en format [[JSON]], dins d’una sola columna.
+
+passos:
+  - titol: Una columna JSON
+    objectiu: El tipus JSON guarda un objecte sencer.
+    parlat: "Pas u: afegim una columna de tipus JSON."
+    accions:
+      - ordre: docker exec -it mysql mysql -u root -p library
+        presenta: Entrem al client.
+        sortida:
+          - 'Enter password:'
+          - {text: 'Welcome to the MySQL monitor.', etiqueta: sortida resumida}
+        estat: {prompt: mysql>}
+      - ordre: ALTER TABLE books ADD COLUMN details JSON;
+        presenta: Afegim als llibres la columna [[details]].
+        parts:
+          - [JSON, el tipus, "Una columna [[JSON]] guarda text en aquest format, i MySQL en comprova la sintaxi."]
+        sortida:
+          - 'Query OK, 0 rows affected (0.02 sec)'
+          - 'Records: 0  Duplicates: 0  Warnings: 0'
+        estat: {taules: [{nom: books, compacta: true, columnes: &json [[id, INT AUTO_INCREMENT], [title, TEXT], [year, INT], [details, JSON]], files: [[1, Mirall trencat, 1974, null], [2, La plaça del Diamant, 1962, null], [3, Solitud, 1905, null], [4, Incerta glòria, 1956, null], [5, Jo confesso, 2011, null], [6, Les veus del Pamano, 2004, null], [7, Pa negre, 2003, null], [8, Canto jo i la muntanya balla, 2018, null]], actiu: details}]}
+      - ordre: ["UPDATE books SET details = '{\"shelf\": \"A1\", \"tags\": [\"classic\", \"novel\"]}'", '  WHERE id = 1;']
+        presenta: Hi posem el prestatge i unes etiquetes del primer llibre.
+        parts:
+          - ['"shelf": "A1"', una clau i un valor, "Un objecte [[JSON]] va entre claus. Cada dada té un nom, el prestatge, i un valor."]
+          - ['["classic", "novel"]', una llista, "Les etiquetes són una llista, entre claudàtors."]
+        sortida:
+          - 'Query OK, 1 row affected (0.01 sec)'
+          - 'Rows matched: 1  Changed: 1  Warnings: 0'
+        estat: {taules: [{nom: books, compacta: true, columnes: *json, files: &ambjson [[1, Mirall trencat, 1974, '{"shelf": "A1", …}'], [2, La plaça del Diamant, 1962, null], [3, Solitud, 1905, null], [4, Incerta glòria, 1956, null], [5, Jo confesso, 2011, null], [6, Les veus del Pamano, 2004, null], [7, Pa negre, 2003, null], [8, Canto jo i la muntanya balla, 2018, null]], actiu: details, filtre: [1]}]}
+      - diu: Fem el mateix amb dos llibres més. Cada un té les seves etiquetes.
+        estat: {taules: [{nom: books, compacta: true, columnes: *json, files: &tots [[1, Mirall trencat, 1974, '{"shelf": "A1", …}'], [2, La plaça del Diamant, 1962, '{"shelf": "A1", …}'], [3, Solitud, 1905, null], [4, Incerta glòria, 1956, null], [5, Jo confesso, 2011, null], [6, Les veus del Pamano, 2004, null], [7, Pa negre, 2003, '{"shelf": "B2", …}'], [8, Canto jo i la muntanya balla, 2018, null]], actiu: details, filtre: [1, 2, 7]}]}
+      - ordre: SELECT title, details FROM books WHERE details IS NOT NULL;
+        presenta: Mirem els tres llibres.
+        sortida:
+          - {text: '+-----------------------+-----------------------------------------------+', ajusta: 73}
+          - {text: '| title                 | details                                       |', ajusta: 73}
+          - {text: '+-----------------------+-----------------------------------------------+', ajusta: 73}
+          - {text: '| Mirall trencat        | {"tags": ["classic", "novel"], "shelf": "A1"} |', ajusta: 73}
+          - {text: '| La plaça del Diamant  | {"tags": ["classic"], "shelf": "A1"}          |', ajusta: 73}
+          - {text: '| Pa negre              | {"tags": ["novel", "film"], "shelf": "B2"}    |', ajusta: 73}
+          - {text: '+-----------------------+-----------------------------------------------+', ajusta: 73}
+          - '3 rows in set (0.01 sec)'
+        resultat: L’objecte sencer. MySQL l’ha desat amb les claus en el seu ordre.
+
+  - titol: Llegir una part
+    objectiu: -> i ->> amb un camí.
+    parlat: "Pas dos: traiem només el prestatge."
+    accions:
+      - ordre: "SELECT title, details->'$.shelf' FROM books WHERE details IS NOT NULL;"
+        presenta: Volem només el prestatge.
+        parts:
+          - ["details->'$.shelf'", una part de l’objecte, "La fletxa llegeix una part. El dòlar és l’objecte, i [[shelf]] la clau."]
+        sortida:
+          - '+-----------------------+--------------------+'
+          - '| title                 | details->''$.shelf'' |'
+          - '+-----------------------+--------------------+'
+          - '| Mirall trencat        | "A1"               |'
+          - '| La plaça del Diamant  | "A1"               |'
+          - '| Pa negre              | "B2"               |'
+          - '+-----------------------+--------------------+'
+          - '3 rows in set (0.00 sec)'
+        resultat: El valor surt entre cometes, perquè encara és [[JSON]].
+      - ordre: "SELECT title, details->>'$.shelf' AS shelf FROM books WHERE details IS NOT NULL;"
+        presenta: Amb dues fletxes, el volem com a text.
+        sortida:
+          - '+-----------------------+-------+'
+          - '| title                 | shelf |'
+          - '+-----------------------+-------+'
+          - '| Mirall trencat        | A1    |'
+          - '| La plaça del Diamant  | A1    |'
+          - '| Pa negre              | B2    |'
+          - '+-----------------------+-------+'
+          - '3 rows in set (0.00 sec)'
+        resultat: Ara, sense cometes. És el que fem servir per comparar.
+      - ordre: "SELECT title FROM books WHERE details->>'$.shelf' = 'A1';"
+        presenta: Els llibres del prestatge A u.
+        sortida:
+          - '+-----------------------+'
+          - '| title                 |'
+          - '+-----------------------+'
+          - '| Mirall trencat        |'
+          - '| La plaça del Diamant  |'
+          - '+-----------------------+'
+          - '2 rows in set (0.00 sec)'
+        resultat: Els dos de la Mercè Rodoreda.
+        estat: {taules: [{nom: books, compacta: true, columnes: *json, files: *tots, filtre: [1, 2]}]}
+      - ordre: "SELECT title FROM books WHERE JSON_CONTAINS(details, '\"film\"', '$.tags');"
+        presenta: Els que tenen l’etiqueta [[film]], dins de la llista.
+        parts:
+          - [JSON_CONTAINS, conté, "[[JSON_CONTAINS]] mira si la llista conté un valor."]
+        sortida:
+          - '+----------+'
+          - '| title    |'
+          - '+----------+'
+          - '| Pa negre |'
+          - '+----------+'
+          - '1 row in set (0.00 sec)'
+        resultat: «Pa negre».
+        estat: {taules: [{nom: books, compacta: true, columnes: *json, files: *tots, filtre: [7]}]}
+
+  - titol: MySQL comprova el JSON
+    objectiu: Un objecte mal escrit no es desa.
+    parlat: "Pas tres: provem un objecte mal escrit."
+    accions:
+      - ordre: "UPDATE books SET details = '{\"shelf\": \"C1\"' WHERE id = 3;"
+        mostra: {taules: [{nom: books, compacta: true, columnes: *json, files: *tots}]}
+        presenta: Ens oblidem la clau del final.
+        sortida:
+          - {text: 'ERROR 3140 (22032): Invalid JSON text: "Missing a comma or ''}'' after an object member." at position 14 in value for column ''books.details''.', tipus: error}
+        resultat: "[[Invalid JSON text]]. Diu què falta, i a quina posició."
+      - diu: PostgreSQL té el tipus [[jsonb]], amb les mateixes fletxes però sense el dòlar. SQLite guarda el [[JSON]] com a text, i té funcions per llegir-lo.
+        estat:
+          taules: []
+          motors:
+            titol: EL PRESTATGE D’UN LLIBRE
+            files:
+              - [SQLite, "details ->> '$.shelf'"]
+              - [MySQL, "details ->> '$.shelf'"]
+              - [PostgreSQL, "details ->> 'shelf'"]
+            visibles: 3
+            actiu: MySQL
+      - ordre: exit
+        mostra: {motors: null}
+        sortida:
+          - 'Bye'
+        estat: {prompt: null}
+
+resum:
+  - Una columna JSON guarda un objecte, i MySQL en comprova la sintaxi.
+  - "-> llegeix una part com a JSON, i ->> la llegeix com a text."
+  - JSON va bé per a dades que canvien; les que hi són sempre, millor en columnes.
+practica:
+  text: afegeix a un llibre l’etiqueta prize i busca els llibres que la tenen.
+  parlat: afegeix a un llibre una etiqueta nova, i busca els llibres que la tenen.

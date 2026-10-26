@@ -1,0 +1,77 @@
+titol: Còpies de seguretat
+capcalera: [Còpies de seguretat, "mysqldump i restaurar"]
+# Sortides reals de mysql:8.4 (8.4.13), amb la base de dades de la lliçó 46.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 4}
+inici_parlat: Les dades de MySQL són dins d’un volum de Docker. Avui en farem una còpia en un fitxer de la nostra carpeta, i la tornarem a carregar.
+
+passos:
+  - titol: Fem la còpia
+    objectiu: mysqldump escriu tota la base de dades com a ordres d’SQL.
+    parlat: "Pas u: fem una còpia de la biblioteca."
+    accions:
+      - ordre: docker exec mysql mysqldump -u root -psecret library > library-backup.sql
+        presenta: Des de bash, fem servir [[mysqldump]], que també ve a la imatge.
+        parts:
+          - [mysqldump, el programa de còpies, "[[mysqldump]] escriu la base de dades sencera com a ordres d’SQL."]
+          - [-psecret, la contrasenya, "Aquí la contrasenya va enganxada a guionet pe, perquè no hi ha cap teclat per escriure-la."]
+          - ['> library-backup.sql', a un fitxer, "El resultat surt del contenidor i va a un fitxer de la carpeta del curs."]
+        sortida:
+          - 'mysqldump: [Warning] Using a password on the command line interface can be insecure.'
+        resultat: Un avís. La contrasenya queda a l’historial de bash. Per a una prova, n’hi ha prou. En un servidor de debò, es fa amb un fitxer de configuració.
+        estat: {fitxer: {nom: library-backup.sql, linies: ['-- MySQL dump 10.13  Distrib 8.4.13, for Linux (aarch64)', '--', '-- Host: localhost    Database: library', '-- ------------------------------------------------------', '-- Server version  8.4.13', '…', 'CREATE TABLE `books` (', '…', 'INSERT INTO `books` VALUES (1,''Mirall trencat'',1974,…'], nota: còpia}}
+      - ordre: grep "CREATE TABLE" library-backup.sql
+        presenta: Mirem quines taules hi ha al fitxer.
+        sortida: ['CREATE TABLE `books` (', 'CREATE TABLE `loans` (', 'CREATE TABLE `members` (', 'CREATE TABLE `overdue` (']
+        resultat: Les quatre. Cada una, amb el seu [[CREATE TABLE]] i els seus [[INSERT]].
+        estat: {fitxer: {nom: library-backup.sql, linies: ['-- MySQL dump 10.13  Distrib 8.4.13, for Linux (aarch64)', '--', '-- Host: localhost    Database: library', '-- ------------------------------------------------------', '-- Server version  8.4.13', '…', 'CREATE TABLE `books` (', '…', 'INSERT INTO `books` VALUES (1,''Mirall trencat'',1974,…'], ressalta: [7, 7], nota: còpia}}
+      - diu: És un fitxer d’SQL, com [[library.sql]]. Per tornar a tenir les dades, n’hi ha prou d’executar-lo.
+
+  - titol: La restaurem
+    objectiu: Executar el fitxer en una base de dades nova.
+    parlat: "Pas dos: carreguem la còpia."
+    accions:
+      - ordre: ['docker exec mysql mysql -u root -psecret \', '  -e "CREATE DATABASE library_copy"']
+        mostra: {fitxer: null, base: {nom: library, compte: 4}}
+        presenta: Creem una base de dades nova per provar-ho.
+        parts:
+          - [-e, una ordre, "Guionet e fa una sola ordre i surt, sense obrir el client."]
+        sortida: ['mysql: [Warning] Using a password on the command line interface can be insecure.']
+      - ordre: ['docker exec -i mysql mysql -u root -psecret library_copy \', '  < library-backup.sql']
+        presenta: Hi carreguem la còpia.
+        parts:
+          - [-i, llegeix el que li enviem, "Guionet i deixa que el client llegeixi el fitxer que li enviem."]
+          - ['< library-backup.sql', el fitxer, "El signe menor que envia el fitxer al client, com a la lliçó set."]
+        sortida: ['mysql: [Warning] Using a password on the command line interface can be insecure.']
+        resultat: Només l’avís. Les ordres del fitxer han anat bé.
+        estat: {base: {nom: library_copy, compte: 4}}
+      - ordre: ['docker exec mysql mysql -u root -psecret library_copy \', '  -t -e "SELECT COUNT(*) FROM books"']
+        presenta: Comprovem que hi ha els llibres.
+        sortida: ['mysql: [Warning] Using a password on the command line interface can be insecure.', '+----------+', '| COUNT(*) |', '+----------+', '|        8 |', '+----------+']
+        resultat: Els vuit llibres, a la còpia.
+
+  - titol: Què hi ha i què no
+    objectiu: Procediments i esdeveniments necessiten opcions.
+    parlat: "Pas tres: el que no es copia sol."
+    accions:
+      - diu: Per defecte, [[mysqldump]] copia les taules, les dades i els disparadors.
+      - diu: Els procediments, les funcions i els esdeveniments necessiten doble guionet [[routines]], i també doble guionet [[events]].
+      - diu: Cada motor té el seu programa de còpies. A SQLite, n’hi ha prou de copiar el fitxer, o fer punt [[dump]].
+        estat:
+          motors:
+            titol: CÒPIA DE SEGURETAT
+            files:
+              - [SQLite, .dump · copiar library.db]
+              - [MySQL, mysqldump]
+              - [PostgreSQL, pg_dump]
+            visibles: 3
+            actiu: MySQL
+
+resum:
+  - mysqldump escriu una base de dades sencera com a ordres d’SQL.
+  - Per restaurar-la, s’envia el fitxer al client amb docker exec.
+  - Els procediments i els esdeveniments necessiten --routines i --events.
+practica:
+  text: fes una còpia amb --routines --events i comprova que hi ha CREATE PROCEDURE.
+  parlat: fes una còpia amb doble guionet [[routines]] i doble guionet [[events]], i comprova que hi ha el procediment.

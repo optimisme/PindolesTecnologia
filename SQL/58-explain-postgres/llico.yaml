@@ -1,0 +1,121 @@
+titol: Com busca PostgreSQL
+capcalera: [Com busca PostgreSQL, "EXPLAIN i el pla de la consulta"]
+# Sortides reals de postgres:18 (18.6), amb la base de dades de la lliçó 57. Les dels plans amb índex són resumides.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 3}
+  taules:
+    - {nom: books, compacta: true, columnes: &columnes [[id, INT IDENTITY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905], [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004], [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: PostgreSQL també explica com farà una consulta. Avui ho mirarem amb vuit llibres, i després amb deu mil.
+
+passos:
+  - titol: Llegir tota la taula
+    objectiu: Seq Scan.
+    parlat: "Pas u: com busca un any?"
+    accions:
+      - ordre: docker exec -it postgres psql -U postgres library
+        presenta: Entrem a la biblioteca.
+        sortida:
+          - 'psql (18.6 (Debian 18.6-1.pgdg13+2))'
+          - 'Type "help" for help.'
+        estat: {prompt: library=#}
+      - ordre: EXPLAIN SELECT * FROM books WHERE year = 1962;
+        presenta: La mateixa pregunta que a MySQL.
+        sortida:
+          - '                       QUERY PLAN'
+          - '--------------------------------------------------------'
+          - ' Seq Scan on books  (cost=0.00..17.62 rows=3 width=104)'
+          - '   Filter: (year = 1962)'
+          - '(2 rows)'
+        resultat: "[[Seq Scan]]: llegeix tota la taula, fila per fila, i es queda les que passen el filtre."
+        estat: {destaca: {text: Seq Scan on books}, taules: [{nom: books, compacta: true, columnes: *columnes, files: *llibres, actiu: year}]}
+
+  - titol: Deu mil llibres
+    objectiu: generate_series i ANALYZE.
+    parlat: "Pas dos: omplim la taula."
+    accions:
+      - ordre: ['INSERT INTO books (title, year)', "  SELECT 'Book ' || n, 1900 + n % 120 FROM generate_series(1, 10000) AS n;"]
+        presenta: Inserim deu mil llibres de prova.
+        parts:
+          - ['generate_series(1, 10000)', els números de l’u al deu mil, "[[generate_series]] fa una taula amb els números de l’u al deu mil."]
+          - ["'Book ' || n", el títol, "Cada llibre es diu [[Book]] i el seu número."]
+          - [1900 + n % 120, l’any, "L’any va de mil nou-cents a dos mil dinou."]
+        sortida:
+          - 'INSERT 0 10000'
+        estat: {base: {nom: library, compte: 3}, taules: [{nom: books, compacta: true, columnes: *columnes, files: [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905], [9, Book 1, 1901], [10, Book 2, 1902], [11, Book 3, 1903]], nota: {text: 10008 files, color: en_marxa}}]}
+      - ordre: ANALYZE books;
+        presenta: Li demanem que compti què hi ha a la taula.
+        parts:
+          - [ANALYZE, estadístiques, "[[ANALYZE]] mira la taula i en guarda estadístiques, per decidir millor els plans."]
+        sortida:
+          - 'ANALYZE'
+      - ordre: EXPLAIN SELECT * FROM books WHERE year = 1962;
+        presenta: Tornem a preguntar.
+        sortida:
+          - '                       QUERY PLAN'
+          - '---------------------------------------------------------'
+          - ' Seq Scan on books  (cost=0.00..189.10 rows=84 width=76)'
+          - '   Filter: (year = 1962)'
+          - '(2 rows)'
+        resultat: Encara la llegeix tota. Ara creu que en trobarà vuitanta-quatre.
+
+  - titol: Amb índex
+    objectiu: Index Scan i EXPLAIN ANALYZE.
+    parlat: "Pas tres: creem l’índex."
+    accions:
+      - ordre: CREATE INDEX idx_books_year ON books (year);
+        presenta: L’índex dels anys.
+        sortida:
+          - 'CREATE INDEX'
+        estat: {taules: [{nom: books, compacta: true, columnes: *columnes, files: [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905], [9, Book 1, 1901], [10, Book 2, 1902], [11, Book 3, 1903]], actiu: year, nota: {text: idx_books_year, color: en_marxa}}]}
+      - ordre: EXPLAIN SELECT * FROM books WHERE year = 1962;
+        presenta: I tornem a preguntar.
+        sortida:
+          - '                    QUERY PLAN'
+          - '--------------------------------------------------'
+          - {text: ' Bitmap Heap Scan on books  (rows=84)', etiqueta: sortida resumida}
+          - '   Recheck Cond: (year = 1962)'
+          - '   ->  Bitmap Index Scan on idx_books_year  (rows=84)'
+          - '         Index Cond: (year = 1962)'
+          - '(4 rows)'
+        resultat: Primer busca a l’índex, i després va a buscar només aquelles files.
+        estat: {destaca: {text: Bitmap Index Scan on idx_books_year}}
+      - ordre: EXPLAIN ANALYZE SELECT * FROM books WHERE year = 1962;
+        presenta: Si hi afegim [[ANALYZE]], la fa de debò.
+        sortida:
+          - {text: ' Bitmap Heap Scan on books  (actual time=0.466..1.031 rows=84.00)', etiqueta: sortida resumida, ajusta: 66}
+          - '   ->  Bitmap Index Scan on idx_books_year  (rows=84.00)'
+          - ' Planning Time: 0.334 ms'
+          - ' Execution Time: 1.100 ms'
+          - '(10 rows)'
+        resultat: Ha trobat vuitanta-quatre llibres en un mil·lisegon.
+        estat: {destaca: {text: 'Execution Time: 1.100 ms'}}
+      - ordre: DELETE FROM books WHERE id > 8;
+        presenta: Esborrem els llibres de prova.
+        sortida:
+          - 'DELETE 10000'
+        estat: {taules: [{nom: books, compacta: true, columnes: *columnes, files: *llibres, nota: {text: idx_books_year, color: en_marxa}}]}
+      - diu: Els tres motors expliquen les consultes, cada un amb la seva ordre.
+        estat:
+          taules: []
+          motors:
+            titol: COM FARÀ LA CONSULTA
+            files:
+              - [SQLite, EXPLAIN QUERY PLAN]
+              - [MySQL, EXPLAIN · EXPLAIN ANALYZE]
+              - [PostgreSQL, EXPLAIN · EXPLAIN ANALYZE]
+            visibles: 3
+            actiu: PostgreSQL
+      - ordre: \q
+        mostra: {motors: null}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - EXPLAIN mostra el pla de la consulta; Seq Scan llegeix tota la taula.
+  - generate_series fa files de prova, i ANALYZE n’actualitza les estadístiques.
+  - Amb un índex, el pla hi busca primer, i EXPLAIN ANALYZE en mesura el temps.
+practica:
+  text: torna a inserir els deu mil llibres i mira el pla de WHERE year > 2010.
+  parlat: torna a inserir els deu mil llibres, i mira el pla per als anys més grans que dos mil deu.

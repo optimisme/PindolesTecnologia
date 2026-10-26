@@ -1,0 +1,133 @@
+titol: Esquemes
+capcalera: [Esquemes, "CREATE SCHEMA i search_path"]
+# Sortides reals de postgres:18 (18.6), amb la base de dades de la lliçó 50.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 3}
+  taules:
+    - {nom: loans, compacta: true, columnes: &prestecs [[id, INT IDENTITY], [book_id, REFERENCES books], [member_id, REFERENCES members], [loaned, DATE], [returned, DATE]],
+       files: &fets [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17'], [5, 4, 4, '2026-10-26', null]]}
+inici_parlat: Una base de dades de PostgreSQL es pot dividir en carpetes, que es diuen esquemes. Avui en crearem un per arxivar els préstecs tornats.
+
+passos:
+  - titol: L’esquema public
+    objectiu: Les taules són dins d’un esquema.
+    parlat: "Pas u: mirem quins esquemes hi ha."
+    accions:
+      - ordre: docker exec -it postgres psql -U postgres library
+        presenta: Entrem a la biblioteca.
+        sortida:
+          - 'psql (18.6 (Debian 18.6-1.pgdg13+2))'
+          - 'Type "help" for help.'
+        estat: {prompt: library=#}
+      - ordre: \dn
+        presenta: Contrabarra [[dn]] llista els esquemes.
+        sortida:
+          - '      List of schemas'
+          - '  Name  |       Owner'
+          - '--------+-------------------'
+          - ' public | pg_database_owner'
+          - '(1 row)'
+        resultat: Només n’hi ha un, [[public]]. Les nostres taules hi són des del principi.
+
+  - titol: Un esquema nou
+    objectiu: CREATE SCHEMA i esquema.taula.
+    parlat: "Pas dos: creem l’esquema de l’arxiu."
+    accions:
+      - ordre: CREATE SCHEMA archive;
+        presenta: Creem l’esquema [[archive]].
+        sortida:
+          - 'CREATE SCHEMA'
+      - ordre: CREATE TABLE archive.loans (LIKE public.loans);
+        presenta: Hi creem una taula de préstecs, igual que la de [[public]].
+        parts:
+          - [archive.loans, esquema i taula, "Davant del nom de la taula, l’esquema i un punt."]
+          - [LIKE public.loans, les mateixes columnes, "[[LIKE]] copia les columnes d’una altra taula, sense les dades."]
+        sortida:
+          - 'CREATE TABLE'
+        resultat: Dues taules [[loans]], una a cada esquema. No xoquen.
+        estat:
+          taules:
+            - {nom: public.loans, compacta: true, columnes: *prestecs, files: *fets}
+            - {nom: archive.loans, compacta: true, columnes: *prestecs, nota: {text: creada, color: en_marxa}}
+      - ordre: INSERT INTO archive.loans SELECT * FROM loans WHERE returned IS NOT NULL;
+        presenta: Hi copiem els préstecs ja tornats.
+        sortida:
+          - 'INSERT 0 2'
+        resultat: Dues files copiades.
+        estat:
+          taules:
+            - {nom: public.loans, compacta: true, columnes: *prestecs, files: *fets, filtre: [1, 4]}
+            - {nom: archive.loans, compacta: true, columnes: *prestecs, noves: 2, files: &arxiu [[1, 1, 1, '2026-09-05', '2026-09-20'], [4, 7, 3, '2026-10-03', '2026-10-17']]}
+      - ordre: SELECT * FROM archive.loans;
+        presenta: Les mirem.
+        sortida:
+          - ' id | book_id | member_id |   loaned   |  returned'
+          - '----+---------+-----------+------------+------------'
+          - '  1 |       1 |         1 | 2026-09-05 | 2026-09-20'
+          - '  4 |       7 |         3 | 2026-10-03 | 2026-10-17'
+          - '(2 rows)'
+        resultat: Els dos préstecs tornats.
+
+  - titol: El camí de cerca
+    objectiu: search_path diu on busca les taules sense esquema.
+    parlat: "Pas tres: on busca PostgreSQL?"
+    accions:
+      - ordre: SHOW search_path;
+        presenta: Si no escrivim l’esquema, on busca la taula?
+        parts:
+          - [search_path, el camí de cerca, "[[search_path]] és la llista d’esquemes on busca, en ordre."]
+        sortida:
+          - '   search_path'
+          - '-----------------'
+          - ' "$user", public'
+          - '(1 row)'
+        resultat: Primer un esquema amb el nom de l’usuari, que no existeix, i després [[public]].
+        estat:
+          taules:
+            - {nom: public.loans, compacta: true, columnes: *prestecs, files: *fets}
+            - {nom: archive.loans, compacta: true, columnes: *prestecs, files: *arxiu}
+      - ordre: SET search_path TO archive, public;
+        presenta: Hi posem [[archive]] al davant.
+        sortida:
+          - 'SET'
+      - ordre: SELECT * FROM loans;
+        presenta: I consultem [[loans]], sense esquema.
+        sortida:
+          - ' id | book_id | member_id |   loaned   |  returned'
+          - '----+---------+-----------+------------+------------'
+          - '  1 |       1 |         1 | 2026-09-05 | 2026-09-20'
+          - '  4 |       7 |         3 | 2026-10-03 | 2026-10-17'
+          - '(2 rows)'
+        resultat: Ara surten els de l’arxiu, perquè [[archive]] va primer.
+        estat:
+          taules:
+            - {nom: public.loans, compacta: true, columnes: *prestecs, files: *fets}
+            - {nom: archive.loans, compacta: true, columnes: *prestecs, files: *arxiu, filtre: [1, 4]}
+      - ordre: RESET search_path;
+        presenta: Tornem al camí de sempre.
+        sortida:
+          - 'RESET'
+      - ordre: SELECT count(*) FROM loans;
+        sortida:
+          - ' count'
+          - '-------'
+          - '     5'
+          - '(1 row)'
+        resultat: Cinc préstecs. Tornem a ser a [[public]].
+        estat:
+          taules:
+            - {nom: public.loans, compacta: true, columnes: *prestecs, files: *fets, filtre: [1, 2, 3, 4, 5]}
+            - {nom: archive.loans, compacta: true, columnes: *prestecs, files: *arxiu}
+      - diu: SQLite no té esquemes. A MySQL, un esquema i una base de dades són el mateix.
+      - ordre: \q
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - Un esquema agrupa taules dins d’una base de dades; per defecte, public.
+  - CREATE SCHEMA en crea un, i esquema.taula hi fa referència.
+  - search_path diu on busca les taules quan no escrivim l’esquema.
+practica:
+  text: crea l’esquema reports amb una vista dels préstecs pendents, i consulta-la.
+  parlat: crea un esquema nou amb una vista dels préstecs pendents, i consulta-la.

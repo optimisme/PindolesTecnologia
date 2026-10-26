@@ -1,0 +1,130 @@
+titol: Llistes i JSON
+capcalera: [Llistes i JSON, "jsonb i arrays"]
+# Sortides reals de postgres:18 (18.6), amb la base de dades de la lliçó 56.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 3}
+  taules:
+    - {nom: books, compacta: true, columnes: &columnes [[id, INT IDENTITY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905], [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004], [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: A la lliçó quaranta-cinc vam guardar JSON al servidor de MySQL. PostgreSQL té el tipus [[jsonb]], i també llistes de valors, que es diuen [[arrays]].
+
+passos:
+  - titol: Una columna jsonb
+    objectiu: Les mateixes fletxes que a MySQL.
+    parlat: "Pas u: el prestatge de cada llibre."
+    accions:
+      - ordre: docker exec -it postgres psql -U postgres library
+        presenta: Entrem a la biblioteca.
+        sortida:
+          - 'psql (18.6 (Debian 18.6-1.pgdg13+2))'
+          - 'Type "help" for help.'
+        estat: {prompt: library=#}
+      - ordre: ALTER TABLE books ADD COLUMN details jsonb;
+        presenta: Una columna nova, de tipus [[jsonb]].
+        parts:
+          - [jsonb, JSON binari, "[[jsonb]] guarda el JSON ja analitzat, i així les consultes van més de pressa."]
+        sortida:
+          - 'ALTER TABLE'
+        estat: {taules: [{nom: books, compacta: true, columnes: &json [[id, INT IDENTITY], [title, TEXT], [year, INTEGER], [details, JSONB]], files: [[1, Mirall trencat, 1974, null], [2, La plaça del Diamant, 1962, null], [3, Solitud, 1905, null], [4, Incerta glòria, 1956, null], [5, Jo confesso, 2011, null], [6, Les veus del Pamano, 2004, null], [7, Pa negre, 2003, null], [8, Canto jo i la muntanya balla, 2018, null]], actiu: details}]}
+      - ordre: "UPDATE books SET details = '{\"shelf\": \"A1\"}' WHERE id IN (1, 2);"
+        presenta: Dos llibres al prestatge A1.
+        sortida:
+          - 'UPDATE 2'
+      - ordre: "UPDATE books SET details = '{\"shelf\": \"B2\"}' WHERE id = 7;"
+        presenta: I un al B2.
+        sortida:
+          - 'UPDATE 1'
+      - ordre: ["SELECT title, details, details->'shelf', details->>'shelf'", '  FROM books WHERE details IS NOT NULL;']
+        presenta: Llegim el prestatge.
+        parts:
+          - ["details->'shelf'", com a JSON, "Una fletxa el llegeix com a JSON, amb cometes. Aquí el camí és només el nom, sense dòlar."]
+          - ["details->>'shelf'", com a text, "Dues fletxes el llegeixen com a text."]
+        sortida:
+          - '        title         |     details     | ?column? | ?column?'
+          - '----------------------+-----------------+----------+----------'
+          - ' Mirall trencat       | {"shelf": "A1"} | "A1"     | A1'
+          - ' La plaça del Diamant | {"shelf": "A1"} | "A1"     | A1'
+          - ' Pa negre             | {"shelf": "B2"} | "B2"     | B2'
+          - '(3 rows)'
+        estat: {taules: [{nom: books, compacta: true, columnes: *json, files: [[1, Mirall trencat, 1974, '{"shelf": "A1"}'], [2, La plaça del Diamant, 1962, '{"shelf": "A1"}'], [7, Pa negre, 2003, '{"shelf": "B2"}']], actiu: details}]}
+      - ordre: "SELECT title FROM books WHERE details @> '{\"shelf\": \"A1\"}';"
+        presenta: Els llibres del prestatge A1.
+        parts:
+          - ['@>', conté, "L’arrova i el més gran que volen dir conté: el JSON de la columna conté aquest tros."]
+        sortida:
+          - '        title'
+          - '----------------------'
+          - ' Mirall trencat'
+          - ' La plaça del Diamant'
+          - '(2 rows)'
+        resultat: Els dos del prestatge A1.
+
+  - titol: Una columna array
+    objectiu: Una llista de valors del mateix tipus.
+    parlat: "Pas dos: les etiquetes, en una llista."
+    accions:
+      - ordre: ALTER TABLE books ADD COLUMN tags text[];
+        mostra: {taules: []}
+        presenta: Una columna de llistes de text.
+        parts:
+          - ['text[]', una llista de textos, "Els claudàtors després del tipus volen dir una llista d’aquest tipus."]
+        sortida:
+          - 'ALTER TABLE'
+      - ordre: "UPDATE books SET tags = ARRAY['classic', 'novel'] WHERE id = 1;"
+        presenta: Les etiquetes de tres llibres.
+        parts:
+          - ["ARRAY['classic', 'novel']", una llista, "[[ARRAY]] i els claudàtors escriuen una llista."]
+        sortida:
+          - 'UPDATE 1'
+      - ordre: "UPDATE books SET tags = ARRAY['classic'] WHERE id = 2;"
+        sortida:
+          - 'UPDATE 1'
+      - ordre: "UPDATE books SET tags = ARRAY['novel', 'film'] WHERE id = 7;"
+        sortida:
+          - 'UPDATE 1'
+      - ordre: SELECT title, tags, tags[1] FROM books WHERE tags IS NOT NULL;
+        presenta: Les llegim.
+        parts:
+          - ['tags[1]', la primera, "Un número entre claudàtors tria un element. A PostgreSQL, el primer és l’u."]
+        sortida:
+          - '        title         |      tags       |  tags'
+          - '----------------------+-----------------+---------'
+          - ' Mirall trencat       | {classic,novel} | classic'
+          - ' La plaça del Diamant | {classic}       | classic'
+          - ' Pa negre             | {novel,film}    | novel'
+          - '(3 rows)'
+        resultat: "[[psql]] mostra les llistes entre claus."
+      - ordre: SELECT title FROM books WHERE 'novel' = ANY (tags);
+        presenta: Quins llibres tenen l’etiqueta [[novel]]?
+        parts:
+          - [ANY (tags), algun element, "[[ANY]] compara amb tots els elements de la llista. N’hi ha prou que un sigui igual."]
+        sortida:
+          - '     title'
+          - '----------------'
+          - ' Mirall trencat'
+          - ' Pa negre'
+          - '(2 rows)'
+        resultat: Dos llibres.
+      - diu: "Per llegir el JSON, els tres motors fan servir les fletxes. Només canvia el camí: PostgreSQL no hi posa el dòlar."
+        estat:
+          motors:
+            titol: EL PRESTATGE D’UN LLIBRE
+            files:
+              - [SQLite, "details ->> '$.shelf'"]
+              - [MySQL, "details ->> '$.shelf'"]
+              - [PostgreSQL, "details ->> 'shelf'"]
+            visibles: 3
+            actiu: PostgreSQL
+      - ordre: \q
+        mostra: {motors: null}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - jsonb guarda JSON; -> i ->> en llegeixen una part, i @> busca si en conté un tros.
+  - "Una columna pot guardar llistes d’un tipus, com text[], escrites amb ARRAY[...]."
+  - "tags[1] tria un element, i ANY compara amb tots."
+practica:
+  text: afegeix l’etiqueta prize a un llibre amb array_append, i busca els llibres que la tenen.
+  parlat: afegeix una etiqueta nova a un llibre, i busca els llibres que la tenen.

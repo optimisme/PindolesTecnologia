@@ -17,11 +17,10 @@ La sèrie té tres parts:
 - **Pla de 61 lliçons**, numerades del 0 al 60.
 - **Lliçó 3, prototip produït amb veu:** fixa l’aspecte («Fitxa») i el format de la resta, com la 5
   de Docker. Sortides reals de `sqlite3` 3.45.1 (`ubuntu:24.04`, el d’Ubuntu i WSL).
-- **Lliçons 0 a 44, produïdes sense veu**, amb les sortides reals de la mateixa sessió (i de
-  `sqlite3` 3.54.0 a macOS, a la lliçó 1). Les de MySQL (36 a 44), amb `mysql:8.4` (8.4.13) a
-  Docker.
-- Per decidir: l’aspecte (tema i capçalera) i la versió de PostgreSQL (`postgres:18`, o la 17
-  com a la lliçó 28 de Docker).
+- **Lliçons 0 a 60, produïdes sense veu**, amb les sortides reals de la mateixa sessió (i de
+  `sqlite3` 3.54.0 a macOS, a la lliçó 1). Les de MySQL (36 a 47), amb `mysql:8.4` (8.4.13) a
+  Docker, i les de PostgreSQL (48 a 59), amb `postgres:18` (18.6).
+- Per decidir: l’aspecte (tema i capçalera).
 
 ## Exemple comú
 
@@ -49,6 +48,10 @@ biblioteca, `library.db`, que creix al llarg de la sèrie:
 - El bloc de MySQL comença amb [`recursos/library-mysql.sql`](recursos/library-mysql.sql) (lliçó 37),
   i la 38 hi crea `loans` amb `DATE` i `FOREIGN KEY`. El contenidor s’engega amb `LANG=C.UTF-8`:
   sense, el client desa els accents malament (`Núria` ocupa 6 caràcters).
+- El bloc de PostgreSQL comença amb [`recursos/library-postgres.sql`](recursos/library-postgres.sql)
+  (lliçó 49, `GENERATED ALWAYS AS IDENTITY`), i la 50 hi crea `loans`. La 51 crea l’esquema
+  `archive`, la 52 el rol `app` (que fa el préstec 6), la 53 la Laia (id 7) i la 56 el Marc
+  (id 9). La 58 hi insereix 10.000 llibres amb `generate_series` i després els esborra.
 - Els blocs de MySQL i PostgreSQL comencen portant-hi `library.sql`: el que falla és la
   primera llista de diferències (lliçons 37 i 49).
 - **Els noms de taules, columnes i fitxers són sempre en anglès**, perquè la veu anglesa els
@@ -111,7 +114,7 @@ amb una funció diferent**:
 | 24 | `FULL JOIN` | des de la 3.39 | no n’hi ha | sí |
 | 26 | Canviar el tipus d’una columna | no es pot: taula nova | `MODIFY COLUMN` | `ALTER COLUMN … TYPE` |
 | 28 | `INTERSECT` i `EXCEPT` | sí | des de la 8.0.31 | sí |
-| 31 | Pla d’una consulta | `EXPLAIN QUERY PLAN` | `EXPLAIN` | `EXPLAIN ANALYZE` |
+| 31, 46, 58 | Pla d’una consulta | `EXPLAIN QUERY PLAN` | `EXPLAIN`, `EXPLAIN ANALYZE` | `EXPLAIN`, `EXPLAIN ANALYZE` |
 | 30 | Canviar una vista | `DROP VIEW` i `CREATE VIEW` | `CREATE OR REPLACE VIEW` | `CREATE OR REPLACE VIEW` |
 | 32 | Dates | text ISO, `date('now', '+7 days')` | `DATE`, `DATE_ADD` | `date`, `+ interval '7 days'` |
 | 33 | Funcions de finestra | des de la 3.25 | des de la 8.0 | sí |
@@ -120,6 +123,12 @@ amb una funció diferent**:
 | 37 | `UNIQUE` en un text | `TEXT UNIQUE` | `VARCHAR(n) UNIQUE` | `TEXT UNIQUE` |
 | 38 | Dates impossibles (`'2026-02-30'`) | les desa com a text | les rebutja | les rebutja |
 | 41, 53 | Inserir o actualitzar | `ON CONFLICT` | `ON DUPLICATE KEY UPDATE` | `ON CONFLICT` |
+| 39, 52 | Usuaris | — | `CREATE USER 'app'@'%'` | `CREATE ROLE app LOGIN` |
+| 42, 55 | Codi al servidor | — | `CREATE PROCEDURE` i `CALL` | `CREATE FUNCTION` i `SELECT` |
+| 43, 56 | Disparadors | `BEGIN … END` | un per a `INSERT` i un altre per a `UPDATE` | una funció; un sol `INSERT OR UPDATE` |
+| 45, 57 | Llegir un JSON | `details ->> '$.shelf'` | `details ->> '$.shelf'` | `details ->> 'shelf'` (`jsonb`) |
+| 47, 59 | Còpia de seguretat | `.dump` o copiar el fitxer | `mysqldump` (`--routines`, `--events`) | `pg_dump` (amb les funcions) |
+| 51 | Esquemes | — | esquema = base de dades | `CREATE SCHEMA`, `search_path` |
 
 ## Lliçons
 
@@ -173,24 +182,24 @@ amb una funció diferent**:
 | | 42 | Procediments i funcions | `DELIMITER`, `CREATE PROCEDURE`, paràmetres i `CALL`; `CREATE FUNCTION`, que torna un valor i es fa servir dins d’un `SELECT` |
 | | 43 | Disparadors | `CREATE TRIGGER … BEFORE INSERT` que passa el correu a minúscules; un `UPDATE` no el dispara, i cal un `BEFORE UPDATE` |
 | | 44 | Esdeveniments | `event_scheduler`, `CREATE EVENT … ON SCHEDULE EVERY 1 DAY` que apunta els préstecs vençuts a `overdue`; `information_schema.events` i `ALTER EVENT … DISABLE` |
-| | 45 | JSON | Columna `JSON`, `->` i `->>` |
-| | 46 | EXPLAIN | `EXPLAIN` amb i sense índex, la columna `type` i `rows` |
-| | 47 | Còpies de seguretat | `mysqldump` i restaurar amb `mysql <`; amb `docker exec` |
+| | 45 | Columnes JSON | Columna `JSON` amb el prestatge i les etiquetes, `->` i `->>`, `JSON_CONTAINS`; el JSON mal escrit (error 3140) |
+| | 46 | Com busca MySQL | `EXPLAIN … \G` amb `type` `ALL`, `const` i `ref`, `key` i `rows`; `EXPLAIN ANALYZE` |
+| | 47 | Còpies de seguretat | `mysqldump` des de bash, restaurar a `library_copy` amb `docker exec -i … <`; `--routines` i `--events` |
 | **PostgreSQL** | | | |
 | Preparació | 48 | Instal·lar PostgreSQL | `postgres:18` amb Docker (com a Docker 28); la instal·lació nativa a la targeta; `psql -U postgres` |
-| | 49 | Portar library.sql | `CREATE DATABASE`, `\l`, `\c`, `\dt`, `\d` i `\i`; el que falla (`INTEGER PRIMARY KEY` sense id automàtic, `GROUP BY`) i `GENERATED ALWAYS AS IDENTITY` |
-| | 50 | Tipus de PostgreSQL | `integer`, `numeric`, `text`, `boolean`, `date` i `timestamptz`; conversions amb `::` |
-| | 51 | Esquemes | `CREATE SCHEMA`, `schema.taula` i `search_path`; `public` |
-| | 52 | Rols i permisos | `CREATE ROLE … LOGIN`, `GRANT`, el propietari d’una taula, `\du` |
-| | 53 | Inserir o actualitzar | `ON CONFLICT DO UPDATE` i `RETURNING` |
-| | 54 | Dates a PostgreSQL | `now()`, `interval`, `age` i `date_trunc`; préstecs vençuts |
-| | 55 | Funcions | `CREATE FUNCTION` en SQL i en PL/pgSQL; `CREATE PROCEDURE` i `CALL` en una frase |
-| | 56 | Disparadors | Una funció de disparador i `CREATE TRIGGER`; sense esdeveniments: `pg_cron` o el `cron` del sistema, en una frase |
-| | 57 | JSON i llistes | `jsonb`, `->` i `->>`; columnes `text[]` i `ANY` |
-| | 58 | EXPLAIN ANALYZE | `Seq Scan` i `Index Scan`, el temps real de la consulta |
-| | 59 | Còpies de seguretat | `pg_dump` i restaurar amb `psql`; amb `docker exec` |
+| | 49 | Portar library.sql | `CREATE DATABASE`, `\c`, `\i`, `\dt` i `\d`; el que falla (`INTEGER PRIMARY KEY` sense id automàtic) i `library-postgres.sql` amb `GENERATED ALWAYS AS IDENTITY` |
+| | 50 | Tipus de PostgreSQL | Rebutja `'hello'`; la taula `loans` amb `DATE` i `REFERENCES`; `NULL` en blanc; `7 / 2`, conversions amb `::`; `boolean` (`t` i `f`) |
+| | 51 | Esquemes | `\dn` i `public`; `CREATE SCHEMA archive`, `LIKE`, `esquema.taula`; `search_path` i `RESET` |
+| | 52 | Rols i permisos | `CREATE ROLE app LOGIN`, `GRANT … ON ALL TABLES IN SCHEMA public`, `\du`; `\c library app` (`=>`), el `DELETE` denegat; `REVOKE` i `\dp` |
+| | 53 | ON CONFLICT | L’error de `UNIQUE`, `ON CONFLICT DO UPDATE` amb `EXCLUDED`, `RETURNING` i `DO NOTHING`; els `id` gastats |
+| | 54 | Dates a PostgreSQL | `now()`, `CURRENT_DATE`, `loaned + 14`, restar dates; préstecs vençuts; `age`, `interval` i `date_trunc` per agrupar per mesos |
+| | 55 | Funcions | `CREATE FUNCTION due_date` en SQL i `open_loans_count` en PL/pgSQL (`$$`, `DECLARE`, `INTO`); `\df` |
+| | 56 | Disparadors | Una funció `RETURNS trigger` amb `NEW`, i `CREATE TRIGGER … BEFORE INSERT OR UPDATE … EXECUTE FUNCTION` |
+| | 57 | Llistes i JSON | `jsonb`, `->`, `->>` i `@>`; columnes `text[]`, `ARRAY[…]`, `tags[1]` i `ANY` |
+| | 58 | Com busca PostgreSQL | `EXPLAIN` (`Seq Scan`), 10.000 llibres amb `generate_series` i `ANALYZE`; amb índex, `Bitmap Index Scan`; `EXPLAIN ANALYZE` |
+| | 59 | Còpies a PostgreSQL | `pg_dump` des de bash (blocs `COPY`), `createdb library_copy` i restaurar amb `docker exec -i … psql <` |
 | **Final** | | | |
-| Repàs | 60 | Quin motor triar | Sense ordres noves: SQLite dins d’una aplicació, MySQL i PostgreSQL com a servidors; la taula de diferències |
+| Repàs | 60 | Quin motor triar | Sense ordres: el que és igual i el que canvia; SQLite dins d’una aplicació, MySQL per a webs, PostgreSQL per a projectes nous amb servidor |
 
 ## Guia d’estil
 

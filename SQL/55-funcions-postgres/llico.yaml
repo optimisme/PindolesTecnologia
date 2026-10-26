@@ -1,0 +1,99 @@
+titol: Funcions
+capcalera: [Funcions, "CREATE FUNCTION i PL/pgSQL"]
+# Sortides reals de postgres:18 (18.6), amb la base de dades de la lliçó 54.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 3}
+inici_parlat: Al servidor de MySQL vam guardar procediments. PostgreSQL ho fa amb funcions. Avui en farem dues.
+
+passos:
+  - titol: Una funció d’SQL
+    objectiu: Una fórmula amb nom.
+    parlat: "Pas u: la data de retorn, en una funció."
+    accions:
+      - ordre: docker exec -it postgres psql -U postgres library
+        presenta: Entrem a la biblioteca.
+        sortida:
+          - 'psql (18.6 (Debian 18.6-1.pgdg13+2))'
+          - 'Type "help" for help.'
+        estat: {prompt: library=#}
+      - ordre: [CREATE FUNCTION due_date(d date) RETURNS date, '  LANGUAGE sql RETURN d + 14;']
+        presenta: Una funció que calcula la data de retorn.
+        parts:
+          - [due_date(d date), nom i paràmetre, "El nom de la funció, i el que rep: una data."]
+          - [RETURNS date, què torna, "[[RETURNS]] diu el tipus del que torna."]
+          - [LANGUAGE sql RETURN d + 14, el càlcul, "Està escrita en SQL, i torna la data més catorze dies."]
+        sortida:
+          - 'CREATE FUNCTION'
+      - ordre: SELECT id, loaned, due_date(loaned) AS due FROM loans;
+        presenta: La fem servir com qualsevol altra funció.
+        sortida:
+          - ' id |   loaned   |    due'
+          - '----+------------+------------'
+          - '  1 | 2026-09-05 | 2026-09-19'
+          - '  2 | 2026-09-10 | 2026-09-24'
+          - '  3 | 2026-10-01 | 2026-10-15'
+          - '  4 | 2026-10-03 | 2026-10-17'
+          - '  5 | 2026-10-26 | 2026-11-09'
+          - '  6 | 2026-10-26 | 2026-11-09'
+          - '(6 rows)'
+        resultat: La data de cada préstec, i quan s’ha de tornar.
+
+  - titol: Una funció amb PL/pgSQL
+    objectiu: Variables i passos, entre dòlars.
+    parlat: "Pas dos: una funció amb més passos."
+    accions:
+      - ordre: ['CREATE FUNCTION open_loans_count(member int) RETURNS int', '  LANGUAGE plpgsql AS $$', DECLARE, '  n int;', BEGIN, '  SELECT count(*) INTO n FROM loans', '   WHERE member_id = member AND returned IS NULL;', '  RETURN n;', END;, $$;]
+        presenta: Quants préstecs pendents té un soci.
+        parts:
+          - [LANGUAGE plpgsql AS $$, un altre llenguatge, "[[plpgsql]] és el llenguatge de PostgreSQL per a funcions amb passos. El codi va entre dos signes de dòlar."]
+          - ['  n int;', una variable, "Després de [[DECLARE]], les variables. Aquí, un enter."]
+          - ['  SELECT count(*) INTO n FROM loans', guarda el resultat, "[[INTO]] guarda el resultat de la consulta a la variable."]
+          - ['  RETURN n;', el torna, "[[RETURN]] torna el valor."]
+        sortida:
+          - 'CREATE FUNCTION'
+        resultat: Mentre som entre dòlars, el símbol del client és un dòlar.
+      - ordre: SELECT name, open_loans_count(id) FROM members ORDER BY id;
+        presenta: La cridem per a cada soci.
+        sortida:
+          - '    name    | open_loans_count'
+          - '------------+------------------'
+          - ' Ermessenda |                1'
+          - ' Jaume Puig |                2'
+          - ' Núria      |                0'
+          - ' Pere       |                1'
+          - ' Laia       |                0'
+          - '(5 rows)'
+        resultat: El Jaume en té dos de pendents.
+      - ordre: \df
+        presenta: Contrabarra [[df]] llista les funcions.
+        sortida:
+          - {text: '                             List of functions', ajusta: 75}
+          - {text: ' Schema |       Name       | Result data type | Argument data types | Type', ajusta: 75}
+          - {text: '--------+------------------+------------------+---------------------+------', ajusta: 75}
+          - {text: ' public | due_date         | date             | d date              | func', ajusta: 75}
+          - {text: ' public | open_loans_count | integer          | member integer      | func', ajusta: 75}
+          - {text: '(2 rows)', ajusta: 75}
+        resultat: Les dues, amb el tipus que tornen i el que reben.
+      - diu: MySQL fa servir procediments, i PostgreSQL, funcions. SQLite no en guarda.
+        estat:
+          motors:
+            titol: CODI AL SERVIDOR
+            files:
+              - [SQLite, '—']
+              - [MySQL, CREATE PROCEDURE · CALL]
+              - [PostgreSQL, CREATE FUNCTION · SELECT]
+            visibles: 3
+            actiu: PostgreSQL
+      - ordre: \q
+        mostra: {motors: null}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - CREATE FUNCTION guarda una funció al servidor, amb el tipus que rep i el que torna.
+  - Les funcions senzilles s’escriuen en SQL; les que tenen passos, en PL/pgSQL.
+  - "El codi de PL/pgSQL va entre $$, i \\df llista les funcions."
+practica:
+  text: fes la funció books_count(member int), que torni quants préstecs ha fet un soci.
+  parlat: fes una funció que torni quants préstecs ha fet un soci, tornats o no.

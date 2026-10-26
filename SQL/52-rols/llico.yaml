@@ -1,0 +1,123 @@
+titol: Rols i permisos
+capcalera: [Rols i permisos, "CREATE ROLE, GRANT i REVOKE"]
+# Sortides reals de postgres:18 (18.6), amb la base de dades de la lliçó 51.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 3}
+inici_parlat: Els usuaris de PostgreSQL es diuen rols. Avui en crearem un per a l’aplicació, com vam fer a MySQL a la lliçó trenta-nou.
+
+passos:
+  - titol: Un rol per a l’aplicació
+    objectiu: CREATE ROLE i GRANT.
+    parlat: "Pas u: creem el rol de l’aplicació."
+    accions:
+      - ordre: docker exec -it postgres psql -U postgres library
+        presenta: Entrem com a [[postgres]], l’administrador.
+        sortida:
+          - 'psql (18.6 (Debian 18.6-1.pgdg13+2))'
+          - 'Type "help" for help.'
+        estat: {prompt: library=#}
+      - ordre: CREATE ROLE app LOGIN PASSWORD 'app-secret';
+        presenta: Creem el rol [[app]].
+        parts:
+          - [LOGIN, es pot connectar, "[[LOGIN]] vol dir que el rol pot entrar, com un usuari."]
+          - ["PASSWORD 'app-secret'", la contrasenya, "I aquesta és la seva contrasenya."]
+        sortida:
+          - 'CREATE ROLE'
+        estat:
+          motors: &cap
+            titol: "PERMISOS D’app A public"
+            files: [[SELECT, '—'], [INSERT, '—'], [DELETE, '—']]
+            visibles: 3
+      - ordre: GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA public TO app;
+        presenta: Li donem permís per consultar i per inserir.
+        parts:
+          - ['SELECT, INSERT', què pot fer, "Com a MySQL: consultar i afegir files."]
+          - [ALL TABLES IN SCHEMA public, a quines taules, "A totes les taules que ara hi ha a l’esquema [[public]]."]
+        sortida:
+          - 'GRANT'
+        estat:
+          motors: &pot
+            titol: "PERMISOS D’app A public"
+            files: [[SELECT, sí], [INSERT, sí], [DELETE, '—']]
+            visibles: 3
+            actiu: INSERT
+      - ordre: \du
+        presenta: Contrabarra [[du]] llista els rols.
+        sortida:
+          - {text: '                             List of roles', ajusta: 72}
+          - {text: ' Role name |                         Attributes', ajusta: 72}
+          - {text: '-----------+------------------------------------------------------------', ajusta: 72}
+          - {text: ' app       |', ajusta: 72}
+          - {text: ' postgres  | Superuser, Create role, Create DB, Replication, Bypass RLS', ajusta: 72}
+        resultat: El nostre, sense cap atribut especial, i [[postgres]], que ho pot fer tot.
+
+  - titol: Entrem com a app
+    objectiu: El que no té permès, PostgreSQL no ho fa.
+    parlat: "Pas dos: canviem de rol."
+    accions:
+      - ordre: \c library app
+        presenta: Contrabarra [[c]] ens torna a connectar, ara amb el rol [[app]].
+        sortida:
+          - 'You are now connected to database "library" as user "app".'
+        resultat: El símbol del final ha canviat. Un coixinet és l’administrador, i un signe més gran que, un rol normal.
+        estat: {prompt: library=>}
+      - ordre: SELECT count(*) FROM books;
+        presenta: Consultem els llibres.
+        sortida:
+          - ' count'
+          - '-------'
+          - '     8'
+          - '(1 row)'
+        resultat: Pot consultar.
+        estat: {motors: {titol: "PERMISOS D’app A public", files: [[SELECT, sí], [INSERT, sí], [DELETE, '—']], visibles: 3, actiu: SELECT}}
+      - ordre: INSERT INTO loans (book_id, member_id) VALUES (3, 2);
+        presenta: Fem un préstec.
+        sortida:
+          - 'INSERT 0 1'
+        resultat: També pot inserir. És el préstec sis.
+      - ordre: DELETE FROM loans WHERE id = 1;
+        presenta: Intentem esborrar-ne un.
+        sortida:
+          - {text: 'ERROR:  permission denied for table loans', tipus: error}
+        resultat: "[[permission denied]]: no té permís per esborrar."
+        estat: {motors: {titol: "PERMISOS D’app A public", files: [[SELECT, sí], [INSERT, sí], [DELETE, '—']], visibles: 3, actiu: DELETE}}
+
+  - titol: Treure un permís
+    objectiu: REVOKE i \dp.
+    parlat: "Pas tres: li traiem un permís."
+    accions:
+      - ordre: \c library postgres
+        presenta: Tornem a ser l’administrador.
+        sortida:
+          - 'You are now connected to database "library" as user "postgres".'
+        estat: {prompt: library=#}
+      - ordre: REVOKE INSERT ON ALL TABLES IN SCHEMA public FROM app;
+        presenta: Li traiem el permís d’inserir.
+        sortida:
+          - 'REVOKE'
+        estat: {motors: {titol: "PERMISOS D’app A public", files: [[SELECT, sí], [INSERT, '—'], [DELETE, '—']], visibles: 3, actiu: INSERT}}
+      - ordre: \dp books
+        presenta: Contrabarra [[dp]] mostra els permisos d’una taula.
+        sortida:
+          - {text: '                                 Access privileges', ajusta: 84}
+          - {text: ' Schema | Name  | Type  |     Access privileges      | Column privileges | Policies', ajusta: 84}
+          - {text: '--------+-------+-------+----------------------------+-------------------+----------', ajusta: 84}
+          - {text: ' public | books | table | postgres=arwdDxtm/postgres+|                   |', ajusta: 84}
+          - {text: '        |       |       | app=r/postgres             |                   |', ajusta: 84}
+          - {text: '(1 row)', ajusta: 84}
+        resultat: "[[app]] només té una erra: [[read]], consultar."
+        estat: {destaca: {text: app=r/postgres}}
+      - diu: El que a MySQL era un usuari, aquí és un rol. Les ordres per donar i treure permisos són gairebé iguals.
+      - ordre: \q
+        mostra: {motors: null}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - Els usuaris de PostgreSQL són rols; CREATE ROLE amb LOGIN en crea un.
+  - GRANT dona permisos a les taules d’un esquema, i REVOKE els treu.
+  - "\\c canvia de rol, i \\dp mostra els permisos d’una taula."
+practica:
+  text: crea el rol reader, que només pugui consultar, i comprova que no pot inserir.
+  parlat: crea un rol que només pugui consultar, i comprova que no pot inserir.

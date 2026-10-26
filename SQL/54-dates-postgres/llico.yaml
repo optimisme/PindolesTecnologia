@@ -1,0 +1,137 @@
+titol: Dates a PostgreSQL
+capcalera: [Dates a PostgreSQL, "date, interval i age"]
+# Sortides reals de postgres:18 (18.6), amb la base de dades de la lliçó 53. Avui és el 26 d’octubre de 2026.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 3}
+  taules:
+    - {nom: loans, compacta: true, columnes: &prestecs [[id, INT IDENTITY], [book_id, REFERENCES books], [member_id, REFERENCES members], [loaned, DATE], [returned, DATE]],
+       files: &fets [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17'], [5, 4, 4, '2026-10-26', null], [6, 3, 2, '2026-10-26', null]]}
+inici_parlat: Les dates de SQLite eren text, i calien funcions per fer-hi càlculs. Les de PostgreSQL són un tipus, i s’hi pot sumar i restar directament.
+
+passos:
+  - titol: Sumar i restar dies
+    objectiu: Una data més un enter és una data.
+    parlat: "Pas u: calculem quan s’han de tornar."
+    accions:
+      - ordre: docker exec -it postgres psql -U postgres library
+        presenta: Entrem a la biblioteca.
+        sortida:
+          - 'psql (18.6 (Debian 18.6-1.pgdg13+2))'
+          - 'Type "help" for help.'
+        estat: {prompt: library=#}
+      - ordre: SELECT now(), CURRENT_DATE;
+        presenta: Primer, el moment d’ara i la data d’avui.
+        sortida:
+          - '              now              | current_date'
+          - '-------------------------------+--------------'
+          - ' 2026-10-26 17:03:18.395803+00 | 2026-10-26'
+          - '(1 row)'
+        resultat: "[[now]] porta l’hora i la zona horària. [[CURRENT_DATE]], només el dia."
+      - ordre: SELECT id, loaned, loaned + 14 AS due FROM loans WHERE returned IS NULL;
+        presenta: Els préstecs pendents, i quan s’han de tornar.
+        parts:
+          - [loaned + 14, catorze dies després, "A una data se li sumen dies amb un signe més, sense cap funció."]
+        sortida:
+          - ' id |   loaned   |    due'
+          - '----+------------+------------'
+          - '  2 | 2026-09-10 | 2026-09-24'
+          - '  3 | 2026-10-01 | 2026-10-15'
+          - '  5 | 2026-10-26 | 2026-11-09'
+          - '  6 | 2026-10-26 | 2026-11-09'
+          - '(4 rows)'
+        estat: {taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets, filtre: [2, 3, 5, 6], actiu: loaned}]}
+      - ordre: SELECT id, CURRENT_DATE - loaned AS days FROM loans WHERE returned IS NULL;
+        presenta: I quants dies fa que són fora.
+        parts:
+          - [CURRENT_DATE - loaned, una resta de dates, "Una data menys una altra dona els dies que hi ha entre les dues."]
+        sortida:
+          - ' id | days'
+          - '----+------'
+          - '  2 |   46'
+          - '  3 |   25'
+          - '  5 |    0'
+          - '  6 |    0'
+          - '(4 rows)'
+        resultat: El segon fa quaranta-sis dies que és fora.
+      - ordre: ['SELECT id, loaned FROM loans', ' WHERE returned IS NULL AND loaned + 14 < CURRENT_DATE;']
+        presenta: Els que van tard, amb una comparació.
+        sortida:
+          - ' id |   loaned'
+          - '----+------------'
+          - '  2 | 2026-09-10'
+          - '  3 | 2026-10-01'
+          - '(2 rows)'
+        resultat: El dos i el tres, com als altres dos motors.
+        estat: {taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets, filtre: [2, 3], nota: {text: van tard, color: error}}]}
+
+  - titol: Intervals
+    objectiu: age i interval.
+    parlat: "Pas dos: mesurem temps."
+    accions:
+      - ordre: SELECT name, age(CURRENT_DATE, joined) FROM members;
+        mostra: {taules: []}
+        presenta: Quant fa que és soci cada un?
+        parts:
+          - ['age(CURRENT_DATE, joined)', el temps entre dues dates, "[[age]] dona el temps que hi ha entre dues dates, en mesos i dies."]
+        sortida:
+          - '    name    |      age'
+          - '------------+---------------'
+          - ' Ermessenda | 1 mon 25 days'
+          - ' Núria      | 1 mon 11 days'
+          - ' Pere       | 24 days'
+          - ' Jaume Puig | 1 mon 23 days'
+          - ' Laia       | 00:00:00'
+          - '(5 rows)'
+        resultat: La Laia s’ha inscrit avui, i per això surt zero.
+      - ordre: SELECT loaned + interval '1 month' AS later FROM loans WHERE id = 1;
+        presenta: Un mes després del primer préstec.
+        parts:
+          - ["interval '1 month'", un interval, "Aquest [[interval]] és una quantitat de temps. També pot ser de dues setmanes, o de tres hores."]
+        sortida:
+          - '        later'
+          - '---------------------'
+          - ' 2026-10-05 00:00:00'
+          - '(1 row)'
+        resultat: El cinc d’octubre. Amb un [[interval]], la data passa a portar hora.
+
+  - titol: Agrupar per mesos
+    objectiu: date_trunc retalla la data.
+    parlat: "Pas tres: préstecs de cada mes."
+    accions:
+      - ordre: ["SELECT date_trunc('month', loaned)::date AS month, count(*)", '  FROM loans GROUP BY month ORDER BY month;']
+        mostra: {taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets, actiu: loaned}]}
+        presenta: Comptem els préstecs de cada mes.
+        parts:
+          - ["date_trunc('month', loaned)", el primer dia del mes, "[[date_trunc]] retalla la data al començament del mes."]
+          - ['::date', sense hora, "I el doble dos punts la torna a convertir en data."]
+        sortida:
+          - '   month    | count'
+          - '------------+-------'
+          - ' 2026-09-01 |     2'
+          - ' 2026-10-01 |     4'
+          - '(2 rows)'
+        resultat: Dos al setembre i quatre a l’octubre.
+      - diu: Cada motor fa els càlculs de dates a la seva manera.
+        estat:
+          taules: []
+          motors:
+            titol: CATORZE DIES DESPRÉS
+            files:
+              - [SQLite, "date(loaned, '+14 days')"]
+              - [MySQL, "DATE_ADD(loaned, INTERVAL 14 DAY)"]
+              - [PostgreSQL, loaned + 14]
+            visibles: 3
+            actiu: PostgreSQL
+      - ordre: \q
+        mostra: {motors: null}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - A una data s’hi sumen dies, i dues dates es resten per saber els dies entre elles.
+  - interval és una quantitat de temps, i age el temps entre dues dates.
+  - date_trunc retalla una data, per agrupar per mesos o per anys.
+practica:
+  text: llista els préstecs pendents amb els dies que falten per tornar-los.
+  parlat: llista els préstecs pendents amb els dies que falten per tornar-los.

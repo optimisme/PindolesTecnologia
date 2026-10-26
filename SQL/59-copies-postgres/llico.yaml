@@ -1,0 +1,84 @@
+titol: Còpies a PostgreSQL
+capcalera: [Còpies a PostgreSQL, "pg_dump i restaurar"]
+# Sortides reals de postgres:18 (18.6), amb la base de dades de la lliçó 58. La de la restauració és resumida.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 3}
+inici_parlat: Com a MySQL, farem una còpia de la biblioteca en un fitxer, i la carregarem en una base de dades nova.
+
+passos:
+  - titol: Fem la còpia
+    objectiu: pg_dump escriu la base de dades com a SQL.
+    parlat: "Pas u: fem una còpia de la biblioteca."
+    accions:
+      - ordre: docker exec postgres pg_dump -U postgres library > library-backup.sql
+        presenta: Des de bash, amb [[pg_dump]].
+        parts:
+          - [pg_dump, el programa de còpies, "[[pg_dump]] escriu una base de dades sencera com a ordres d’SQL."]
+          - ['> library-backup.sql', a un fitxer, "El resultat va a un fitxer de la carpeta del curs."]
+        sortida: []
+        resultat: No diu res, i tampoc no cal contrasenya. Dins del contenidor, l’administrador entra sense.
+        estat: {fitxer: {nom: library-backup.sql, linies: &copia ['--', '-- PostgreSQL database dump', '--', '-- Dumped from database version 18.6', '…', 'CREATE SCHEMA archive;', '…', 'CREATE TABLE public.books (', '…', 'COPY public.books (id, title, year, details, tags) FROM stdin;', '1  Mirall trencat  1974  {"shelf": "A1"}  {classic,novel}'], nota: còpia}}
+      - ordre: grep "CREATE TABLE" library-backup.sql
+        presenta: Quines taules hi ha?
+        sortida: ['CREATE TABLE archive.loans (', 'CREATE TABLE public.books (', 'CREATE TABLE public.loans (', 'CREATE TABLE public.members (']
+        resultat: Les quatre, també la de l’esquema [[archive]].
+        estat: {fitxer: {nom: library-backup.sql, linies: *copia, ressalta: [8, 8], nota: còpia}}
+      - ordre: grep -c "^COPY" library-backup.sql
+        presenta: I quantes taules de dades?
+        parts:
+          - [-c, compta, "Guionet ce compta les línies, en lloc de mostrar-les."]
+        sortida: ['4']
+        resultat: Quatre. Les dades no van en [[INSERT]], sinó en blocs [[COPY]], que es carreguen més de pressa.
+        estat: {fitxer: {nom: library-backup.sql, linies: *copia, ressalta: [10, 11], nota: còpia}}
+
+  - titol: La restaurem
+    objectiu: createdb i psql amb el fitxer.
+    parlat: "Pas dos: carreguem la còpia."
+    accions:
+      - ordre: docker exec postgres createdb -U postgres library_copy
+        mostra: {fitxer: null}
+        presenta: Creem una base de dades nova.
+        parts:
+          - [createdb, crea una base de dades, "[[createdb]] és un programa que fa el mateix que [[CREATE DATABASE]]."]
+        sortida: []
+      - ordre: ['docker exec -i postgres psql -U postgres library_copy \', '  < library-backup.sql']
+        presenta: Hi enviem el fitxer, com a MySQL.
+        sortida:
+          - {text: SET, etiqueta: sortida resumida}
+          - CREATE SCHEMA
+          - CREATE FUNCTION
+          - CREATE TABLE
+          - COPY 2
+          - COPY 8
+          - COPY 6
+          - COPY 6
+          - CREATE INDEX
+          - CREATE TRIGGER
+          - GRANT
+        resultat: Ho torna a crear tot. També la funció, el disparador, l’índex i els permisos.
+        estat: {base: {nom: library_copy, compte: 3}}
+      - ordre: ['docker exec postgres psql -U postgres library_copy \', '  -c "SELECT count(*) FROM books"']
+        presenta: Comprovem els llibres.
+        parts:
+          - [-c, una ordre, "Guionet ce fa una sola ordre i surt."]
+        sortida: [' count ', '-------', '     8', '(1 row)']
+        resultat: Els vuit llibres, a la còpia.
+      - diu: A diferència de [[mysqldump]], [[pg_dump]] també copia les funcions sense cap opció.
+        estat:
+          motors:
+            titol: CÒPIA DE SEGURETAT
+            files:
+              - [SQLite, .dump · copiar library.db]
+              - [MySQL, mysqldump]
+              - [PostgreSQL, pg_dump]
+            visibles: 3
+            actiu: PostgreSQL
+
+resum:
+  - pg_dump escriu una base de dades sencera com a SQL, amb les dades en blocs COPY.
+  - createdb crea una base de dades, i psql hi carrega el fitxer.
+  - La còpia porta també les funcions, els disparadors i els permisos.
+practica:
+  text: copia només la taula books amb pg_dump -t books, i mira què hi ha al fitxer.
+  parlat: copia només la taula dels llibres, amb guionet [[t]], i mira què hi ha al fitxer.

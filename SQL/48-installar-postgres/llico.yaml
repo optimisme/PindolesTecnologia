@@ -1,0 +1,106 @@
+titol: Instal·lar PostgreSQL
+capcalera: [Instal·lar PostgreSQL, "Un altre servidor, amb Docker"]
+# Sortides reals de Docker 20.10 i postgres:18 (18.6). La baixada de la imatge és resumida.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  sistemes:
+    files: &sistemes
+      - {nom: Linux · Ubuntu, ordre: sudo apt install postgresql, com: amb el gestor de paquets, shell: bash}
+      - {nom: Windows · WSL, ordre: sudo apt install postgresql, com: "a l’app Ubuntu, com a Linux", shell: bash}
+      - {nom: macOS, ordre: brew install postgresql@18, com: amb Homebrew, shell: zsh}
+    visibles: 3
+inici_parlat: Comença el bloc de PostgreSQL. És un servidor, com el de MySQL, però amb un client i unes ordres diferents. Avui l’engegarem i hi entrarem.
+
+passos:
+  - titol: Com s’instal·la
+    objectiu: A cada sistema, o amb Docker.
+    parlat: "Pas u: com s’instal·la PostgreSQL."
+    accions:
+      - diu: Es pot instal·lar a Ubuntu, i també dins de WSL, amb el gestor de paquets.
+        estat: {sistemes: {files: *sistemes, visibles: 3, actiu: Linux · Ubuntu}}
+      - diu: Al Mac, amb [[Homebrew]].
+        estat: {sistemes: {files: *sistemes, visibles: 3, actiu: macOS}}
+      - diu: Al curs l’engegarem amb Docker, com MySQL. És la mateixa ordre als tres sistemes.
+        estat: {sistemes: {files: *sistemes, visibles: 3}}
+      - ordre: docker --version
+        mostra: {sistemes: null}
+        presenta: Comprovem que tenim Docker.
+        sortida: ['Docker version 20.10.22, build 3a2c30b']
+        resultat: Hi és. Si surt [[command not found]], cal instal·lar-lo abans, com explica la lliçó u del curs de Docker.
+
+  - titol: Engeguem el servidor
+    objectiu: docker run amb la imatge postgres:18.
+    parlat: "Pas dos: engeguem PostgreSQL."
+    accions:
+      - ordre: ['docker run -d --name postgres \', '-e POSTGRES_PASSWORD=secret \', '-v pg-data:/var/lib/postgresql \', '-v ~/HelloSQL:/HelloSQL postgres:18']
+        presenta: L’ordre s’assembla molt a la de MySQL.
+        parts:
+          - [POSTGRES_PASSWORD=secret, la contrasenya, "La contrasenya de l’usuari [[postgres]], l’administrador."]
+          - ['-v pg-data:/var/lib/postgresql', les dades, "Les dades, en un volum."]
+          - ['-v ~/HelloSQL:/HelloSQL', la carpeta del curs, "La carpeta del curs, a dins, per llegir-hi fitxers."]
+          - [postgres:18, la imatge, "La imatge oficial, la versió divuit."]
+        sortida:
+          - Unable to find image 'postgres:18' locally
+          - {text: '18: Pulling from library/postgres', etiqueta: sortida resumida}
+          - 'Status: Downloaded newer image for postgres:18'
+          - {text: ece7e9c5da51e19abc84094a3c0066fd077ae077a4c795cd628afbfe826c756b, ajusta: 64}
+        resultat: Baixa la imatge i engega el contenidor. Aquí no cal [[LANG]], perquè la imatge ja ve preparada per als accents.
+        estat: {base: {nom: postgres:18, etiqueta: arrencant}, taules: []}
+      - ordre: docker logs --tail 1 postgres
+        presenta: Esperem uns segons i mirem els registres.
+        sortida:
+          - {text: 'LOG:  database system is ready to accept connections', etiqueta: sortida resumida}
+        resultat: Ja accepta connexions.
+        estat: {base: {nom: postgres:18, etiqueta: en marxa}, destaca: {text: ready to accept connections}}
+
+  - titol: Entrem amb psql
+    objectiu: El client de PostgreSQL i el prompt postgres=#.
+    parlat: "Pas tres: entrem al client."
+    accions:
+      - ordre: docker exec -it postgres psql -U postgres
+        presenta: El client de PostgreSQL es diu [[psql]].
+        parts:
+          - [psql, el client, "[[psql]] és el client, com eren [[mysql]] i també [[sqlite3]]."]
+          - [-U postgres, l’usuari, "Guionet u majúscula diu l’usuari: [[postgres]]."]
+        sortida:
+          - 'psql (18.6 (Debian 18.6-1.pgdg13+2))'
+          - 'Type "help" for help.'
+        resultat: No ens demana la contrasenya, perquè ens connectem des de dins del contenidor. Des d’un altre ordinador, la demanaria.
+        estat: {prompt: postgres=#}
+      - diu: El prompt diu a quina base de dades som, [[postgres]]. El coixinet vol dir que som administradors.
+        estat: {destaca: {text: postgres=#}}
+      - ordre: SHOW server_version;
+        presenta: Mirem la versió.
+        sortida:
+          - '        server_version'
+          - '-------------------------------'
+          - ' 18.6 (Debian 18.6-1.pgdg13+2)'
+          - '(1 row)'
+        resultat: La divuit punt sis. Sota el resultat, quantes files hi ha.
+      - ordre: SELECT datname FROM pg_database;
+        presenta: Mirem quines bases de dades hi ha.
+        parts:
+          - [pg_database, les bases de dades, "[[pg_database]] és una taula del sistema amb totes les bases de dades."]
+        sortida:
+          - '  datname'
+          - '-----------'
+          - ' postgres'
+          - ' template1'
+          - ' template0'
+          - '(3 rows)'
+        resultat: Tres, totes del sistema. Ordres com contrabarra [[l]] les mostren amb més detall.
+        estat: {base: {nom: postgres:18, etiqueta: 3 bases de dades}}
+      - ordre: \q
+        presenta: Per sortir, contrabarra [[q]].
+        parts:
+          - [\q, surt, "Les ordres de [[psql]] comencen amb contrabarra, com les de SQLite amb punt."]
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - PostgreSQL és un servidor, i al curs l’engeguem amb Docker.
+  - El client és psql, i s’hi entra amb docker exec.
+  - Les ordres de psql comencen amb contrabarra; \q en surt.
+practica:
+  text: engega PostgreSQL amb Docker, entra amb psql i mira quina versió és.
+  parlat: engega PostgreSQL amb Docker, entra amb [[psql]], i mira quina versió és.

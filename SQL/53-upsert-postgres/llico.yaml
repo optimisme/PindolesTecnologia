@@ -1,0 +1,104 @@
+titol: ON CONFLICT
+capcalera: [ON CONFLICT, "Inserir o actualitzar a PostgreSQL"]
+# Sortides reals de postgres:18 (18.6), amb la base de dades de la lliçó 52.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 3}
+  taules:
+    - {nom: members, compacta: true, columnes: &socis [[id, INT IDENTITY], [name, TEXT NOT NULL], [email, TEXT UNIQUE]],
+       files: &abans [[1, Ermessenda, ermessenda@example.com], [2, Jaume, jaume@example.com], [3, Núria, null], [4, Pere, pere@example.com]]}
+inici_parlat: Si un soci ja existeix, de vegades el volem actualitzar en lloc d’afegir-lo. PostgreSQL ho fa amb [[ON CONFLICT]].
+
+passos:
+  - titol: El correu ja hi és
+    objectiu: UNIQUE rebutja el duplicat.
+    parlat: "Pas u: tornem a inscriure el Jaume."
+    accions:
+      - ordre: docker exec -it postgres psql -U postgres library
+        presenta: Entrem a la biblioteca.
+        sortida:
+          - 'psql (18.6 (Debian 18.6-1.pgdg13+2))'
+          - 'Type "help" for help.'
+        estat: {prompt: library=#}
+      - ordre: INSERT INTO members (name, email) VALUES ('Jaume Puig', 'jaume@example.com');
+        presenta: El Jaume, ara amb el cognom.
+        sortida:
+          - {text: 'ERROR:  duplicate key value violates unique constraint "members_email_key"', tipus: error}
+          - 'DETAIL:  Key (email)=(jaume@example.com) already exists.'
+        resultat: El correu ha de ser únic, i aquest ja hi és.
+        estat: {taules: [{nom: members, compacta: true, columnes: *socis, files: *abans, filtre: [2], actiu: email}]}
+
+  - titol: Actualitzar si ja hi és
+    objectiu: ON CONFLICT DO UPDATE i EXCLUDED.
+    parlat: "Pas dos: si hi és, l’actualitzem."
+    accions:
+      - ordre: ["INSERT INTO members (name, email) VALUES ('Jaume Puig', 'jaume@example.com')", '  ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name;']
+        presenta: La mateixa ordre, amb una línia més.
+        parts:
+          - [ON CONFLICT (email), si el correu xoca, "Si el correu ja existeix, en lloc d’un error..."]
+          - [DO UPDATE SET, actualitza, "...actualitza la fila que ja hi era."]
+          - [EXCLUDED.name, el valor nou, "[[EXCLUDED]] és la fila que volíem inserir. D’aquí traiem el nom nou."]
+        sortida:
+          - 'INSERT 0 1'
+        resultat: Una fila, actualitzada.
+        estat: {taules: [{nom: members, compacta: true, columnes: *socis, files: &jaume [[1, Ermessenda, ermessenda@example.com], [2, Jaume Puig, jaume@example.com], [3, Núria, null], [4, Pere, pere@example.com]], filtre: [2], actiu: name}]}
+      - ordre: ["INSERT INTO members (name, email) VALUES ('Laia', 'laia@example.com')", '  ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name', '  RETURNING id, name;']
+        presenta: Una sòcia nova, i demanem què ha quedat.
+        parts:
+          - ['RETURNING id, name', torna la fila, "[[RETURNING]] mostra la fila que ha quedat, sense fer cap [[SELECT]]."]
+        sortida:
+          - ' id | name'
+          - '----+------'
+          - '  7 | Laia'
+          - '(1 row)'
+          - 'INSERT 0 1'
+        resultat: La Laia no hi era, i s’ha inserit. Té el número set.
+        estat: {taules: [{nom: members, compacta: true, columnes: *socis, noves: 1, files: &laia [[1, Ermessenda, ermessenda@example.com], [2, Jaume Puig, jaume@example.com], [3, Núria, null], [4, Pere, pere@example.com], [7, Laia, laia@example.com]]}]}
+
+  - titol: No fer res
+    objectiu: ON CONFLICT DO NOTHING.
+    parlat: "Pas tres: si hi és, el deixem."
+    accions:
+      - ordre: ["INSERT INTO members (name, email) VALUES ('Pere Soler', 'pere@example.com')", '  ON CONFLICT (email) DO NOTHING;']
+        presenta: El Pere ja hi és. Aquesta vegada no el volem tocar.
+        parts:
+          - [DO NOTHING, no fa res, "[[DO NOTHING]]: si xoca, se salta la fila, sense error."]
+        sortida:
+          - 'INSERT 0 0'
+        resultat: Zero files. El Pere es queda com estava.
+      - ordre: SELECT id, name, email FROM members ORDER BY id;
+        sortida:
+          - ' id |    name    |         email'
+          - '----+------------+------------------------'
+          - '  1 | Ermessenda | ermessenda@example.com'
+          - '  2 | Jaume Puig | jaume@example.com'
+          - '  3 | Núria      |'
+          - '  4 | Pere       | pere@example.com'
+          - '  7 | Laia       | laia@example.com'
+          - '(5 rows)'
+        resultat: Falten el cinc i el sis. Els intents que han xocat també han gastat un número.
+        estat: {taules: [{nom: members, compacta: true, columnes: *socis, files: *laia}]}
+      - diu: MySQL ho fa d’una altra manera, com vam veure a la lliçó quaranta-u.
+        estat:
+          taules: []
+          motors:
+            titol: INSERIR O ACTUALITZAR
+            files:
+              - [SQLite, ON CONFLICT DO UPDATE]
+              - [MySQL, ON DUPLICATE KEY UPDATE]
+              - [PostgreSQL, ON CONFLICT DO UPDATE]
+            visibles: 3
+            actiu: PostgreSQL
+      - diu: SQLite fa servir la mateixa forma que PostgreSQL.
+      - ordre: \q
+        mostra: {motors: null}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - ON CONFLICT diu què fer quan una fila xoca amb una clau única.
+  - Amb DO UPDATE s’actualitza, i EXCLUDED porta els valors nous; amb DO NOTHING es deixa.
+  - RETURNING mostra les files que ha deixat l’ordre.
+practica:
+  text: torna a inscriure la Laia amb un altre nom, i fes servir RETURNING per veure-ho.
+  parlat: torna a inscriure la Laia amb un altre nom, i fes servir [[RETURNING]] per veure-ho.

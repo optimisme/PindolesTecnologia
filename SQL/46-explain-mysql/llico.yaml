@@ -1,0 +1,102 @@
+titol: Com busca MySQL
+capcalera: [Com busca MySQL, "EXPLAIN i EXPLAIN ANALYZE"]
+# Sortides reals de mysql:8.4 (8.4.13), amb la base de dades de la lliçó 45. Les d’EXPLAIN són resumides.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 4}
+  taules:
+    - {nom: books, columnes: &columnes [[id, INT AUTO_INCREMENT], [title, TEXT], [year, INT]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905], [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004], [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: A la lliçó trenta-u vam veure com busca SQLite. Avui farem servir [[EXPLAIN]] per preguntar-ho a MySQL.
+
+passos:
+  - titol: Sense índex
+    objectiu: type ALL vol dir que llegeix tota la taula.
+    parlat: "Pas u: com busca un any?"
+    accions:
+      - ordre: docker exec -it mysql mysql -u root -p library
+        presenta: Entrem al client.
+        sortida:
+          - 'Enter password:'
+          - {text: 'Welcome to the MySQL monitor.', etiqueta: sortida resumida}
+        estat: {prompt: mysql>}
+      - ordre: EXPLAIN SELECT * FROM books WHERE year = 1962\G
+        presenta: Davant de la consulta hi posem [[EXPLAIN]].
+        parts:
+          - [EXPLAIN, com la farà, "[[EXPLAIN]] no fa la consulta: explica com la faria."]
+          - [\G, en vertical, "Contrabarra ge, al final, mostra el resultat en vertical, una dada per línia. Aquí es llegeix millor."]
+        sortida:
+          - '*************************** 1. row ***************************'
+          - {text: '         type: ALL', etiqueta: sortida resumida}
+          - 'possible_keys: NULL'
+          - '          key: NULL'
+          - '         rows: 8'
+        resultat: "[[type ALL]]: llegeix tota la taula. [[rows]] diu quantes files creu que mirarà: les vuit."
+        estat: {destaca: {text: 'type: ALL'}, taules: [{nom: books, columnes: *columnes, files: *llibres, actiu: year}]}
+      - ordre: EXPLAIN SELECT * FROM books WHERE id = 2\G
+        presenta: Ara, per identificador.
+        sortida:
+          - '*************************** 1. row ***************************'
+          - {text: '         type: const', etiqueta: sortida resumida}
+          - 'possible_keys: PRIMARY'
+          - '          key: PRIMARY'
+          - '         rows: 1'
+        resultat: "[[const]]: amb la clau primària, va directament a una sola fila."
+        estat: {destaca: {text: 'type: const'}, taules: [{nom: books, columnes: *columnes, files: *llibres, actiu: id}]}
+
+  - titol: Amb índex
+    objectiu: type ref i la clau que fa servir.
+    parlat: "Pas dos: creem l’índex dels anys."
+    accions:
+      - ordre: CREATE INDEX idx_books_year ON books (year);
+        presenta: La mateixa ordre que a SQLite.
+        sortida:
+          - 'Query OK, 0 rows affected (0.02 sec)'
+          - 'Records: 0  Duplicates: 0  Warnings: 0'
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, actiu: year, nota: {text: idx_books_year, color: en_marxa}}]}
+      - ordre: EXPLAIN SELECT * FROM books WHERE year = 1962\G
+        presenta: Tornem a preguntar.
+        sortida:
+          - '*************************** 1. row ***************************'
+          - {text: '         type: ref', etiqueta: sortida resumida}
+          - 'possible_keys: idx_books_year'
+          - '          key: idx_books_year'
+          - '         rows: 1'
+        resultat: "[[ref]]: busca a l’índex. [[key]] diu quin fa servir, i ara només mira una fila."
+        estat: {destaca: {text: 'key: idx_books_year'}, taules: [{nom: books, columnes: *columnes, files: *llibres, filtre: [2], nota: {text: idx_books_year, color: en_marxa}}]}
+
+  - titol: EXPLAIN ANALYZE
+    objectiu: Fa la consulta i diu quant ha trigat.
+    parlat: "Pas tres: fem-la de debò."
+    accions:
+      - ordre: EXPLAIN ANALYZE SELECT * FROM books WHERE year = 1962;
+        presenta: Si hi afegim [[ANALYZE]], la consulta es fa de debò, i en mesura el temps.
+        sortida:
+          - {text: '-> Index lookup on books using idx_books_year (year=1962)', etiqueta: sortida resumida}
+          - '   (cost=0.35 rows=1) (actual time=4.28..4.29 rows=1 loops=1)'
+          - 1 row in set (0.01 sec)
+        resultat: Ha fet servir l’índex. [[actual time]] és el temps de veritat, en mil·lisegons.
+      - diu: Els tres motors expliquen les consultes, cada un amb la seva ordre.
+        estat:
+          taules: []
+          motors:
+            titol: COM FARÀ LA CONSULTA
+            files:
+              - [SQLite, EXPLAIN QUERY PLAN]
+              - [MySQL, EXPLAIN · EXPLAIN ANALYZE]
+              - [PostgreSQL, EXPLAIN · EXPLAIN ANALYZE]
+            visibles: 3
+            actiu: MySQL
+      - ordre: exit
+        mostra: {motors: null}
+        sortida:
+          - 'Bye'
+        estat: {prompt: null}
+
+resum:
+  - EXPLAIN diu com farà MySQL la consulta, sense fer-la.
+  - type ALL llegeix tota la taula; const i ref van directament a les files, amb un índex.
+  - EXPLAIN ANALYZE fa la consulta i en mesura el temps.
+practica:
+  text: crea un índex per a loans.member_id i compara l’EXPLAIN d’abans i el de després.
+  parlat: crea un índex per a la columna [[member_id]] dels préstecs, i compara l’[[EXPLAIN]] d’abans i el de després.

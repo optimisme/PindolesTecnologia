@@ -1,0 +1,75 @@
+titol: Quin motor triar
+capcalera: [Quin motor triar, "SQLite, MySQL o PostgreSQL"]
+# Lliçó de repàs, sense ordres.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: null
+  taules: []
+inici_parlat: Hem fet la mateixa biblioteca amb tres motors. Per acabar la sèrie, veurem quin convé a cada projecte.
+
+passos:
+  - titol: El que és igual
+    objectiu: L’SQL que hem après serveix als tres.
+    parlat: "Pas u: el que tenen en comú."
+    accions:
+      - diu: "[[SELECT]], [[WHERE]], [[JOIN]], [[GROUP BY]] i les transaccions s’escriuen igual als tres motors."
+        estat:
+          motors:
+            titol: IGUAL ALS TRES
+            files:
+              - [Consultes, "SELECT · WHERE · JOIN · GROUP BY"]
+              - [Canvis, "INSERT · UPDATE · DELETE"]
+              - [Estructura, "CREATE TABLE · índexs · vistes"]
+            visibles: 3
+      - diu: El que canvia són els detalls. Els hem anat veient a les targetes de cada lliçó.
+        estat:
+          motors:
+            titol: EL QUE CANVIA
+            files:
+              - [Identificador, "INTEGER PRIMARY KEY · AUTO_INCREMENT · IDENTITY"]
+              - [Dates, "text · DATE · DATE"]
+              - [Inserir o actualitzar, "ON CONFLICT · ON DUPLICATE KEY · ON CONFLICT"]
+            visibles: 3
+
+  - titol: SQLite
+    objectiu: Una base de dades dins de l’aplicació.
+    parlat: "Pas dos: quan triar SQLite."
+    accions:
+      - diu: SQLite és un fitxer, sense servidor. L’aplicació l’obre directament.
+        estat:
+          motors:
+            titol: QUAN TRIAR-LO
+            files: &motors
+              - [SQLite, "una aplicació, un mòbil, proves"]
+              - [MySQL, "una web, un allotjament compartit"]
+              - [PostgreSQL, "moltes dades, tipus i funcions"]
+            visibles: 1
+            actiu: SQLite
+      - diu: Va molt bé per a una aplicació d’escriptori, un mòbil, o per provar idees. Molts programes en porten una a dins.
+      - diu: Quan moltes persones hi han d’escriure alhora, des de llocs diferents, cal un servidor.
+
+  - titol: Els dos servidors
+    objectiu: MySQL i PostgreSQL reben connexions.
+    parlat: "Pas tres: quan triar un servidor."
+    accions:
+      - diu: MySQL és el de moltes webs. El tenen gairebé tots els allotjaments, i és senzill de començar.
+        estat: {motors: {titol: QUAN TRIAR-LO, files: *motors, visibles: 2, actiu: MySQL}}
+      - diu: PostgreSQL és el més estricte amb els tipus, i el que en té més, com ara [[jsonb]], o els [[arrays]].
+        estat: {motors: {titol: QUAN TRIAR-LO, files: *motors, visibles: 3, actiu: PostgreSQL}}
+      - diu: També té esquemes, funcions en diversos llenguatges, i moltes extensions.
+      - diu: Per a un projecte nou que necessita un servidor, PostgreSQL és una bona tria. Si ja tens MySQL, també fa la feina.
+
+  - titol: I ara què
+    objectiu: Practicar amb un projecte propi.
+    parlat: "Pas quatre: i ara què?"
+    accions:
+      - diu: El millor per aprendre és fer una base de dades d’un tema que t’agradi.
+        estat: {motors: null, taules: [{nom: books, columnes: [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]], files: [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905], [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004], [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}]}
+      - diu: Comença amb SQLite, i quan necessitis un servidor, porta-la a un dels dos servidors, com hem fet amb la biblioteca.
+      - diu: Moltes gràcies per seguir la sèrie.
+
+resum:
+  - L’SQL bàsic és el mateix als tres motors; canvien els detalls.
+  - SQLite, per a una aplicació o per provar; és un sol fitxer.
+  - MySQL i també PostgreSQL són servidors, per a moltes connexions alhora.
+practica: tria un tema, dissenya'n tres taules, i fes-les primer a SQLite.

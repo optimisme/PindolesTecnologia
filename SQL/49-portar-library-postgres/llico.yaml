@@ -1,0 +1,177 @@
+titol: Portar library.sql
+capcalera: [Portar library.sql, "El que canvia de SQLite a PostgreSQL"]
+# Sortides reals de postgres:18 (18.6). library-postgres.sql és el de SQL/recursos.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: postgres:18, etiqueta: 3 bases de dades}
+inici_parlat: Com vam fer amb MySQL, avui portarem la biblioteca de la lliçó set a PostgreSQL. Aquí falla menys, però el que falla és important.
+
+passos:
+  - titol: Creem la base de dades
+    objectiu: CREATE DATABASE i \c.
+    parlat: "Pas u: creem la base de dades i hi entrem."
+    accions:
+      - ordre: docker exec -it postgres psql -U postgres
+        presenta: Entrem amb [[psql]].
+        sortida:
+          - 'psql (18.6 (Debian 18.6-1.pgdg13+2))'
+          - 'Type "help" for help.'
+        estat: {prompt: postgres=#}
+      - ordre: CREATE DATABASE library;
+        presenta: Creem la base de dades.
+        sortida:
+          - 'CREATE DATABASE'
+        resultat: "[[psql]] respon amb el nom de l’ordre: ha anat bé."
+        estat: {base: {nom: library, compte: 0}}
+      - ordre: \c library
+        presenta: Ens hi connectem.
+        parts:
+          - [\c, connecta, "Contrabarra [[c]] ens porta a una altra base de dades. És com l’ordre [[USE]] del client de MySQL."]
+        sortida:
+          - 'You are now connected to database "library" as user "postgres".'
+        resultat: El prompt ara diu [[library]].
+        estat: {prompt: library=#}
+
+  - titol: Carreguem el fitxer de SQLite
+    objectiu: \i executa un fitxer. L’identificador falla.
+    parlat: "Pas dos: carreguem el fitxer tal com és."
+    accions:
+      - ordre: \i /HelloSQL/library.sql
+        presenta: Contrabarra [[i]] executa les ordres d’un fitxer.
+        sortida:
+          - 'psql:/HelloSQL/library.sql:2: NOTICE:  table "books" does not exist, skipping'
+          - 'DROP TABLE'
+          - 'psql:/HelloSQL/library.sql:3: NOTICE:  table "members" does not exist, skipping'
+          - 'DROP TABLE'
+          - 'CREATE TABLE'
+          - {text: 'psql:/HelloSQL/library.sql:18: ERROR:  null value in column "id" of relation "books" violates not-null constraint', tipus: error}
+          - 'DETAIL:  Failing row contains (null, Mirall trencat, 1974).'
+          - 'CREATE TABLE'
+          - {text: 'psql:/HelloSQL/library.sql:30: ERROR:  null value in column "id" of relation "members" violates not-null constraint', tipus: error}
+          - 'DETAIL:  Failing row contains (null, Ermessenda, ermessenda@example.com, 2026-09-01).'
+        resultat: Les taules es creen, però els dos [[INSERT]] fallen.
+      - diu: "[[INTEGER PRIMARY KEY]] tampoc no numera sol les files. L’identificador queda buit, i una clau primària no pot ser [[NULL]]."
+        estat:
+          base: null
+          fitxer: {nom: library.sql, linies: &sql ['-- The library of Píndoles d’SQL', DROP TABLE IF EXISTS books;, DROP TABLE IF EXISTS members;, '',
+                   CREATE TABLE books (, '  id INTEGER PRIMARY KEY,', '  title TEXT,', '  year INTEGER', );,
+                   'INSERT INTO books (title, year) VALUES', "  ('Mirall trencat', 1974),", "  ('La plaça del Diamant', 1962),",
+                   "  ('Solitud', 1905),", "  ('Incerta glòria', 1956),", "  ('Jo confesso', 2011),",
+                   "  ('Les veus del Pamano', 2004),", "  ('Pa negre', 2003),", "  ('Canto jo i la muntanya balla', 2018);", '',
+                   CREATE TABLE members (, '  id INTEGER PRIMARY KEY,', "  name TEXT NOT NULL CHECK (name <> ''),",
+                   '  email TEXT UNIQUE,', '  joined TEXT DEFAULT CURRENT_DATE', );,
+                   'INSERT INTO members (name, email, joined) VALUES', "  ('Ermessenda', 'ermessenda@example.com', '2026-09-01'),",
+                   "  ('Jaume', 'jaume@example.com', '2026-09-03'),", "  ('Núria', NULL, '2026-09-15'),",
+                   "  ('Pere', 'pere@example.com', '2026-10-02');"], ressalta: [6, 6]}
+          destaca: {text: 'null value in column "id"'}
+      - diu: La resta funciona. PostgreSQL accepta [[TEXT UNIQUE]], i el valor per defecte sense parèntesis.
+        estat: {fitxer: {nom: library.sql, linies: *sql, des_de: 14, ressalta: [23, 24]}}
+
+  - titol: Dos canvis
+    objectiu: GENERATED ALWAYS AS IDENTITY i una data de veritat.
+    parlat: "Pas tres: el fitxer per a PostgreSQL."
+    accions:
+      - diu: El fitxer per a PostgreSQL canvia l’identificador. És la forma de l’estàndard d’SQL.
+        estat:
+          fitxer: {nom: library-postgres.sql, linies: &pg ['-- The library of Píndoles d’SQL, for PostgreSQL', DROP TABLE IF EXISTS books;, DROP TABLE IF EXISTS members;, '',
+                   CREATE TABLE books (, '  id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,', '  title TEXT,', '  year INTEGER', );,
+                   'INSERT INTO books (title, year) VALUES', "  ('Mirall trencat', 1974),", "  ('La plaça del Diamant', 1962),",
+                   "  ('Solitud', 1905),", "  ('Incerta glòria', 1956),", "  ('Jo confesso', 2011),",
+                   "  ('Les veus del Pamano', 2004),", "  ('Pa negre', 2003),", "  ('Canto jo i la muntanya balla', 2018);", '',
+                   CREATE TABLE members (, '  id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,', "  name TEXT NOT NULL CHECK (name <> ''),",
+                   '  email TEXT UNIQUE,', '  joined DATE DEFAULT CURRENT_DATE', );,
+                   'INSERT INTO members (name, email, joined) VALUES', "  ('Ermessenda', 'ermessenda@example.com', '2026-09-01'),",
+                   "  ('Jaume', 'jaume@example.com', '2026-09-03'),", "  ('Núria', NULL, '2026-09-15'),",
+                   "  ('Pere', 'pere@example.com', '2026-10-02');"], ressalta: [6, 6]}
+          motors:
+            titol: IDENTIFICADOR AUTOMÀTIC
+            files:
+              - [SQLite, INTEGER PRIMARY KEY]
+              - [MySQL, INT AUTO_INCREMENT PRIMARY KEY]
+              - [PostgreSQL, INT GENERATED ALWAYS AS IDENTITY]
+            visibles: 3
+            actiu: PostgreSQL
+      - diu: "I la data d’alta passa a ser del tipus [[DATE]]. No és obligatori, però així PostgreSQL comprova les dates."
+        estat: {motors: null, fitxer: {nom: library-postgres.sql, linies: *pg, des_de: 14, ressalta: [24, 24]}}
+      - ordre: \i /HelloSQL/library-postgres.sql
+        mostra: {fitxer: null, base: {nom: library, compte: 2}}
+        presenta: El carreguem.
+        sortida:
+          - 'DROP TABLE'
+          - 'DROP TABLE'
+          - 'CREATE TABLE'
+          - 'INSERT 0 8'
+          - 'CREATE TABLE'
+          - 'INSERT 0 4'
+        resultat: Tot bé. [[INSERT]] zero vuit vol dir vuit files inserides.
+
+  - titol: Les ordres de psql
+    objectiu: \dt i \d.
+    parlat: "Pas quatre: mirem les taules."
+    accions:
+      - ordre: \dt
+        presenta: Contrabarra [[dt]] llista les taules.
+        sortida:
+          - '           List of tables'
+          - ' Schema |  Name   | Type  |  Owner'
+          - '--------+---------+-------+----------'
+          - ' public | books   | table | postgres'
+          - ' public | members | table | postgres'
+          - '(2 rows)'
+        resultat: Les dues, a l’esquema [[public]], i el propietari, [[postgres]].
+      - ordre: \d members
+        presenta: Contrabarra [[d]] mostra com és una taula.
+        sortida:
+          - {text: '                         Table "public.members"', ajusta: 72}
+          - {text: ' Column |  Type   | Collation | Nullable |           Default', ajusta: 72}
+          - {text: '--------+---------+-----------+----------+------------------------------', ajusta: 72}
+          - {text: ' id     | integer |           | not null | generated always as identity', ajusta: 72}
+          - {text: ' name   | text    |           | not null |', ajusta: 72}
+          - {text: ' email  | text    |           |          |', ajusta: 72}
+          - {text: ' joined | date    |           |          | CURRENT_DATE', ajusta: 72}
+          - {text: 'Indexes:', ajusta: 72}
+          - {text: '    "members_pkey" PRIMARY KEY, btree (id)', ajusta: 72}
+          - {text: '    "members_email_key" UNIQUE CONSTRAINT, btree (email)', ajusta: 72}
+          - {text: 'Check constraints:', ajusta: 72}
+          - {text: '    "members_name_check" CHECK (name <> ''''::text)', ajusta: 72}
+        resultat: Les columnes, i també els índexs i les restriccions.
+        estat:
+          taules:
+            - {nom: members, columnes: &socis [[id, INT IDENTITY], [name, TEXT NOT NULL], [email, TEXT UNIQUE], [joined, DATE]]}
+      - ordre: SELECT * FROM members;
+        presenta: I els socis.
+        sortida:
+          - ' id |    name    |         email          |   joined'
+          - '----+------------+------------------------+------------'
+          - '  1 | Ermessenda | ermessenda@example.com | 2026-09-01'
+          - '  2 | Jaume      | jaume@example.com      | 2026-09-03'
+          - '  3 | Núria      |                        | 2026-09-15'
+          - '  4 | Pere       | pere@example.com       | 2026-10-02'
+          - '(4 rows)'
+        resultat: Els quatre. [[psql]] mostra el [[NULL]] de la Núria en blanc.
+        estat:
+          taules:
+            - {nom: members, columnes: *socis, files: [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@example.com, '2026-09-03'], [3, Núria, null, '2026-09-15'], [4, Pere, pere@example.com, '2026-10-02']]}
+      - diu: Les ordres del client són diferents a cada motor.
+        estat:
+          taules: []
+          motors:
+            titol: ORDRES DEL CLIENT
+            files:
+              - [SQLite, .tables · .schema]
+              - [MySQL, SHOW TABLES · DESCRIBE]
+              - [PostgreSQL, \dt · \d]
+            visibles: 3
+            actiu: PostgreSQL
+      - ordre: \q
+        mostra: {motors: null}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - CREATE DATABASE crea la base de dades, i \c s’hi connecta.
+  - \i executa un fitxer; per a PostgreSQL, l’identificador és GENERATED ALWAYS AS IDENTITY.
+  - \dt llista les taules, i \d mostra com és una taula.
+practica:
+  text: carrega library-postgres.sql en una base de dades nova, test, i mira \d books.
+  parlat: carrega el fitxer per a PostgreSQL en una base de dades nova, i mira com és la taula dels llibres.

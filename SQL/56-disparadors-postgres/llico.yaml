@@ -1,0 +1,85 @@
+titol: Disparadors a PostgreSQL
+capcalera: [Disparadors a PostgreSQL, "Una funció i CREATE TRIGGER"]
+# Sortides reals de postgres:18 (18.6), amb la base de dades de la lliçó 55.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 3}
+inici_parlat: A la lliçó quaranta-tres, un disparador de MySQL passava els correus a minúscules. A PostgreSQL, un disparador crida una funció.
+
+passos:
+  - titol: La funció del disparador
+    objectiu: RETURNS trigger i NEW.
+    parlat: "Pas u: escrivim la funció."
+    accions:
+      - ordre: docker exec -it postgres psql -U postgres library
+        presenta: Entrem a la biblioteca.
+        sortida:
+          - 'psql (18.6 (Debian 18.6-1.pgdg13+2))'
+          - 'Type "help" for help.'
+        estat: {prompt: library=#}
+      - ordre: ['CREATE FUNCTION lower_email() RETURNS trigger', '  LANGUAGE plpgsql AS $$', BEGIN, '  NEW.email := lower(NEW.email);', '  RETURN NEW;', END;, $$;]
+        presenta: Una funció que torna un [[trigger]].
+        parts:
+          - [RETURNS trigger, per a un disparador, "Torna un [[trigger]]: només la pot cridar un disparador."]
+          - ['  NEW.email := lower(NEW.email);', canvia la fila nova, "[[NEW]] és la fila que arriba. Li posem el correu en minúscules."]
+          - ['  RETURN NEW;', la fila que es guarda, "I la torna, perquè es guardi així."]
+        sortida:
+          - 'CREATE FUNCTION'
+
+  - titol: El disparador
+    objectiu: Un sol disparador per a INSERT i UPDATE.
+    parlat: "Pas dos: lliguem la funció a la taula."
+    accions:
+      - ordre: [CREATE TRIGGER members_email BEFORE INSERT OR UPDATE ON members, '  FOR EACH ROW EXECUTE FUNCTION lower_email();']
+        presenta: El disparador dels socis.
+        parts:
+          - [BEFORE INSERT OR UPDATE, abans d’inserir o actualitzar, "Abans de cada [[INSERT]], i també de cada [[UPDATE]]. MySQL en necessitava dos."]
+          - [EXECUTE FUNCTION lower_email(), crida la funció, "[[EXECUTE FUNCTION]] diu quina funció crida."]
+        sortida:
+          - 'CREATE TRIGGER'
+      - ordre: INSERT INTO members (name, email) VALUES ('Marc', 'Marc@Example.COM');
+        presenta: Un soci nou, amb majúscules al correu.
+        sortida:
+          - 'INSERT 0 1'
+      - ordre: SELECT id, name, email FROM members WHERE name = 'Marc';
+        sortida:
+          - ' id | name |      email'
+          - '----+------+------------------'
+          - '  9 | Marc | marc@example.com'
+          - '(1 row)'
+        resultat: El correu s’ha guardat en minúscules.
+        estat: {taules: [{nom: members, compacta: true, columnes: [[id, INT IDENTITY], [name, TEXT NOT NULL], [email, TEXT UNIQUE]], files: [[9, Marc, marc@example.com]], noves: 1, actiu: email}]}
+      - ordre: UPDATE members SET email = 'MARC@EXAMPLE.COM' WHERE name = 'Marc';
+        presenta: I si el canviem tot en majúscules?
+        sortida:
+          - 'UPDATE 1'
+      - ordre: SELECT id, name, email FROM members WHERE name = 'Marc';
+        sortida:
+          - ' id | name |      email'
+          - '----+------+------------------'
+          - '  9 | Marc | marc@example.com'
+          - '(1 row)'
+        resultat: Continua en minúscules. El mateix disparador actua quan s’actualitza.
+      - diu: Els tres motors tenen disparadors, cada un amb la seva forma.
+        estat:
+          taules: []
+          motors:
+            titol: DISPARADORS
+            files:
+              - [SQLite, CREATE TRIGGER … BEGIN … END]
+              - [MySQL, CREATE TRIGGER … FOR EACH ROW]
+              - [PostgreSQL, una funció i CREATE TRIGGER]
+            visibles: 3
+            actiu: PostgreSQL
+      - ordre: \q
+        mostra: {motors: null}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - Els disparadors de PostgreSQL criden una funció que torna trigger.
+  - NEW és la fila que arriba, i la funció la torna canviada.
+  - Un sol disparador pot actuar amb INSERT OR UPDATE.
+practica:
+  text: fes que el disparador també tregui els espais del principi i del final del nom, amb trim.
+  parlat: fes que el disparador també tregui els espais del principi i del final del nom, amb la funció [[trim]].

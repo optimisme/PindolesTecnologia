@@ -1,0 +1,127 @@
+titol: Tipus de PostgreSQL
+capcalera: [Tipus de PostgreSQL, "integer, text, date, boolean i ::"]
+# Sortides reals de postgres:18 (18.6), amb la base de dades de la lliçó 49.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 2}
+  taules:
+    - {nom: books, compacta: true, columnes: &columnes [[id, INT IDENTITY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905], [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004], [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: PostgreSQL és el més estricte dels tres motors amb els tipus. Avui crearem la taula dels préstecs, i veurem com es converteix un valor d’un tipus a un altre.
+
+passos:
+  - titol: PostgreSQL comprova els tipus
+    objectiu: Un text no és un nombre.
+    parlat: "Pas u: provem de posar una paraula a l’any."
+    accions:
+      - ordre: docker exec -it postgres psql -U postgres library
+        presenta: Entrem amb [[psql]], directament a la biblioteca.
+        sortida:
+          - 'psql (18.6 (Debian 18.6-1.pgdg13+2))'
+          - 'Type "help" for help.'
+        estat: {prompt: library=#}
+      - ordre: \d books
+        presenta: Mirem els tipus dels llibres.
+        sortida:
+          - {text: '                          Table "public.books"', ajusta: 72}
+          - {text: ' Column |  Type   | Collation | Nullable |           Default', ajusta: 72}
+          - {text: '--------+---------+-----------+----------+------------------------------', ajusta: 72}
+          - {text: ' id     | integer |           | not null | generated always as identity', ajusta: 72}
+          - {text: ' title  | text    |           |          |', ajusta: 72}
+          - {text: ' year   | integer |           |          |', ajusta: 72}
+          - {text: 'Indexes:', ajusta: 72}
+          - {text: '    "books_pkey" PRIMARY KEY, btree (id)', ajusta: 72}
+        resultat: La columna de l’any és un [[integer]].
+        estat: {taules: [{nom: books, compacta: true, columnes: *columnes, files: *llibres, actiu: year}]}
+      - ordre: INSERT INTO books (title, year) VALUES ('Aloma', 'hello');
+        presenta: Hi posem una paraula.
+        sortida:
+          - {text: 'ERROR:  invalid input syntax for type integer: "hello"', tipus: error}
+          - 'LINE 1: INSERT INTO books (title, year) VALUES (''Aloma'', ''hello'');'
+          - '                                                         ^'
+        resultat: Rebutjada. La fletxa assenyala el valor que no és un nombre.
+
+  - titol: La taula dels préstecs
+    objectiu: date i REFERENCES a la mateixa columna.
+    parlat: "Pas dos: creem els préstecs."
+    accions:
+      - ordre: [CREATE TABLE loans (, '  id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,', '  book_id INT NOT NULL REFERENCES books (id),', '  member_id INT NOT NULL REFERENCES members (id),', '  loaned DATE DEFAULT CURRENT_DATE,', '  returned DATE', );]
+        mostra: {taules: [{nom: loans, compacta: true, pla: true, columnes: &prestecs [[id, INT IDENTITY], [book_id, REFERENCES books], [member_id, REFERENCES members], [loaned, DATE], [returned, DATE]]}]}
+        presenta: La mateixa taula que a SQLite, amb dates de veritat.
+        parts:
+          - ['  book_id INT NOT NULL REFERENCES books (id),', la clau forana, "Aquí [[REFERENCES]] va a la mateixa columna, com a SQLite, i sempre es comprova."]
+          - ['  loaned DATE DEFAULT CURRENT_DATE,', una data, "La data del préstec, d’avui per defecte. Sense parèntesis."]
+        sortida:
+          - 'CREATE TABLE'
+        estat:
+          base: {nom: library, compte: 3}
+          taules: [{nom: loans, compacta: true, columnes: *prestecs, nota: {text: creada, color: en_marxa}}]
+      - ordre: ['INSERT INTO loans (book_id, member_id, loaned, returned) VALUES', "  (1, 1, '2026-09-05', '2026-09-20'),", "  (5, 2, '2026-09-10', NULL),", "  (2, 1, '2026-10-01', NULL),", "  (7, 3, '2026-10-03', '2026-10-17');"]
+        presenta: Els quatre préstecs de sempre.
+        sortida:
+          - 'INSERT 0 4'
+        resultat: "[[INSERT]] zero quatre: quatre files."
+      - ordre: INSERT INTO loans (book_id, member_id) VALUES (4, 4);
+        presenta: I un d’avui.
+        sortida:
+          - 'INSERT 0 1'
+      - ordre: SELECT * FROM loans;
+        sortida:
+          - ' id | book_id | member_id |   loaned   |  returned'
+          - '----+---------+-----------+------------+------------'
+          - '  1 |       1 |         1 | 2026-09-05 | 2026-09-20'
+          - '  2 |       5 |         2 | 2026-09-10 |'
+          - '  3 |       2 |         1 | 2026-10-01 |'
+          - '  4 |       7 |         3 | 2026-10-03 | 2026-10-17'
+          - '  5 |       4 |         4 | 2026-10-26 |'
+          - '(5 rows)'
+        resultat: Els cinc. Els préstecs pendents surten en blanc, que és com [[psql]] mostra el [[NULL]].
+        estat: {taules: [{nom: loans, compacta: true, columnes: *prestecs, files: [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17'], [5, 4, 4, '2026-10-26', null]]}]}
+
+  - titol: Convertir tipus
+    objectiu: El doble dos punts.
+    parlat: "Pas tres: convertim valors."
+    accions:
+      - ordre: "SELECT 7 / 2, 7 / 2.0, '7'::int + 1, '2026-10-26'::date + 14;"
+        presenta: Unes quantes operacions amb tipus diferents.
+        parts:
+          - [7 / 2, dos enters, "Set entre dos, amb dos enters, dona un enter: tres. Com a SQLite."]
+          - ["'7'::int", un text convertit, "El doble dos punts converteix un valor a un altre tipus. Aquí, un text a un enter."]
+          - ["'2026-10-26'::date + 14", una data més dies, "Un text convertit a data. A una data s’hi poden sumar dies."]
+        sortida:
+          - ' ?column? |      ?column?      | ?column? |  ?column?'
+          - '----------+--------------------+----------+------------'
+          - '        3 | 3.5000000000000000 |        8 | 2026-11-09'
+          - '(1 row)'
+        resultat: Tres, tres i mig, vuit, i el nou de novembre.
+      - ordre: SELECT true, false, 1 = 1;
+        presenta: I els booleans?
+        sortida:
+          - ' ?column? | ?column? | ?column?'
+          - '----------+----------+----------'
+          - ' t        | f        | t'
+          - '(1 row)'
+        resultat: PostgreSQL té un tipus [[boolean]] de veritat. [[psql]] el mostra amb una te i una efa.
+      - diu: Els tres motors tracten els booleans de manera diferent.
+        estat:
+          taules: []
+          motors:
+            titol: BOOLEANS
+            files:
+              - [SQLite, 0 i 1]
+              - [MySQL, "BOOLEAN = TINYINT(1)"]
+              - [PostgreSQL, true i false]
+            visibles: 3
+            actiu: PostgreSQL
+      - ordre: \q
+        mostra: {motors: null}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - PostgreSQL rebutja els valors que no són del tipus de la columna.
+  - REFERENCES va a la mateixa columna, i date guarda dates de veritat.
+  - "El doble dos punts (::) converteix un valor a un altre tipus."
+practica:
+  text: prova '2026-02-30'::date i 'yes'::boolean, i mira què respon.
+  parlat: converteix a data el trenta de febrer, i a booleà la paraula [[yes]], i mira què respon.
