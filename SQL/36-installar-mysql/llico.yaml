@@ -23,6 +23,14 @@ passos:
         estat: {sistemes: {files: *sistemes, visibles: 3, actiu: macOS}}
       - diu: Al curs, però, l’engegarem amb Docker, com a la lliçó vint de Docker. És la mateixa ordre als tres sistemes, i després no queda res instal·lat.
         estat: {sistemes: {files: *sistemes, visibles: 3}}
+      - ordre: docker --version
+        mostra: {sistemes: null}
+        presenta: Primer, comprovem que tenim Docker.
+        parts:
+          - [--version, la versió, "Doble guionet [[version]] mostra la versió de Docker i surt."]
+        sortida: ['Docker version 20.10.22, build 3a2c30b']
+        resultat: Docker hi és. Si surt [[command not found]], abans de continuar cal instal·lar-lo, com explica la lliçó u del curs de Docker.
+        estat: {destaca: {text: Docker version}}
 
   - titol: Engeguem el servidor
     objectiu: docker run amb la imatge mysql:8.4.
