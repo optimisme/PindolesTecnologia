@@ -1,0 +1,147 @@
+titol: "NULL"
+capcalera: ["NULL", "IS NULL, COALESCE i .nullvalue"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb el library.sql de la lliçó 7.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules:
+    - {nom: members, columnes: &columnes [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL CHECK], [email, TEXT UNIQUE], [joined, TEXT DEFAULT]],
+       files: &socis [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@example.com, '2026-09-03'],
+                      [3, Núria, null, '2026-09-15'], [4, Pere, pere@example.com, '2026-10-02']]}
+inici_parlat: La Núria no ens ha donat el correu. A la base de dades, el que no sabem és [[NULL]], i avui veurem que no es compara com els altres valors.
+
+passos:
+  - titol: Veiem el NULL
+    objectiu: .nullvalue fa que es vegi.
+    parlat: "Pas u: fem visible el valor que falta."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT * FROM members;
+        presenta: Mirem els socis.
+        sortida:
+          - '┌────┬────────────┬────────────────────────┬────────────┐'
+          - '│ id │    name    │         email          │   joined   │'
+          - '├────┼────────────┼────────────────────────┼────────────┤'
+          - '│ 1  │ Ermessenda │ ermessenda@example.com │ 2026-09-01 │'
+          - '│ 2  │ Jaume      │ jaume@example.com      │ 2026-09-03 │'
+          - '│ 3  │ Núria      │                        │ 2026-09-15 │'
+          - '│ 4  │ Pere       │ pere@example.com       │ 2026-10-02 │'
+          - '└────┴────────────┴────────────────────────┴────────────┘'
+        resultat: El correu de la Núria és buit. Però no sabem si és un text buit o [[NULL]].
+        estat: {taules: [{nom: members, columnes: *columnes, files: *socis, filtre: [3], actiu: email}]}
+      - ordre: .nullvalue NULL
+        presenta: Fem que el client ho escrigui.
+        parts:
+          - [.nullvalue NULL, com es veu NULL, "Punt [[null value]] diu què escriu el client quan un valor és [[NULL]]."]
+        sortida: []
+      - ordre: SELECT * FROM members;
+        sortida:
+          - '┌────┬────────────┬────────────────────────┬────────────┐'
+          - '│ id │    name    │         email          │   joined   │'
+          - '├────┼────────────┼────────────────────────┼────────────┤'
+          - '│ 1  │ Ermessenda │ ermessenda@example.com │ 2026-09-01 │'
+          - '│ 2  │ Jaume      │ jaume@example.com      │ 2026-09-03 │'
+          - '│ 3  │ Núria      │ NULL                   │ 2026-09-15 │'
+          - '│ 4  │ Pere       │ pere@example.com       │ 2026-10-02 │'
+          - '└────┴────────────┴────────────────────────┴────────────┘'
+        resultat: Ara es veu. No és un text buit. Vol dir que no hi ha cap valor.
+        estat: {destaca: {text: "NULL"}}
+
+  - titol: NULL no és igual a res
+    objectiu: Comparar amb NULL no dona ni cert ni fals.
+    parlat: "Pas dos: busquem els socis sense correu."
+    accions:
+      - ordre: SELECT * FROM members WHERE email = NULL;
+        mostra: {taules: [{nom: members, columnes: *columnes, files: *socis}]}
+        presenta: Busquem el correu igual a [[NULL]].
+        sortida: []
+        resultat: No surt cap fila, ni la de la Núria.
+        estat: {taules: [{nom: members, columnes: *columnes, files: *socis, filtre: []}]}
+      - ordre: SELECT NULL = NULL;
+        presenta: Fins i tot [[NULL]] comparat amb ell mateix...
+        sortida:
+          - '┌─────────────┐'
+          - '│ NULL = NULL │'
+          - '├─────────────┤'
+          - '│ NULL        │'
+          - '└─────────────┘'
+        resultat: "...dona [[NULL]]. Si no sabem un valor, tampoc no sabem si és igual a un altre."
+      - diu: "Per això, [[WHERE]] no es queda la fila: la condició no és certa."
+
+  - titol: IS NULL
+    objectiu: La manera bona de preguntar-ho.
+    parlat: "Pas tres: preguntem-ho bé."
+    accions:
+      - ordre: SELECT * FROM members WHERE email IS NULL;
+        presenta: Per saber si un valor és [[NULL]], fem servir [[IS NULL]].
+        parts:
+          - [IS NULL, no té valor, "[[IS NULL]] és cert quan no hi ha valor."]
+        sortida:
+          - '┌────┬───────┬───────┬────────────┐'
+          - '│ id │ name  │ email │   joined   │'
+          - '├────┼───────┼───────┼────────────┤'
+          - '│ 3  │ Núria │ NULL  │ 2026-09-15 │'
+          - '└────┴───────┴───────┴────────────┘'
+        resultat: Ara sí, la Núria.
+        estat: {taules: [{nom: members, columnes: *columnes, files: *socis, filtre: [3]}]}
+      - ordre: SELECT * FROM members WHERE email IS NOT NULL;
+        presenta: I al revés, els que tenen correu.
+        sortida:
+          - '┌────┬────────────┬────────────────────────┬────────────┐'
+          - '│ id │    name    │         email          │   joined   │'
+          - '├────┼────────────┼────────────────────────┼────────────┤'
+          - '│ 1  │ Ermessenda │ ermessenda@example.com │ 2026-09-01 │'
+          - '│ 2  │ Jaume      │ jaume@example.com      │ 2026-09-03 │'
+          - '│ 4  │ Pere       │ pere@example.com       │ 2026-10-02 │'
+          - '└────┴────────────┴────────────────────────┴────────────┘'
+        resultat: Els altres tres.
+        estat: {taules: [{nom: members, columnes: *columnes, files: *socis, filtre: [1, 2, 4]}]}
+      - ordre: SELECT name, COALESCE(email, 'no email') FROM members;
+        presenta: També podem posar un valor en lloc del [[NULL]].
+        parts:
+          - [COALESCE, el primer que no és NULL, "[[COALESCE]] torna el primer valor que no és [[NULL]]."]
+        sortida:
+          - '┌────────────┬─────────────────────────────┐'
+          - '│    name    │ COALESCE(email, ''no email'') │'
+          - '├────────────┼─────────────────────────────┤'
+          - '│ Ermessenda │ ermessenda@example.com      │'
+          - '│ Jaume      │ jaume@example.com           │'
+          - '│ Núria      │ no email                    │'
+          - '│ Pere       │ pere@example.com            │'
+          - '└────────────┴─────────────────────────────┘'
+        resultat: La Núria surt amb el text que hem triat.
+        estat: {taules: [{nom: members, columnes: *columnes, files: *socis, tria: [name, email]}]}
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null, taules: [{nom: members, columnes: *columnes, files: *socis}]}
+
+  - titol: Ho desem a la configuració
+    objectiu: .nullvalue, a .sqliterc.
+    parlat: "Pas quatre: ho desem a la configuració."
+    accions:
+      - ordre: echo '.nullvalue NULL' >> ~/.sqliterc
+        presenta: Volem veure sempre els [[NULL]]. Ho afegim al fitxer de configuració.
+        parts:
+          - ['>>', afegeix al final, "Els dos signes més gran que afegeixen al final del fitxer. Amb un de sol, el buidaríem."]
+        sortida: []
+        estat:
+          taules: []
+          fitxer: {nom: ~/.sqliterc, linies: [.mode box, .nullvalue NULL], ressalta: [2, 2]}
+      - ordre: cat ~/.sqliterc
+        presenta: Ho comprovem.
+        sortida: [.mode box, .nullvalue NULL]
+        resultat: Les dues línies. A partir d’ara, el client sempre escriurà [[NULL]].
+
+resum:
+  - NULL vol dir que no hi ha cap valor; no és un zero ni un text buit.
+  - Comparar amb NULL dona NULL, i per això cal fer servir IS NULL.
+  - COALESCE posa un valor en lloc dels NULL.
+practica:
+  text: "mostra el nom i el correu dels socis, amb 'unknown' si no en tenen."
+  parlat: mostra el nom i el correu de cada soci, amb un text que triïs quan no en tenen.

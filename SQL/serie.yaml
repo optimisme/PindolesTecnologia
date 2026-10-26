@@ -1,0 +1,145 @@
+# Sèrie «Píndoles d’SQL». L’ordre de `llicons` determina la numeració dels vídeos,
+# la capçalera i la presentació parlada. Estat de la producció i guia d’estil: vegeu README.md.
+nom: Píndoles d’SQL
+etiqueta_curta: SQL
+fps: 30
+veu:
+  nom: en-US-AndrewMultilingualNeural
+  velocitats: {ca-ES: "+5%", en-US: "+0%"}
+  pausa_canvi_idioma_ms: 250
+  endpoint: https://optimisme-6938-resource.cognitiveservices.azure.com/
+videos: output
+web: ""
+# Aspecte «Fitxa»: clar i càlid, com una fitxa de biblioteca (l’exemple de la sèrie), amb
+# verd blavós per a l’acció. Les ratlles i el marge vermell només surten a la capçalera.
+tema:
+  nom: fitxa
+  resolucio: [1920, 1080]
+  colors:
+    fons: "#F5F1E8"          # fons general, paper
+    panell: "#FFFDF8"        # Què passa i les taules
+    vora: "#E3DCCD"
+    ombra: "#3B2F1A12"       # ombra suau de les targetes
+    text: "#211D17"
+    secundari: "#6E6557"
+    accent: "#0F766E"        # verd blavós: el pas actiu, el subratllat i les bafarades
+    accent_suau: "#E1F0EC"
+    sobre_accent: "#FFFFFF"
+    en_marxa: "#2F7D32"      # sortides correctes, taula creada
+    aturat: "#8A8174"
+    error: "#C8372D"         # ✕ error habitual
+    error_suau: "#F8E3DF"    # la taula que una ordre esborrarà
+    avis: "#B26B00"          # notes d’atenció
+    avis_suau: "#FBEFD9"     # la taula que encara no existeix
+    destacat: "#6D4AB8"
+    destacat_suau: "#EEE8F8"
+    terminal_fons: "#FFFEFB"
+    terminal_capcalera: "#EEE8DC"
+  fonts: {text: Inter, codi: JetBrains Mono}
+youtube:
+  llista: Píndoles d’SQL
+  etiquetes: [sql, sqlite, mysql, postgresql, bases de dades, català, tutorial]
+
+# De moment només hi ha les lliçons que tenen carpeta (la 3 és el prototip); el pla complet
+# és a README.md, i cada lliçó s’hi afegeix quan en té.
+llicons: []
+
+# Formes parlades: el que s’escriu a l’esquerra es diu com a la dreta.
+formes_parlades:
+  sqlite3: "[[SQLite]] tres"
+  .tables: "punt [[tables]]"
+  .schema: "punt [[schema]]"
+  .quit: "punt [[quit]]"
+  .headers: "punt [[headers]]"
+  .mode box: "punt [[mode box]]"
+  .mode: "punt [[mode]]"
+  .nullvalue: "punt [[null value]]"
+  .read: "punt [[read]]"
+  .sqliterc: "punt [[SQLite RC]]"
+  --version: "doble guionet [[version]]"
+  id: "[[I D]]"
+
+# Termes que la veu llegeix en anglès. També es poden marcar amb [[...]].
+# Els noms de taules, columnes i fitxers són en anglès perquè la veu anglesa els llegeixi.
+# No hi posem paraules que també són catalanes («text», «era», «modern», «recent», «mode»,
+# «real», i «text», que també és el tipus TEXT): es busquen sense distingir majúscules. Quan són en anglès, es marquen amb [[...]].
+termes_angles:
+  - SQLite
+  - library.db
+  - books
+  - test
+  - games
+  - title
+  - year
+  - name
+  - CREATE TABLE
+  - DROP TABLE
+  - IF NOT EXISTS
+  - INTEGER PRIMARY KEY
+  - INTEGER
+  - PRIMARY KEY
+  - AUTO_INCREMENT
+  - GENERATED ALWAYS AS IDENTITY
+  - MySQL
+  - PostgreSQL
+  - Parse error
+  - table books already exists
+  - no such table
+  - tables
+  - schema
+  - quit
+  - Ubuntu
+  - WSL
+  - macOS
+  - HelloSQL
+  - library.sql
+  - members
+  - email
+  - joined
+  - age
+  - decades
+  - typeof
+  - hello
+  - titel
+  - SELECT
+  - FROM
+  - WHERE
+  - INSERT INTO
+  - VALUES
+  - "NULL"
+  - IS NULL
+  - IS NOT NULL
+  - NOT NULL
+  - UNIQUE
+  - CHECK
+  - DEFAULT
+  - CURRENT_DATE
+  - AND
+  - OR
+  - NOT
+  - BETWEEN
+  - LIKE
+  - ILIKE
+  - CONCAT
+  - COALESCE
+  - ORDER BY
+  - DESC
+  - LIMIT
+  - OFFSET
+  - UPPER
+  - LOWER
+  - LENGTH
+  - CHAR_LENGTH
+  - SUBSTR
+  - ROUND
+  - CASE
+  - WHEN
+  - THEN
+  - ELSE
+  - END
+  - AS
+  - no such column
+  - sudo
+  - apt install
+  - headers
+  - version

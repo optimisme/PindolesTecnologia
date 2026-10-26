@@ -1,0 +1,139 @@
+titol: Filtrar files
+capcalera: [Filtrar files, "WHERE, AND, OR, BETWEEN i IN"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb el library.sql de la lliçó 7.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules:
+    - {nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                        [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                        [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: Ja sabem triar les columnes. Avui triarem les files, amb una condició que cada fila ha de complir.
+
+passos:
+  - titol: Una condició
+    objectiu: WHERE es queda amb les files que la compleixen.
+    parlat: "Pas u: busquem un llibre per l’any."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT * FROM books WHERE year = 1974;
+        presenta: Volem el llibre de mil nou-cents setanta-quatre.
+        parts:
+          - [WHERE, la condició, "[[WHERE]] posa una condició. Només surten les files que la compleixen."]
+          - [year = 1974, l’any és 1974, "L’any ha de ser igual a mil nou-cents setanta-quatre. A SQL, igual s’escriu amb un sol signe."]
+        sortida:
+          - '┌────┬────────────────┬──────┐'
+          - '│ id │     title      │ year │'
+          - '├────┼────────────────┼──────┤'
+          - '│ 1  │ Mirall trencat │ 1974 │'
+          - '└────┴────────────────┴──────┘'
+        resultat: Només un llibre la compleix.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, filtre: [1]}]}
+      - ordre: SELECT * FROM books WHERE year < 1960;
+        presenta: Ara, els d’abans de mil nou-cents seixanta.
+        sortida:
+          - '┌────┬────────────────┬──────┐'
+          - '│ id │     title      │ year │'
+          - '├────┼────────────────┼──────┤'
+          - '│ 3  │ Solitud        │ 1905 │'
+          - '│ 4  │ Incerta glòria │ 1956 │'
+          - '└────┴────────────────┴──────┘'
+        resultat: Dos llibres. També hi ha més gran que, i més gran o igual, i diferent.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, filtre: [3, 4]}]}
+
+  - titol: Dues condicions alhora
+    objectiu: AND vol que es compleixin totes dues.
+    parlat: "Pas dos: combinem dues condicions."
+    accions:
+      - ordre: SELECT * FROM books WHERE year >= 2000 AND year < 2010;
+        presenta: Volem els llibres de la primera dècada del segle.
+        parts:
+          - [AND, totes dues, "[[AND]] vol que es compleixin les dues condicions."]
+        sortida:
+          - '┌────┬─────────────────────┬──────┐'
+          - '│ id │        title        │ year │'
+          - '├────┼─────────────────────┼──────┤'
+          - '│ 6  │ Les veus del Pamano │ 2004 │'
+          - '│ 7  │ Pa negre            │ 2003 │'
+          - '└────┴─────────────────────┴──────┘'
+        resultat: Dos llibres, del dos mil quatre i del dos mil tres.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, filtre: [6, 7]}]}
+      - ordre: SELECT * FROM books WHERE year BETWEEN 2000 AND 2010;
+        presenta: Hi ha una manera més curta d’escriure un interval.
+        parts:
+          - [BETWEEN 2000 AND 2010, entre dos valors, "[[BETWEEN]] vol dir entre els dos valors, i els dos extrems també hi compten."]
+        sortida:
+          - '┌────┬─────────────────────┬──────┐'
+          - '│ id │        title        │ year │'
+          - '├────┼─────────────────────┼──────┤'
+          - '│ 6  │ Les veus del Pamano │ 2004 │'
+          - '│ 7  │ Pa negre            │ 2003 │'
+          - '└────┴─────────────────────┴──────┘'
+        resultat: El mateix resultat. Si hi hagués un llibre del dos mil deu, aquí sí que sortiria.
+
+  - titol: Una condició o l’altra
+    objectiu: OR, IN i NOT.
+    parlat: "Pas tres: n’hi ha prou amb una de les condicions."
+    accions:
+      - ordre: SELECT * FROM books WHERE year < 1960 OR year > 2010;
+        presenta: Ara, els llibres molt antics i els molt nous.
+        parts:
+          - [OR, n’hi ha prou amb una, "Si fem servir [[OR]], n’hi ha prou que se’n compleixi una."]
+        sortida:
+          - '┌────┬──────────────────────────────┬──────┐'
+          - '│ id │            title             │ year │'
+          - '├────┼──────────────────────────────┼──────┤'
+          - '│ 3  │ Solitud                      │ 1905 │'
+          - '│ 4  │ Incerta glòria               │ 1956 │'
+          - '│ 5  │ Jo confesso                  │ 2011 │'
+          - '│ 8  │ Canto jo i la muntanya balla │ 2018 │'
+          - '└────┴──────────────────────────────┴──────┘'
+        resultat: Quatre llibres. Els dos primers són antics, i els dos últims, nous.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, filtre: [3, 4, 5, 8]}]}
+      - ordre: SELECT * FROM books WHERE id IN (1, 3, 5);
+        presenta: Per triar uns quants valors, hi ha una drecera.
+        parts:
+          - ['IN (1, 3, 5)', algun d’aquests, "[[IN]] vol dir que el valor és algun dels de la llista."]
+        sortida:
+          - '┌────┬────────────────┬──────┐'
+          - '│ id │     title      │ year │'
+          - '├────┼────────────────┼──────┤'
+          - '│ 1  │ Mirall trencat │ 1974 │'
+          - '│ 3  │ Solitud        │ 1905 │'
+          - '│ 5  │ Jo confesso    │ 2011 │'
+          - '└────┴────────────────┴──────┘'
+        resultat: Els llibres u, tres i cinc.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, filtre: [1, 3, 5]}]}
+      - ordre: SELECT * FROM books WHERE NOT year < 2000;
+        presenta: Per acabar, girem una condició.
+        parts:
+          - [NOT, al revés, "[[NOT]] gira la condició: surten les files que no la compleixen."]
+        sortida:
+          - '┌────┬──────────────────────────────┬──────┐'
+          - '│ id │            title             │ year │'
+          - '├────┼──────────────────────────────┼──────┤'
+          - '│ 5  │ Jo confesso                  │ 2011 │'
+          - '│ 6  │ Les veus del Pamano          │ 2004 │'
+          - '│ 7  │ Pa negre                     │ 2003 │'
+          - '│ 8  │ Canto jo i la muntanya balla │ 2018 │'
+          - '└────┴──────────────────────────────┴──────┘'
+        resultat: Els llibres d’aquest segle.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, filtre: [5, 6, 7, 8]}]}
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null, taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+
+resum:
+  - WHERE es queda amb les files que compleixen la condició.
+  - AND vol que es compleixin totes, i OR, que se’n compleixi una.
+  - BETWEEN és un interval, amb els extrems, i IN, una llista de valors.
+practica:
+  text: busca els llibres del segle XX que no són dels anys seixanta.
+  parlat: busca els llibres del segle vint que no són dels anys seixanta.

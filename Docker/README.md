@@ -242,6 +242,15 @@ Cada ordre segueix sempre el mateix patró:
   (`versions_parlades` a [serie.yaml](serie.yaml)). Els subtítols mostren el nom escrit.
   A la locució, cap guió just després d’una versió (`python:3.12-slim`): la veu catalana el
   podria llegir «menys». Es diu «la versió [[slim]] de python:3.12».
+- **Cap paraula catalana curta sola entre dos trossos en anglès.** Cada canvi d’idioma és un
+  tros de veu a part, i un tros d’una o dues lletres («A», «I», «és») sona estrany: «A MySQL,
+  [[AUTO_INCREMENT]]» es llegeix «aghhh». Es reescriu la frase perquè el tros català tingui
+  més paraules, o perquè la frase comenci pel terme: «MySQL fa servir [[AUTO_INCREMENT]]»,
+  «L’última columna, [[year]], és l’any». Les llistes de termes van en un sol tros anglès
+  (`[[I D, name, year]]`), no amb «i» catalanes entremig. Compte també amb les paraules
+  catalanes que coincideixen amb un terme sense distingir majúscules («text» i `TEXT`):
+  es canvia la frase («és de tipus [[TEXT]]»). Les eines de la sèrie d’SQL avisen d’aquests
+  trossos en produir el vídeo (`Language.trossos_curts` a [motor/guions.py](../motor/guions.py)).
 - **Cada moment dura el que dura la frase real** més 0,8 s de silenci. Les pantalles de pas
   duren com a mínim 3,6 s. Mai dues frases a la vegada.
 - Català correcte i natural: «contenidor» (no «contenedor»), «l’ordinador», frases curtes

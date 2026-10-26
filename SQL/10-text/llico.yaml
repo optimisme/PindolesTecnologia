@@ -1,0 +1,171 @@
+titol: Buscar text
+capcalera: [Buscar text, "Cometes, LIKE i ||"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb el library.sql de la lliçó 7.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules:
+    - {nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                        [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                        [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: Fins ara hem filtrat per nombres. Avui buscarem per text, també quan només en sabem un tros.
+
+passos:
+  - titol: Busquem un títol
+    objectiu: El text sempre va entre cometes simples.
+    parlat: "Pas u: busquem un llibre pel títol."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT * FROM books WHERE title = 'Solitud';
+        presenta: Busquem el llibre que es diu Solitud.
+        sortida:
+          - '┌────┬─────────┬──────┐'
+          - '│ id │  title  │ year │'
+          - '├────┼─────────┼──────┤'
+          - '│ 3  │ Solitud │ 1905 │'
+          - '└────┴─────────┴──────┘'
+        resultat: Aquí és.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, filtre: [3]}]}
+      - ordre: SELECT * FROM books WHERE title = Solitud;
+        presenta: Què passa si ens oblidem de les cometes?
+        sortida:
+          - {text: 'Parse error: no such column: Solitud', tipus: error}
+          - '  SELECT * FROM books WHERE title = Solitud;'
+          - '                      error here ---^'
+        resultat: Error. Sense cometes, SQLite creu que Solitud és el nom d’una columna.
+        estat: {destaca: {text: 'no such column: Solitud'}}
+      - ordre: SELECT * FROM books WHERE title = "Solitud";
+        presenta: I amb cometes dobles?
+        sortida:
+          - '┌────┬─────────┬──────┐'
+          - '│ id │  title  │ year │'
+          - '├────┼─────────┼──────┤'
+          - '│ 3  │ Solitud │ 1905 │'
+          - '└────┴─────────┴──────┘'
+        resultat: Funciona, però per casualitat.
+      - diu: Les cometes dobles són per als noms de les columnes. SQLite, com que no hi ha cap columna que es digui així, ho prova com a text.
+        estat:
+          taules: []
+          motors:
+            titol: "WHERE title = \"Solitud\""
+            files: &cometes
+              - [SQLite, "el llibre, si no hi ha cap columna Solitud"]
+              - [MySQL, "el llibre: són cometes de text"]
+              - [PostgreSQL, "error: column \"Solitud\" does not exist"]
+            visibles: 1
+            actiu: SQLite
+      - diu: MySQL també ho entén com a text.
+        estat: {motors: {titol: "WHERE title = \"Solitud\"", files: *cometes, visibles: 2, actiu: MySQL}}
+      - diu: PostgreSQL, en canvi, busca una columna i dona un error. El text, sempre amb cometes simples.
+        estat: {motors: {titol: "WHERE title = \"Solitud\"", files: *cometes, visibles: 3, actiu: PostgreSQL}}
+
+  - titol: Busquem un tros
+    objectiu: LIKE i el signe de percentatge.
+    parlat: "Pas dos: busquem per un tros del títol."
+    accions:
+      - ordre: SELECT * FROM books WHERE title LIKE 'L%';
+        mostra: {motors: null, taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+        presenta: Volem els títols que comencen per ela.
+        parts:
+          - [LIKE, s’assembla a, "[[LIKE]] compara amb un patró, en lloc d’un text exacte."]
+          - ["'L%'", comença per L, "El signe de percentatge vol dir qualsevol text, també cap. Per tant, comença per ela."]
+        sortida:
+          - '┌────┬──────────────────────┬──────┐'
+          - '│ id │        title         │ year │'
+          - '├────┼──────────────────────┼──────┤'
+          - '│ 2  │ La plaça del Diamant │ 1962 │'
+          - '│ 6  │ Les veus del Pamano  │ 2004 │'
+          - '└────┴──────────────────────┴──────┘'
+        resultat: Dos títols.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, filtre: [2, 6]}]}
+      - ordre: SELECT * FROM books WHERE title LIKE '%del%';
+        presenta: Amb un percentatge a cada banda, busquem un tros en qualsevol lloc.
+        sortida:
+          - '┌────┬──────────────────────┬──────┐'
+          - '│ id │        title         │ year │'
+          - '├────┼──────────────────────┼──────┤'
+          - '│ 2  │ La plaça del Diamant │ 1962 │'
+          - '│ 6  │ Les veus del Pamano  │ 2004 │'
+          - '└────┴──────────────────────┴──────┘'
+        resultat: Els dos títols que tenen la paraula del.
+      - ordre: SELECT * FROM books WHERE title LIKE 'l%';
+        presenta: I si escrivim la ela en minúscula?
+        sortida:
+          - '┌────┬──────────────────────┬──────┐'
+          - '│ id │        title         │ year │'
+          - '├────┼──────────────────────┼──────┤'
+          - '│ 2  │ La plaça del Diamant │ 1962 │'
+          - '│ 6  │ Les veus del Pamano  │ 2004 │'
+          - '└────┴──────────────────────┴──────┘'
+        resultat: Surten els mateixos. A SQLite, [[LIKE]] no distingeix majúscules de minúscules.
+      - diu: Però no passa el mateix a tots els motors.
+        estat:
+          taules: []
+          motors:
+            titol: "title LIKE 'l%'"
+            files: &like
+              - [SQLite, "La plaça..., Les veus..."]
+              - [MySQL, "La plaça..., Les veus..."]
+              - [PostgreSQL, "cap fila: cal ILIKE"]
+            visibles: 1
+            actiu: SQLite
+      - diu: MySQL tampoc no les distingeix.
+        estat: {motors: {titol: "title LIKE 'l%'", files: *like, visibles: 2, actiu: MySQL}}
+      - diu: PostgreSQL sí, i per no distingir-les té una altra paraula, [[ILIKE]].
+        estat: {motors: {titol: "title LIKE 'l%'", files: *like, visibles: 3, actiu: PostgreSQL}}
+
+  - titol: Ajuntem textos
+    objectiu: Dues barres verticals enganxen un text a l’altre.
+    parlat: "Pas tres: ajuntem textos."
+    accions:
+      - ordre: SELECT title || ' (' || year || ')' FROM books;
+        mostra: {motors: null, taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+        presenta: Volem cada títol amb l’any entre parèntesis.
+        parts:
+          - ['||', ajunta dos textos, "Les dues barres verticals enganxen un text a l’altre."]
+          - ["' ('", un text fix, "Entre el títol i l’any, hi posem un espai i el parèntesi."]
+        sortida:
+          - '┌─────────────────────────────────────┐'
+          - '│    title || '' ('' || year || '')''     │'
+          - '├─────────────────────────────────────┤'
+          - '│ Mirall trencat (1974)               │'
+          - '│ La plaça del Diamant (1962)         │'
+          - '│ Solitud (1905)                      │'
+          - '│ Incerta glòria (1956)               │'
+          - '│ Jo confesso (2011)                  │'
+          - '│ Les veus del Pamano (2004)          │'
+          - '│ Pa negre (2003)                     │'
+          - '│ Canto jo i la muntanya balla (2018) │'
+          - '└─────────────────────────────────────┘'
+        resultat: Una sola columna, amb el títol i l’any junts. L’any, que és un nombre, s’ha convertit en text.
+      - diu: Aquí, MySQL és el diferent.
+        estat:
+          taules: []
+          motors:
+            titol: AJUNTAR TEXTOS
+            files: &concat
+              - [SQLite, "title || ' (' || year || ')'"]
+              - [MySQL, "CONCAT(title, ' (', year, ')')"]
+              - [PostgreSQL, "title || ' (' || year || ')'"]
+            visibles: 3
+            actiu: MySQL
+      - diu: Per a MySQL, les dues barres volen dir una altra cosa. Hi fem servir la funció [[CONCAT]].
+      - ordre: .quit
+        mostra: {motors: null, taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - El text va entre cometes simples; les dobles són per als noms.
+  - LIKE busca amb un patró, i el signe de percentatge vol dir qualsevol text.
+  - Les dues barres verticals ajunten textos.
+practica:
+  text: busca els títols que acaben amb la lletra a.
+  parlat: busca els títols que acaben amb la lletra a.

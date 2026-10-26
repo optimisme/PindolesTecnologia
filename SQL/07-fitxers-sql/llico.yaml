@@ -1,0 +1,125 @@
+titol: Fitxers d’SQL
+capcalera: [Fitxers d’SQL, ".read i sqlite3 < fitxer.sql"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04). library.sql és el de SQL/recursos.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules: []
+inici_parlat: Escriure cada llibre a mà és lent, i és fàcil equivocar-se. Avui carregarem tota la biblioteca de cop, des d’un fitxer d’SQL.
+
+passos:
+  - titol: Mirem el fitxer
+    objectiu: Un fitxer d’SQL és text amb ordres, una darrere l’altra.
+    parlat: "Pas u: mirem el fitxer de la biblioteca."
+    accions:
+      - ordre: ls
+        presenta: Hem baixat el fitxer de la biblioteca a la carpeta del curs. L’enllaç és a la descripció del vídeo.
+        sortida: ['library.db  library.sql']
+        resultat: Al costat de la base de dades hi ha [[library.sql]].
+      - diu: És un fitxer de text amb ordres d’SQL, les mateixes que escriuríem al client.
+        estat:
+          base: null
+          fitxer: {nom: library.sql, linies: &sql ['-- The library of Píndoles d’SQL', DROP TABLE IF EXISTS books;, DROP TABLE IF EXISTS members;, '',
+                   CREATE TABLE books (, '  id INTEGER PRIMARY KEY,', '  title TEXT,', '  year INTEGER', );,
+                   'INSERT INTO books (title, year) VALUES', "  ('Mirall trencat', 1974),", "  ('La plaça del Diamant', 1962),",
+                   "  ('Solitud', 1905),", "  ('Incerta glòria', 1956),", "  ('Jo confesso', 2011),",
+                   "  ('Les veus del Pamano', 2004),", "  ('Pa negre', 2003),", "  ('Canto jo i la muntanya balla', 2018);", '',
+                   CREATE TABLE members (, '  id INTEGER PRIMARY KEY,', "  name TEXT NOT NULL CHECK (name <> ''),",
+                   '  email TEXT UNIQUE,', '  joined TEXT DEFAULT CURRENT_DATE', );,
+                   'INSERT INTO members (name, email, joined) VALUES', "  ('Ermessenda', 'ermessenda@example.com', '2026-09-01'),",
+                   "  ('Jaume', 'jaume@example.com', '2026-09-03'),", "  ('Núria', NULL, '2026-09-15'),",
+                   "  ('Pere', 'pere@example.com', '2026-10-02');"]}
+      - diu: La primera línia és un comentari. Els dos guionets fan que el client se la salti.
+        estat: {fitxer: {nom: library.sql, linies: *sql, ressalta: [1, 1]}}
+      - diu: Després, esborra les dues taules, si hi són. Així podem carregar el fitxer tantes vegades com vulguem.
+        estat: {fitxer: {nom: library.sql, linies: *sql, ressalta: [2, 3]}}
+      - diu: Crea la taula dels llibres i n’hi insereix vuit.
+        estat: {fitxer: {nom: library.sql, linies: *sql, ressalta: [5, 18]}}
+      - diu: Al final, fa el mateix amb els socis. Ara cada soci ja té el seu dia.
+        estat: {fitxer: {nom: library.sql, linies: *sql, des_de: 14, ressalta: [20, 30]}}
+
+  - titol: Carreguem el fitxer
+    objectiu: .read executa totes les ordres d’un fitxer.
+    parlat: "Pas dos: carreguem el fitxer des del client."
+    accions:
+      - ordre: sqlite3 library.db
+        mostra: {fitxer: null, base: {nom: library.db, compte: 2}}
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: .read library.sql
+        presenta: Amb punt [[read]], el client executa les ordres del fitxer.
+        parts:
+          - [.read, llegeix i executa, "Punt [[read]] llegeix el fitxer i n’executa les ordres, en ordre."]
+        sortida: []
+        resultat: No escriu res. Totes les ordres han anat bé.
+      - ordre: .tables
+        sortida:
+          - 'books    members'
+        resultat: Hi ha les dues taules.
+      - ordre: SELECT * FROM books;
+        presenta: Mirem els llibres.
+        sortida:
+          - '┌────┬──────────────────────────────┬──────┐'
+          - '│ id │            title             │ year │'
+          - '├────┼──────────────────────────────┼──────┤'
+          - '│ 1  │ Mirall trencat               │ 1974 │'
+          - '│ 2  │ La plaça del Diamant         │ 1962 │'
+          - '│ 3  │ Solitud                      │ 1905 │'
+          - '│ 4  │ Incerta glòria               │ 1956 │'
+          - '│ 5  │ Jo confesso                  │ 2011 │'
+          - '│ 6  │ Les veus del Pamano          │ 2004 │'
+          - '│ 7  │ Pa negre                     │ 2003 │'
+          - '│ 8  │ Canto jo i la muntanya balla │ 2018 │'
+          - '└────┴──────────────────────────────┴──────┘'
+        resultat: Els vuit llibres de la biblioteca. Les taules que teníem s’han esborrat i s’han tornat a crear.
+        estat:
+          taules: [{nom: books, columnes: [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]], noves: 8,
+                    files: [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                            [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                            [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}]
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null}
+
+  - titol: Ho fem des de bash
+    objectiu: El client també llegeix les ordres de l’entrada.
+    parlat: "Pas tres: carreguem el fitxer sense entrar al client."
+    accions:
+      - ordre: sqlite3 library.db < library.sql
+        presenta: També ho podem fer des de bash, sense entrar al client.
+        parts:
+          - [< library.sql, les ordres del fitxer, "El signe més petit que dona el fitxer al client com si l’escrivíssim."]
+        sortida: []
+        resultat: El client executa el fitxer i surt.
+      - ordre: sqlite3 library.db .tables
+        presenta: Després del nom del fitxer, hi podem posar una ordre.
+        sortida: ['books    members']
+        resultat: El client l’executa, escriu el resultat i torna a bash.
+      - ordre: sqlite3 library.db "SELECT * FROM members;"
+        presenta: També una consulta, entre cometes dobles.
+        sortida:
+          - ┌────┬────────────┬────────────────────────┬────────────┐
+          - │ id │    name    │         email          │   joined   │
+          - ├────┼────────────┼────────────────────────┼────────────┤
+          - │ 1  │ Ermessenda │ ermessenda@example.com │ 2026-09-01 │
+          - │ 2  │ Jaume      │ jaume@example.com      │ 2026-09-03 │
+          - │ 3  │ Núria      │                        │ 2026-09-15 │
+          - │ 4  │ Pere       │ pere@example.com       │ 2026-10-02 │
+          - └────┴────────────┴────────────────────────┴────────────┘
+        resultat: Els quatre socis, amb les vores del fitxer de configuració. La Núria no té correu. Ho veurem a la lliçó onze.
+        estat:
+          taules: [{nom: members, columnes: [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL CHECK], [email, TEXT UNIQUE], [joined, TEXT DEFAULT]],
+                    files: [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@example.com, '2026-09-03'],
+                            [3, Núria, null, '2026-09-15'], [4, Pere, pere@example.com, '2026-10-02']]}]
+
+resum:
+  - Un fitxer d’SQL té ordres, una darrere l’altra, i comentaris amb dos guionets.
+  - Dins del client, .read executa un fitxer.
+  - Des de bash, sqlite3 library.db < library.sql fa el mateix.
+practica:
+  text: afegeix un llibre al final de library.sql i torna’l a carregar.
+  parlat: afegeix un llibre al final de [[library.sql]] i torna a carregar el fitxer.

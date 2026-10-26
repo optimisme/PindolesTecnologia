@@ -1,0 +1,114 @@
+titol: Tipus de dades
+capcalera: [Tipus de dades, "INTEGER, REAL, TEXT i NULL"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), en una sessió interactiva.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db}
+  taules:
+    - {nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                        [4, Incerta glòria, 1956]]}
+inici_parlat: Cada columna de la taula té un tipus, com el text del títol o el nombre de l’any. Avui veurem quins tipus hi ha i com els tracta SQLite.
+
+passos:
+  - titol: Preguntem el tipus
+    objectiu: typeof diu de quin tipus és un valor.
+    parlat: "Pas u: preguntem el tipus de quatre valors."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT typeof(1974), typeof(3.5), typeof('hi'), typeof(NULL);
+        presenta: La funció [[typeof]] diu de quin tipus és un valor.
+        parts:
+          - [typeof(1974), un nombre enter, "Mil nou-cents setanta-quatre és un nombre enter."]
+          - [typeof(3.5), un nombre amb decimals, "Tres i mig té decimals."]
+          - [typeof('hi'), un text, "Entre cometes, és un text."]
+          - [typeof(NULL), cap valor, "Finalment, [[NULL]] vol dir que no hi ha cap valor."]
+        sortida:
+          - '┌──────────────┬─────────────┬──────────────┬──────────────┐'
+          - '│ typeof(1974) │ typeof(3.5) │ typeof(''hi'') │ typeof(NULL) │'
+          - '├──────────────┼─────────────┼──────────────┼──────────────┤'
+          - '│ integer      │ real        │ text         │ null         │'
+          - '└──────────────┴─────────────┴──────────────┴──────────────┘'
+        resultat: "Són els quatre tipus bàsics de SQLite: [[integer, real, text, null]]."
+      - diu: N’hi ha un cinquè, per a dades binàries com les imatges, però no el farem servir.
+
+  - titol: Els tipus de SQLite són flexibles
+    objectiu: SQLite intenta convertir el valor al tipus de la columna.
+    parlat: "Pas dos: posem un text en una columna de nombres."
+    accions:
+      - ordre: CREATE TABLE test (n INTEGER);
+        presenta: Creem una taula de prova, amb una sola columna de nombres enters.
+        sortida: []
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres}, {nom: test, columnes: [[n, INTEGER]], nota: {text: creada, color: en_marxa}}]}
+      - ordre: INSERT INTO test VALUES (7), ('8'), ('hello');
+        presenta: Hi inserim un nombre, un nombre entre cometes, i una paraula.
+        parts:
+          - [test VALUES, totes les columnes, "Si no diem les columnes, cal donar-les totes, en ordre."]
+        sortida: []
+        estat:
+          taules: [{nom: books, columnes: *columnes, files: *llibres},
+                   {nom: test, columnes: [[n, INTEGER]], files: &proves [[7], ['8'], [hello]], noves: 3}]
+      - ordre: SELECT n, typeof(n) FROM test;
+        presenta: Mirem quin tipus ha quedat a cada fila.
+        sortida:
+          - '┌───────┬───────────┐'
+          - '│   n   │ typeof(n) │'
+          - '├───────┼───────────┤'
+          - '│ 7     │ integer   │'
+          - '│ 8     │ integer   │'
+          - '│ hello │ text      │'
+          - '└───────┴───────────┘'
+        resultat: El set és un enter. El vuit, que era un text, s’ha convertit en un enter. Però la paraula s’ha quedat com a text.
+        estat:
+          taules: [{nom: books, columnes: *columnes, files: *llibres},
+                   {nom: test, columnes: [[n, INTEGER]], files: [[7], [8], [hello]],
+                    extra: {nom: typeof(n), valors: [integer, integer, text]}}]
+      - diu: SQLite no s’hi queixa. Els altres motors són més estrictes.
+        estat:
+          base: {nom: library.db, compte: 2}
+          taules: [{nom: test, columnes: [[n, INTEGER]], files: [[7], [8], [hello]]}]
+          motors:
+            titol: "UN TEXT EN UNA COLUMNA INTEGER"
+            files: &motors
+              - [SQLite, el desa com a text]
+              - [MySQL, "error: Incorrect integer value"]
+              - [PostgreSQL, "error: invalid input syntax"]
+            visibles: 1
+            actiu: SQLite
+      - diu: MySQL dona un error, i no insereix la fila.
+        estat: {motors: {titol: "UN TEXT EN UNA COLUMNA INTEGER", files: *motors, visibles: 2, actiu: MySQL}}
+      - diu: PostgreSQL, també.
+        estat: {motors: {titol: "UN TEXT EN UNA COLUMNA INTEGER", files: *motors, visibles: 3, actiu: PostgreSQL}}
+      - diu: Per això, a SQLite hem de vigilar nosaltres que cada valor sigui del tipus bo.
+
+  - titol: Esborrem la taula de prova
+    objectiu: Ja no ens cal.
+    parlat: "Pas tres: esborrem la taula de prova."
+    accions:
+      - ordre: DROP TABLE test;
+        mostra:
+          base: {nom: library.db}
+          motors: null
+          taules: [{nom: books, columnes: *columnes, files: *llibres},
+                   {nom: test, columnes: [[n, INTEGER]], files: [[7], [8], [hello]], esborra: true}]
+        presenta: L’esborrem.
+        sortida: []
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+        resultat: Només queda la taula dels llibres.
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - Els quatre tipus bàsics són [[INTEGER, REAL, TEXT, NULL]]. La funció typeof diu de quin tipus és un valor.
+  - SQLite intenta convertir cada valor al tipus de la columna, i si no pot, el desa igualment.
+  - Els servidors són més estrictes, i donen un error.
+practica:
+  text: "mira el tipus de typeof(2026), typeof('2026') i typeof(20.26)."
+  parlat: mira quin tipus diu [[typeof]] de dos mil vint-i-sis, amb cometes i sense, i de vint coma vint-i-sis.

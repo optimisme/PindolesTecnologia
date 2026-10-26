@@ -1,0 +1,116 @@
+titol: La primera consulta
+capcalera: [La primera consulta, "SELECT, el punt i coma i el fitxer .sqliterc"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), en una sessió interactiva.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db}
+  taules: []
+inici_parlat: La base de dades encara és buida, però ja li podem fer preguntes. Avui farem la primera consulta i deixarem el client a punt per a la resta del curs.
+
+passos:
+  - titol: Fem una consulta
+    objectiu: SELECT calcula i respon.
+    parlat: "Pas u: fem la primera consulta."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim el client.
+        sortida:
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT 1 + 1;
+        presenta: Demanem quant fan u més u.
+        parts:
+          - [SELECT, demana un resultat, "[[SELECT]] demana un resultat. És l’ordre d’SQL que farem servir més."]
+          - [;, acaba l’ordre, "El punt i coma acaba l’ordre."]
+        sortida:
+          - '2'
+        resultat: El client respon dos.
+      - diu: Les paraules d’SQL s’acostumen a escriure en majúscules, perquè es distingeixin, però el client també les entén en minúscules.
+
+  - titol: Oblidem el punt i coma
+    objectiu: Sense punt i coma, l’ordre continua.
+    parlat: "Pas dos: oblidem el punt i coma."
+    accions:
+      - ordre: [SELECT 2 * 3, ;]
+        presenta: Ara escrivim dos per tres i premem Retorn sense el punt i coma.
+        parts:
+          - ['   ...>', l’ordre continua, "El prompt canvia: el client espera la resta de l’ordre."]
+          - [;, ara sí que acaba, "Escrivim el punt i coma a la línia nova, i ara sí que l’executa."]
+        sortida:
+          - '6'
+        resultat: Sis. Una ordre pot ocupar diverses línies, i s’acaba quan hi ha el punt i coma.
+
+  - titol: Mostrem els noms de les columnes
+    objectiu: .headers i .mode canvien com es veu el resultat.
+    parlat: "Pas tres: millorem com es veuen els resultats."
+    accions:
+      - ordre: .headers on
+        presenta: El resultat és una taula, però no en veiem el nom de la columna. L’activem.
+        parts:
+          - [.headers on, mostra els noms, "Punt [[headers on]] mostra el nom de cada columna."]
+        sortida: []
+      - ordre: SELECT 1 + 1;
+        presenta: Tornem a fer la consulta.
+        sortida:
+          - '1 + 1'
+          - '2'
+        resultat: La primera línia és el nom de la columna, que és el que hem escrit.
+      - ordre: .mode box
+        presenta: Ara dibuixem la taula amb vores.
+        parts:
+          - [.mode box, taules amb vores, "Punt [[mode box]] dibuixa cada resultat com una taula, amb vores i capçalera."]
+        sortida: []
+      - ordre: SELECT 1 + 1;
+        sortida:
+          - '┌───────┐'
+          - '│ 1 + 1 │'
+          - '├───────┤'
+          - '│ 2     │'
+          - '└───────┘'
+        resultat: Ara es llegeix molt millor.
+      - ordre: .quit
+        presenta: Sortim del client.
+        sortida: []
+        estat: {prompt: null}
+
+  - titol: Guardem la configuració
+    objectiu: El fitxer .sqliterc s’aplica cada vegada que obrim el client.
+    parlat: "Pas quatre: fem que el canvi duri."
+    accions:
+      - diu: Cada vegada que obrim el client, comença de zero. Les ordres que volem sempre, les desem en un fitxer.
+      - ordre: echo '.mode box' > ~/.sqliterc
+        presenta: Escrivim punt [[mode box]] al fitxer de configuració del client.
+        parts:
+          - [echo '.mode box', el text, "[[echo]] escriu el text entre cometes."]
+          - ['> ~/.sqliterc', al fitxer, "El signe més gran que l’envia al fitxer punt [[SQLite RC]], a la carpeta personal."]
+        sortida: []
+        estat: {fitxer: {nom: ~/.sqliterc, linies: [.mode box], ressalta: [1, 1]}}
+        resultat: El client llegeix aquest fitxer cada vegada que s’obre.
+      - ordre: sqlite3 library.db
+        presenta: Ho comprovem.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        resultat: La primera línia diu que ha llegit el fitxer.
+        estat: {prompt: sqlite>, destaca: {text: .sqliterc}}
+      - ordre: SELECT 1 + 1;
+        sortida:
+          - '┌───────┐'
+          - '│ 1 + 1 │'
+          - '├───────┤'
+          - '│ 2     │'
+          - '└───────┘'
+        resultat: Ja surt amb vores, sense haver-ho demanat.
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null, fitxer: null}
+
+resum:
+  - SELECT demana un resultat, i el punt i coma acaba cada ordre.
+  - Si falta el punt i coma, el prompt canvia i l’ordre continua.
+  - .mode box dibuixa els resultats amb vores, i el fitxer .sqliterc el desa per sempre.
+practica:
+  text: calcula quant fan 7 per 8, en dues línies.
+  parlat: calcula quant fan set per vuit, escrivint l’ordre en dues línies.

@@ -1,0 +1,96 @@
+titol: Què és SQL
+capcalera: [Què és SQL, "Taules, files, columnes i consultes"]
+# Sortida real de sqlite3 3.45.1 (ubuntu:24.04), amb el library.sql de la lliçó 7.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules: []
+inici_parlat: Una base de dades guarda informació ordenada, i SQL és la llengua per parlar-hi. En aquesta sèrie farem la base de dades d’una biblioteca.
+
+passos:
+  - titol: Una taula
+    objectiu: Les dades es guarden en files i columnes.
+    parlat: "Pas u: mirem una taula."
+    accions:
+      - diu: Aquesta és la taula dels llibres, que es diu [[books]]. Cada fila és un llibre.
+        estat:
+          taules: [{nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+                    files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                                     [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                                     [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}]
+      - diu: Cada columna és una dada del llibre. La primera és el número de cada llibre.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, actiu: id}]}
+      - diu: Després, el títol.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, actiu: title}]}
+      - diu: I, per acabar, l’any.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, actiu: year}]}
+      - diu: Cada columna té un tipus. El títol és un text, i l’any és un nombre enter.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+
+  - titol: Una consulta
+    objectiu: Demanem a la base de dades el que volem saber.
+    parlat: "Pas dos: fem una pregunta a la base de dades."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades amb el client de SQLite. Ho farem pas a pas a les lliçons següents.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT title, year FROM books WHERE year < 1960;
+        presenta: Volem els llibres d’abans de mil nou-cents seixanta.
+        parts:
+          - ["SELECT title, year", les columnes que volem, "[[SELECT]] diu quines columnes volem: el títol i l’any.",
+             {taules: [{nom: books, columnes: *columnes, files: *llibres, tria: [title, year]}]}]
+          - [FROM books, de quina taula, "[[FROM books]] diu de quina taula les traiem."]
+          - [WHERE year < 1960, quines files, "[[WHERE]] diu quines files volem: les que tenen l’any més petit que mil nou-cents seixanta.",
+             {taules: [{nom: books, columnes: *columnes, files: *llibres, tria: [title, year], filtre: [3, 4]}]}]
+        sortida:
+          - '┌────────────────┬──────┐'
+          - '│     title      │ year │'
+          - '├────────────────┼──────┤'
+          - '│ Solitud        │ 1905 │'
+          - '│ Incerta glòria │ 1956 │'
+          - '└────────────────┴──────┘'
+        resultat: Dos llibres. La resposta també és una taula, amb les columnes que hem demanat.
+      - diu: Gairebé s’entén llegint-ho en veu alta. Aquesta és la gràcia d’SQL.
+
+  - titol: Tres motors
+    objectiu: SQLite, MySQL i PostgreSQL parlen SQL.
+    parlat: "Pas tres: coneixem els motors."
+    accions:
+      - diu: El programa que guarda les dades i respon les consultes és el motor de la base de dades.
+        estat:
+          taules: []
+          motors:
+            titol: ON ÉS LA BASE DE DADES
+            files: &motors
+              - [SQLite, "un fitxer: library.db"]
+              - [MySQL, un servidor que escolta]
+              - [PostgreSQL, un servidor que escolta]
+            visibles: 1
+            actiu: SQLite
+      - diu: La base de dades de SQLite és un sol fitxer. No cal instal·lar cap servidor, i per això hi aprendrem SQL.
+      - diu: MySQL és un servidor, un programa que espera connexions. És el de moltes webs.
+        estat: {motors: {titol: ON ÉS LA BASE DE DADES, files: *motors, visibles: 2, actiu: MySQL}}
+      - diu: PostgreSQL també és un servidor, molt complet.
+        estat: {motors: {titol: ON ÉS LA BASE DE DADES, files: *motors, visibles: 3, actiu: PostgreSQL}}
+      - diu: Els tres parlen SQL, amb petites diferències. Quan n’hi hagi, les veurem en una targeta com aquesta.
+        estat: {motors: {titol: ON ÉS LA BASE DE DADES, files: *motors, visibles: 3}}
+
+  - titol: El curs
+    objectiu: Primer SQL amb SQLite, després els dos servidors.
+    parlat: "Pas quatre: com és el curs."
+    accions:
+      - diu: Primer aprendrem SQL amb SQLite, a la terminal.
+        estat: {motors: null, taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+      - diu: Crearem taules, hi inserirem files i hi farem consultes, cada vegada més completes.
+      - diu: Després, instal·larem dos servidors, MySQL i també PostgreSQL, i hi farem el mateix.
+      - diu: Per acabar, veurem quin motor convé a cada projecte.
+
+resum:
+  - Una base de dades guarda les dades en taules, amb files i columnes.
+  - Amb SQL fem consultes per demanar les dades que volem.
+  - SQLite és un fitxer; MySQL i també PostgreSQL són servidors.
+practica: pensa tres taules que tindria una biblioteca i quines columnes tindria cada una.

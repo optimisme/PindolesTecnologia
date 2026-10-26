@@ -1,0 +1,103 @@
+titol: Instal·lar SQLite
+capcalera: [Instal·lar SQLite, "A Linux, a Windows amb WSL i a macOS"]
+# Sortides reals: apt i sqlite3 3.45.1 a ubuntu:24.04 (amd64, el de WSL i la majoria de PC)
+# i sqlite3 3.54.0 a macOS. La sortida d’apt és resumida.
+estat:
+  aqui: /home/ermessenda
+  sistemes:
+    files: &sistemes
+      - {nom: Linux · Ubuntu, ordre: sudo apt install sqlite3, com: amb el gestor de paquets, shell: bash}
+      - {nom: Windows · WSL, ordre: sudo apt install sqlite3, com: "a l’app Ubuntu, com a Linux", shell: bash}
+      - {nom: macOS, ordre: sqlite3 --version, com: ja ve instal·lat, shell: zsh}
+    visibles: 3
+inici_parlat: Per fer les primeres lliçons ens cal el client de SQLite, un programa petit que funciona a la terminal. Veurem com tenir-lo als tres sistemes.
+
+passos:
+  - titol: Instal·lem SQLite a Ubuntu
+    objectiu: Amb apt, com qualsevol altre programa.
+    parlat: "Pas u: l’instal·lem a Ubuntu."
+    accions:
+      - diu: L’instal·lem amb el gestor de paquets d’Ubuntu. A Windows, fem el mateix dins de l’Ubuntu que porta WSL.
+        estat: {sistemes: {files: *sistemes, visibles: 3, actiu: Linux · Ubuntu}}
+      - ordre: sudo apt install sqlite3
+        presenta: Escrivim aquesta ordre.
+        parts:
+          - [sudo, com a administrador, "[[sudo]] fa l’ordre com a administrador."]
+          - [apt install, instal·la un paquet, "[[apt install]] instal·la un paquet."]
+          - [sqlite3, el client de SQLite, "El paquet es diu [[SQLite]] tres, com el programa."]
+        sortida:
+          - {text: '[sudo] password for ermessenda:', tipus: text}
+          - {text: Reading package lists..., etiqueta: sortida resumida}
+          - 'The following NEW packages will be installed:'
+          - '  libreadline8t64 libsqlite3-0 readline-common sqlite3'
+          - 'Do you want to continue? [Y/n] Y'
+          - Setting up sqlite3 (3.45.1-1ubuntu2.8) ...
+        resultat: Ens demana la contrasenya i si volem continuar. Responem que sí, i en uns segons ja hi és.
+      - ordre: sqlite3 --version
+        presenta: Comprovem quina versió tenim.
+        parts:
+          - [--version, la versió, "Doble guionet [[version]] mostra la versió i surt."]
+        sortida:
+          - 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 (64-bit)
+        resultat: La tres punt quaranta-cinc. Per al curs, serveix qualsevol versió a partir de la tres punt trenta-nou.
+        estat: {destaca: {text: '3.45.1'}}
+
+  - titol: Comprovem SQLite a macOS
+    objectiu: macOS ja el porta instal·lat.
+    parlat: "Pas dos: comprovem-ho a macOS."
+    accions:
+      - diu: Al Mac no cal instal·lar res. SQLite ja hi és, perquè el fan servir moltes aplicacions del sistema.
+        estat: {terminal: null, shell: zsh, sistemes: {files: *sistemes, visibles: 3, actiu: macOS}}
+      - ordre: sqlite3 --version
+        presenta: Obrim la terminal i fem la mateixa comprovació.
+        sortida:
+          - 3.54.0 2026-04-09 12:25:13 8fa8248e303219400c646a885e36dfc52eae33d83f4412e3f369b2be5373aapl (64-bit)
+        resultat: Aquí és una versió més nova, la tres punt cinquanta-quatre. També ens serveix.
+        estat: {destaca: {text: '3.54.0'}}
+      - diu: Les ordres del curs funcionen igual a totes dues versions. Les sortides que veurem són les de l’Ubuntu.
+
+  - titol: Preparem la carpeta del curs
+    objectiu: Una carpeta, HelloSQL, per a la base de dades.
+    parlat: "Pas tres: preparem la carpeta del curs."
+    accions:
+      - ordre: mkdir HelloSQL
+        mostra: {terminal: null, shell: null, sistemes: null}
+        presenta: Tornem a l’Ubuntu. Creem una carpeta per al curs.
+        sortida: []
+        resultat: Es dirà [[HelloSQL]].
+      - ordre: cd HelloSQL
+        presenta: Hi entrem.
+        sortida: []
+        estat: {aqui: /home/ermessenda/HelloSQL}
+        resultat: El prompt ara diu que som a [[HelloSQL]].
+
+  - titol: Obrim el client
+    objectiu: sqlite3 i el nom del fitxer de la base de dades.
+    parlat: "Pas quatre: obrim el client per primera vegada."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim el client amb el nom del fitxer de la base de dades de la biblioteca.
+        parts:
+          - [library.db, el fitxer de la base de dades, "[[library.db]] és el fitxer on es desaran les dades."]
+        sortida:
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        resultat: El client diu quina versió és i com demanar ajuda.
+        estat: {prompt: sqlite>, base: {nom: library.db}, taules: []}
+      - diu: El prompt ha canviat. Ara som dins del client, que espera ordres d’SQL.
+        estat: {destaca: {text: sqlite>}}
+      - ordre: .quit
+        presenta: Per sortir, punt [[quit]].
+        parts:
+          - [.quit, surt del client, "Les ordres que comencen amb punt són del client, no són SQL."]
+        sortida: []
+        resultat: Tornem a bash, a la carpeta [[HelloSQL]].
+        estat: {prompt: null}
+
+resum:
+  - Per instal·lar-lo a Ubuntu, també dins de WSL, fem servir sudo apt install sqlite3.
+  - Al Mac ja hi és; ho comprovem amb sqlite3 --version.
+  - sqlite3 library.db obre el client, i .quit en surt.
+practica:
+  text: instal·la SQLite, crea la carpeta HelloSQL i obre-hi el client.
+  parlat: instal·la SQLite, crea la carpeta [[HelloSQL]] i obre-hi el client.

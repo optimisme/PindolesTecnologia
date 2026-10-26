@@ -1,0 +1,114 @@
+titol: CASE
+capcalera: [CASE, "Un valor o un altre, segons una condició"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb el library.sql de la lliçó 7.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules:
+    - {nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                        [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                        [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: De vegades, el valor d’una columna depèn d’una condició. Avui classificarem els llibres per èpoques.
+
+passos:
+  - titol: Una condició
+    objectiu: CASE WHEN ... THEN ... ELSE ... END.
+    parlat: "Pas u: separem els llibres antics dels altres."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: ['SELECT title, year,', "  CASE WHEN year < 1950 THEN 'classic' ELSE 'modern' END AS era", '  FROM books;']
+        presenta: Escrivim la consulta en tres línies, perquè es llegeixi millor.
+        parts:
+          - [CASE, comença la tria, "[[CASE]] comença la tria."]
+          - ["WHEN year < 1950 THEN 'classic'", si es compleix, "Si l’any és més petit que mil nou-cents cinquanta, el valor és [[classic]]."]
+          - ["ELSE 'modern'", si no, "Si no, és [[modern]]."]
+          - [END AS era, acaba i dona un nom, "[[END]] acaba la tria, i la columna es dirà [[era]]."]
+        sortida:
+          - '┌──────────────────────────────┬──────┬─────────┐'
+          - '│            title             │ year │   era   │'
+          - '├──────────────────────────────┼──────┼─────────┤'
+          - '│ Mirall trencat               │ 1974 │ modern  │'
+          - '│ La plaça del Diamant         │ 1962 │ modern  │'
+          - '│ Solitud                      │ 1905 │ classic │'
+          - '│ Incerta glòria               │ 1956 │ modern  │'
+          - '│ Jo confesso                  │ 2011 │ modern  │'
+          - '│ Les veus del Pamano          │ 2004 │ modern  │'
+          - '│ Pa negre                     │ 2003 │ modern  │'
+          - '│ Canto jo i la muntanya balla │ 2018 │ modern  │'
+          - '└──────────────────────────────┴──────┴─────────┘'
+        resultat: Només Solitud és d’abans del cinquanta.
+        estat:
+          taules: [{nom: books, columnes: *columnes, files: *llibres, tria: [title, year],
+                    extra: {nom: era, valors: [modern, modern, classic, modern, modern, modern, modern, modern]}}]
+
+  - titol: Diverses condicions
+    objectiu: Hi pot haver tants WHEN com vulguem.
+    parlat: "Pas dos: separem-los en tres èpoques."
+    accions:
+      - ordre: ['SELECT title, year,', '  CASE', "    WHEN year < 1950 THEN 'classic'", "    WHEN year < 2000 THEN 'modern'", "    ELSE 'recent'", '  END AS era', '  FROM books;']
+        mostra: {taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+        presenta: Hi afegim una condició més.
+        parts:
+          - ["WHEN year < 2000 THEN 'modern'", la segona condició, "Les condicions es miren en ordre, i s’atura a la primera que es compleix."]
+          - ["ELSE 'recent'", la resta, "La resta, [[recent]]."]
+        sortida:
+          - '┌──────────────────────────────┬──────┬─────────┐'
+          - '│            title             │ year │   era   │'
+          - '├──────────────────────────────┼──────┼─────────┤'
+          - '│ Mirall trencat               │ 1974 │ modern  │'
+          - '│ La plaça del Diamant         │ 1962 │ modern  │'
+          - '│ Solitud                      │ 1905 │ classic │'
+          - '│ Incerta glòria               │ 1956 │ modern  │'
+          - '│ Jo confesso                  │ 2011 │ recent  │'
+          - '│ Les veus del Pamano          │ 2004 │ recent  │'
+          - '│ Pa negre                     │ 2003 │ recent  │'
+          - '│ Canto jo i la muntanya balla │ 2018 │ recent  │'
+          - '└──────────────────────────────┴──────┴─────────┘'
+        resultat: Els llibres d’aquest segle ara són [[recent]].
+        estat:
+          taules: [{nom: books, columnes: *columnes, files: *llibres, tria: [title, year],
+                    extra: {nom: era, valors: [modern, modern, classic, modern, recent, recent, recent, recent]}}]
+      - diu: Mil nou-cents setanta-quatre també és més petit que dos mil, però abans ja era més gran que mil nou-cents cinquanta. Per això l’ordre de les condicions importa.
+
+  - titol: Sense ELSE
+    objectiu: Si no es compleix cap condició, és NULL.
+    parlat: "Pas tres: ens deixem l’ELSE."
+    accions:
+      - ordre: ['SELECT title, year,', "  CASE WHEN year < 1950 THEN 'classic' END AS era", '  FROM books;']
+        mostra: {taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+        presenta: Què passa si no hi ha cap [[ELSE]]?
+        sortida:
+          - '┌──────────────────────────────┬──────┬─────────┐'
+          - '│            title             │ year │   era   │'
+          - '├──────────────────────────────┼──────┼─────────┤'
+          - '│ Mirall trencat               │ 1974 │ NULL    │'
+          - '│ La plaça del Diamant         │ 1962 │ NULL    │'
+          - '│ Solitud                      │ 1905 │ classic │'
+          - '│ Incerta glòria               │ 1956 │ NULL    │'
+          - '│ Jo confesso                  │ 2011 │ NULL    │'
+          - '│ Les veus del Pamano          │ 2004 │ NULL    │'
+          - '│ Pa negre                     │ 2003 │ NULL    │'
+          - '│ Canto jo i la muntanya balla │ 2018 │ NULL    │'
+          - '└──────────────────────────────┴──────┴─────────┘'
+        resultat: Els llibres que no compleixen la condició tenen [[NULL]]. Es veu perquè ho vam posar al fitxer de configuració.
+        estat:
+          taules: [{nom: books, columnes: *columnes, files: *llibres, tria: [title, year],
+                    extra: {nom: era, valors: [null, null, classic, null, null, null, null, null]}}]
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - CASE tria un valor segons una condició, i END la tanca.
+  - Les condicions es miren en ordre, i guanya la primera que es compleix.
+  - Sense ELSE, les files que no compleixen cap condició tenen NULL.
+practica:
+  text: "classifica els llibres en 'short' i 'long', segons si el títol té més de 12 caràcters."
+  parlat: classifica els llibres en curts i llargs, segons si el títol té més de dotze caràcters.

@@ -1,0 +1,115 @@
+titol: Inserir files
+capcalera: [Inserir files, "INSERT INTO ... VALUES"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), en una sessió interactiva.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db}
+  taules: [{nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]]}]
+inici_parlat: A la lliçó anterior vam crear la taula dels llibres, però encara és buida. Avui hi posarem els primers llibres.
+
+passos:
+  - titol: Inserim un llibre
+    objectiu: INSERT INTO diu la taula, les columnes i els valors.
+    parlat: "Pas u: inserim el primer llibre."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: INSERT INTO books (title, year) VALUES ('Mirall trencat', 1974);
+        presenta: Inserim una fila amb el títol i l’any.
+        parts:
+          - [INSERT INTO books, insereix a books, "[[INSERT INTO]] insereix una fila a la taula, que és [[books]]."]
+          - ['(title, year)', les columnes, "Entre parèntesis, les columnes que donem."]
+          - [VALUES, els valors, "Després de [[VALUES]], els valors, en el mateix ordre."]
+          - ["'Mirall trencat'", text entre cometes, "El text va entre cometes simples. Els nombres, sense."]
+        sortida: []
+        resultat: No escriu res, i això vol dir que ha anat bé.
+        estat: {taules: [{nom: books, columnes: *columnes, files: [[1, Mirall trencat, 1974]], noves: 1}]}
+      - ordre: SELECT * FROM books;
+        presenta: Mirem què hi ha a la taula.
+        parts:
+          - ['*', totes les columnes, "L’asterisc vol dir totes les columnes. Ho veurem a fons a la lliçó vuit."]
+        sortida:
+          - '┌────┬────────────────┬──────┐'
+          - '│ id │     title      │ year │'
+          - '├────┼────────────────┼──────┤'
+          - '│ 1  │ Mirall trencat │ 1974 │'
+          - '└────┴────────────────┴──────┘'
+        resultat: Hi ha el llibre, i té el número u, tot i que no l’hem donat.
+        estat: {taules: [{nom: books, columnes: *columnes, files: [[1, Mirall trencat, 1974]], actiu: id}]}
+      - diu: La clau primària es posa sola. Cada llibre nou rep el número següent.
+
+  - titol: Inserim diverses files
+    objectiu: Una sola ordre pot inserir molts llibres.
+    parlat: "Pas dos: inserim dos llibres alhora."
+    accions:
+      - ordre: ['INSERT INTO books (title, year) VALUES', "  ('La plaça del Diamant', 1962),", "  ('Solitud', 1905);"]
+        mostra: {taules: [{nom: books, columnes: *columnes, files: [[1, Mirall trencat, 1974]]}]}
+        presenta: Després de [[VALUES]], hi podem posar diverses files.
+        parts:
+          - ["('La plaça del Diamant', 1962),", una fila, "Cada fila va entre parèntesis, i les separem amb una coma."]
+          - ["('Solitud', 1905);", l’última fila, "Després de l’última, el punt i coma."]
+        sortida: []
+        estat:
+          taules: [{nom: books, columnes: *columnes, noves: 2, files: [[1, Mirall trencat, 1974],
+                    [2, La plaça del Diamant, 1962], [3, Solitud, 1905]]}]
+      - ordre: SELECT * FROM books;
+        sortida:
+          - '┌────┬──────────────────────┬──────┐'
+          - '│ id │        title         │ year │'
+          - '├────┼──────────────────────┼──────┤'
+          - '│ 1  │ Mirall trencat       │ 1974 │'
+          - '│ 2  │ La plaça del Diamant │ 1962 │'
+          - '│ 3  │ Solitud              │ 1905 │'
+          - '└────┴──────────────────────┴──────┘'
+        resultat: Ja n’hi ha tres, numerats en ordre.
+        estat:
+          taules: [{nom: books, columnes: *columnes, files: [[1, Mirall trencat, 1974],
+                    [2, La plaça del Diamant, 1962], [3, Solitud, 1905]]}]
+
+  - titol: Ens deixem un valor
+    objectiu: Hi ha d’haver tants valors com columnes.
+    parlat: "Pas tres: ens deixem un valor."
+    accions:
+      - ordre: INSERT INTO books (title, year) VALUES ('Incerta glòria');
+        presenta: Què passa si donem el títol, però no l’any?
+        sortida:
+          - {text: 'Parse error: 1 values for 2 columns', tipus: error}
+        resultat: Error. Hem dit dues columnes, però només hi ha un valor.
+        estat: {destaca: {text: 1 values for 2 columns}}
+      - ordre: INSERT INTO books (title, year) VALUES ('Incerta glòria', 1956);
+        presenta: Hi afegim l’any.
+        sortida: []
+        estat:
+          taules: [{nom: books, columnes: *columnes, noves: 1, files: [[1, Mirall trencat, 1974],
+                    [2, La plaça del Diamant, 1962], [3, Solitud, 1905], [4, Incerta glòria, 1956]]}]
+      - ordre: SELECT * FROM books;
+        sortida:
+          - '┌────┬──────────────────────┬──────┐'
+          - '│ id │        title         │ year │'
+          - '├────┼──────────────────────┼──────┤'
+          - '│ 1  │ Mirall trencat       │ 1974 │'
+          - '│ 2  │ La plaça del Diamant │ 1962 │'
+          - '│ 3  │ Solitud              │ 1905 │'
+          - '│ 4  │ Incerta glòria       │ 1956 │'
+          - '└────┴──────────────────────┴──────┘'
+        resultat: Quatre llibres. L’error no ha inserit res, i el número quatre és per al bo.
+        estat:
+          taules: [{nom: books, columnes: *columnes, files: [[1, Mirall trencat, 1974],
+                    [2, La plaça del Diamant, 1962], [3, Solitud, 1905], [4, Incerta glòria, 1956]]}]
+      - ordre: .quit
+        presenta: Sortim. Les dades ja són al fitxer.
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - INSERT INTO diu la taula i les columnes, i VALUES, els valors.
+  - El text va entre cometes simples, i els nombres, sense.
+  - La clau primària es posa sola, amb el número següent.
+practica:
+  text: insereix a books un llibre que t’agradi, amb el títol i l’any, i mira la taula.
+  parlat: insereix un llibre que t’agradi a la taula [[books]], amb el títol i l’any. Després, mira la taula.

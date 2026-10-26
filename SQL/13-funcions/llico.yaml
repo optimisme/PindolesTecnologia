@@ -1,0 +1,170 @@
+titol: Funcions
+capcalera: [Funcions, "De text i de nombres"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb el library.sql de la lliçó 7.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules:
+    - {nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                        [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                        [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: Una funció rep uns valors i en torna un de nou, com [[typeof]]. Avui en farem servir unes quantes, de text i de nombres.
+
+passos:
+  - titol: Majúscules i minúscules
+    objectiu: UPPER i LOWER.
+    parlat: "Pas u: passem els títols a majúscules."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT UPPER(title), LOWER(title) FROM books LIMIT 3;
+        presenta: Demanem els tres primers títols en majúscules i en minúscules.
+        parts:
+          - [UPPER(title), en majúscules, "[[UPPER]] passa el text a majúscules. Entre parèntesis, el valor que rep."]
+          - [LOWER(title), en minúscules, "[[LOWER]] el passa a minúscules."]
+        sortida:
+          - '┌──────────────────────┬──────────────────────┐'
+          - '│     UPPER(title)     │     LOWER(title)     │'
+          - '├──────────────────────┼──────────────────────┤'
+          - '│ MIRALL TRENCAT       │ mirall trencat       │'
+          - '│ LA PLAçA DEL DIAMANT │ la plaça del diamant │'
+          - '│ SOLITUD              │ solitud              │'
+          - '└──────────────────────┴──────────────────────┘'
+        resultat: Gairebé bé. Però mireu la ce trencada.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, filtre: [1, 2, 3], tria: [title]}]}
+      - diu: SQLite només canvia les lletres sense accents. La ce trencada s’ha quedat en minúscula.
+        estat: {destaca: {text: PLAçA}}
+      - diu: Els altres dos motors sí que ho fan bé.
+        estat:
+          taules: []
+          motors:
+            titol: "UPPER('plaça')"
+            files: &upper
+              - [SQLite, PLAçA]
+              - [MySQL, PLAÇA]
+              - [PostgreSQL, PLAÇA]
+            visibles: 3
+            actiu: SQLite
+
+  - titol: Mida i trossos
+    objectiu: LENGTH i SUBSTR.
+    parlat: "Pas dos: mesurem i tallem els títols."
+    accions:
+      - ordre: SELECT title, LENGTH(title) FROM books;
+        mostra: {motors: null, taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+        presenta: Volem saber quantes lletres té cada títol.
+        parts:
+          - [LENGTH(title), quants caràcters, "[[LENGTH]] compta els caràcters, també els espais."]
+        sortida:
+          - '┌──────────────────────────────┬───────────────┐'
+          - '│            title             │ LENGTH(title) │'
+          - '├──────────────────────────────┼───────────────┤'
+          - '│ Mirall trencat               │ 14            │'
+          - '│ La plaça del Diamant         │ 20            │'
+          - '│ Solitud                      │ 7             │'
+          - '│ Incerta glòria               │ 14            │'
+          - '│ Jo confesso                  │ 11            │'
+          - '│ Les veus del Pamano          │ 19            │'
+          - '│ Pa negre                     │ 8             │'
+          - '│ Canto jo i la muntanya balla │ 28            │'
+          - '└──────────────────────────────┴───────────────┘'
+        resultat: Solitud en té set, i La plaça del Diamant, vint.
+        estat:
+          taules: [{nom: books, columnes: *columnes, files: *llibres, tria: [title],
+                    extra: {nom: LENGTH(title), valors: [14, 20, 7, 14, 11, 19, 8, 28]}}]
+      - diu: Amb accents, MySQL compta una altra cosa.
+        estat:
+          taules: []
+          motors:
+            titol: "LENGTH('plaça')"
+            files: &length
+              - [SQLite, 5 caràcters]
+              - [MySQL, "6 bytes: CHAR_LENGTH dona 5"]
+              - [PostgreSQL, 5 caràcters]
+            visibles: 3
+            actiu: MySQL
+      - diu: MySQL compta els bytes, i la ce trencada n’ocupa dos. Per comptar caràcters, hi ha [[CHAR_LENGTH]].
+      - ordre: SELECT title, SUBSTR(title, 1, 5) FROM books LIMIT 3;
+        mostra: {motors: null, taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+        presenta: Ara en tallem un tros.
+        parts:
+          - ['SUBSTR(title, 1, 5)', un tros del text, "[[SUBSTR]] treu un tros: des del caràcter u, cinc caràcters."]
+        sortida:
+          - '┌──────────────────────┬─────────────────────┐'
+          - '│        title         │ SUBSTR(title, 1, 5) │'
+          - '├──────────────────────┼─────────────────────┤'
+          - '│ Mirall trencat       │ Miral               │'
+          - '│ La plaça del Diamant │ La pl               │'
+          - '│ Solitud              │ Solit               │'
+          - '└──────────────────────┴─────────────────────┘'
+        resultat: Els cinc primers caràcters de cada títol.
+
+  - titol: Nombres
+    objectiu: La divisió entera i ROUND.
+    parlat: "Pas tres: fem divisions."
+    accions:
+      - ordre: SELECT 7 / 2, 7 / 2.0, ROUND(7 / 2.0);
+        presenta: Dividim set entre dos, de tres maneres.
+        parts:
+          - [7 / 2, dos enters, "Si els dos nombres són enters, la divisió també ho és."]
+          - [7 / 2.0, amb decimals, "Si un té decimals, el resultat també en té."]
+          - [ROUND, arrodoneix, "[[ROUND]] arrodoneix el nombre."]
+        sortida:
+          - '┌───────┬─────────┬────────────────┐'
+          - '│ 7 / 2 │ 7 / 2.0 │ ROUND(7 / 2.0) │'
+          - '├───────┼─────────┼────────────────┤'
+          - '│ 3     │ 3.5     │ 4.0            │'
+          - '└───────┴─────────┴────────────────┘'
+        resultat: Tres, tres i mig, i quatre.
+        estat: {destaca: {text: '│ 3     │'}}
+      - diu: Compte, perquè la divisió entera no és igual a tots els motors.
+        estat:
+          taules: []
+          motors:
+            titol: "SELECT 7 / 2"
+            files: &divisio
+              - [SQLite, '3']
+              - [MySQL, '3.5000']
+              - [PostgreSQL, '3']
+            visibles: 3
+            actiu: MySQL
+      - diu: MySQL sempre divideix amb decimals.
+      - ordre: SELECT title, ROUND((2026 - year) / 10.0, 1) AS decades FROM books;
+        mostra: {motors: null, taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+        presenta: Per acabar, quantes dècades té cada llibre, amb un decimal.
+        parts:
+          - ['ROUND((2026 - year) / 10.0, 1)', arrodoneix a un decimal, "El segon valor de [[ROUND]] diu quants decimals volem."]
+        sortida:
+          - '┌──────────────────────────────┬─────────┐'
+          - '│            title             │ decades │'
+          - '├──────────────────────────────┼─────────┤'
+          - '│ Mirall trencat               │ 5.2     │'
+          - '│ La plaça del Diamant         │ 6.4     │'
+          - '│ Solitud                      │ 12.1    │'
+          - '│ Incerta glòria               │ 7.0     │'
+          - '│ Jo confesso                  │ 1.5     │'
+          - '│ Les veus del Pamano          │ 2.2     │'
+          - '│ Pa negre                     │ 2.3     │'
+          - '│ Canto jo i la muntanya balla │ 0.8     │'
+          - '└──────────────────────────────┴─────────┘'
+        resultat: Una funció pot rebre el resultat d’un càlcul, i el resultat d’una altra funció.
+        estat:
+          taules: [{nom: books, columnes: *columnes, files: *llibres, tria: [title],
+                    extra: {nom: decades, valors: [5.2, 6.4, 12.1, '7.0', 1.5, 2.2, 2.3, 0.8]}}]
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - UPPER passa a majúscules i LOWER a minúscules, però a SQLite no toquen les lletres amb accents.
+  - LENGTH compta els caràcters, i SUBSTR en treu un tros.
+  - Entre dos enters, la divisió és entera, i ROUND arrodoneix.
+practica:
+  text: mostra cada títol amb les tres primeres lletres en majúscules.
+  parlat: mostra les tres primeres lletres de cada títol, en majúscules.

@@ -1,0 +1,147 @@
+titol: Crear una taula
+capcalera: [Crear una taula, "CREATE TABLE, .schema i DROP TABLE"]
+# Prototip de la sèrie. Sortides reals de sqlite3 3.45.1 (ubuntu:24.04, el d’Ubuntu i WSL),
+# en una sessió interactiva: el prompt de continuació és «(x1...>» mentre hi ha un parèntesi obert.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db}
+  taules: []
+inici_parlat: Una base de dades guarda les dades en taules. Avui crearem la primera de la biblioteca, la dels llibres.
+
+passos:
+  - titol: Obrim la base de dades
+    objectiu: El client sqlite3 i el fitxer library.db.
+    parlat: "Pas u: obrim la base de dades."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Som a la carpeta [[HelloSQL]]. Obrim la base de dades amb el client de SQLite.
+        parts:
+          - [sqlite3, el client de SQLite, "[[SQLite]] tres és el programa que parla amb la base de dades."]
+          - [library.db, el fitxer de la base de dades, "[[library.db]] és el fitxer on es desa tot."]
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - SQLite version 3.45.1 2024-01-30 16:01:20
+          - Enter ".help" for usage hints.
+        resultat: La primera línia diu que ha llegit la configuració de la lliçó anterior. El fitxer és el de la lliçó anterior, encara buit.
+        estat: {prompt: sqlite>}
+      - ordre: .tables
+        presenta: El prompt ara és el de SQLite. Mirem quines taules hi ha.
+        parts:
+          - [.tables, llista les taules, "Punt [[tables]] llista les taules. Les ordres que comencen amb punt són del client, no són SQL."]
+        sortida: []
+        resultat: No en mostra cap. La base de dades és buida.
+
+  - titol: Creem la taula books
+    objectiu: El nom de la taula i, entre parèntesis, les columnes.
+    parlat: "Pas dos: creem la taula dels llibres."
+    accions:
+      - ordre: [CREATE TABLE books (, '  id INTEGER PRIMARY KEY,', '  title TEXT,', '  year INTEGER', );]
+        presenta: Una ordre d’SQL pot ocupar diverses línies. Acaba amb el punt i coma.
+        parts:
+          - [CREATE TABLE books, crea la taula books, "[[CREATE TABLE]] crea una taula, i [[books]] és el seu nom.",
+             {taules: [{nom: books, pla: true, visibles: 0, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]]}]}]
+          - ['(x1...>', un parèntesi obert, "Mentre hi ha un parèntesi obert, el prompt canvia. [[x1]] vol dir que n’hi ha un."]
+          - [id INTEGER PRIMARY KEY, el número de cada fila, "La columna [[id]] és un nombre enter i la clau primària: un número diferent per a cada llibre, que SQLite posa sol.",
+             {taules: [{nom: books, pla: true, visibles: 1, actiu: id, columnes: *columnes}]}]
+          - [title TEXT, el títol, "La columna [[title]], el títol, és de tipus [[TEXT]].",
+             {taules: [{nom: books, pla: true, visibles: 2, actiu: title, columnes: *columnes}]}]
+          - [year INTEGER, l’any, "L’última columna, [[year]], és l’any, un altre nombre enter. Entre columna i columna, una coma; després de l’última, no.",
+             {taules: [{nom: books, pla: true, visibles: 3, actiu: year, columnes: *columnes}]}]
+          - [);, tanca i acaba, "El parèntesi tanca les columnes, i el punt i coma acaba l’ordre."]
+        sortida: []
+        resultat: No escriu res. Si no hi ha cap missatge, l’ordre ha funcionat.
+        estat: {taules: [{nom: books, columnes: *columnes, nota: {text: creada, color: en_marxa}}]}
+      - diu: "Aquesta clau primària és de SQLite. Els altres motors escriuen el número automàtic d’una altra manera."
+        estat:
+          taules: [{nom: books, columnes: *columnes, actiu: id}]
+          motors:
+            titol: L’ID AUTOMÀTIC A CADA MOTOR
+            files: &motors
+              - [SQLite, INTEGER PRIMARY KEY]
+              - [MySQL, INT AUTO_INCREMENT PRIMARY KEY]
+              - [PostgreSQL, INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY]
+            visibles: 1
+            actiu: SQLite
+      - diu: MySQL fa servir [[AUTO_INCREMENT]].
+        estat: {motors: {titol: L’ID AUTOMÀTIC A CADA MOTOR, files: *motors, visibles: 2, actiu: MySQL}}
+      - diu: PostgreSQL fa servir [[GENERATED ALWAYS AS IDENTITY]]. Ho veurem al bloc de cada motor.
+        estat: {motors: {titol: L’ID AUTOMÀTIC A CADA MOTOR, files: *motors, visibles: 3, actiu: PostgreSQL}}
+
+  - titol: Comprovem la taula
+    objectiu: .tables diu quines taules hi ha, i .schema com són.
+    parlat: "Pas tres: comprovem que la taula hi és."
+    accions:
+      - ordre: .tables
+        mostra: {motors: null, taules: [{nom: books, columnes: *columnes}]}
+        presenta: Tornem a demanar les taules.
+        sortida: [books]
+        resultat: Ara n’hi ha una, [[books]].
+      - ordre: .schema books
+        presenta: Amb punt [[schema]], veiem com és.
+        parts:
+          - [.schema, com és la taula, "Punt [[schema]] mostra l’ordre que ha creat la taula."]
+        sortida:
+          - CREATE TABLE books (
+          - '  id INTEGER PRIMARY KEY,'
+          - '  title TEXT,'
+          - '  year INTEGER'
+          - );
+        resultat: És la mateixa ordre que hem escrit, amb les seves línies. SQLite la desa tal qual.
+
+  - titol: Creem-la una altra vegada
+    objectiu: Dues taules no poden tenir el mateix nom.
+    parlat: "Pas quatre: tornem a crear la taula."
+    accions:
+      - ordre: CREATE TABLE books (id INTEGER PRIMARY KEY);
+        presenta: Què passa si tornem a crear una taula que ja existeix?
+        sortida:
+          - {text: 'Parse error: table books already exists', tipus: error}
+          - '  CREATE TABLE books (id INTEGER PRIMARY KEY);'
+          - '               ^--- error here'
+        resultat: Error. Ja hi ha una taula [[books]], i la fletxa assenyala el nom repetit.
+        estat:
+          taules: [{nom: books, columnes: *columnes, nota: {text: ja existeix, color: error}}]
+          destaca: {text: table books already exists}
+      - ordre: CREATE TABLE IF NOT EXISTS books (id INTEGER PRIMARY KEY);
+        presenta: Si no sabem si hi és, ho podem dir a l’ordre.
+        parts:
+          - [IF NOT EXISTS, si no hi és, "[[IF NOT EXISTS]] vol dir que només la creï si no existeix."]
+        sortida: []
+        resultat: Cap error, i la taula [[books]] no ha canviat. És útil als fitxers d’SQL que s’executen més d’una vegada.
+        estat: {taules: [{nom: books, columnes: *columnes}]}
+
+  - titol: Esborrem una taula
+    objectiu: DROP TABLE l’esborra, amb totes les seves dades.
+    parlat: "Pas cinc: esborrem una taula de prova."
+    accions:
+      - ordre: CREATE TABLE test (id INTEGER PRIMARY KEY);
+        presenta: Creem una taula de prova, [[test]], en una sola línia.
+        sortida: []
+        estat: {taules: [{nom: books, columnes: *columnes}, {nom: test, columnes: [[id, INTEGER PRIMARY KEY]], nota: {text: creada, color: en_marxa}}]}
+      - ordre: .tables
+        sortida: ['books  test']
+        resultat: Ara n’hi ha dues.
+        estat: {taules: [{nom: books, columnes: *columnes}, {nom: test, columnes: [[id, INTEGER PRIMARY KEY]]}]}
+      - ordre: DROP TABLE test;
+        presenta: L’esborrem.
+        mostra: {taules: [{nom: books, columnes: *columnes}, {nom: test, columnes: [[id, INTEGER PRIMARY KEY]], esborra: true}]}
+        parts:
+          - [DROP TABLE, esborra la taula, "[[DROP TABLE]] esborra la taula i totes les seves files. No hi ha paperera, ni cap pregunta."]
+        sortida: []
+        estat: {taules: [{nom: books, columnes: *columnes}]}
+      - ordre: .tables
+        sortida: [books]
+        resultat: Només queda [[books]].
+      - ordre: DROP TABLE test;
+        presenta: Si la tornem a esborrar, ja no hi és.
+        sortida: [{text: 'Parse error: no such table: test', tipus: error}]
+        resultat: "[[no such table]]: no existeix cap taula amb aquest nom."
+        estat: {destaca: {text: 'no such table: test'}}
+
+resum:
+  - CREATE TABLE crea una taula, amb el nom i el tipus de cada columna.
+  - .tables diu quines taules hi ha, i .schema com és cada una.
+  - DROP TABLE esborra una taula amb totes les seves files.
+practica:
+  text: crea una taula games amb id, name i year, mira-la amb .schema i esborra-la.
+  parlat: crea una taula [[games]] amb tres columnes, [[I D, name, year]]. Després, mira-la amb punt [[schema]] i esborra-la.

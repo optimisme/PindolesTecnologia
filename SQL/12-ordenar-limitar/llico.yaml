@@ -1,0 +1,140 @@
+titol: Ordenar i limitar
+capcalera: [Ordenar i limitar, "ORDER BY, DESC, LIMIT i OFFSET"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb el library.sql de la lliçó 7.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules:
+    - {nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                        [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                        [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: Les files no tenen cap ordre garantit. Avui direm en quin ordre les volem, i quantes.
+
+passos:
+  - titol: Ordenem
+    objectiu: ORDER BY, de petit a gran.
+    parlat: "Pas u: ordenem els llibres per l’any."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT * FROM books ORDER BY year;
+        presenta: Volem els llibres del més antic al més nou.
+        parts:
+          - [ORDER BY year, ordena per l’any, "[[ORDER BY]] ordena les files per la columna que diem."]
+        sortida:
+          - '┌────┬──────────────────────────────┬──────┐'
+          - '│ id │            title             │ year │'
+          - '├────┼──────────────────────────────┼──────┤'
+          - '│ 3  │ Solitud                      │ 1905 │'
+          - '│ 4  │ Incerta glòria               │ 1956 │'
+          - '│ 2  │ La plaça del Diamant         │ 1962 │'
+          - '│ 1  │ Mirall trencat               │ 1974 │'
+          - '│ 7  │ Pa negre                     │ 2003 │'
+          - '│ 6  │ Les veus del Pamano          │ 2004 │'
+          - '│ 5  │ Jo confesso                  │ 2011 │'
+          - '│ 8  │ Canto jo i la muntanya balla │ 2018 │'
+          - '└────┴──────────────────────────────┴──────┘'
+        resultat: De mil nou-cents cinc a dos mil divuit.
+        estat:
+          taules: [{nom: books, columnes: *columnes, actiu: year, files: &perany [[3, Solitud, 1905], [4, Incerta glòria, 1956],
+                    [2, La plaça del Diamant, 1962], [1, Mirall trencat, 1974], [7, Pa negre, 2003],
+                    [6, Les veus del Pamano, 2004], [5, Jo confesso, 2011], [8, Canto jo i la muntanya balla, 2018]]}]
+      - ordre: SELECT * FROM books ORDER BY year DESC;
+        presenta: Ara, al revés.
+        parts:
+          - [DESC, de gran a petit, "[[DESC]] vol dir descendent, de gran a petit."]
+        sortida:
+          - '┌────┬──────────────────────────────┬──────┐'
+          - '│ id │            title             │ year │'
+          - '├────┼──────────────────────────────┼──────┤'
+          - '│ 8  │ Canto jo i la muntanya balla │ 2018 │'
+          - '│ 5  │ Jo confesso                  │ 2011 │'
+          - '│ 6  │ Les veus del Pamano          │ 2004 │'
+          - '│ 7  │ Pa negre                     │ 2003 │'
+          - '│ 1  │ Mirall trencat               │ 1974 │'
+          - '│ 2  │ La plaça del Diamant         │ 1962 │'
+          - '│ 4  │ Incerta glòria               │ 1956 │'
+          - '│ 3  │ Solitud                      │ 1905 │'
+          - '└────┴──────────────────────────────┴──────┘'
+        resultat: Primer el més nou.
+        estat:
+          taules: [{nom: books, columnes: *columnes, actiu: year, files: &desc [[8, Canto jo i la muntanya balla, 2018],
+                    [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004], [7, Pa negre, 2003], [1, Mirall trencat, 1974],
+                    [2, La plaça del Diamant, 1962], [4, Incerta glòria, 1956], [3, Solitud, 1905]]}]
+      - ordre: SELECT * FROM books ORDER BY title;
+        presenta: Amb el text, l’ordre és l’alfabètic.
+        sortida:
+          - '┌────┬──────────────────────────────┬──────┐'
+          - '│ id │            title             │ year │'
+          - '├────┼──────────────────────────────┼──────┤'
+          - '│ 8  │ Canto jo i la muntanya balla │ 2018 │'
+          - '│ 4  │ Incerta glòria               │ 1956 │'
+          - '│ 5  │ Jo confesso                  │ 2011 │'
+          - '│ 2  │ La plaça del Diamant         │ 1962 │'
+          - '│ 6  │ Les veus del Pamano          │ 2004 │'
+          - '│ 1  │ Mirall trencat               │ 1974 │'
+          - '│ 7  │ Pa negre                     │ 2003 │'
+          - '│ 3  │ Solitud                      │ 1905 │'
+          - '└────┴──────────────────────────────┴──────┘'
+        resultat: De la ce a l’essa.
+        estat:
+          taules: [{nom: books, columnes: *columnes, actiu: title, files: [[8, Canto jo i la muntanya balla, 2018],
+                    [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [2, La plaça del Diamant, 1962],
+                    [6, Les veus del Pamano, 2004], [1, Mirall trencat, 1974], [7, Pa negre, 2003], [3, Solitud, 1905]]}]
+
+  - titol: Limitem
+    objectiu: LIMIT diu quantes files volem.
+    parlat: "Pas dos: demanem només els tres més nous."
+    accions:
+      - ordre: SELECT * FROM books ORDER BY year DESC LIMIT 3;
+        mostra: {taules: [{nom: books, columnes: *columnes, files: *desc}]}
+        presenta: Primer ordenem, i després ens quedem amb les tres primeres files.
+        parts:
+          - [LIMIT 3, tres files, "[[LIMIT]] diu quantes files volem, com a molt."]
+        sortida:
+          - '┌────┬──────────────────────────────┬──────┐'
+          - '│ id │            title             │ year │'
+          - '├────┼──────────────────────────────┼──────┤'
+          - '│ 8  │ Canto jo i la muntanya balla │ 2018 │'
+          - '│ 5  │ Jo confesso                  │ 2011 │'
+          - '│ 6  │ Les veus del Pamano          │ 2004 │'
+          - '└────┴──────────────────────────────┴──────┘'
+        resultat: Els tres llibres més nous.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *desc, filtre: [8, 5, 6]}]}
+      - diu: Sense [[ORDER BY]], tindríem tres files qualssevol. Per això, els dos van junts.
+
+  - titol: Saltem files
+    objectiu: OFFSET, per anar pàgina a pàgina.
+    parlat: "Pas tres: anem a la pàgina següent."
+    accions:
+      - ordre: SELECT * FROM books ORDER BY year DESC LIMIT 3 OFFSET 3;
+        presenta: Ara volem els tres següents.
+        parts:
+          - [OFFSET 3, salta tres files, "[[OFFSET]] salta les primeres files."]
+        sortida:
+          - '┌────┬──────────────────────┬──────┐'
+          - '│ id │        title         │ year │'
+          - '├────┼──────────────────────┼──────┤'
+          - '│ 7  │ Pa negre             │ 2003 │'
+          - '│ 1  │ Mirall trencat       │ 1974 │'
+          - '│ 2  │ La plaça del Diamant │ 1962 │'
+          - '└────┴──────────────────────┴──────┘'
+        resultat: "Del quart al sisè. Així funcionen les pàgines de resultats d’una web."
+        estat: {taules: [{nom: books, columnes: *columnes, files: *desc, filtre: [7, 1, 2]}]}
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null, taules: [{nom: books, columnes: *columnes, files: *desc}]}
+
+resum:
+  - ORDER BY ordena per una columna, i DESC ho fa al revés.
+  - LIMIT diu quantes files volem, i va amb ORDER BY.
+  - OFFSET salta files, per anar pàgina a pàgina.
+practica:
+  text: mostra els dos llibres més antics.
+  parlat: mostra els dos llibres més antics.

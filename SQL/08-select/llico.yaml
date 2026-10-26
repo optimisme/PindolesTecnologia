@@ -1,0 +1,154 @@
+titol: Triar columnes
+capcalera: [Triar columnes, "SELECT, l’asterisc, càlculs i AS"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb el library.sql de la lliçó 7.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules:
+    - {nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                        [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                        [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: Ja tenim la biblioteca plena. Avui aprendrem a demanar-ne només les columnes que ens interessen, i fins i tot a calcular-ne de noves.
+
+passos:
+  - titol: Totes les columnes
+    objectiu: L’asterisc vol dir totes.
+    parlat: "Pas u: demanem totes les columnes."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT * FROM books;
+        presenta: Demanem tots els llibres.
+        parts:
+          - [SELECT *, totes les columnes, "Després de [[SELECT]], l’asterisc vol dir totes les columnes."]
+          - [FROM books, de la taula books, "[[FROM]] diu de quina taula."]
+        sortida:
+          - '┌────┬──────────────────────────────┬──────┐'
+          - '│ id │            title             │ year │'
+          - '├────┼──────────────────────────────┼──────┤'
+          - '│ 1  │ Mirall trencat               │ 1974 │'
+          - '│ 2  │ La plaça del Diamant         │ 1962 │'
+          - '│ 3  │ Solitud                      │ 1905 │'
+          - '│ 4  │ Incerta glòria               │ 1956 │'
+          - '│ 5  │ Jo confesso                  │ 2011 │'
+          - '│ 6  │ Les veus del Pamano          │ 2004 │'
+          - '│ 7  │ Pa negre                     │ 2003 │'
+          - '│ 8  │ Canto jo i la muntanya balla │ 2018 │'
+          - '└────┴──────────────────────────────┴──────┘'
+        resultat: Tots els llibres, amb les tres columnes.
+
+  - titol: Triem columnes
+    objectiu: Els noms de les columnes, separats per comes.
+    parlat: "Pas dos: triem les columnes que volem."
+    accions:
+      - ordre: SELECT title FROM books;
+        presenta: Si només volem els títols, en diem la columna.
+        sortida:
+          - '┌──────────────────────────────┐'
+          - '│            title             │'
+          - '├──────────────────────────────┤'
+          - '│ Mirall trencat               │'
+          - '│ La plaça del Diamant         │'
+          - '│ Solitud                      │'
+          - '│ Incerta glòria               │'
+          - '│ Jo confesso                  │'
+          - '│ Les veus del Pamano          │'
+          - '│ Pa negre                     │'
+          - '│ Canto jo i la muntanya balla │'
+          - '└──────────────────────────────┘'
+        resultat: Ara el resultat té una sola columna.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, tria: [title]}]}
+      - ordre: SELECT title, year FROM books;
+        presenta: Per a més d’una, les separem amb comes.
+        sortida:
+          - '┌──────────────────────────────┬──────┐'
+          - '│            title             │ year │'
+          - '├──────────────────────────────┼──────┤'
+          - '│ Mirall trencat               │ 1974 │'
+          - '│ La plaça del Diamant         │ 1962 │'
+          - '│ Solitud                      │ 1905 │'
+          - '│ Incerta glòria               │ 1956 │'
+          - '│ Jo confesso                  │ 2011 │'
+          - '│ Les veus del Pamano          │ 2004 │'
+          - '│ Pa negre                     │ 2003 │'
+          - '│ Canto jo i la muntanya balla │ 2018 │'
+          - '└──────────────────────────────┴──────┘'
+        resultat: El títol i l’any, en l’ordre que les hem escrit.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, tria: [title, year]}]}
+
+  - titol: Calculem una columna
+    objectiu: Una columna pot ser una operació.
+    parlat: "Pas tres: calculem una columna nova."
+    accions:
+      - ordre: SELECT title, 2026 - year FROM books;
+        presenta: Calculem quants anys té cada llibre.
+        parts:
+          - [2026 - year, una operació, "Dos mil vint-i-sis menys l’any. SQLite ho calcula per a cada fila."]
+        sortida:
+          - '┌──────────────────────────────┬─────────────┐'
+          - '│            title             │ 2026 - year │'
+          - '├──────────────────────────────┼─────────────┤'
+          - '│ Mirall trencat               │ 52          │'
+          - '│ La plaça del Diamant         │ 64          │'
+          - '│ Solitud                      │ 121         │'
+          - '│ Incerta glòria               │ 70          │'
+          - '│ Jo confesso                  │ 15          │'
+          - '│ Les veus del Pamano          │ 22          │'
+          - '│ Pa negre                     │ 23          │'
+          - '│ Canto jo i la muntanya balla │ 8           │'
+          - '└──────────────────────────────┴─────────────┘'
+        resultat: La columna nova es diu com l’operació.
+        estat:
+          taules: [{nom: books, columnes: *columnes, files: *llibres, tria: [title],
+                    extra: {nom: 2026 - year, valors: &edats [52, 64, 121, 70, 15, 22, 23, 8]}}]
+      - ordre: SELECT title, 2026 - year AS age FROM books;
+        presenta: Li posem un nom millor.
+        parts:
+          - [AS age, el nom de la columna, "[[AS]] dona un nom a la columna. Li direm [[age]], l’edat."]
+        sortida:
+          - '┌──────────────────────────────┬─────┐'
+          - '│            title             │ age │'
+          - '├──────────────────────────────┼─────┤'
+          - '│ Mirall trencat               │ 52  │'
+          - '│ La plaça del Diamant         │ 64  │'
+          - '│ Solitud                      │ 121 │'
+          - '│ Incerta glòria               │ 70  │'
+          - '│ Jo confesso                  │ 15  │'
+          - '│ Les veus del Pamano          │ 22  │'
+          - '│ Pa negre                     │ 23  │'
+          - '│ Canto jo i la muntanya balla │ 8   │'
+          - '└──────────────────────────────┴─────┘'
+        resultat: Ara la columna es diu [[age]]. La taula no ha canviat. Només ho hem calculat per a la resposta.
+        estat:
+          taules: [{nom: books, columnes: *columnes, files: *llibres, tria: [title], extra: {nom: age, valors: *edats}}]
+
+  - titol: Ens equivoquem de nom
+    objectiu: Si la columna no existeix, el client ens ho diu.
+    parlat: "Pas quatre: ens equivoquem de nom."
+    accions:
+      - ordre: SELECT titel FROM books;
+        mostra: {taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+        presenta: Escrivim [[titel]] en lloc de [[title]].
+        sortida:
+          - {text: 'Parse error: no such column: titel', tipus: error}
+          - '  SELECT titel FROM books;'
+          - '         ^--- error here'
+        resultat: "[[no such column]]: no hi ha cap columna amb aquest nom. La fletxa ens diu on és l’error."
+        estat: {destaca: {text: 'no such column: titel'}}
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - SELECT * demana totes les columnes, i FROM diu de quina taula.
+  - Per triar-ne algunes, en diem els noms, separats per comes.
+  - Una columna pot ser un càlcul, i AS li posa un nom.
+practica:
+  text: mostra cada títol i quants anys li falten per fer-ne 100, amb un nom amb AS.
+  parlat: mostra cada títol i quants anys li falten per fer-ne cent, amb un nom de columna que triïs.

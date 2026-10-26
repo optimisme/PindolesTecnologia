@@ -90,6 +90,15 @@ class Language:
                 merged.append(dict(part))
         return ''.join(p['text'] for p in merged), merged
 
+    def trossos_curts(self, text, maxim=3):
+        """Trossos catalans de tres lletres o menys entre trossos en anglès («A » a «A MySQL»):
+        la veu els llegeix sols i sonen estranys. Torna els que hi ha, per reescriure la frase."""
+        segments = self.segments(text)[1]
+        if len(segments) < 2:
+            return []
+        return [s['text'] for s in segments
+                if s['lang'] == 'ca-ES' and 0 < len(re.sub(r'\W', '', s['text'])) <= maxim]
+
     def untagged(self, segments):
         """Termes anglesos coneguts que han quedat dins d’un fragment català."""
         found = []

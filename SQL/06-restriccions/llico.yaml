@@ -1,0 +1,110 @@
+titol: Restriccions
+capcalera: [Restriccions, "NOT NULL, UNIQUE, CHECK i DEFAULT"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), en una sessió interactiva. CURRENT_DATE
+# és el dia de la captura, el 25 d’octubre del 2026.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 1}
+  taules: []
+inici_parlat: Una base de dades no hauria d’acceptar dades que no tenen sentit, com un soci sense nom. Avui crearem la taula dels socis, amb regles que les dades han de complir.
+
+passos:
+  - titol: Creem la taula dels socis
+    objectiu: Cada columna pot dur regles després del tipus.
+    parlat: "Pas u: creem la taula dels socis."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: [CREATE TABLE members (, '  id INTEGER PRIMARY KEY,', "  name TEXT NOT NULL CHECK (name <> ''),", '  email TEXT UNIQUE,', '  joined TEXT DEFAULT CURRENT_DATE', );]
+        presenta: La taula es dirà [[members]]. Cada soci té un nom, un correu i el dia que es va fer soci.
+        parts:
+          - [NOT NULL, obligatori, "[[NOT NULL]] vol dir que el nom és obligatori.",
+             {taules: [{nom: members, pla: true, visibles: 2, actiu: name, columnes: &columnes [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL CHECK], [email, TEXT UNIQUE], [joined, TEXT DEFAULT]]}]}]
+          - ["CHECK (name <> '')", una condició, "[[CHECK]] posa una condició: el nom no pot ser un text buit."]
+          - [UNIQUE, no es pot repetir, "[[UNIQUE]] vol dir que dos socis no poden tenir el mateix correu.",
+             {taules: [{nom: members, pla: true, visibles: 3, actiu: email, columnes: *columnes}]}]
+          - [DEFAULT CURRENT_DATE, el valor si no en donem, "[[DEFAULT]] és el valor que es posa si no en donem cap. [[CURRENT_DATE]] és el dia d’avui.",
+             {taules: [{nom: members, pla: true, visibles: 4, actiu: joined, columnes: *columnes}]}]
+        sortida: []
+        estat: {base: {nom: library.db}, taules: [{nom: members, columnes: *columnes, nota: {text: creada, color: en_marxa}}]}
+        resultat: Taula creada. Ara la base de dades en té dues, però a la pantalla només hi veurem els socis.
+      - ordre: ['INSERT INTO members (name, email)', "  VALUES ('Ermessenda', 'ermessenda@example.com');"]
+        presenta: Inserim la primera sòcia, sense dir el dia.
+        sortida: []
+        estat: {base: {nom: library.db, compte: 2}, taules: [{nom: members, columnes: *columnes, noves: 1, files: [[1, Ermessenda, ermessenda@example.com, '2026-10-25']]}]}
+      - ordre: SELECT * FROM members;
+        sortida:
+          - '┌────┬────────────┬────────────────────────┬────────────┐'
+          - '│ id │    name    │         email          │   joined   │'
+          - '├────┼────────────┼────────────────────────┼────────────┤'
+          - '│ 1  │ Ermessenda │ ermessenda@example.com │ 2026-10-25 │'
+          - '└────┴────────────┴────────────────────────┴────────────┘'
+        resultat: El dia s’ha posat sol. És el d’avui.
+        estat: {taules: [{nom: members, columnes: *columnes, actiu: joined, files: &un [[1, Ermessenda, ermessenda@example.com, '2026-10-25']]}]}
+
+  - titol: Trenquem les regles
+    objectiu: Cada regla atura les dades que no la compleixen.
+    parlat: "Pas dos: intentem trencar les regles."
+    accions:
+      - ordre: INSERT INTO members (email) VALUES ('jaume@example.com');
+        mostra: {taules: [{nom: members, columnes: *columnes, files: *un}]}
+        presenta: Primer, un soci sense nom.
+        sortida:
+          - {text: 'Runtime error: NOT NULL constraint failed: members.name (19)', tipus: error}
+        resultat: Error. El nom no pot ser [[NULL]].
+        estat:
+          destaca: {text: NOT NULL constraint failed}
+          taules: [{nom: members, columnes: *columnes, files: *un, actiu: name, nota: {text: sense nom, color: error}}]
+      - ordre: INSERT INTO members (name, email) VALUES ('', 'jaume@example.com');
+        presenta: Ara, amb un nom buit.
+        sortida:
+          - {text: 'Runtime error: CHECK constraint failed: name <> '''' (19)', tipus: error}
+        resultat: Tampoc. No compleix la condició del [[CHECK]].
+        estat:
+          destaca: {text: CHECK constraint failed}
+          taules: [{nom: members, columnes: *columnes, files: *un, actiu: name, nota: {text: nom buit, color: error}}]
+      - ordre: ['INSERT INTO members (name, email)', "  VALUES ('Jaume', 'ermessenda@example.com');"]
+        presenta: I ara, amb el correu d’una altra sòcia.
+        sortida:
+          - {text: 'Runtime error: UNIQUE constraint failed: members.email (19)', tipus: error}
+        resultat: Error. Aquest correu ja hi és.
+        estat:
+          destaca: {text: UNIQUE constraint failed}
+          taules: [{nom: members, columnes: *columnes, files: *un, actiu: email, nota: {text: correu repetit, color: error}}]
+      - diu: El número entre parèntesis és el codi d’error de SQLite. Cap d’aquestes files s’ha inserit.
+        estat: {destaca: {text: (19)}, taules: [{nom: members, columnes: *columnes, files: *un}]}
+
+  - titol: Inserim un soci correcte
+    objectiu: Si les dades compleixen les regles, entren.
+    parlat: "Pas tres: inserim un soci correcte."
+    accions:
+      - ordre: ['INSERT INTO members (name, email)', "  VALUES ('Jaume', 'jaume@example.com');"]
+        presenta: Amb un nom i un correu nou.
+        sortida: []
+        estat: {taules: [{nom: members, columnes: *columnes, noves: 1, files: [[1, Ermessenda, ermessenda@example.com, '2026-10-25'], [2, Jaume, jaume@example.com, '2026-10-25']]}]}
+      - ordre: SELECT * FROM members;
+        sortida:
+          - '┌────┬────────────┬────────────────────────┬────────────┐'
+          - '│ id │    name    │         email          │   joined   │'
+          - '├────┼────────────┼────────────────────────┼────────────┤'
+          - '│ 1  │ Ermessenda │ ermessenda@example.com │ 2026-10-25 │'
+          - '│ 2  │ Jaume      │ jaume@example.com      │ 2026-10-25 │'
+          - '└────┴────────────┴────────────────────────┴────────────┘'
+        resultat: Dos socis, numerats en ordre. Els errors no han gastat cap número.
+        estat: {taules: [{nom: members, columnes: *columnes, files: [[1, Ermessenda, ermessenda@example.com, '2026-10-25'], [2, Jaume, jaume@example.com, '2026-10-25']]}]}
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - NOT NULL fa que una columna sigui obligatòria, i UNIQUE, que no es pugui repetir.
+  - CHECK posa una condició que cada fila ha de complir.
+  - DEFAULT és el valor que es posa quan no en donem cap.
+practica:
+  text: "afegeix un soci nou i, després, prova d’afegir-ne un amb el mateix correu."
+  parlat: afegeix un soci nou i, després, prova d’afegir-ne un altre amb el mateix correu.
