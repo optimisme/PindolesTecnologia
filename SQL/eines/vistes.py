@@ -36,6 +36,18 @@ Estat de l’esquema (claus de `estat`):
                                       la mateixa idea escrita a cada motor, sota les taules
     sistemes: {files: [{nom, ordre, com, shell}], visibles: N, actiu: nom}
                                       com s’instal·la a cada sistema, com a Terminal (lliçó 1)
+    parelles: {esquerra: {nom: loans, columnes: [id, book_id], files: [[1, 1], ...]},
+               dreta: {nom: books, columnes: [id, title], files: [...]},
+               enllacos: [[1, 1], [2, 5], ...],   (primer valor de la fila de cada costat)
+               mode: join | left, filtre: [3, 4]}
+                                      les dues taules d’un JOIN una al costat de l’altra, amb una
+                                      línia entre les files que s’uneixen; amb `join`, les que no
+                                      tenen parella s’apaguen, i amb `left`, les de l’esquerra es
+                                      queden amb NULL. `filtre`: les de l’esquerra que passen el WHERE
+    conjunts: {titol: UNION, esquerra: loans, dreta: year > 2000, a: [1, 2], ab: [5, 7], b: [6, 8],
+               ple: [1, 1, 1], nota: ...}
+                                      dos cercles amb els valors de cada llista; `ple` diu quines
+                                      zones (només l’esquerra, les dues, només la dreta) són al resultat
     destaca: {text: (x1...>, nota: ...}   ressalta un tros de l’última línia que el conté
     prompt: sqlite>                   el prompt del client en lloc del de bash
     camera: {x: 440, y: 400, zoom: 1.4}   apropament a un punt
@@ -43,7 +55,7 @@ Estat de l’esquema (claus de `estat`):
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageColor, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from motor.animacio import clamp, obj  # noqa: E402
@@ -274,6 +286,10 @@ def esquema(o, e, tema, text, rect, pastilla):
         ty = base(o, e, tema, text, rect, pastilla, ty)
     for taula_ in e.get('taules') or []:
         ty = taula(o, taula_, tema, text, rect, pastilla, ty) + 22
+    if e.get('parelles'):
+        ty = parelles(o, e['parelles'], tema, text, rect, pastilla, ty) + 22
+    if e.get('conjunts'):
+        conjunts(o, e['conjunts'], tema, text, rect, pastilla, ty)
     if e.get('fitxer'):
         fitxer(o, e['fitxer'], tema, text, rect, pastilla, ty)
     if e.get('motors'):
@@ -456,6 +472,123 @@ def taula(o, t, tema, text, rect, pastilla, ty):
     return ty + alt
 
 
+def parelles(o, k, tema, text, rect, pastilla, ty):
+    """Un JOIN: les dues taules una al costat de l’altra i una línia entre les files que
+    compleixen l’ON. Torna on acaba."""
+    c = tema.colors
+    x, y, w, h = DIAGRAMA
+    esq, dre = k['esquerra'], k['dreta']
+    mode, filtre = k.get('mode', 'join'), k.get('filtre')
+    CAP_H, COL_H, FILA_H = 56, 38, 50
+    mida = 19
+    fv = tema.font(mida, codi=True)
+    salt = dict(corba='rebot', durada=.7, entra={'escala': .94, 'dy': 24})
+
+    def amplada(t):
+        cols = []
+        for i, col in enumerate(t['columnes']):
+            cols.append(max([tema.font(17, 'mitja', True).getlength(col)]
+                            + [fv.getlength(valor_text(f[i])) for f in t['files']]) + 32)
+        return cols, max(sum(cols), tema.font(24, 'negreta', True).getlength(t['nom']) + 60)
+
+    (ce, we), (cd, wd) = amplada(esq), amplada(dre)
+    # L’espai de les línies, entre les dues taules; el que sobra eixampla l’última columna de cada una.
+    buit = min(w - 48 - we - wd, 170)
+    sobra = w - 48 - we - wd - buit
+    for cols, ample in ((ce, we), (cd, wd)):
+        cols[-1] += sobra * ample / (we + wd)
+    we, wd = sum(ce), sum(cd)
+    xe, xd = x + 24, x + 24 + we + buit
+    unides_e = {a for a, b in k['enllacos']}
+    unides_d = {b for a, b in k['enllacos']}
+
+    def dins(clau):
+        """La fila de l’esquerra és al resultat."""
+        return (mode == 'left' or clau in unides_e) and (filtre is None or clau in filtre)
+
+    files_y = {}
+    for costat, t, tx, tw, cols in (('e', esq, xe, we, ce), ('d', dre, xd, wd, cd)):
+        nom = f'parelles:{costat}:{t["nom"]}'
+        alt = CAP_H + COL_H + len(t['files']) * FILA_H + 8
+        rect(nom, tx, ty, tw, alt, radi=16, vora='vora', gruix=2, z=1, **salt)
+        text(f'{nom}:nom', tx + 20, ty + CAP_H / 2 + 2, t['nom'], 24, 'accent', codi=True, pes='negreta',
+             ancora='lm', z=3, **salt)
+        cy, cx = ty + CAP_H, tx
+        o.append(obj(f'{nom}:l:cap', 'linia', x1=tx, y1=cy, x2=tx + tw, y2=cy, color=c['vora'], gruix=2, z=2))
+        for col, cw in zip(t['columnes'], cols):
+            text(f'{nom}:col:{col}', cx + 16, cy + COL_H / 2, col, 17, 'secundari', codi=True, pes='mitja',
+                 ancora='lm', z=3, **salt)
+            cx += cw
+        for j, fila in enumerate(t['files']):
+            clau = fila[0]
+            fy = cy + COL_H + j * FILA_H + FILA_H / 2
+            files_y[costat, clau] = fy
+            viva = dins(clau) if costat == 'e' else (clau in unides_d and any(
+                b == clau and dins(a) for a, b in k['enllacos']))
+            if viva:
+                rect(f'{nom}:fila:{clau}', tx + 6, fy - FILA_H / 2 + 4, tw - 12, FILA_H - 8, 'accent_suau', radi=10,
+                     z=2, entra={'escala': .96, 'dy': 0})
+            cx = tx
+            for i, (valor, cw) in enumerate(zip(fila, cols)):
+                text(f'{nom}:f:{clau}:{i}', cx + 16, fy, valor_text(valor), mida, 'text' if viva else 'aturat',
+                     codi=True, ancora='lm', z=3, durada=.6, corba='suau')
+                cx += cw
+    # Les línies de l’ON, de la vora d’una taula a la de l’altra.
+    for n, (a, b) in enumerate(k['enllacos']):
+        y1, y2 = files_y['e', a], files_y['d', b]
+        color = c['accent'] if dins(a) else c['vora']
+        entra = dict(entra={'dy': 0}, retard=.15 + n * .08, durada=.5)
+        o.append(obj(f'parelles:enllac:{a}:{b}', 'linia', x1=xe + we, y1=y1, x2=xd, y2=y2, color=color, gruix=3, z=4,
+                     **entra))
+        for px, py, id_ in ((xe + we, y1, 'a'), (xd, y2, 'b')):
+            o.append(obj(f'parelles:enllac:{a}:{b}:{id_}', 'punt', x=px, y=py, r=6, color=color, z=5, **entra))
+    if mode == 'left':
+        # Les files de l’esquerra sense parella es queden, amb NULL a les columnes de la dreta.
+        for clau in [f[0] for f in esq['files'] if f[0] not in unides_e]:
+            fy = files_y['e', clau]
+            viva = dins(clau)
+            color = 'avis' if viva else 'aturat'
+            # A tocar de la taula, lluny d’on es creuen les línies.
+            px = xe + we + 18
+            o.append(obj(f'parelles:null:{clau}:l', 'linia', x1=xe + we, y1=fy, x2=px, y2=fy, color=c[color], gruix=2,
+                         discontinua=True, z=4, entra={'dy': 0}, retard=.4))
+            pastilla(f'parelles:null:{clau}', px, fy - 18.5, 'NULL', 'avis_suau' if viva else 'fons', 17, color, z=6,
+                     corba='rebot', entra={'escala': .7, 'dy': 0}, retard=.4)
+    return ty + CAP_H + COL_H + max(len(esq['files']), len(dre['files'])) * FILA_H + 8
+
+
+def conjunts(o, k, tema, text, rect, pastilla, ty):
+    """Dues llistes com dos cercles: els valors de cada zona, i ressaltades les que són al resultat."""
+    c = tema.colors
+    x, y, w, h = DIAGRAMA
+    alt = y + h - 24 - ty
+    salt = dict(corba='rebot', durada=.7, entra={'escala': .94, 'dy': 30})
+    rect('conjunts', x + 24, ty, w - 48, alt, 'fons', radi=18, vora='vora', gruix=1, z=1, **salt)
+    titol = k.get('titol', '')
+    ample = tema.font(24, 'negreta', True).getlength(titol) + 40
+    rect('conjunts:titol', x + 52, ty + 28, ample, 48, 'accent', radi=24, z=2, durada=.5)
+    text(f'conjunts:titol:{titol}', x + 52 + ample / 2, ty + 52, titol, 24, 'sobre_accent', codi=True, pes='negreta',
+         ancora='mm', z=3, entra={'escala': .8, 'dy': 0}, durada=.5)
+    r, sep = 165, 190
+    cx, cy = x + w / 2, ty + alt / 2 + 40
+    ple = k.get('ple', [0, 0, 0])
+    o.append(obj('conjunts:venn', 'venn', x=cx, y=cy, r=r, sep=sep, ple=list(ple), fons=c['accent_suau'],
+                 vora=c['accent'], z=2, **salt))
+    for costat, dx, nom in (('e', -sep / 2, k['esquerra']), ('d', sep / 2, k['dreta'])):
+        text(f'conjunts:{costat}:{nom}', cx + dx, cy - r - 30, nom, 22, 'text', codi=True, pes='mitja', ancora='mm',
+             z=3, **salt)
+    # Els valors de cada zona, en columna: només l’esquerra, les dues i només la dreta.
+    for zona, zx, valors in ((0, cx - sep / 2 - r * .45, k.get('a', [])), (1, cx, k.get('ab', [])),
+                             (2, cx + sep / 2 + r * .45, k.get('b', []))):
+        for i, valor in enumerate(valors):
+            vy = cy + (i - (len(valors) - 1) / 2) * 52
+            text(f'conjunts:v:{valor}', zx, vy, str(valor), 34, 'accent' if ple[zona] > .5 else 'aturat', codi=True,
+                 pes='negreta', ancora='mm', z=3, **salt)
+    if k.get('nota'):
+        text(f'conjunts:nota:{k["nota"]}', cx, ty + alt - 40, k['nota'], 22, 'secundari', ancora='mm', z=3,
+             entra={'dy': 10}, durada=.5)
+
+
 def valor_text(valor):
     """Com es veu un valor a la graella: NULL es veu com a NULL."""
     return 'NULL' if valor is None else str(valor)
@@ -533,4 +666,38 @@ def tipus(pintor):
             d.rectangle((cx, o['y'] + mida * .18, cx + mida * .48, o['y'] + mida * 1.02),
                         fill=pintor.color(o.get('cursor', 'accent')))
 
-    return {'fitxa': fitxa, 'tecleja': tecleja}
+    def venn(im, o, t):
+        """Dos cercles que es tallen. `ple` diu com d’omplerta és cada zona, de 0 a 1: només
+        l’esquerra, les dues i només la dreta."""
+        e = 3
+        escala = o.get('escala', 1)
+        r, sep = o['r'] * escala, o['sep'] * escala
+        w, h = round(2 * r + sep + 12), round(2 * r + 12)
+        mida = (w * e, h * e)
+        cercles = []
+        for dx in (-sep / 2, sep / 2):
+            m = Image.new('L', mida, 0)
+            cx, cy = (w / 2 + dx) * e, h / 2 * e
+            ImageDraw.Draw(m).ellipse((cx - r * e, cy - r * e, cx + r * e, cy + r * e), fill=255)
+            cercles.append(m)
+        a, b = cercles
+        zones = (ImageChops.subtract(a, b), ImageChops.multiply(a, b), ImageChops.subtract(b, a))
+        # Cada capa és d’un sol color, i només en canvia l’opacitat: així una zona mig plena no
+        # s’enfosqueix.
+        opac = Image.new('L', mida, 0)
+        for zona, p in zip(zones, o['ple']):
+            if p > .01:
+                opac = ImageChops.add(opac, zona.point(lambda v: round(v * clamp(p))))
+        vora = Image.new('L', mida, 0)
+        d = ImageDraw.Draw(vora)
+        for dx in (-sep / 2, sep / 2):
+            cx, cy = (w / 2 + dx) * e, h / 2 * e
+            d.ellipse((cx - r * e, cy - r * e, cx + r * e, cy + r * e), outline=255, width=3 * e)
+        capa = Image.new('RGBA', mida, ImageColor.getcolor(pintor.color(o['fons']), 'RGBA'))
+        capa.putalpha(opac)
+        traç = Image.new('RGBA', mida, ImageColor.getcolor(pintor.color(o['vora']), 'RGBA'))
+        traç.putalpha(vora)
+        capa = Image.alpha_composite(capa, traç).resize((w, h), Image.LANCZOS)
+        im.paste(capa, (round(o['x'] - w / 2), round(o['y'] - h / 2)), capa)
+
+    return {'fitxa': fitxa, 'tecleja': tecleja, 'venn': venn}

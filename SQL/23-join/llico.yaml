@@ -29,7 +29,8 @@ passos:
         presenta: Volem cada préstec amb el títol del llibre.
         parts:
           - [loans JOIN books, uneix les dues taules, "[[JOIN]] uneix la taula dels préstecs amb la dels llibres."]
-          - [ON loans.book_id = books.id, com s’uneixen, "Després de [[ON]], la condició: el [[book_id]] del préstec és l’[[I D]] del llibre. El punt separa la taula de la columna."]
+          - [ON loans.book_id = books.id, com s’uneixen, "Després de [[ON]], la condició: el [[book_id]] del préstec és l’[[I D]] del llibre. El punt separa la taula de la columna.",
+             {taules: [], parelles: &unio {esquerra: {nom: loans, columnes: [id, book_id], files: [[1, 1], [2, 5], [3, 2], [4, 7]]}, dreta: {nom: books, columnes: [id, title], files: [[1, Mirall trencat], [2, La plaça del Diamant], [3, Solitud], [4, Incerta glòria], [5, Jo confesso], [6, Les veus del Pamano], [7, Pa negre], [8, Canto jo i la muntanya balla]]}, enllacos: [[1, 1], [2, 5], [3, 2], [4, 7]]}}]
         sortida:
           - '┌─────────┬──────────────────────┐'
           - '│ book_id │        title         │'
@@ -40,17 +41,15 @@ passos:
           - '│ 7       │ Pa negre             │'
           - '└─────────┴──────────────────────┘'
         resultat: Cada préstec, amb el seu títol. Els llibres que no s’han deixat no hi surten.
-        estat:
-          taules:
-            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets, actiu: book_id}
-            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, actiu: id, filtre: [1, 2, 5, 7]}
+        estat: {taules: [], parelles: *unio}
+      - diu: Cada línia uneix un préstec amb el seu llibre. Els llibres sense cap línia queden fora del resultat.
 
   - titol: Una columna ambigua
     objectiu: Si dues taules tenen la mateixa columna, cal dir de quina.
     parlat: "Pas dos: demanem l’id."
     accions:
       - ordre: SELECT id, title FROM loans JOIN books ON loans.book_id = books.id;
-        mostra: {taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets}, {nom: books, compacta: true, columnes: *columnes, files: *llibres}]}
+        mostra: {parelles: null, taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets}, {nom: books, compacta: true, columnes: *columnes, files: *llibres}]}
         presenta: Ara volem el número del préstec.
         sortida:
           - {text: 'Parse error: ambiguous column name: id', tipus: error}

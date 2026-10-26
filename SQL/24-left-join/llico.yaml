@@ -38,9 +38,8 @@ passos:
           - '└──────────────────────┴────────────┘'
         resultat: Només quatre. Els altres llibres no tenen cap préstec, i el [[JOIN]] els deixa fora.
         estat:
-          taules:
-            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets, actiu: book_id}
-            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, filtre: [1, 2, 5, 7]}
+          taules: []
+          parelles: &unio {esquerra: {nom: books, columnes: [id, title], files: [[1, Mirall trencat], [2, La plaça del Diamant], [3, Solitud], [4, Incerta glòria], [5, Jo confesso], [6, Les veus del Pamano], [7, Pa negre], [8, Canto jo i la muntanya balla]]}, dreta: {nom: loans, columnes: [id, book_id], files: [[1, 1], [2, 5], [3, 2], [4, 7]]}, enllacos: [[1, 1], [2, 3], [5, 2], [7, 4]]}
 
   - titol: LEFT JOIN
     objectiu: Totes les files de l’esquerra, amb parella o sense.
@@ -65,9 +64,7 @@ passos:
           - '└──────────────────────────────┴────────────┘'
         resultat: Ara hi són els vuit. Els que no tenen préstec duen [[NULL]] a les columnes dels préstecs.
         estat:
-          taules:
-            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
-            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, extra: {nom: loaned, valors: ['2026-09-05', '2026-10-01', null, null, '2026-09-10', null, '2026-10-03', null]}}
+          parelles: {esquerra: {nom: books, columnes: [id, title], files: [[1, Mirall trencat], [2, La plaça del Diamant], [3, Solitud], [4, Incerta glòria], [5, Jo confesso], [6, Les veus del Pamano], [7, Pa negre], [8, Canto jo i la muntanya balla]]}, dreta: {nom: loans, columnes: [id, book_id], files: [[1, 1], [2, 5], [3, 2], [4, 7]]}, enllacos: [[1, 1], [2, 3], [5, 2], [7, 4]], mode: left}
 
   - titol: Els que no tenen parella
     objectiu: LEFT JOIN i IS NULL.
@@ -88,11 +85,10 @@ passos:
           - '└──────────────────────────────┘'
         resultat: Quatre llibres que encara ningú no s’ha endut.
         estat:
-          taules:
-            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
-            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, filtre: [3, 4, 6, 8]}
+          parelles: {esquerra: {nom: books, columnes: [id, title], files: [[1, Mirall trencat], [2, La plaça del Diamant], [3, Solitud], [4, Incerta glòria], [5, Jo confesso], [6, Les veus del Pamano], [7, Pa negre], [8, Canto jo i la muntanya balla]]}, dreta: {nom: loans, columnes: [id, book_id], files: [[1, 1], [2, 5], [3, 2], [4, 7]]}, enllacos: [[1, 1], [2, 3], [5, 2], [7, 4]], mode: left, filtre: [3, 4, 6, 8]}
       - diu: També hi ha [[RIGHT JOIN]], que fa el mateix amb la taula de la dreta, i [[FULL JOIN]], amb totes dues.
         estat:
+          parelles: null
           taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets}]
           motors:
             titol: RIGHT JOIN I FULL JOIN

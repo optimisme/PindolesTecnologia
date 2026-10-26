@@ -55,16 +55,14 @@ passos:
           taules:
             - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
             - {nom: books, compacta: true, columnes: *columnes, files: *llibres, filtre: [5, 6, 7, 8]}
+      - diu: Dibuixem les dues llistes com dos cercles. El cinc i el set són a totes dues.
+        estat: {taules: [], conjunts: {titol: DUES LLISTES, esquerra: loans, dreta: year > 2000, a: [1, 2], ab: [5, 7], b: [6, 8], ple: [0, 0, 0]}}
 
   - titol: Les ajuntem
     objectiu: UNION ALL i UNION.
     parlat: "Pas dos: ajuntem les dues llistes."
     accions:
       - ordre: [SELECT book_id FROM loans, '  UNION ALL', '  SELECT id FROM books WHERE year > 2000;']
-        mostra:
-          taules:
-            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
-            - {nom: books, compacta: true, columnes: *columnes, files: *llibres}
         presenta: "[[UNION ALL]] posa una llista sota l’altra."
         sortida:
           - '┌─────────┐'
@@ -80,6 +78,7 @@ passos:
           - '│ 8       │'
           - '└─────────┘'
         resultat: Vuit files. El cinc i el set hi surten dues vegades, perquè són a totes dues llistes.
+        estat: {conjunts: {titol: UNION ALL, esquerra: loans, dreta: year > 2000, a: [1, 2], ab: [5, 7], b: [6, 8], ple: [1, 1, 1], nota: "el 5 i el 7, dues vegades"}}
       - ordre: [SELECT book_id FROM loans, '  UNION', '  SELECT id FROM books WHERE year > 2000;']
         presenta: Sense [[ALL]], treu els repetits.
         sortida:
@@ -94,6 +93,7 @@ passos:
           - '│ 8       │'
           - '└─────────┘'
         resultat: Sis llibres, cada un una sola vegada.
+        estat: {conjunts: {titol: UNION, esquerra: loans, dreta: year > 2000, a: [1, 2], ab: [5, 7], b: [6, 8], ple: [1, 1, 1], nota: 'cada un, una sola vegada'}}
       - diu: Les dues consultes han de tenir el mateix nombre de columnes, i el resultat agafa els noms de la primera.
 
   - titol: Els comuns i els que sobren
@@ -110,10 +110,7 @@ passos:
           - '│ 7       │'
           - '└─────────┘'
         resultat: El cinc i el set, llibres nous que s’han deixat.
-        estat:
-          taules:
-            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
-            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, filtre: [5, 7]}
+        estat: {conjunts: {titol: INTERSECT, esquerra: loans, dreta: year > 2000, a: [1, 2], ab: [5, 7], b: [6, 8], ple: [0, 1, 0], nota: els que són a totes dues}}
       - ordre: [SELECT book_id FROM loans, '  EXCEPT', '  SELECT id FROM books WHERE year > 2000;']
         presenta: "[[EXCEPT]] es queda els de la primera que no són a la segona."
         sortida:
@@ -124,11 +121,9 @@ passos:
           - '│ 2       │'
           - '└─────────┘'
         resultat: L’u i el dos, llibres que s’han deixat i que no són d’aquest segle.
-        estat:
-          taules:
-            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
-            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, filtre: [1, 2]}
+        estat: {conjunts: {titol: EXCEPT, esquerra: loans, dreta: year > 2000, a: [1, 2], ab: [5, 7], b: [6, 8], ple: [1, 0, 0], nota: els de la primera que no són a la segona}}
       - ordre: [SELECT name FROM members, '  UNION', '  SELECT name FROM authors;']
+        mostra: {conjunts: null}
         presenta: Les llistes poden venir de taules diferents. Aquí, totes les persones que coneix la biblioteca.
         sortida:
           - '┌────────────────┐'
