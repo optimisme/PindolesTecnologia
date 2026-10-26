@@ -36,7 +36,7 @@ passos:
       - ordre: sqlite3 --version
         presenta: Comprovem quina versió tenim.
         parts:
-          - [--version, la versió, "Doble guionet [[version]] mostra la versió i surt."]
+          - [--version, la versió, "--version mostra la versió i surt."]
         sortida:
           - 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 (64-bit)
         resultat: La tres punt quaranta-cinc. Per al curs, serveix qualsevol versió a partir de la tres punt trenta-nou.

@@ -50,10 +50,13 @@ class Language:
                                   r')(?![\w/-])', re.I) if terms else None
         self.forms = config.get('formes_parlades', {})
         self.versions = config.get('versions_parlades', False)
+        self.options = config.get('opcions_parlades', False)
 
     def spoken(self, text):
         for written, spoken in self.forms.items():
             text = re.sub(r"(?<![\w’'-])"+re.escape(written)+r'(?![\w])', spoken, text)
+        if self.options:
+            text = OPTION.sub(spoken_option, text)
         if self.versions:
             # «mysql:8.4» es llegeix «mysql dos punts vuit punt quatre», no com una hora.
             text = re.sub(r'(?<=\w):(?=\d)', ' dos punts ', text)
@@ -106,6 +109,35 @@ class Language:
             if segment['lang'] == 'ca-ES' and self.pattern:
                 found += [m.group() for m in self.pattern.finditer(segment['text'])]
         return found
+
+
+# Opcions d’ordres (`opcions_parlades` a serie.yaml): el text i els subtítols porten l’opció
+# escrita (`-v`, `-C`, `--build`, `-name`) i la veu la diu en català.
+OPTION = re.compile(r'(?<![\w’\'/.\[-])(--?)([A-Za-z](?:\w|-(?=\w))*|\d)(?![\w’\'-])')
+LETTER_NAMES = dict(zip('abcdefghijklmnopqrstuvwxyz',
+                        ['a', 'be', 'ce', 'de', 'e', 'efa', 'ge', 'hac', 'i', 'jota', 'ka', 'ela', 'ema',
+                         'ena', 'o', 'pe', 'cu', 'erra', 'essa', 'te', 'u', 've', 've doble', 'ics',
+                         'i grega', 'zeta']))
+DIGIT_NAMES = ['zero', 'u', 'dos', 'tres', 'quatre', 'cinc', 'sis', 'set', 'vuit', 'nou']
+
+
+def spoken_option(match):
+    """«-v» → «guionet ve», «-C» → «guionet ce majúscula», «-czf» → «guionet ce zeta efa»,
+    «-9» → «guionet nou», «-name» → «guionet [[name]]», «--build» → «doble guionet [[build]]».
+    Fins a tres lletres soles es lletregen; a partir de quatre, és una paraula. A l’inici d’una
+    frase, en majúscula («Guionet ve…»)."""
+    dashes, name = match.groups()
+    if dashes == '--':
+        text = f'doble guionet [[{name}]]'
+    elif name.isdigit():
+        text = f'guionet {DIGIT_NAMES[int(name)]}'
+    elif len(name) <= 3 and name.isalpha():
+        text = 'guionet ' + ' '.join(LETTER_NAMES[ch.lower()] + (' majúscula' if ch.isupper() else '')
+                                     for ch in name)
+    else:
+        text = f'guionet [[{name}]]'
+    before = match.string[:match.start()].rstrip()
+    return text[0].upper() + text[1:] if not before or before[-1] in '.!?«"' else text
 
 
 LETTERS = {'a': 'a', 'be': 'b', 'ce': 'c', 'de': 'd', 'i': 'i', 'ela': 'L', 'ema': 'm', 'pe': 'p',

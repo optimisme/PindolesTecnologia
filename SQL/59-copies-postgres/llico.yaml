@@ -27,7 +27,7 @@ passos:
       - ordre: grep -c "^COPY" library-backup.sql
         presenta: I quantes taules de dades?
         parts:
-          - [-c, compta, "Guionet ce compta les línies, en lloc de mostrar-les."]
+          - [-c, compta, "-c compta les línies, en lloc de mostrar-les."]
         sortida: ['4']
         resultat: Quatre. Les dades no van en [[INSERT]], sinó en blocs [[COPY]], que es carreguen més de pressa.
         estat: {fitxer: {nom: library-backup.sql, linies: *copia, ressalta: [10, 11], nota: còpia}}
@@ -61,7 +61,7 @@ passos:
       - ordre: ['docker exec postgres psql -U postgres library_copy \', '  -c "SELECT count(*) FROM books"']
         presenta: Comprovem els llibres.
         parts:
-          - [-c, una ordre, "Guionet ce fa una sola ordre i surt."]
+          - [-c, una ordre, "-c fa una sola ordre i surt."]
         sortida: [' count ', '-------', '     8', '(1 row)']
         resultat: Els vuit llibres, a la còpia.
       - diu: A diferència de [[mysqldump]], [[pg_dump]] també copia les funcions sense cap opció.
@@ -81,4 +81,4 @@ resum:
   - La còpia porta també les funcions, els disparadors i els permisos.
 practica:
   text: copia només la taula books amb pg_dump -t books, i mira què hi ha al fitxer.
-  parlat: copia només la taula dels llibres, amb guionet [[t]], i mira què hi ha al fitxer.
+  parlat: copia només la taula dels llibres, amb -t, i mira què hi ha al fitxer.

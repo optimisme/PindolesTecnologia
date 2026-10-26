@@ -15,7 +15,7 @@ passos:
         presenta: Des de bash, fem servir [[mysqldump]], que també ve a la imatge.
         parts:
           - [mysqldump, el programa de còpies, "[[mysqldump]] escriu la base de dades sencera com a ordres d’SQL."]
-          - [-psecret, la contrasenya, "Aquí la contrasenya va enganxada a guionet pe, perquè no hi ha cap teclat per escriure-la."]
+          - [-psecret, la contrasenya, "Aquí la contrasenya va enganxada a -p, perquè no hi ha cap teclat per escriure-la."]
           - ['> library-backup.sql', a un fitxer, "El resultat surt del contenidor i va a un fitxer de la carpeta del curs."]
         sortida:
           - 'mysqldump: [Warning] Using a password on the command line interface can be insecure.'
@@ -36,12 +36,12 @@ passos:
         mostra: {fitxer: null, base: {nom: library, compte: 4}}
         presenta: Creem una base de dades nova per provar-ho.
         parts:
-          - [-e, una ordre, "Guionet e fa una sola ordre i surt, sense obrir el client."]
+          - [-e, una ordre, "-e fa una sola ordre i surt, sense obrir el client."]
         sortida: ['mysql: [Warning] Using a password on the command line interface can be insecure.']
       - ordre: ['docker exec -i mysql mysql -u root -psecret library_copy \', '  < library-backup.sql']
         presenta: Hi carreguem la còpia.
         parts:
-          - [-i, llegeix el que li enviem, "Guionet i deixa que el client llegeixi el fitxer que li enviem."]
+          - [-i, llegeix el que li enviem, "-i deixa que el client llegeixi el fitxer que li enviem."]
           - ['< library-backup.sql', el fitxer, "El signe menor que envia el fitxer al client, com a la lliçó set."]
         sortida: ['mysql: [Warning] Using a password on the command line interface can be insecure.']
         resultat: Només l’avís. Les ordres del fitxer han anat bé.
@@ -56,7 +56,7 @@ passos:
     parlat: "Pas tres: el que no es copia sol."
     accions:
       - diu: Per defecte, [[mysqldump]] copia les taules, les dades i els disparadors.
-      - diu: Els procediments, les funcions i els esdeveniments necessiten doble guionet [[routines]], i també doble guionet [[events]].
+      - diu: Els procediments, les funcions i els esdeveniments necessiten --routines, i també --events.
       - diu: Cada motor té el seu programa de còpies. A SQLite, n’hi ha prou de copiar el fitxer, o fer punt [[dump]].
         estat:
           motors:
@@ -74,4 +74,4 @@ resum:
   - Els procediments i els esdeveniments necessiten --routines i --events.
 practica:
   text: fes una còpia amb --routines --events i comprova que hi ha CREATE PROCEDURE.
-  parlat: fes una còpia amb doble guionet [[routines]] i doble guionet [[events]], i comprova que hi ha el procediment.
+  parlat: fes una còpia amb --routines i --events, i comprova que hi ha el procediment.

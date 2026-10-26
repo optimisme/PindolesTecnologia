@@ -238,6 +238,14 @@ Com a les altres sèries: **en-US-AndrewMultilingualNeural**, català +5 %, angl
 - Les paraules clau d’SQL es llegeixen en anglès (`SELECT`, `WHERE`, `JOIN`).
 - Els símbols es diuen en català: `*` «asterisc», `;` «punt i coma», `%` «percentatge».
 - Els noms de taules i columnes són a `termes_angles`; els missatges d’error, entre `[[ ]]`.
+- **Opcions de les ordres:** al text de la lliçó s’escriuen com es teclegen (`-v`, `-C`,
+  `--build`, `-name`), i així surten als subtítols i a les pantalles de pas. La veu les diu en
+  català: «guionet ve», «guionet ce majúscula», «doble guionet [[build]]», «guionet [[name]]».
+  Ho fa el motor si `serie.yaml` porta `opcions_parlades: true`: fins a tres lletres es
+  lletregen (`-czf`, «guionet ce zeta efa»), a partir de quatre és una paraula en anglès, i
+  una xifra es diu en català (`-9`, «guionet nou»). Una lectura diferent va a
+  `formes_parlades` (`--csv: "doble guionet [[C S V]]"`). No s’escriu mai «guionet ve» al
+  text, perquè els subtítols el mostrarien així.
 - **Cap paraula catalana curta sola entre termes anglesos**, sobretot a l’inici de la frase:
   «A MySQL, [[AUTO_INCREMENT]]» sona «aghhh». S’escriu «MySQL fa servir [[AUTO_INCREMENT]]».
   Compte també amb les paraules catalanes que coincideixen amb un terme (`text` i `TEXT`).

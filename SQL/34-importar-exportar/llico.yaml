@@ -39,7 +39,7 @@ passos:
       - ordre: .import --csv new_books.csv new_books
         presenta: Amb punt [[import]], el portem a una taula nova.
         parts:
-          - [--csv, és un CSV, "Doble guionet [[CSV]] diu el format del fitxer."]
+          - [--csv, és un CSV, "--csv diu el format del fitxer."]
           - [new_books, la taula, "La taula on van les files és [[new_books]]. Si no existeix, la crea."]
         sortida: []
         resultat: No diu res. Ha anat bé.

@@ -27,7 +27,7 @@ passos:
         mostra: {sistemes: null}
         presenta: Primer, comprovem que tenim Docker.
         parts:
-          - [--version, la versió, "Doble guionet [[version]] mostra la versió de Docker i surt."]
+          - [--version, la versió, "--version mostra la versió de Docker i surt."]
         sortida: ['Docker version 20.10.22, build 3a2c30b']
         resultat: Docker hi és. Si surt [[command not found]], abans de continuar cal instal·lar-lo, com explica la lliçó u del curs de Docker.
         estat: {destaca: {text: Docker version}}
@@ -57,8 +57,8 @@ passos:
         parts:
           - [docker exec -it mysql, dins del contenidor, "[[docker exec]] fa una ordre dins del contenidor."]
           - [mysql, el client, "L’ordre és [[mysql]], el client."]
-          - [-u root, l’usuari, "Guionet u diu l’usuari: [[root]]."]
-          - [-p, la contrasenya, "Guionet pe fa que ens la demani."]
+          - [-u root, l’usuari, "-u diu l’usuari: [[root]]."]
+          - [-p, la contrasenya, "-p fa que ens la demani."]
         sortida:
           - 'Enter password:'
           - {text: "ERROR 2002 (HY000): Can't connect to local MySQL server through socket '/var/run/mysqld/mysqld.sock' (2)", tipus: error}
