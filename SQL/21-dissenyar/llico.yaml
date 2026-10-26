@@ -1,0 +1,93 @@
+titol: Dissenyar taules
+capcalera: [Dissenyar taules, "Cada dada, en un sol lloc"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 20.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules:
+    - {nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                        [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                        [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: La biblioteca vol guardar qui ha escrit cada llibre. Avui pensarem on ho posem, abans d’escriure cap ordre.
+
+passos:
+  - titol: Una columna més
+    objectiu: L’autora a cada llibre es repeteix.
+    parlat: "Pas u: provem la manera fàcil."
+    accions:
+      - diu: La manera fàcil seria afegir una columna a la taula dels llibres, amb el nom de l’autora.
+        estat:
+          taules: [{nom: books, pla: true, columnes: [[id, INTEGER PRIMARY KEY], [title, TEXT], [author, TEXT], [born, INTEGER]],
+                    files: &plana [[1, Mirall trencat, Mercè Rodoreda, 1908], [2, La plaça del Diamant, Mercè Rodoreda, 1908],
+                                   [3, Solitud, Víctor Català, 1869], [4, Incerta glòria, Joan Sales, 1912],
+                                   [5, Jo confesso, Jaume Cabré, 1947], [6, Les veus del Pamano, Jaume Cabré, 1947],
+                                   [7, Pa negre, Emili Teixidor, 1932], [8, Canto jo i la muntanya balla, Irene Solà, 1990]]}]
+      - diu: Però Mercè Rodoreda i Jaume Cabré hi surten dues vegades. I l’any de naixement també es repeteix.
+        estat: {taules: [{nom: books, pla: true, columnes: [[id, INTEGER PRIMARY KEY], [title, TEXT], [author, TEXT], [born, INTEGER]], files: *plana, filtre: [1, 2, 5, 6]}]}
+      - diu: Si un dia ens equivoquem en una de les dues files, tindrem dos anys diferents per a la mateixa persona, i no sabrem quin és el bo.
+      - diu: La regla és que cada dada sigui en un sol lloc. Les autores van a la seva pròpia taula.
+
+  - titol: La taula de les autores
+    objectiu: Cada autora, una sola vegada.
+    parlat: "Pas dos: creem la taula de les autores."
+    accions:
+      - ordre: sqlite3 library.db
+        mostra: {taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: [CREATE TABLE authors (, '  id INTEGER PRIMARY KEY,', '  name TEXT NOT NULL,', '  born INTEGER', );]
+        presenta: La taula es dirà [[authors]], amb el nom i l’any de naixement.
+        sortida: []
+        estat:
+          base: {nom: library.db, compte: 3}
+          taules: [{nom: authors, columnes: &autors [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL], [born, INTEGER]], nota: {text: creada, color: en_marxa}}]
+      - ordre: ['INSERT INTO authors (name, born) VALUES', "  ('Mercè Rodoreda', 1908),", "  ('Víctor Català', 1869),", "  ('Joan Sales', 1912),", "  ('Jaume Cabré', 1947),", "  ('Emili Teixidor', 1932),", "  ('Irene Solà', 1990);"]
+        presenta: Hi posem les sis autores i autors dels nostres llibres.
+        sortida: []
+        estat:
+          taules: [{nom: authors, columnes: *autors, noves: 6, files: &autores [[1, Mercè Rodoreda, 1908], [2, Víctor Català, 1869], [3, Joan Sales, 1912], [4, Jaume Cabré, 1947], [5, Emili Teixidor, 1932], [6, Irene Solà, 1990]]}]
+      - ordre: SELECT * FROM authors;
+        sortida:
+          - '┌────┬────────────────┬──────┐'
+          - '│ id │      name      │ born │'
+          - '├────┼────────────────┼──────┤'
+          - '│ 1  │ Mercè Rodoreda │ 1908 │'
+          - '│ 2  │ Víctor Català  │ 1869 │'
+          - '│ 3  │ Joan Sales     │ 1912 │'
+          - '│ 4  │ Jaume Cabré    │ 1947 │'
+          - '│ 5  │ Emili Teixidor │ 1932 │'
+          - '│ 6  │ Irene Solà     │ 1990 │'
+          - '└────┴────────────────┴──────┘'
+        resultat: Sis files. Ara, l’any de Rodoreda només és en un lloc.
+        estat: {taules: [{nom: authors, columnes: *autors, files: *autores}]}
+      - ordre: .tables
+        sortida:
+          - 'authors  books    members'
+        resultat: La base de dades ja té tres taules.
+
+  - titol: Com s’uneixen
+    objectiu: Un número que apunta a una altra taula.
+    parlat: "Pas tres: pensem com unim llibres i autores."
+    accions:
+      - diu: Per saber qui ha escrit cada llibre, n’hi ha prou de guardar el número de l’autora, el seu [[I D]].
+        estat:
+          base: {nom: library.db, compte: 3}
+          taules: [{nom: authors, columnes: *autors, files: *autores, actiu: id}]
+      - diu: Però un llibre pot tenir més d’una autora, i una autora escriu molts llibres. Per això, la unió anirà en una tercera taula.
+      - diu: Primer, però, veurem com una taula apunta a una altra amb els préstecs, a la lliçó següent.
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - Cada dada ha de ser en un sol lloc, perquè no es contradigui.
+  - Les dades que es repeteixen van a una taula pròpia, com authors.
+  - Les taules s’uneixen guardant l’id d’una fila de l’altra taula.
+practica:
+  text: pensa quines columnes repetides tindria una taula amb els préstecs i el nom del soci.
+  parlat: pensa quines dades es repetirien en una taula de préstecs que guardés el nom i el correu de cada soci.

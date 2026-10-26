@@ -1,0 +1,114 @@
+titol: Actualitzar files
+capcalera: [Actualitzar files, "UPDATE ... SET ... WHERE"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb el library.sql de la lliçó 7.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules:
+    - {nom: members, columnes: &socis [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL CHECK], [email, TEXT UNIQUE], [joined, TEXT DEFAULT]],
+       files: &abans [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@example.com, '2026-09-03'],
+                      [3, Núria, null, '2026-09-15'], [4, Pere, pere@example.com, '2026-10-02']]}
+inici_parlat: La Núria ens ha donat el seu correu per fi. Avui canviarem dades que ja són a la taula, i veurem l’error més perillós d’SQL.
+
+passos:
+  - titol: Canviem un valor
+    objectiu: UPDATE canvia les files que compleixen el WHERE.
+    parlat: "Pas u: posem el correu de la Núria."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT * FROM members WHERE id = 3;
+        presenta: Primer mirem la fila que volem canviar.
+        sortida:
+          - '┌────┬───────┬───────┬────────────┐'
+          - '│ id │ name  │ email │   joined   │'
+          - '├────┼───────┼───────┼────────────┤'
+          - '│ 3  │ Núria │ NULL  │ 2026-09-15 │'
+          - '└────┴───────┴───────┴────────────┘'
+        resultat: És la Núria, sense correu.
+        estat: {taules: [{nom: members, columnes: *socis, files: *abans, filtre: [3]}]}
+      - ordre: UPDATE members SET email = 'nuria@example.com' WHERE id = 3;
+        presenta: Ara la canviem.
+        parts:
+          - [UPDATE members, canvia files de members, "[[UPDATE]] canvia files de la taula, que és [[members]]."]
+          - ["SET email = 'nuria@example.com'", el valor nou, "Després de [[SET]], la columna i el valor nou."]
+          - [WHERE id = 3, quines files, "Finalment, el [[WHERE]] diu quines files canvia: la que té l’[[I D]] tres."]
+        sortida: []
+        resultat: No escriu res. Ha anat bé.
+        estat: {taules: [{nom: members, columnes: *socis, actiu: email, files: &despres [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@example.com, '2026-09-03'], [3, Núria, nuria@example.com, '2026-09-15'], [4, Pere, pere@example.com, '2026-10-02']]}]}
+      - ordre: SELECT * FROM members;
+        sortida:
+          - '┌────┬────────────┬────────────────────────┬────────────┐'
+          - '│ id │    name    │         email          │   joined   │'
+          - '├────┼────────────┼────────────────────────┼────────────┤'
+          - '│ 1  │ Ermessenda │ ermessenda@example.com │ 2026-09-01 │'
+          - '│ 2  │ Jaume      │ jaume@example.com      │ 2026-09-03 │'
+          - '│ 3  │ Núria      │ nuria@example.com      │ 2026-09-15 │'
+          - '│ 4  │ Pere       │ pere@example.com       │ 2026-10-02 │'
+          - '└────┴────────────┴────────────────────────┴────────────┘'
+        resultat: La Núria ja té correu, i les altres files no han canviat.
+        estat: {taules: [{nom: members, columnes: *socis, files: *despres}]}
+
+  - titol: Ens oblidem del WHERE
+    objectiu: Sense WHERE, canvien totes les files.
+    parlat: "Pas dos: ens oblidem del WHERE."
+    accions:
+      - ordre: UPDATE members SET email = NULL;
+        presenta: Ara volem esborrar un correu, però ens oblidem del [[WHERE]].
+        sortida: []
+        resultat: Tampoc no escriu res, ni cap avís.
+        estat: {taules: [{nom: members, columnes: *socis, actiu: email, nota: {text: totes les files, color: error}, files: &buit [[1, Ermessenda, null, '2026-09-01'], [2, Jaume, null, '2026-09-03'], [3, Núria, null, '2026-09-15'], [4, Pere, null, '2026-10-02']]}]}
+      - ordre: SELECT * FROM members;
+        sortida:
+          - '┌────┬────────────┬───────┬────────────┐'
+          - '│ id │    name    │ email │   joined   │'
+          - '├────┼────────────┼───────┼────────────┤'
+          - '│ 1  │ Ermessenda │ NULL  │ 2026-09-01 │'
+          - '│ 2  │ Jaume      │ NULL  │ 2026-09-03 │'
+          - '│ 3  │ Núria      │ NULL  │ 2026-09-15 │'
+          - '│ 4  │ Pere       │ NULL  │ 2026-10-02 │'
+          - '└────┴────────────┴───────┴────────────┘'
+        resultat: Tots els correus s’han esborrat. Sense [[WHERE]], [[UPDATE]] canvia totes les files.
+        estat: {destaca: {text: "NULL"}}
+      - diu: Per això, abans d’un [[UPDATE]], fem un [[SELECT]] amb el mateix [[WHERE]], i mirem quines files surten.
+
+  - titol: Ho arreglem
+    objectiu: Tornem a carregar library.sql.
+    parlat: "Pas tres: recuperem les dades."
+    accions:
+      - ordre: .read library.sql
+        presenta: Per sort, tenim el fitxer de la biblioteca. El tornem a carregar.
+        sortida: []
+        estat: {taules: [{nom: members, columnes: *socis, files: *abans, noves: 4}]}
+      - ordre: SELECT * FROM members;
+        sortida:
+          - '┌────┬────────────┬────────────────────────┬────────────┐'
+          - '│ id │    name    │         email          │   joined   │'
+          - '├────┼────────────┼────────────────────────┼────────────┤'
+          - '│ 1  │ Ermessenda │ ermessenda@example.com │ 2026-09-01 │'
+          - '│ 2  │ Jaume      │ jaume@example.com      │ 2026-09-03 │'
+          - '│ 3  │ Núria      │ NULL                   │ 2026-09-15 │'
+          - '│ 4  │ Pere       │ pere@example.com       │ 2026-10-02 │'
+          - '└────┴────────────┴────────────────────────┴────────────┘'
+        resultat: Els correus tornen a ser-hi, però el de la Núria també ha tornat a ser [[NULL]].
+        estat: {taules: [{nom: members, columnes: *socis, files: *abans}]}
+      - ordre: UPDATE members SET email = 'nuria@example.com' WHERE id = 3;
+        presenta: Hi tornem a posar el seu correu, ara amb el [[WHERE]].
+        sortida: []
+        estat: {taules: [{nom: members, columnes: *socis, files: *despres, filtre: [3]}]}
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null, taules: [{nom: members, columnes: *socis, files: *despres}]}
+
+resum:
+  - UPDATE ... SET canvia valors de les files que compleixen el WHERE.
+  - Sense WHERE, canvien totes les files, i no hi ha cap avís.
+  - Abans d’un UPDATE, fem un SELECT amb el mateix WHERE.
+practica:
+  text: "canvia l’any de Solitud per 1906, comprova-ho, i torna’l a 1905."
+  parlat: canvia l’any de Solitud per mil nou-cents sis, comprova-ho, i torna a posar-hi mil nou-cents cinc.

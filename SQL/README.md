@@ -17,7 +17,7 @@ La sèrie té tres parts:
 - **Pla de 61 lliçons**, numerades del 0 al 60.
 - **Lliçó 3, prototip produït amb veu:** fixa l’aspecte («Fitxa») i el format de la resta, com la 5
   de Docker. Sortides reals de `sqlite3` 3.45.1 (`ubuntu:24.04`, el d’Ubuntu i WSL).
-- **Lliçons 0 a 14, produïdes sense veu**, amb les sortides reals de la mateixa sessió (i de
+- **Lliçons 0 a 29, produïdes sense veu**, amb les sortides reals de la mateixa sessió (i de
   `sqlite3` 3.54.0 a macOS, a la lliçó 1).
 - Per decidir: l’aspecte (tema i capçalera) i la versió de PostgreSQL (`postgres:18`, o la 17
   com a la lliçó 28 de Docker).
@@ -29,7 +29,7 @@ biblioteca, `library.db`, que creix al llarg de la sèrie:
 
 | Taula | Columnes | Des de |
 | --- | --- | ---: |
-| `books` | `id`, `title`, `year` (i `pages`, des de la 26) | 3 |
+| `books` | `id`, `title`, `year` (i `copies`, des de la 26) | 3 |
 | `members` | `id`, `name`, `email`, `joined` | 6 |
 | `authors` | `id`, `name`, `born` | 21 |
 | `loans` | `id`, `book_id`, `member_id`, `loaned`, `returned` (`NULL` si no s’ha retornat) | 22 |
@@ -38,7 +38,11 @@ biblioteca, `library.db`, que creix al llarg de la sèrie:
 - Les dades són llibres de literatura catalana («Mirall trencat», «La plaça del Diamant»), i
   `ermessenda` n’és una sòcia. Els préstecs sense retornar donen els `NULL` i el `LEFT JOIN`.
 - [`recursos/library.sql`](recursos/library.sql) crea la base de dades sencera (lliçó 7). Cada lliçó comença amb la que deixa
-  l’anterior, i qui hi arribi de nou la pot recrear amb aquest fitxer.
+  l’anterior, i qui hi arribi de nou la pot recrear amb aquest fitxer. `library.sql` és l’estat
+  de la lliçó 7: les taules i els canvis posteriors es fan a la mateixa lliçó.
+- Canvis de dades al llarg del bloc: la 18 torna a carregar `library.sql` i dona un correu a la
+  Núria; la 19 esborra el Pere; la 20 afegeix la Laia i canvia el correu del Jaume.
+- A la lliçó 22, `~/.sqliterc` s’amplia amb `PRAGMA foreign_keys = ON`.
 - Els blocs de MySQL i PostgreSQL comencen portant-hi `library.sql`: el que falla és la
   primera llista de diferències (lliçons 37 i 49).
 - **Els noms de taules, columnes i fitxers són sempre en anglès**, perquè la veu anglesa els
@@ -132,12 +136,12 @@ amb una funció diferent**:
 | Modificar | 18 | Actualitzar | `UPDATE … SET … WHERE`; error habitual: sense `WHERE`, totes les files |
 | | 19 | Esborrar | `DELETE … WHERE`; comprovar primer amb un `SELECT` amb el mateix `WHERE` |
 | | 20 | Transaccions | `BEGIN`, `COMMIT` i `ROLLBACK`; desfer un `DELETE` equivocat |
-| Relacions | 21 | Dissenyar taules | El nom de l’autora repetit a cada llibre; separar-lo a `authors`; la idea de normalitzar, sense formes normals |
+| Relacions | 21 | Dissenyar taules | El nom de l’autora repetit a cada llibre; separar-lo a `authors`; la idea de normalitzar, sense formes normals; l’enllaç amb `books` arriba a la 25 |
 | | 22 | Claus foranes | `REFERENCES`, `PRAGMA foreign_keys = ON`, l’error d’una clau que no existeix, `ON DELETE`; la taula `loans` |
 | | 23 | JOIN | `JOIN … ON` i àlies de taula; error habitual: columna ambigua (`id`) |
 | | 24 | LEFT JOIN | Llibres que no s’han deixat mai (`NULL`); `RIGHT JOIN` i `FULL JOIN` en una frase |
 | | 25 | Molts a molts | Un llibre amb dues autores; la taula `book_authors` i dos `JOIN` |
-| Més enllà | 26 | Canviar una taula | `ALTER TABLE` per afegir, canviar el nom i esborrar columnes; el que SQLite no pot fer |
+| Més enllà | 26 | Canviar una taula | `ALTER TABLE … ADD COLUMN copies`; `RENAME COLUMN` i `DROP COLUMN` amb una columna de prova (`phone`, `mobile`); el que SQLite no pot fer |
 | | 27 | Subconsultes | `IN (SELECT …)`, una subconsulta que torna un valor i `EXISTS` |
 | | 28 | Combinar consultes | `UNION` i `UNION ALL`; `INTERSECT` i `EXCEPT` en una frase |
 | | 29 | WITH | Consultes amb nom (CTE) per llegir una consulta llarga per parts |

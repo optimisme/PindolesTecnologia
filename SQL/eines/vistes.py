@@ -24,6 +24,7 @@ Estat de l’esquema (claus de `estat`):
               filtre: [3, 4],         els id de les files que compleixen el WHERE; les altres s’apaguen
               tria: [title],          les columnes del SELECT; les altres s’apaguen
               extra: {nom: age, valors: [...]}   una columna calculada, a la dreta
+              compacta: true,         files més baixes, perquè hi càpiguen dues taules llargues
               pla: true,              encara no existeix: la taula que descriu l’ordre
               esborra: true,          en vermell, amb ✕: la que l’ordre esborrarà
               nota: {text: creada, color: en_marxa}}]
@@ -53,7 +54,8 @@ TERMINAL = (856, 96, 1000, 830)          # terminal a la dreta, amb tota l’al�
 CODI, SORTIDA, LINIA_H, LINIES_MAX = 27, 24, 46, 13
 FRANJA = 944
 CASA = '/home/ermessenda'
-CAP_H, COL_H, FILA_H = 56, 84, 46        # graella d’una taula: nom, columnes i files
+MIDES = (56, 84, 46)                     # graella d’una taula: nom, columnes i files
+COMPACTA = (48, 64, 34)                  # la mateixa, més baixa, quan n’hi ha dues de llargues
 
 
 def prompt(ruta, shell='bash', casa=CASA):
@@ -197,13 +199,18 @@ def terminal(o, e, tema, text, rect, pastilla):
                          **({'durada': 0} if l.get('instant') else {})))
         else:
             color = {'error': 'error', 'ok': 'en_marxa', 'text': 'text'}.get(l['tipus'], 'secundari')
-            contingut, fs = l['text'], tema.font(SORTIDA, codi=True)
+            contingut, mida = l['text'], SORTIDA
             lloc = w - 64 - (tema.font(16).getlength(l['etiqueta']) + 24 if l.get('etiqueta') else 0)
+            # Les línies que han de quedar alineades (l’ordre i la fletxa d’un error) es redueixen
+            # totes igual: `ajusta` diu quants caràcters té la més llarga del grup.
+            while l.get('ajusta') and mida > 16 and tema.font(mida, codi=True).getlength('x' * l['ajusta']) > lloc:
+                mida -= 1
+            fs = tema.font(mida, codi=True)
             if fs.getlength(contingut) > lloc:
                 while fs.getlength(contingut + '…') > lloc:
                     contingut = contingut[:-1]
                 contingut += '…'
-            text(l['id'], x + 32, ly + 2, contingut, SORTIDA, color, codi=True, z=1, entra={'dy': 10})
+            text(l['id'], x + 32, ly + 2, contingut, mida, color, codi=True, z=1, entra={'dy': 10})
             if l.get('etiqueta'):
                 text(f'{l["id"]}:etiqueta', x + w - 28, ly + 12, l['etiqueta'], 16, 'secundari', ancora='rm', z=1)
         d = e.get('destaca')
@@ -333,6 +340,7 @@ def taula(o, t, tema, text, rect, pastilla, ty):
     c = tema.colors
     x, y, w, h = DIAGRAMA
     tx, tw = x + 24, w - 48
+    CAP_H, COL_H, FILA_H = COMPACTA if t.get('compacta') else MIDES
     nom = t['nom']
     columnes = t['columnes'][:t.get('visibles', len(t['columnes']))]
     files = t.get('files', [])
@@ -350,12 +358,12 @@ def taula(o, t, tema, text, rect, pastilla, ty):
     # Icona de graella i el nom de la taula.
     for k in range(2):
         for j in range(2):
-            rect(f'taula:{nom}:ico{k}{j}', tx + 28 + j * 13, ty + 16 + k * 13, 11, 11, color, radi=2, z=3, **salt)
+            rect(f'taula:{nom}:ico{k}{j}', tx + 28 + j * 13, ty + CAP_H / 2 - 12 + k * 13, 11, 11, color, radi=2, z=3, **salt)
     text(f'taula:{nom}:nom', tx + 72, ty + CAP_H / 2 + 1, nom, 26, color, codi=True, pes='negreta', ancora='lm', z=3,
          **salt)
     if pla:
         ample = tema.font(19, 'mitja').getlength('encara no existeix') + 32
-        pastilla(f'taula:{nom}:pla', tx + tw - 24 - ample, ty + 9, 'encara no existeix', 'avis', 19, 'sobre_accent',
+        pastilla(f'taula:{nom}:pla', tx + tw - 24 - ample, ty + CAP_H / 2 - 19, 'encara no existeix', 'avis', 19, 'sobre_accent',
                  z=4, **salt)
     if esborra:
         o.append(obj(f'taula:{nom}:marca', 'marca', x=tx + tw - 44, y=ty + CAP_H / 2, mida=11, ok=False,
@@ -363,7 +371,7 @@ def taula(o, t, tema, text, rect, pastilla, ty):
     if t.get('nota') and not pla:
         n = t['nota']
         ample = tema.font(19, 'mitja').getlength(n['text']) + 32
-        pastilla(f'taula:{nom}:nota:{n["text"]}', tx + tw - 24 - ample, ty + 9, n['text'], n.get('color', 'en_marxa'),
+        pastilla(f'taula:{nom}:nota:{n["text"]}', tx + tw - 24 - ample, ty + CAP_H / 2 - 19, n['text'], n.get('color', 'en_marxa'),
                  19, 'sobre_accent', z=4, corba='rebot', entra={'escala': .7, 'dy': 0})
     # Columnes (i la calculada, si n’hi ha): l’amplada de cada una, segons el que hi ha d’escriure.
     cy = ty + CAP_H
@@ -371,7 +379,8 @@ def taula(o, t, tema, text, rect, pastilla, ty):
     tots = [(col, tipus_) for col, tipus_, *_ in t['columnes']]
     if extra:
         tots.append((extra['nom'], extra.get('tipus', 'calculada')))
-    fv = tema.font(21, codi=True)
+    mida_valor = 18 if t.get('compacta') else 21
+    fv = tema.font(mida_valor, codi=True)
     pesos = []
     for i, (col, tipus_) in enumerate(tots):
         valors = [extra['valors'][k] if extra and i == len(t['columnes']) else fila[i]
@@ -404,12 +413,12 @@ def taula(o, t, tema, text, rect, pastilla, ty):
                  'accent_suau', radi=10, vora='accent', gruix=2, z=2, entra={'escala': .96, 'dy': 0})
         entra = dict(corba='rebot', durada=.6, entra={'escala': .8, 'dy': 10})
         tcol = 'avis' if es_extra else ('accent' if actiu else ('aturat' if apagada else 'text'))
-        text(f'taula:{nom}:col:{col}', cx + 18, cy + 32, col, 24, tcol, codi=True, pes='mitja', ancora='lm', z=3,
+        text(f'taula:{nom}:col:{col}', cx + 18, cy + COL_H * .38, col, 24, tcol, codi=True, pes='mitja', ancora='lm', z=3,
              **entra)
         mida = 17
         while mida > 12 and tema.font(mida, codi=True).getlength(tipus_) > cw - 24:
             mida -= 1
-        text(f'taula:{nom}:col:{col}:tipus:{tipus_}', cx + 18, cy + 62, tipus_, mida,
+        text(f'taula:{nom}:col:{col}:tipus:{tipus_}', cx + 18, cy + COL_H * .74, tipus_, mida,
              'avis' if es_extra else 'secundari', codi=True, ancora='lm', z=3, **entra)
         if i and not es_extra:
             # Sense files, la línia només separa les columnes: a sota hi ha «cap fila».
@@ -436,7 +445,7 @@ def taula(o, t, tema, text, rect, pastilla, ty):
                 tc = 'aturat'
             else:
                 tc = 'avis' if es_extra else ('en_marxa' if nova else 'text')
-            contingut, mida = valor_text(valor), 21
+            contingut, mida = valor_text(valor), mida_valor
             while mida > 14 and tema.font(mida, codi=True).getlength(contingut) > cw - 24:
                 mida -= 1
             text(f'taula:{nom}:f:{clau}:{i}', cx + 18, fy + k * FILA_H + FILA_H / 2, contingut, mida, tc, codi=True,

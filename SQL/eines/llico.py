@@ -26,6 +26,8 @@ Una ordre en forma de llista s’escriu en diverses línies, com al client: la p
 prompt i les altres amb el de continuació. A SQLite és «   ...>», o «(x1...>» quan hi ha
 un parèntesi obert (el número diu quants n’hi ha).
 `prompt` canvia el prompt de bash pel del client (`sqlite>`), i `null` el torna.
+Una línia de sortida amb `ajusta: N` no es parteix: es redueix fins que hi càpiguen N caràcters
+(l’ordre i la fletxa d’un error, que han de quedar alineades).
 Cada ordre nova esborra les marques de l’ordre anterior (`destaca` i `premuda`). La resta
 de claus d’`estat` se substitueixen tal qual (`null` les treu).
 """
@@ -166,6 +168,10 @@ class Guio:
         self.t += .5
         for linia in sortida:
             linia = linia if isinstance(linia, dict) else {'text': str(linia)}
+            if linia.get('ajusta'):
+                # Una línia que no es parteix: la lletra es redueix perquè hi càpiga (vistes.py).
+                self._linia(tipus=linia.get('tipus', tipus), text=linia['text'], ajusta=linia['ajusta'])
+                continue
             for k, tros in enumerate(self.parteix(linia['text'], bool(linia.get('etiqueta')))):
                 self._linia(tipus=linia.get('tipus', tipus), text=tros, etiqueta=None if k else linia.get('etiqueta'))
         if text:

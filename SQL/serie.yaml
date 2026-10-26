@@ -57,12 +57,13 @@ formes_parlades:
   .read: "punt [[read]]"
   .sqliterc: "punt [[SQLite RC]]"
   --version: "doble guionet [[version]]"
+  AVG: "[[A V G]]"
   id: "[[I D]]"
 
 # Termes que la veu llegeix en anglès. També es poden marcar amb [[...]].
 # Els noms de taules, columnes i fitxers són en anglès perquè la veu anglesa els llegeixi.
 # No hi posem paraules que també són catalanes («text», «era», «modern», «recent», «mode»,
-# «real», i «text», que també és el tipus TEXT): es busquen sense distingir majúscules. Quan són en anglès, es marquen amb [[...]].
+# «real», «set», «on», i «text», que també és el tipus TEXT): es busquen sense distingir majúscules. Quan són en anglès, es marquen amb [[...]].
 termes_angles:
   - SQLite
   - library.db
@@ -143,3 +144,54 @@ termes_angles:
   - apt install
   - headers
   - version
+  - COUNT
+  - SUM
+  - MIN
+  - MAX
+  - DISTINCT
+  - GROUP BY
+  - HAVING
+  - UPDATE
+  - DELETE FROM
+  - DELETE
+  - changes
+  - BEGIN
+  - COMMIT
+  - ROLLBACK
+  - START TRANSACTION
+  - authors
+  - born
+  - loans
+  - book_id
+  - member_id
+  - loaned
+  - returned
+  - REFERENCES
+  - PRAGMA
+  - ON DELETE CASCADE
+  - JOIN
+  - LEFT JOIN
+  - RIGHT JOIN
+  - FULL JOIN
+  - book_authors
+  - author_id
+  - ALTER TABLE
+  - ADD COLUMN
+  - RENAME COLUMN
+  - DROP COLUMN
+  - copies
+  - phone
+  - mobile
+  - EXISTS
+  - NOT IN
+  - UNION ALL
+  - UNION
+  - INTERSECT
+  - EXCEPT
+  - WITH
+  - open_loans
+  - decade
+  - month
+  - ALL
+  - misuse of aggregate
+  - ambiguous column name

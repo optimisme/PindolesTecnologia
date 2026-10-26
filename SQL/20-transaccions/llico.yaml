@@ -1,0 +1,117 @@
+titol: Transaccions
+capcalera: [Transaccions, "BEGIN, COMMIT i ROLLBACK"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 19. CURRENT_DATE
+# és el dia de la captura.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules:
+    - {nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                        [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                        [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: Fins ara, cada ordre es desava al moment, i un error no tenia marxa enrere. Avui farem ordres que encara es poden desfer.
+
+passos:
+  - titol: Desfem un error
+    objectiu: Dins d’una transacció, ROLLBACK ho desfà tot.
+    parlat: "Pas u: esborrem tots els llibres, i ho desfem."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: BEGIN;
+        presenta: Comencem una transacció.
+        parts:
+          - [BEGIN, comença una transacció, "[[BEGIN]] comença una transacció. El que fem a partir d’ara encara no és definitiu."]
+        sortida: []
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, nota: {text: transacció, color: avis}}]}
+      - ordre: DELETE FROM books;
+        presenta: Ara ens equivoquem, i esborrem tots els llibres.
+        sortida: []
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, esborra: true}]}
+      - ordre: SELECT COUNT(*) FROM books;
+        sortida:
+          - '┌──────────┐'
+          - '│ COUNT(*) │'
+          - '├──────────┤'
+          - '│ 0        │'
+          - '└──────────┘'
+        resultat: No en queda cap.
+        estat: {taules: [{nom: books, columnes: *columnes, nota: {text: transacció, color: avis}}]}
+      - ordre: ROLLBACK;
+        presenta: Però encara som dins de la transacció. La desfem.
+        parts:
+          - [ROLLBACK, desfà la transacció, "[[ROLLBACK]] desfà tot el que hem fet des del [[BEGIN]]."]
+        sortida: []
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, noves: 8}]}
+      - ordre: SELECT COUNT(*) FROM books;
+        sortida:
+          - '┌──────────┐'
+          - '│ COUNT(*) │'
+          - '├──────────┤'
+          - '│ 8        │'
+          - '└──────────┘'
+        resultat: Tornen a ser-hi els vuit.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+
+  - titol: Desem diversos canvis alhora
+    objectiu: COMMIT els fa definitius, tots junts.
+    parlat: "Pas dos: fem dos canvis que van junts."
+    accions:
+      - ordre: BEGIN;
+        mostra:
+          taules: [{nom: members, columnes: &socis [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL CHECK], [email, TEXT UNIQUE], [joined, TEXT DEFAULT]],
+                    files: &abans [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@example.com, '2026-09-03'], [3, Núria, nuria@example.com, '2026-09-15']]}]
+        presenta: Arriba una sòcia nova, la Laia, i en Jaume canvia de correu. Ho fem en una transacció.
+        sortida: []
+        estat: {taules: [{nom: members, columnes: *socis, files: *abans, nota: {text: transacció, color: avis}}]}
+      - ordre: INSERT INTO members (name, email) VALUES ('Laia', 'laia@example.com');
+        sortida: []
+        estat: {taules: [{nom: members, columnes: *socis, noves: 1, nota: {text: transacció, color: avis}, files: [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@example.com, '2026-09-03'], [3, Núria, nuria@example.com, '2026-09-15'], [4, Laia, laia@example.com, '2026-10-26']]}]}
+      - ordre: UPDATE members SET email = 'jaume@library.cat' WHERE id = 2;
+        sortida: []
+        estat: {taules: [{nom: members, columnes: *socis, nota: {text: transacció, color: avis}, files: &despres [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@library.cat, '2026-09-03'], [3, Núria, nuria@example.com, '2026-09-15'], [4, Laia, laia@example.com, '2026-10-26']]}]}
+      - ordre: COMMIT;
+        presenta: Tot és correcte. El desem.
+        parts:
+          - [COMMIT, desa la transacció, "[[COMMIT]] fa definitius tots els canvis de la transacció, alhora."]
+        sortida: []
+        estat: {taules: [{nom: members, columnes: *socis, files: *despres, nota: {text: desat, color: en_marxa}}]}
+      - ordre: SELECT * FROM members;
+        sortida:
+          - '┌────┬────────────┬────────────────────────┬────────────┐'
+          - '│ id │    name    │         email          │   joined   │'
+          - '├────┼────────────┼────────────────────────┼────────────┤'
+          - '│ 1  │ Ermessenda │ ermessenda@example.com │ 2026-09-01 │'
+          - '│ 2  │ Jaume      │ jaume@library.cat      │ 2026-09-03 │'
+          - '│ 3  │ Núria      │ nuria@example.com      │ 2026-09-15 │'
+          - '│ 4  │ Laia       │ laia@example.com       │ 2026-10-26 │'
+          - '└────┴────────────┴────────────────────────┴────────────┘'
+        resultat: La Laia i el correu nou d’en Jaume. Si s’hagués penjat l’ordinador al mig, no hi hauria cap dels dos canvis.
+        estat: {taules: [{nom: members, columnes: *socis, files: *despres}]}
+      - diu: Els altres motors també ho entenen així, i MySQL també accepta [[START TRANSACTION]].
+        estat:
+          motors:
+            titol: COMENÇAR UNA TRANSACCIÓ
+            files:
+              - [SQLite, BEGIN;]
+              - [MySQL, BEGIN; o START TRANSACTION;]
+              - [PostgreSQL, BEGIN;]
+            visibles: 3
+      - ordre: .quit
+        mostra: {motors: null}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - BEGIN comença una transacció, i els canvis encara no són definitius.
+  - ROLLBACK els desfà tots, i COMMIT els desa tots alhora.
+  - Fora d’una transacció, cada ordre es desa al moment.
+practica:
+  text: comença una transacció, esborra tots els socis, compta’ls i desfés-ho.
+  parlat: comença una transacció, esborra tots els socis, compta’ls, i desfés-ho.

@@ -1,0 +1,143 @@
+titol: Subconsultes
+capcalera: [Subconsultes, "Una consulta dins d’una altra"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 26.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 5}
+  taules:
+    - {nom: loans, compacta: true, columnes: &prestecs [[id, INTEGER PRIMARY KEY], [book_id, REFERENCES books], [member_id, REFERENCES members], [loaned, TEXT DEFAULT], [returned, TEXT]],
+       files: &fets [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17']]}
+    - {nom: books, compacta: true, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER], [copies, INTEGER DEFAULT 1]],
+       files: &llibres [[1, Mirall trencat, 1974, 1], [2, La plaça del Diamant, 1962, 2], [3, Solitud, 1905, 1], [4, Incerta glòria, 1956, 1], [5, Jo confesso, 2011, 1], [6, Les veus del Pamano, 2004, 1], [7, Pa negre, 2003, 1], [8, Canto jo i la muntanya balla, 2018, 2]]}
+inici_parlat: De vegades, per fer una pregunta, primer n’hem de fer una altra. Avui posarem una consulta dins d’una altra.
+
+passos:
+  - titol: Una subconsulta que torna un valor
+    objectiu: El resultat d’una consulta, dins d’una condició.
+    parlat: "Pas u: busquem els llibres més nous que la mitjana."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT AVG(year) FROM books;
+        presenta: Primer, l’any mitjà.
+        sortida:
+          - '┌───────────┐'
+          - '│ AVG(year) │'
+          - '├───────────┤'
+          - '│ 1979.125  │'
+          - '└───────────┘'
+        resultat: Mil nou-cents setanta-nou, i una mica.
+      - ordre: ['SELECT title, year FROM books', '  WHERE year > (SELECT AVG(year) FROM books);']
+        presenta: En lloc d’escriure el número a mà, hi posem la mateixa consulta.
+        parts:
+          - [(SELECT AVG(year) FROM books), una subconsulta, "Entre parèntesis, una subconsulta. Primer es calcula, i el seu resultat entra a la condició."]
+        sortida:
+          - '┌──────────────────────────────┬──────┐'
+          - '│            title             │ year │'
+          - '├──────────────────────────────┼──────┤'
+          - '│ Jo confesso                  │ 2011 │'
+          - '│ Les veus del Pamano          │ 2004 │'
+          - '│ Pa negre                     │ 2003 │'
+          - '│ Canto jo i la muntanya balla │ 2018 │'
+          - '└──────────────────────────────┴──────┘'
+        resultat: Els quatre llibres més nous que la mitjana. Si n’afegim un, la mitjana es recalcula sola.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
+            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, filtre: [5, 6, 7, 8]}
+
+  - titol: Una subconsulta que torna una llista
+    objectiu: IN i NOT IN.
+    parlat: "Pas dos: busquem els llibres que s’han deixat."
+    accions:
+      - ordre: SELECT book_id FROM loans;
+        mostra:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets, actiu: book_id}
+            - {nom: books, compacta: true, columnes: *columnes, files: *llibres}
+        presenta: Els llibres que s’han deixat són a la taula dels préstecs.
+        sortida:
+          - '┌─────────┐'
+          - '│ book_id │'
+          - '├─────────┤'
+          - '│ 1       │'
+          - '│ 5       │'
+          - '│ 2       │'
+          - '│ 7       │'
+          - '└─────────┘'
+        resultat: Una llista de números.
+      - ordre: [SELECT title FROM books, '  WHERE id IN (SELECT book_id FROM loans);']
+        presenta: La fem servir amb [[IN]], com la llista de la lliçó nou.
+        sortida:
+          - '┌──────────────────────┐'
+          - '│        title         │'
+          - '├──────────────────────┤'
+          - '│ Mirall trencat       │'
+          - '│ La plaça del Diamant │'
+          - '│ Jo confesso          │'
+          - '│ Pa negre             │'
+          - '└──────────────────────┘'
+        resultat: Els quatre títols que s’han deixat. És el mateix que amb un [[JOIN]], però es llegeix com una pregunta.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets, actiu: book_id}
+            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, filtre: [1, 2, 5, 7]}
+      - ordre: [SELECT title FROM books, '  WHERE id NOT IN (SELECT book_id FROM loans);']
+        presenta: I si fem servir [[NOT IN]], surten els que no s’han deixat mai.
+        sortida:
+          - '┌──────────────────────────────┐'
+          - '│            title             │'
+          - '├──────────────────────────────┤'
+          - '│ Solitud                      │'
+          - '│ Incerta glòria               │'
+          - '│ Les veus del Pamano          │'
+          - '│ Canto jo i la muntanya balla │'
+          - '└──────────────────────────────┘'
+        resultat: Els mateixos que vam trobar amb el [[LEFT JOIN]].
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
+            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, filtre: [3, 4, 6, 8]}
+
+  - titol: Hi ha alguna fila?
+    objectiu: EXISTS, per a cada fila de fora.
+    parlat: "Pas tres: busquem els socis amb llibres per tornar."
+    accions:
+      - ordre: [SELECT name FROM members AS m, '  WHERE EXISTS (SELECT 1 FROM loans AS l', '    WHERE l.member_id = m.id AND l.returned IS NULL);']
+        mostra:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
+            - {nom: members, compacta: true, columnes: [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL CHECK], [email, TEXT UNIQUE], [joined, TEXT DEFAULT]],
+               files: &membres [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@library.cat, '2026-09-03'], [3, Núria, nuria@example.com, '2026-09-15'], [4, Laia, laia@example.com, '2026-10-26']]}
+        presenta: Volem els socis que tenen algun préstec sense tornar.
+        parts:
+          - [EXISTS, si en surt alguna fila, "[[EXISTS]] és cert si la subconsulta torna alguna fila. Què torna no importa, per això posem u."]
+          - [l.member_id = m.id, el soci de fora, "La subconsulta es fa per a cada soci, amb el seu [[I D]]."]
+        sortida:
+          - '┌────────────┐'
+          - '│    name    │'
+          - '├────────────┤'
+          - '│ Ermessenda │'
+          - '│ Jaume      │'
+          - '└────────────┘'
+        resultat: L’Ermessenda i en Jaume tenen un llibre per tornar.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets, filtre: [2, 3]}
+            - {nom: members, compacta: true, columnes: [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL CHECK], [email, TEXT UNIQUE], [joined, TEXT DEFAULT]], files: *membres, filtre: [1, 2]}
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - Una subconsulta és una consulta entre parèntesis dins d’una altra.
+  - Si torna un valor, va en una comparació; si torna una llista, amb IN.
+  - EXISTS és cert si la subconsulta torna alguna fila.
+practica:
+  text: busca el llibre més antic amb una subconsulta amb MIN.
+  parlat: busca el títol del llibre més antic, amb una subconsulta i la funció [[MIN]].

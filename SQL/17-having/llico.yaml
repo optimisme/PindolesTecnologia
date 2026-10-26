@@ -1,0 +1,94 @@
+titol: HAVING
+capcalera: [HAVING, "Filtrar grups"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb el library.sql de la lliçó 7.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules:
+    - {nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                        [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                        [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]],
+       extra: &decada {nom: decade, valors: [1970, 1960, 1900, 1950, 2010, 2000, 2000, 2010]}}
+inici_parlat: Ja sabem fer grups. Avui triarem quins grups volem, com les dècades que tenen més d’un llibre.
+
+passos:
+  - titol: Filtrem els grups
+    objectiu: HAVING posa una condició a cada grup.
+    parlat: "Pas u: volem les dècades amb més d’un llibre."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: ['SELECT year / 10 * 10 AS decade, COUNT(*)', '  FROM books GROUP BY decade', '  HAVING COUNT(*) > 1;']
+        presenta: Agrupem per dècades, i ens quedem amb els grups de més d’un llibre.
+        parts:
+          - ['HAVING COUNT(*) > 1', una condició per grup, "[[HAVING]] posa una condició a cada grup, després d’agrupar."]
+        sortida:
+          - '┌────────┬──────────┐'
+          - '│ decade │ COUNT(*) │'
+          - '├────────┼──────────┤'
+          - '│ 2000   │ 2        │'
+          - '│ 2010   │ 2        │'
+          - '└────────┴──────────┘'
+        resultat: Només dues dècades en tenen més d’un.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, extra: *decada, filtre: [5, 6, 7, 8]}]}
+
+  - titol: WHERE no serveix
+    objectiu: WHERE mira files, abans d’agrupar.
+    parlat: "Pas dos: provem-ho amb WHERE."
+    accions:
+      - ordre: ['SELECT year / 10 * 10 AS decade, COUNT(*)', '  FROM books WHERE COUNT(*) > 1', '  GROUP BY decade;']
+        mostra: {taules: [{nom: books, columnes: *columnes, files: *llibres, extra: *decada}]}
+        presenta: Per què no ho fem amb [[WHERE]]?
+        sortida:
+          - {text: 'Parse error: misuse of aggregate: COUNT()', tipus: error}
+          - {text: '   / 10 * 10 AS decade, COUNT(*)   FROM books WHERE COUNT(*) > 1   GROUP BY deca', ajusta: 80}
+          - {text: '                                      error here ---^', ajusta: 80}
+        resultat: Error. [[WHERE]] mira les files d’una en una, abans de fer els grups. Encara no hi ha res a comptar.
+        estat: {destaca: {text: misuse of aggregate}}
+
+  - titol: WHERE i HAVING junts
+    objectiu: Primer WHERE, després els grups, i després HAVING.
+    parlat: "Pas tres: fem servir els dos."
+    accions:
+      - ordre: ['SELECT year / 10 * 10 AS decade, COUNT(*)', '  FROM books WHERE year >= 1950', '  GROUP BY decade;']
+        presenta: Primer, traiem els llibres d’abans del cinquanta.
+        sortida:
+          - '┌────────┬──────────┐'
+          - '│ decade │ COUNT(*) │'
+          - '├────────┼──────────┤'
+          - '│ 1950   │ 1        │'
+          - '│ 1960   │ 1        │'
+          - '│ 1970   │ 1        │'
+          - '│ 2000   │ 2        │'
+          - '│ 2010   │ 2        │'
+          - '└────────┴──────────┘'
+        resultat: Solitud ja no hi és, i la dècada del mil nou-cents ha desaparegut.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, extra: *decada, filtre: [1, 2, 4, 5, 6, 7, 8]}]}
+      - ordre: ['SELECT year / 10 * 10 AS decade, COUNT(*)', '  FROM books WHERE year >= 1950', '  GROUP BY decade HAVING COUNT(*) > 1;']
+        presenta: I ara, de les dècades que queden, les que tenen més d’un llibre.
+        sortida:
+          - '┌────────┬──────────┐'
+          - '│ decade │ COUNT(*) │'
+          - '├────────┼──────────┤'
+          - '│ 2000   │ 2        │'
+          - '│ 2010   │ 2        │'
+          - '└────────┴──────────┘'
+        resultat: "L’ordre és aquest: el [[WHERE]] tria les files, el [[GROUP BY]] les agrupa, i el [[HAVING]] tria els grups."
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, extra: *decada, filtre: [5, 6, 7, 8]}]}
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null, taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+
+resum:
+  - HAVING posa una condició als grups, després d’agrupar.
+  - WHERE tria les files abans d’agrupar, i no hi pot haver agregats.
+  - Primer va el WHERE, després el GROUP BY, i al final el HAVING.
+practica:
+  text: mostra els mesos en què s’ha fet soci més d’una persona.
+  parlat: mostra els mesos en què s’ha fet sòcia més d’una persona.

@@ -1,0 +1,96 @@
+titol: Esborrar files
+capcalera: [Esborrar files, "DELETE ... WHERE"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 18.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules:
+    - {nom: members, columnes: &socis [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL CHECK], [email, TEXT UNIQUE], [joined, TEXT DEFAULT]],
+       files: &abans [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@example.com, '2026-09-03'],
+                      [3, Núria, nuria@example.com, '2026-09-15'], [4, Pere, pere@example.com, '2026-10-02']]}
+inici_parlat: En Pere se’n va a viure fora i deixa la biblioteca. Avui esborrarem files, amb el mateix compte que a la lliçó anterior.
+
+passos:
+  - titol: Primer, mirem
+    objectiu: Un SELECT amb el WHERE que farem servir.
+    parlat: "Pas u: comprovem quina fila esborrarem."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT * FROM members WHERE name = 'Pere';
+        presenta: Abans d’esborrar, mirem què surt amb la condició.
+        sortida:
+          - '┌────┬──────┬──────────────────┬────────────┐'
+          - '│ id │ name │      email       │   joined   │'
+          - '├────┼──────┼──────────────────┼────────────┤'
+          - '│ 4  │ Pere │ pere@example.com │ 2026-10-02 │'
+          - '└────┴──────┴──────────────────┴────────────┘'
+        resultat: Una sola fila, la d’en Pere. És la que volem.
+        estat: {taules: [{nom: members, columnes: *socis, files: *abans, filtre: [4]}]}
+
+  - titol: Esborrem
+    objectiu: DELETE FROM i el mateix WHERE.
+    parlat: "Pas dos: esborrem la fila."
+    accions:
+      - ordre: DELETE FROM members WHERE name = 'Pere';
+        mostra: {taules: [{nom: members, columnes: *socis, files: *abans, filtre: [4], nota: {text: s’esborrarà, color: error}}]}
+        presenta: Canviem [[SELECT]] asterisc per [[DELETE]], i deixem el mateix [[WHERE]].
+        parts:
+          - [DELETE FROM members, esborra files, "[[DELETE FROM]] esborra files de la taula. No cal dir columnes: s’esborra la fila sencera."]
+        sortida: []
+        estat: {taules: [{nom: members, columnes: *socis, files: &despres [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@example.com, '2026-09-03'], [3, Núria, nuria@example.com, '2026-09-15']]}]}
+      - ordre: SELECT changes();
+        presenta: Quantes files ha esborrat?
+        parts:
+          - [changes(), les files de l’última ordre, "La funció [[changes]] diu quantes files ha tocat l’última ordre."]
+        sortida:
+          - '┌───────────┐'
+          - '│ changes() │'
+          - '├───────────┤'
+          - '│ 1         │'
+          - '└───────────┘'
+        resultat: Una.
+      - ordre: SELECT * FROM members;
+        sortida:
+          - '┌────┬────────────┬────────────────────────┬────────────┐'
+          - '│ id │    name    │         email          │   joined   │'
+          - '├────┼────────────┼────────────────────────┼────────────┤'
+          - '│ 1  │ Ermessenda │ ermessenda@example.com │ 2026-09-01 │'
+          - '│ 2  │ Jaume      │ jaume@example.com      │ 2026-09-03 │'
+          - '│ 3  │ Núria      │ nuria@example.com      │ 2026-09-15 │'
+          - '└────┴────────────┴────────────────────────┴────────────┘'
+        resultat: Queden tres socis.
+
+  - titol: Esborrem el que no hi és
+    objectiu: Si cap fila compleix el WHERE, no passa res.
+    parlat: "Pas tres: l’esborrem una altra vegada."
+    accions:
+      - ordre: DELETE FROM members WHERE name = 'Pere';
+        presenta: Què passa si repetim l’ordre?
+        sortida: []
+        resultat: Cap error.
+      - ordre: SELECT changes();
+        sortida:
+          - '┌───────────┐'
+          - '│ changes() │'
+          - '├───────────┤'
+          - '│ 0         │'
+          - '└───────────┘'
+        resultat: Zero files. No és un error esborrar res, però [[changes]] ens diu que no ha fet res.
+      - diu: Sense [[WHERE]], [[DELETE]] esborraria totes les files de la taula, sense cap pregunta. A la lliçó següent veurem com desfer-ho.
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - DELETE FROM ... WHERE esborra les files que compleixen la condició.
+  - Primer, un SELECT amb el mateix WHERE, per veure què s’esborrarà.
+  - changes() diu quantes files ha tocat l’última ordre.
+practica:
+  text: insereix un soci de prova, esborra’l i comprova-ho amb changes().
+  parlat: insereix un soci de prova, esborra’l, i comprova-ho amb la funció [[changes]].

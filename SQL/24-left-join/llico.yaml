@@ -1,0 +1,116 @@
+titol: LEFT JOIN
+capcalera: [LEFT JOIN, "Les files que no tenen parella"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 22.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 4}
+  taules:
+    - {nom: loans, compacta: true, columnes: &prestecs [[id, INTEGER PRIMARY KEY], [book_id, REFERENCES books], [member_id, REFERENCES members], [loaned, TEXT DEFAULT], [returned, TEXT]],
+       files: &fets [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17']]}
+    - {nom: books, compacta: true, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                        [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                        [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: Quan fem un [[JOIN]], només surten les files que tenen parella a l’altra taula. Avui buscarem els llibres que no s’han deixat mai.
+
+passos:
+  - titol: El JOIN deixa files fora
+    objectiu: Només surten els llibres amb préstec.
+    parlat: "Pas u: llistem els llibres amb el seu préstec."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: ['SELECT b.title, l.loaned', '  FROM books AS b JOIN loans AS l ON l.book_id = b.id;']
+        presenta: Volem tots els llibres, amb el dia del préstec.
+        sortida:
+          - '┌──────────────────────┬────────────┐'
+          - '│        title         │   loaned   │'
+          - '├──────────────────────┼────────────┤'
+          - '│ Mirall trencat       │ 2026-09-05 │'
+          - '│ Jo confesso          │ 2026-09-10 │'
+          - '│ La plaça del Diamant │ 2026-10-01 │'
+          - '│ Pa negre             │ 2026-10-03 │'
+          - '└──────────────────────┴────────────┘'
+        resultat: Només quatre. Els altres llibres no tenen cap préstec, i el [[JOIN]] els deixa fora.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets, actiu: book_id}
+            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, filtre: [1, 2, 5, 7]}
+
+  - titol: LEFT JOIN
+    objectiu: Totes les files de l’esquerra, amb parella o sense.
+    parlat: "Pas dos: no deixem cap llibre fora."
+    accions:
+      - ordre: ['SELECT b.title, l.loaned', '  FROM books AS b LEFT JOIN loans AS l ON l.book_id = b.id;']
+        presenta: Ara, en lloc de [[JOIN]], escrivim [[LEFT JOIN]].
+        parts:
+          - [LEFT JOIN, totes les de l’esquerra, "[[LEFT JOIN]] torna totes les files de la taula de l’esquerra, la que va abans: els llibres."]
+        sortida:
+          - '┌──────────────────────────────┬────────────┐'
+          - '│            title             │   loaned   │'
+          - '├──────────────────────────────┼────────────┤'
+          - '│ Mirall trencat               │ 2026-09-05 │'
+          - '│ La plaça del Diamant         │ 2026-10-01 │'
+          - '│ Solitud                      │ NULL       │'
+          - '│ Incerta glòria               │ NULL       │'
+          - '│ Jo confesso                  │ 2026-09-10 │'
+          - '│ Les veus del Pamano          │ NULL       │'
+          - '│ Pa negre                     │ 2026-10-03 │'
+          - '│ Canto jo i la muntanya balla │ NULL       │'
+          - '└──────────────────────────────┴────────────┘'
+        resultat: Ara hi són els vuit. Els que no tenen préstec duen [[NULL]] a les columnes dels préstecs.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
+            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, extra: {nom: loaned, valors: ['2026-09-05', '2026-10-01', null, null, '2026-09-10', null, '2026-10-03', null]}}
+
+  - titol: Els que no tenen parella
+    objectiu: LEFT JOIN i IS NULL.
+    parlat: "Pas tres: busquem els llibres que no s’han deixat mai."
+    accions:
+      - ordre: ['SELECT b.title', '  FROM books AS b LEFT JOIN loans AS l ON l.book_id = b.id', '  WHERE l.id IS NULL;']
+        presenta: Ens quedem amb les files que no han trobat cap préstec.
+        parts:
+          - [WHERE l.id IS NULL, sense préstec, "Quan l’identificador del préstec és [[NULL]], és que el llibre no en té cap."]
+        sortida:
+          - '┌──────────────────────────────┐'
+          - '│            title             │'
+          - '├──────────────────────────────┤'
+          - '│ Solitud                      │'
+          - '│ Incerta glòria               │'
+          - '│ Les veus del Pamano          │'
+          - '│ Canto jo i la muntanya balla │'
+          - '└──────────────────────────────┘'
+        resultat: Quatre llibres que encara ningú no s’ha endut.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
+            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, filtre: [3, 4, 6, 8]}
+      - diu: També hi ha [[RIGHT JOIN]], que fa el mateix amb la taula de la dreta, i [[FULL JOIN]], amb totes dues.
+        estat:
+          taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets}]
+          motors:
+            titol: RIGHT JOIN I FULL JOIN
+            files:
+              - [SQLite, tots dos des de la 3.39]
+              - [MySQL, "RIGHT JOIN, però no FULL JOIN"]
+              - [PostgreSQL, tots dos]
+            visibles: 3
+      - diu: MySQL no té [[FULL JOIN]]. En tots els motors, el més habitual és el [[LEFT JOIN]].
+      - ordre: .quit
+        mostra: {motors: null}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - JOIN només torna les files que tenen parella a l’altra taula.
+  - LEFT JOIN les torna totes, i les que no en tenen duen NULL.
+  - Si fem un LEFT JOIN i busquem IS NULL, trobem les files sense parella.
+practica:
+  text: troba els socis que no han fet mai cap préstec.
+  parlat: troba els socis que no han fet mai cap préstec.

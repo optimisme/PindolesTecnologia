@@ -1,0 +1,117 @@
+titol: Molts a molts
+capcalera: [Molts a molts, "Una taula d’unió i dos JOIN"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 22.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 4}
+  taules:
+    - {nom: authors, compacta: true, columnes: &autors [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL], [born, INTEGER]],
+       files: &autores [[1, Mercè Rodoreda, 1908], [2, Víctor Català, 1869], [3, Joan Sales, 1912], [4, Jaume Cabré, 1947], [5, Emili Teixidor, 1932], [6, Irene Solà, 1990]]}
+inici_parlat: Encara no sabem qui ha escrit cada llibre. Avui unirem llibres i autores, amb una taula entre totes dues.
+
+passos:
+  - titol: La taula d’unió
+    objectiu: Cada fila uneix un llibre amb una autora.
+    parlat: "Pas u: creem la taula que els uneix."
+    accions:
+      - diu: Una autora pot escriure molts llibres, i un llibre pot tenir moltes autores. És una relació de molts a molts.
+      - diu: No ho podem posar en cap de les dues taules. Ens cal una taula nova, on cada fila uneix un llibre amb una autora.
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: [CREATE TABLE book_authors (, '  book_id INTEGER REFERENCES books (id),', '  author_id INTEGER REFERENCES authors (id),', '  PRIMARY KEY (book_id, author_id)', );]
+        presenta: La taula es dirà [[book_authors]].
+        parts:
+          - [author_id INTEGER REFERENCES authors (id), apunta a authors, "Té dues claus foranes: una apunta als llibres, i l’altra a les autores."]
+          - ['PRIMARY KEY (book_id, author_id)', la parella no es repeteix, "La clau primària són les dues columnes juntes: la mateixa parella no hi pot ser dues vegades."]
+        sortida: []
+        estat:
+          # Amb dues taules llargues, no hi cap el fitxer de la base de dades.
+          base: null
+          taules:
+            - {nom: book_authors, compacta: true, columnes: &unio [[book_id, REFERENCES books], [author_id, REFERENCES authors]], nota: {text: creada, color: en_marxa}}
+            - {nom: authors, compacta: true, columnes: *autors, files: *autores}
+
+  - titol: Unim llibres i autores
+    objectiu: Una fila per a cada parella.
+    parlat: "Pas dos: diem qui ha escrit cada llibre."
+    accions:
+      - ordre: [INSERT INTO book_authors VALUES, '  (1, 1), (2, 1), (3, 2), (4, 3), (5, 4), (6, 4), (7, 5), (8, 6);']
+        presenta: Cada parella és un llibre i una autora. Els dos primers llibres són de Mercè Rodoreda.
+        sortida: []
+        estat:
+          taules:
+            - {nom: book_authors, compacta: true, columnes: *unio, noves: 8, files: &parelles [[1, 1], [2, 1], [3, 2], [4, 3], [5, 4], [6, 4], [7, 5], [8, 6]]}
+            - {nom: authors, compacta: true, columnes: *autors, files: *autores}
+      - ordre: INSERT INTO book_authors VALUES (1, 1);
+        presenta: Si repetim una parella...
+        sortida:
+          - {text: 'Runtime error: UNIQUE constraint failed: book_authors.book_id, book_authors.author_id (19)', tipus: error}
+        resultat: "...la clau primària no ho deixa fer."
+        estat:
+          destaca: {text: UNIQUE constraint failed}
+          taules:
+            - {nom: book_authors, compacta: true, columnes: *unio, files: *parelles, filtre: [1], nota: {text: repetida, color: error}}
+            - {nom: authors, compacta: true, columnes: *autors, files: *autores}
+
+  - titol: Dos JOIN
+    objectiu: Dels llibres a la taula d’unió, i d’aquí a les autores.
+    parlat: "Pas tres: llegim qui ha escrit cada llibre."
+    accions:
+      - ordre: ['SELECT b.title, a.name', '  FROM books AS b', '  JOIN book_authors AS ba ON ba.book_id = b.id', '  JOIN authors AS a ON a.id = ba.author_id;']
+        mostra:
+          taules:
+            - {nom: book_authors, compacta: true, columnes: *unio, files: *parelles}
+            - {nom: authors, compacta: true, columnes: *autors, files: *autores}
+        presenta: Fem dos salts. Dels llibres anem a la taula d’unió, i d’aquí a les autores.
+        sortida:
+          - '┌──────────────────────────────┬────────────────┐'
+          - '│            title             │      name      │'
+          - '├──────────────────────────────┼────────────────┤'
+          - '│ Mirall trencat               │ Mercè Rodoreda │'
+          - '│ La plaça del Diamant         │ Mercè Rodoreda │'
+          - '│ Solitud                      │ Víctor Català  │'
+          - '│ Incerta glòria               │ Joan Sales     │'
+          - '│ Jo confesso                  │ Jaume Cabré    │'
+          - '│ Les veus del Pamano          │ Jaume Cabré    │'
+          - '│ Pa negre                     │ Emili Teixidor │'
+          - '│ Canto jo i la muntanya balla │ Irene Solà     │'
+          - '└──────────────────────────────┴────────────────┘'
+        resultat: Cada títol amb la seva autora.
+        estat:
+          taules:
+            - {nom: book_authors, compacta: true, columnes: *unio, files: *parelles, actiu: author_id}
+            - {nom: authors, compacta: true, columnes: *autors, files: *autores, actiu: id}
+      - ordre: ['SELECT a.name, COUNT(*) AS books', '  FROM authors AS a', '  JOIN book_authors AS ba ON ba.author_id = a.id', '  GROUP BY a.name;']
+        presenta: I al revés, quants llibres té cada autora.
+        sortida:
+          - '┌────────────────┬───────┐'
+          - '│      name      │ books │'
+          - '├────────────────┼───────┤'
+          - '│ Emili Teixidor │ 1     │'
+          - '│ Irene Solà     │ 1     │'
+          - '│ Jaume Cabré    │ 2     │'
+          - '│ Joan Sales     │ 1     │'
+          - '│ Mercè Rodoreda │ 2     │'
+          - '│ Víctor Català  │ 1     │'
+          - '└────────────────┴───────┘'
+        resultat: Rodoreda i Cabré en tenen dos. Si un llibre tingués dues autores, comptaria per a totes dues.
+        estat:
+          taules:
+            - {nom: book_authors, compacta: true, columnes: *unio, files: *parelles}
+            - {nom: authors, compacta: true, columnes: *autors, files: *autores, extra: {nom: books, valors: [2, 1, 1, 2, 1, 1]}}
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - Una relació de molts a molts necessita una taula d’unió.
+  - Cada fila de la taula d’unió és una parella, amb dues claus foranes.
+  - Fem dos JOIN per anar d’una taula a l’altra, passant per la d’unió.
+practica:
+  text: mostra els títols de Jaume Cabré, començant per la taula authors.
+  parlat: mostra els títols de Jaume Cabré, començant per la taula de les autores.

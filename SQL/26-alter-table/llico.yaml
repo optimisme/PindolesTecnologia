@@ -1,0 +1,139 @@
+titol: Canviar una taula
+capcalera: [Canviar una taula, "ALTER TABLE"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 25.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 5}
+  taules:
+    - {nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                        [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                        [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: La biblioteca té més d’un exemplar d’alguns llibres. Avui canviarem una taula que ja té dades, sense esborrar-la.
+
+passos:
+  - titol: Afegim una columna
+    objectiu: ADD COLUMN, amb un valor per defecte.
+    parlat: "Pas u: afegim el nombre d’exemplars."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: ALTER TABLE books ADD COLUMN copies INTEGER DEFAULT 1;
+        presenta: Afegim una columna als llibres, amb quants exemplars en tenim.
+        parts:
+          - [ALTER TABLE books, canvia la taula, "[[ALTER TABLE]] canvia una taula que ja existeix."]
+          - [ADD COLUMN copies, una columna nova, "[[ADD COLUMN]] hi afegeix una columna, que es dirà [[copies]]."]
+          - [DEFAULT 1, el valor de les files, "Les files que ja hi són reben el valor per defecte, u."]
+        sortida: []
+        estat: {taules: [{nom: books, columnes: &ambcopies [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER], [copies, INTEGER DEFAULT 1]], actiu: copies,
+                          files: &u [[1, Mirall trencat, 1974, 1], [2, La plaça del Diamant, 1962, 1], [3, Solitud, 1905, 1], [4, Incerta glòria, 1956, 1], [5, Jo confesso, 2011, 1], [6, Les veus del Pamano, 2004, 1], [7, Pa negre, 2003, 1], [8, Canto jo i la muntanya balla, 2018, 1]]}]}
+      - ordre: SELECT * FROM books;
+        sortida:
+          - '┌────┬──────────────────────────────┬──────┬────────┐'
+          - '│ id │            title             │ year │ copies │'
+          - '├────┼──────────────────────────────┼──────┼────────┤'
+          - '│ 1  │ Mirall trencat               │ 1974 │ 1      │'
+          - '│ 2  │ La plaça del Diamant         │ 1962 │ 1      │'
+          - '│ 3  │ Solitud                      │ 1905 │ 1      │'
+          - '│ 4  │ Incerta glòria               │ 1956 │ 1      │'
+          - '│ 5  │ Jo confesso                  │ 2011 │ 1      │'
+          - '│ 6  │ Les veus del Pamano          │ 2004 │ 1      │'
+          - '│ 7  │ Pa negre                     │ 2003 │ 1      │'
+          - '│ 8  │ Canto jo i la muntanya balla │ 2018 │ 1      │'
+          - '└────┴──────────────────────────────┴──────┴────────┘'
+        resultat: Tots els llibres tenen un exemplar.
+      - ordre: UPDATE books SET copies = 2 WHERE id IN (2, 8);
+        presenta: De dos llibres, en tenim dos exemplars.
+        sortida: []
+        estat: {taules: [{nom: books, columnes: *ambcopies, actiu: copies, files: &dos [[1, Mirall trencat, 1974, 1], [2, La plaça del Diamant, 1962, 2], [3, Solitud, 1905, 1], [4, Incerta glòria, 1956, 1], [5, Jo confesso, 2011, 1], [6, Les veus del Pamano, 2004, 1], [7, Pa negre, 2003, 1], [8, Canto jo i la muntanya balla, 2018, 2]]}]}
+      - ordre: SELECT * FROM books WHERE copies > 1;
+        sortida:
+          - '┌────┬──────────────────────────────┬──────┬────────┐'
+          - '│ id │            title             │ year │ copies │'
+          - '├────┼──────────────────────────────┼──────┼────────┤'
+          - '│ 2  │ La plaça del Diamant         │ 1962 │ 2      │'
+          - '│ 8  │ Canto jo i la muntanya balla │ 2018 │ 2      │'
+          - '└────┴──────────────────────────────┴──────┴────────┘'
+        resultat: Els dos llibres amb dos exemplars.
+        estat: {taules: [{nom: books, columnes: *ambcopies, files: *dos, filtre: [2, 8]}]}
+
+  - titol: Canviem el nom i esborrem
+    objectiu: RENAME COLUMN i DROP COLUMN.
+    parlat: "Pas dos: provem una columna de prova."
+    accions:
+      - ordre: ALTER TABLE members ADD COLUMN phone TEXT;
+        mostra:
+          taules: [{nom: members, columnes: &socis [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL CHECK], [email, TEXT UNIQUE], [joined, TEXT DEFAULT]],
+                    files: &membres [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@library.cat, '2026-09-03'], [3, Núria, nuria@example.com, '2026-09-15'], [4, Laia, laia@example.com, '2026-10-26']]}]
+        presenta: Afegim el telèfon als socis.
+        sortida: []
+        estat: {taules: [{nom: members, actiu: phone, columnes: [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL CHECK], [email, TEXT UNIQUE], [joined, TEXT DEFAULT], [phone, TEXT]],
+                          files: [[1, Ermessenda, ermessenda@example.com, '2026-09-01', null], [2, Jaume, jaume@library.cat, '2026-09-03', null], [3, Núria, nuria@example.com, '2026-09-15', null], [4, Laia, laia@example.com, '2026-10-26', null]]}]}
+        resultat: Sense valor per defecte, la columna nova és [[NULL]] a totes les files.
+      - ordre: .schema members
+        presenta: Mirem com ha quedat la taula.
+        sortida:
+          - 'CREATE TABLE members ('
+          - '  id INTEGER PRIMARY KEY,'
+          - '  name TEXT NOT NULL CHECK (name <> ''''),'
+          - '  email TEXT UNIQUE,'
+          - '  joined TEXT DEFAULT CURRENT_DATE'
+          - ', phone TEXT);'
+        resultat: SQLite ha afegit la columna al final de l’ordre que la va crear.
+        estat: {destaca: {text: ', phone TEXT);'}}
+      - ordre: ALTER TABLE members RENAME COLUMN phone TO mobile;
+        presenta: Li canviem el nom.
+        parts:
+          - [RENAME COLUMN phone TO mobile, canvia el nom, "[[RENAME COLUMN]] canvia el nom d’una columna, sense tocar-ne les dades."]
+        sortida: []
+        estat: {taules: [{nom: members, actiu: mobile, columnes: [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL CHECK], [email, TEXT UNIQUE], [joined, TEXT DEFAULT], [mobile, TEXT]],
+                          files: [[1, Ermessenda, ermessenda@example.com, '2026-09-01', null], [2, Jaume, jaume@library.cat, '2026-09-03', null], [3, Núria, nuria@example.com, '2026-09-15', null], [4, Laia, laia@example.com, '2026-10-26', null]]}]}
+      - ordre: ALTER TABLE members DROP COLUMN mobile;
+        presenta: Al final, no la volem. L’esborrem.
+        parts:
+          - [DROP COLUMN mobile, esborra la columna, "[[DROP COLUMN]] esborra la columna i totes les seves dades."]
+        sortida: []
+        estat: {taules: [{nom: members, columnes: *socis, files: *membres}]}
+      - ordre: .schema members
+        sortida:
+          - 'CREATE TABLE members ('
+          - '  id INTEGER PRIMARY KEY,'
+          - '  name TEXT NOT NULL CHECK (name <> ''''),'
+          - '  email TEXT UNIQUE,'
+          - '  joined TEXT DEFAULT CURRENT_DATE'
+          - ');'
+        resultat: La taula torna a ser com era.
+
+  - titol: El que SQLite no pot fer
+    objectiu: Canviar el tipus d’una columna.
+    parlat: "Pas tres: canviem el tipus d’una columna."
+    accions:
+      - diu: SQLite no pot canviar el tipus d’una columna. Cal crear una taula nova, copiar-hi les dades i canviar-li el nom.
+        estat:
+          taules: []
+          motors:
+            titol: CANVIAR EL TIPUS D’UNA COLUMNA
+            files:
+              - [SQLite, "no es pot: una taula nova"]
+              - [MySQL, MODIFY COLUMN year SMALLINT]
+              - [PostgreSQL, ALTER COLUMN year TYPE smallint]
+            visibles: 3
+            actiu: SQLite
+      - diu: MySQL i també PostgreSQL ho fan amb una sola ordre. Ho veurem al bloc de cada motor.
+      - ordre: .quit
+        mostra: {motors: null, taules: [{nom: books, columnes: *ambcopies, files: *dos}]}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - ALTER TABLE ... ADD COLUMN afegeix una columna a una taula amb dades.
+  - RENAME COLUMN canvia el nom d’una columna, i DROP COLUMN l’esborra.
+  - SQLite no pot canviar el tipus d’una columna.
+practica:
+  text: afegeix als socis una columna city, posa-hi la teva ciutat i esborra-la.
+  parlat: afegeix als socis una columna per a la ciutat, posa-n’hi una i, després, esborra-la.

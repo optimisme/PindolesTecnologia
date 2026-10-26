@@ -1,0 +1,124 @@
+titol: JOIN
+capcalera: [JOIN, "Unir dues taules"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 22.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 4}
+  taules:
+    - {nom: loans, compacta: true, columnes: &prestecs [[id, INTEGER PRIMARY KEY], [book_id, REFERENCES books], [member_id, REFERENCES members], [loaned, TEXT DEFAULT], [returned, TEXT]],
+       files: &fets [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17']]}
+    - {nom: books, compacta: true, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                        [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                        [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: La taula dels préstecs només té números. Avui hi posarem els títols i els noms, unint-la amb les altres taules.
+
+passos:
+  - titol: Unim dues taules
+    objectiu: JOIN ... ON diu com s’uneixen les files.
+    parlat: "Pas u: posem el títol a cada préstec."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: ['SELECT book_id, title', '  FROM loans JOIN books ON loans.book_id = books.id;']
+        presenta: Volem cada préstec amb el títol del llibre.
+        parts:
+          - [loans JOIN books, uneix les dues taules, "[[JOIN]] uneix la taula dels préstecs amb la dels llibres."]
+          - [ON loans.book_id = books.id, com s’uneixen, "Després de [[ON]], la condició: el [[book_id]] del préstec és l’[[I D]] del llibre. El punt separa la taula de la columna."]
+        sortida:
+          - '┌─────────┬──────────────────────┐'
+          - '│ book_id │        title         │'
+          - '├─────────┼──────────────────────┤'
+          - '│ 1       │ Mirall trencat       │'
+          - '│ 5       │ Jo confesso          │'
+          - '│ 2       │ La plaça del Diamant │'
+          - '│ 7       │ Pa negre             │'
+          - '└─────────┴──────────────────────┘'
+        resultat: Cada préstec, amb el seu títol. Els llibres que no s’han deixat no hi surten.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets, actiu: book_id}
+            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, actiu: id, filtre: [1, 2, 5, 7]}
+
+  - titol: Una columna ambigua
+    objectiu: Si dues taules tenen la mateixa columna, cal dir de quina.
+    parlat: "Pas dos: demanem l’id."
+    accions:
+      - ordre: SELECT id, title FROM loans JOIN books ON loans.book_id = books.id;
+        mostra: {taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets}, {nom: books, compacta: true, columnes: *columnes, files: *llibres}]}
+        presenta: Ara volem el número del préstec.
+        sortida:
+          - {text: 'Parse error: ambiguous column name: id', tipus: error}
+          - {text: '  SELECT id, title FROM loans JOIN books ON loans.book_id = books.id;', ajusta: 69}
+          - {text: '         ^--- error here', ajusta: 69}
+        resultat: Error. Totes dues taules tenen una columna que es diu [[I D]]. SQLite no sap quina volem.
+        estat: {destaca: {text: ambiguous column name}}
+      - ordre: ['SELECT l.id, b.title, l.loaned', '  FROM loans AS l JOIN books AS b ON l.book_id = b.id;']
+        presenta: Donem un nom curt a cada taula, i el posem davant de cada columna.
+        parts:
+          - [loans AS l, un àlies, "Després de la taula, [[AS]] i un nom curt. Ara [[loans]] es diu ela."]
+          - [l.id, l’id del préstec, "Ela punt [[I D]] vol dir l’identificador del préstec, sense dubte."]
+        sortida:
+          - '┌────┬──────────────────────┬────────────┐'
+          - '│ id │        title         │   loaned   │'
+          - '├────┼──────────────────────┼────────────┤'
+          - '│ 1  │ Mirall trencat       │ 2026-09-05 │'
+          - '│ 2  │ Jo confesso          │ 2026-09-10 │'
+          - '│ 3  │ La plaça del Diamant │ 2026-10-01 │'
+          - '│ 4  │ Pa negre             │ 2026-10-03 │'
+          - '└────┴──────────────────────┴────────────┘'
+        resultat: El número, el títol i el dia de cada préstec.
+
+  - titol: Tres taules
+    objectiu: Cada JOIN afegeix una taula.
+    parlat: "Pas tres: hi afegim el nom del soci."
+    accions:
+      - ordre: ['SELECT b.title, m.name, l.loaned', '  FROM loans AS l', '  JOIN books AS b ON l.book_id = b.id', '  JOIN members AS m ON l.member_id = m.id;']
+        mostra:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets, actiu: member_id}
+            - {nom: members, compacta: true, actiu: id, columnes: [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL CHECK], [email, TEXT UNIQUE], [joined, TEXT DEFAULT]],
+               files: &membres [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@library.cat, '2026-09-03'], [3, Núria, nuria@example.com, '2026-09-15'], [4, Laia, laia@example.com, '2026-10-26']]}
+        presenta: Un segon [[JOIN]] porta el soci de cada préstec.
+        parts:
+          - [JOIN members AS m, la tercera taula, "Cada [[JOIN]] afegeix una taula, amb la seva condició."]
+        sortida:
+          - '┌──────────────────────┬────────────┬────────────┐'
+          - '│        title         │    name    │   loaned   │'
+          - '├──────────────────────┼────────────┼────────────┤'
+          - '│ Mirall trencat       │ Ermessenda │ 2026-09-05 │'
+          - '│ Jo confesso          │ Jaume      │ 2026-09-10 │'
+          - '│ La plaça del Diamant │ Ermessenda │ 2026-10-01 │'
+          - '│ Pa negre             │ Núria      │ 2026-10-03 │'
+          - '└──────────────────────┴────────────┴────────────┘'
+        resultat: Ara es llegeix com una frase. La Laia no té cap préstec, i no hi surt.
+      - ordre: ['SELECT b.title, m.name', '  FROM loans AS l', '  JOIN books AS b ON l.book_id = b.id', '  JOIN members AS m ON l.member_id = m.id', '  WHERE l.returned IS NULL;']
+        presenta: Amb un [[WHERE]] al final, els préstecs que encara no han tornat.
+        sortida:
+          - '┌──────────────────────┬────────────┐'
+          - '│        title         │    name    │'
+          - '├──────────────────────┼────────────┤'
+          - '│ Jo confesso          │ Jaume      │'
+          - '│ La plaça del Diamant │ Ermessenda │'
+          - '└──────────────────────┴────────────┘'
+        resultat: Dos llibres per tornar, i qui els té.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets, filtre: [2, 3], actiu: returned}
+            - {nom: members, compacta: true, columnes: [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL CHECK], [email, TEXT UNIQUE], [joined, TEXT DEFAULT]], files: *membres, filtre: [1, 2]}
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - JOIN ... ON uneix dues taules amb una condició, com book_id igual a id.
+  - Si una columna és a les dues taules, cal dir de quina, amb un àlies.
+  - Cada JOIN afegeix una taula, i el WHERE va al final.
+practica:
+  text: mostra el nom de cada soci i la data dels seus préstecs, ordenats per data.
+  parlat: mostra el nom de cada soci i el dia dels seus préstecs, ordenats per data.

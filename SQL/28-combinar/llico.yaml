@@ -1,0 +1,171 @@
+titol: Combinar consultes
+capcalera: [Combinar consultes, "UNION, INTERSECT i EXCEPT"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 26.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 5}
+  taules:
+    - {nom: loans, compacta: true, columnes: &prestecs [[id, INTEGER PRIMARY KEY], [book_id, REFERENCES books], [member_id, REFERENCES members], [loaned, TEXT DEFAULT], [returned, TEXT]],
+       files: &fets [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17']]}
+    - {nom: books, compacta: true, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER], [copies, INTEGER DEFAULT 1]],
+       files: &llibres [[1, Mirall trencat, 1974, 1], [2, La plaça del Diamant, 1962, 2], [3, Solitud, 1905, 1], [4, Incerta glòria, 1956, 1], [5, Jo confesso, 2011, 1], [6, Les veus del Pamano, 2004, 1], [7, Pa negre, 2003, 1], [8, Canto jo i la muntanya balla, 2018, 2]]}
+inici_parlat: Quan fem un [[JOIN]], les columnes queden una al costat de l’altra. Avui posarem els resultats de dues consultes un sota l’altre.
+
+passos:
+  - titol: Dues llistes
+    objectiu: Els llibres que s’han deixat, i els d’aquest segle.
+    parlat: "Pas u: fem les dues consultes per separat."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT book_id FROM loans;
+        presenta: La primera llista són els llibres que s’han deixat.
+        sortida:
+          - '┌─────────┐'
+          - '│ book_id │'
+          - '├─────────┤'
+          - '│ 1       │'
+          - '│ 5       │'
+          - '│ 2       │'
+          - '│ 7       │'
+          - '└─────────┘'
+        resultat: U, cinc, dos i set.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets, actiu: book_id}
+            - {nom: books, compacta: true, columnes: *columnes, files: *llibres}
+      - ordre: SELECT id FROM books WHERE year > 2000;
+        presenta: La segona, els llibres d’aquest segle.
+        sortida:
+          - '┌────┐'
+          - '│ id │'
+          - '├────┤'
+          - '│ 5  │'
+          - '│ 6  │'
+          - '│ 7  │'
+          - '│ 8  │'
+          - '└────┘'
+        resultat: Del cinc al vuit.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
+            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, filtre: [5, 6, 7, 8]}
+
+  - titol: Les ajuntem
+    objectiu: UNION ALL i UNION.
+    parlat: "Pas dos: ajuntem les dues llistes."
+    accions:
+      - ordre: [SELECT book_id FROM loans, '  UNION ALL', '  SELECT id FROM books WHERE year > 2000;']
+        mostra:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
+            - {nom: books, compacta: true, columnes: *columnes, files: *llibres}
+        presenta: "[[UNION ALL]] posa una llista sota l’altra."
+        sortida:
+          - '┌─────────┐'
+          - '│ book_id │'
+          - '├─────────┤'
+          - '│ 1       │'
+          - '│ 5       │'
+          - '│ 2       │'
+          - '│ 7       │'
+          - '│ 5       │'
+          - '│ 6       │'
+          - '│ 7       │'
+          - '│ 8       │'
+          - '└─────────┘'
+        resultat: Vuit files. El cinc i el set hi surten dues vegades, perquè són a totes dues llistes.
+      - ordre: [SELECT book_id FROM loans, '  UNION', '  SELECT id FROM books WHERE year > 2000;']
+        presenta: Sense [[ALL]], treu els repetits.
+        sortida:
+          - '┌─────────┐'
+          - '│ book_id │'
+          - '├─────────┤'
+          - '│ 1       │'
+          - '│ 2       │'
+          - '│ 5       │'
+          - '│ 6       │'
+          - '│ 7       │'
+          - '│ 8       │'
+          - '└─────────┘'
+        resultat: Sis llibres, cada un una sola vegada.
+      - diu: Les dues consultes han de tenir el mateix nombre de columnes, i el resultat agafa els noms de la primera.
+
+  - titol: Els comuns i els que sobren
+    objectiu: INTERSECT i EXCEPT.
+    parlat: "Pas tres: comparem les dues llistes."
+    accions:
+      - ordre: [SELECT book_id FROM loans, '  INTERSECT', '  SELECT id FROM books WHERE year > 2000;']
+        presenta: "[[INTERSECT]] es queda els que són a totes dues."
+        sortida:
+          - '┌─────────┐'
+          - '│ book_id │'
+          - '├─────────┤'
+          - '│ 5       │'
+          - '│ 7       │'
+          - '└─────────┘'
+        resultat: El cinc i el set, llibres nous que s’han deixat.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
+            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, filtre: [5, 7]}
+      - ordre: [SELECT book_id FROM loans, '  EXCEPT', '  SELECT id FROM books WHERE year > 2000;']
+        presenta: "[[EXCEPT]] es queda els de la primera que no són a la segona."
+        sortida:
+          - '┌─────────┐'
+          - '│ book_id │'
+          - '├─────────┤'
+          - '│ 1       │'
+          - '│ 2       │'
+          - '└─────────┘'
+        resultat: L’u i el dos, llibres que s’han deixat i que no són d’aquest segle.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
+            - {nom: books, compacta: true, columnes: *columnes, files: *llibres, filtre: [1, 2]}
+      - ordre: [SELECT name FROM members, '  UNION', '  SELECT name FROM authors;']
+        presenta: Les llistes poden venir de taules diferents. Aquí, totes les persones que coneix la biblioteca.
+        sortida:
+          - '┌────────────────┐'
+          - '│      name      │'
+          - '├────────────────┤'
+          - '│ Emili Teixidor │'
+          - '│ Ermessenda     │'
+          - '│ Irene Solà     │'
+          - '│ Jaume          │'
+          - '│ Jaume Cabré    │'
+          - '│ Joan Sales     │'
+          - '│ Laia           │'
+          - '│ Mercè Rodoreda │'
+          - '│ Núria          │'
+          - '│ Víctor Català  │'
+          - '└────────────────┘'
+        resultat: Socis i autores, en ordre alfabètic. [[UNION]] els ordena en treure els repetits.
+      - diu: Les ordres [[INTERSECT]] i també [[EXCEPT]] només hi són a MySQL des de la versió vuit punt zero punt trenta-u. Els altres dos, de fa molt.
+        estat:
+          taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets}]
+          motors:
+            titol: INTERSECT I EXCEPT
+            files:
+              - [SQLite, sí]
+              - [MySQL, des de la 8.0.31]
+              - [PostgreSQL, sí]
+            visibles: 3
+            actiu: MySQL
+      - ordre: .quit
+        mostra: {motors: null}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - UNION ALL posa un resultat sota l’altre, i UNION treu els repetits.
+  - INTERSECT es queda els comuns, i EXCEPT, els que només són a la primera.
+  - Les consultes han de tenir el mateix nombre de columnes.
+practica:
+  text: llista els llibres que tenen dos exemplars o que són del segle XX, sense repetits.
+  parlat: llista els llibres que tenen dos exemplars o que són del segle vint, sense repetits.

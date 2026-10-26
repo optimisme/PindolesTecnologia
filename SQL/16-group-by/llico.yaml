@@ -1,0 +1,152 @@
+titol: GROUP BY
+capcalera: [GROUP BY, "DISTINCT i agregats per grups"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb el library.sql de la lliçó 7.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules:
+    - {nom: members, columnes: &socis [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL CHECK], [email, TEXT UNIQUE], [joined, TEXT DEFAULT]],
+       files: &membres [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@example.com, '2026-09-03'],
+                        [3, Núria, null, '2026-09-15'], [4, Pere, pere@example.com, '2026-10-02']]}
+inici_parlat: Un agregat resumeix tota la taula en un valor. Avui farem grups de files i en resumirem cada un, com quants socis s’han fet cada mes.
+
+passos:
+  - titol: Valors diferents
+    objectiu: DISTINCT treu les files repetides.
+    parlat: "Pas u: busquem els mesos diferents."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT SUBSTR(joined, 1, 7) AS month FROM members;
+        presenta: Traiem el mes de cada data, amb els set primers caràcters.
+        sortida:
+          - '┌─────────┐'
+          - '│  month  │'
+          - '├─────────┤'
+          - '│ 2026-09 │'
+          - '│ 2026-09 │'
+          - '│ 2026-09 │'
+          - '│ 2026-10 │'
+          - '└─────────┘'
+        resultat: Un mes per soci, i n’hi ha de repetits.
+        estat: {taules: [{nom: members, columnes: *socis, files: *membres, tria: [name], extra: {nom: month, valors: &mesos ['2026-09', '2026-09', '2026-09', '2026-10']}}]}
+      - ordre: SELECT DISTINCT SUBSTR(joined, 1, 7) AS month FROM members;
+        presenta: Volem cada mes una sola vegada.
+        parts:
+          - [DISTINCT, sense repetits, "[[DISTINCT]], just després de [[SELECT]], treu les files repetides del resultat."]
+        sortida:
+          - '┌─────────┐'
+          - '│  month  │'
+          - '├─────────┤'
+          - '│ 2026-09 │'
+          - '│ 2026-10 │'
+          - '└─────────┘'
+        resultat: Dos mesos, setembre i octubre.
+
+  - titol: Agrupem
+    objectiu: GROUP BY fa grups, i l’agregat en resumeix cada un.
+    parlat: "Pas dos: comptem els socis de cada mes."
+    accions:
+      - ordre: ['SELECT SUBSTR(joined, 1, 7) AS month, COUNT(*)', '  FROM members GROUP BY month;']
+        presenta: Ara volem quants socis hi ha a cada mes.
+        parts:
+          - [GROUP BY month, un grup per mes, "[[GROUP BY]] fa un grup amb les files que tenen el mateix mes."]
+          - ['COUNT(*)', les files de cada grup, "Després, [[COUNT]] compta les files de cada grup, no de tota la taula."]
+        sortida:
+          - '┌─────────┬──────────┐'
+          - '│  month  │ COUNT(*) │'
+          - '├─────────┼──────────┤'
+          - '│ 2026-09 │ 3        │'
+          - '│ 2026-10 │ 1        │'
+          - '└─────────┴──────────┘'
+        resultat: Tres socis al setembre, i un a l’octubre.
+        estat: {taules: [{nom: members, columnes: *socis, files: *membres, filtre: [1, 2, 3], tria: [name], extra: {nom: month, valors: *mesos}}]}
+      - ordre: SELECT title, year / 10 * 10 AS decade FROM books;
+        mostra:
+          taules: [{nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+                    files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                                     [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                                     [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}]
+        presenta: Fem el mateix amb els llibres i les dècades. La divisió entera treu l’última xifra de l’any.
+        parts:
+          - [year / 10 * 10, la dècada, "Mil nou-cents setanta-quatre entre deu és cent noranta-set, i per deu, mil nou-cents setanta."]
+        sortida:
+          - '┌──────────────────────────────┬────────┐'
+          - '│            title             │ decade │'
+          - '├──────────────────────────────┼────────┤'
+          - '│ Mirall trencat               │ 1970   │'
+          - '│ La plaça del Diamant         │ 1960   │'
+          - '│ Solitud                      │ 1900   │'
+          - '│ Incerta glòria               │ 1950   │'
+          - '│ Jo confesso                  │ 2010   │'
+          - '│ Les veus del Pamano          │ 2000   │'
+          - '│ Pa negre                     │ 2000   │'
+          - '│ Canto jo i la muntanya balla │ 2010   │'
+          - '└──────────────────────────────┴────────┘'
+        resultat: La dècada de cada llibre.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, tria: [title], extra: {nom: decade, valors: &decades [1970, 1960, 1900, 1950, 2010, 2000, 2000, 2010]}}]}
+      - ordre: ['SELECT year / 10 * 10 AS decade, COUNT(*)', '  FROM books GROUP BY decade;']
+        presenta: I ara, quants n’hi ha de cada dècada.
+        sortida:
+          - '┌────────┬──────────┐'
+          - '│ decade │ COUNT(*) │'
+          - '├────────┼──────────┤'
+          - '│ 1900   │ 1        │'
+          - '│ 1950   │ 1        │'
+          - '│ 1960   │ 1        │'
+          - '│ 1970   │ 1        │'
+          - '│ 2000   │ 2        │'
+          - '│ 2010   │ 2        │'
+          - '└────────┴──────────┘'
+        resultat: Sis grups. Les dues últimes dècades en tenen dos.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, filtre: [5, 6, 7, 8], tria: [title], extra: {nom: decade, valors: *decades}}]}
+
+  - titol: Una columna que no és al grup
+    objectiu: Cada columna ha de ser del grup, o d’un agregat.
+    parlat: "Pas tres: demanem el títol de cada grup."
+    accions:
+      - ordre: ['SELECT year / 10 * 10 AS decade, title', '  FROM books GROUP BY decade;']
+        mostra: {taules: [{nom: books, columnes: *columnes, files: *llibres, tria: [title], extra: {nom: decade, valors: *decades}}]}
+        presenta: Què passa si demanem el títol, que no és al grup?
+        sortida:
+          - '┌────────┬──────────────────────┐'
+          - '│ decade │        title         │'
+          - '├────────┼──────────────────────┤'
+          - '│ 1900   │ Solitud              │'
+          - '│ 1950   │ Incerta glòria       │'
+          - '│ 1960   │ La plaça del Diamant │'
+          - '│ 1970   │ Mirall trencat       │'
+          - '│ 2000   │ Les veus del Pamano  │'
+          - '│ 2010   │ Jo confesso          │'
+          - '└────────┴──────────────────────┘'
+        resultat: SQLite tria un títol qualsevol de cada grup. Als dos mil, hi ha dos llibres, i només en surt un.
+        estat: {destaca: {text: Les veus del Pamano}}
+      - diu: Els altres motors no ho deixen fer.
+        estat:
+          taules: []
+          motors:
+            titol: UNA COLUMNA FORA DEL GROUP BY
+            files: &motors
+              - [SQLite, un valor qualsevol del grup]
+              - [MySQL, "error: ONLY_FULL_GROUP_BY"]
+              - [PostgreSQL, "error: must appear in GROUP BY"]
+            visibles: 3
+            actiu: SQLite
+      - diu: MySQL i també PostgreSQL donen un error. Cada columna ha de ser del [[GROUP BY]], o estar dins d’un agregat.
+      - ordre: .quit
+        mostra: {motors: null, taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - DISTINCT treu les files repetides del resultat.
+  - GROUP BY fa grups de files, i l’agregat en resumeix cada grup.
+  - Cada columna ha de ser del GROUP BY o d’un agregat.
+practica:
+  text: compta quants llibres hi ha de cada època, amb el CASE de la lliçó 14.
+  parlat: compta quants llibres hi ha de cada època, amb el [[CASE]] de la lliçó catorze.

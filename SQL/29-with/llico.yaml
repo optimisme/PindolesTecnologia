@@ -1,0 +1,92 @@
+titol: WITH
+capcalera: [WITH, "Consultes amb nom"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 26.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 5}
+  taules:
+    - {nom: loans, compacta: true, columnes: &prestecs [[id, INTEGER PRIMARY KEY], [book_id, REFERENCES books], [member_id, REFERENCES members], [loaned, TEXT DEFAULT], [returned, TEXT]],
+       files: &fets [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17']]}
+inici_parlat: Les consultes llargues es fan difícils de llegir. Avui en posarem una part a davant, amb un nom, i la farem servir com si fos una taula.
+
+passos:
+  - titol: Una consulta amb nom
+    objectiu: WITH nom AS (...).
+    parlat: "Pas u: posem nom als préstecs pendents."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: [WITH open_loans AS (, '  SELECT * FROM loans WHERE returned IS NULL', ), SELECT * FROM open_loans;]
+        presenta: Primer, una consulta amb els préstecs que encara no han tornat.
+        parts:
+          - [WITH open_loans AS (, una consulta amb nom, "[[WITH]] dona un nom a una consulta: [[open_loans]], els préstecs oberts."]
+          - [SELECT * FROM open_loans;, la fem servir, "Després, la consulta principal la fa servir com si fos una taula."]
+        sortida:
+          - '┌────┬─────────┬───────────┬────────────┬──────────┐'
+          - '│ id │ book_id │ member_id │   loaned   │ returned │'
+          - '├────┼─────────┼───────────┼────────────┼──────────┤'
+          - '│ 2  │ 5       │ 2         │ 2026-09-10 │ NULL     │'
+          - '│ 3  │ 2       │ 1         │ 2026-10-01 │ NULL     │'
+          - '└────┴─────────┴───────────┴────────────┴──────────┘'
+        resultat: Els dos préstecs pendents. [[open_loans]] no és una taula. Només existeix durant aquesta consulta.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets, filtre: [2, 3]}
+            - {nom: open_loans, compacta: true, pla: true, columnes: *prestecs, files: [[2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null]]}
+
+  - titol: La consulta principal, més curta
+    objectiu: Els JOIN, sobre la consulta amb nom.
+    parlat: "Pas dos: hi posem els títols i els noms."
+    accions:
+      - ordre: [WITH open_loans AS (, '  SELECT * FROM loans WHERE returned IS NULL', ), 'SELECT b.title, m.name', '  FROM open_loans AS o', '  JOIN books AS b ON o.book_id = b.id', '  JOIN members AS m ON o.member_id = m.id;']
+        presenta: Ara la unim amb els llibres i els socis.
+        sortida:
+          - '┌──────────────────────┬────────────┐'
+          - '│        title         │    name    │'
+          - '├──────────────────────┼────────────┤'
+          - '│ Jo confesso          │ Jaume      │'
+          - '│ La plaça del Diamant │ Ermessenda │'
+          - '└──────────────────────┴────────────┘'
+        resultat: El mateix resultat que a la lliçó vint-i-tres, però cada part té el seu lloc.
+      - diu: La primera part diu quins préstecs volem, i la segona, com els volem veure.
+
+  - titol: WITH en lloc de HAVING
+    objectiu: Filtrar el resultat d’un GROUP BY amb un WHERE normal.
+    parlat: "Pas tres: tornem a les dècades."
+    accions:
+      - ordre: [WITH decades AS (, '  SELECT year / 10 * 10 AS decade, COUNT(*) AS n', '  FROM books GROUP BY decade', ), SELECT * FROM decades WHERE n > 1;]
+        mostra:
+          taules:
+            - {nom: decades, pla: true, columnes: [[decade, calculada], [n, 'COUNT(*)']], files: [[1900, 1], [1950, 1], [1960, 1], [1970, 1], [2000, 2], [2010, 2]]}
+        presenta: Primer, una consulta amb nom que compta els llibres de cada dècada.
+        parts:
+          - ['  FROM books GROUP BY decade', els grups, "Dins del [[WITH]], agrupem amb el [[GROUP BY]] de la lliçó setze."]
+          - [WHERE n > 1, un WHERE normal, "Fora, el resultat ja és com una taula, i n’hi ha prou amb un [[WHERE]]."]
+        sortida:
+          - '┌────────┬───┐'
+          - '│ decade │ n │'
+          - '├────────┼───┤'
+          - '│ 2000   │ 2 │'
+          - '│ 2010   │ 2 │'
+          - '└────────┴───┘'
+        resultat: Les mateixes dues dècades que amb el [[HAVING]] de la lliçó disset.
+        estat:
+          taules:
+            - {nom: decades, pla: true, columnes: [[decade, calculada], [n, 'COUNT(*)']], files: [[1900, 1], [1950, 1], [1960, 1], [1970, 1], [2000, 2], [2010, 2]], filtre: [2000, 2010]}
+      - diu: Els tres motors entenen el [[WITH]] igual. És una bona manera d’escriure les consultes llargues per parts.
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null, taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets}]}
+
+resum:
+  - WITH dona un nom a una consulta, que només existeix durant la consulta principal.
+  - La consulta principal la fa servir com si fos una taula.
+  - Serveix per escriure les consultes llargues per parts.
+practica:
+  text: amb WITH, calcula quants llibres té cada autora i mostra les que en tenen més d’un.
+  parlat: fes servir [[WITH]] per calcular quants llibres té cada autora, i mostra les que en tenen més d’un.

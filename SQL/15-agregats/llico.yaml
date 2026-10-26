@@ -1,0 +1,132 @@
+titol: Agregats
+capcalera: [Agregats, "COUNT, SUM, AVG, MIN i MAX"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb el library.sql de la lliçó 7.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 2}
+  taules:
+    - {nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905],
+                        [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004],
+                        [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: Fins ara, cada fila de la taula donava una fila de resultat. Avui resumirem moltes files en un sol valor, com quants llibres tenim.
+
+passos:
+  - titol: Comptem files
+    objectiu: COUNT compta files, o valors que no són NULL.
+    parlat: "Pas u: comptem."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT COUNT(*) FROM books;
+        presenta: Quants llibres hi ha?
+        parts:
+          - ['COUNT(*)', compta les files, "[[COUNT]] compta. L’asterisc vol dir totes les files."]
+        sortida:
+          - '┌──────────┐'
+          - '│ COUNT(*) │'
+          - '├──────────┤'
+          - '│ 8        │'
+          - '└──────────┘'
+        resultat: Vuit. Vuit files s’han convertit en un sol valor.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, filtre: [1, 2, 3, 4, 5, 6, 7, 8]}]}
+      - ordre: SELECT COUNT(*) FROM members;
+        mostra:
+          taules: [{nom: members, columnes: &socis [[id, INTEGER PRIMARY KEY], [name, TEXT NOT NULL CHECK], [email, TEXT UNIQUE], [joined, TEXT DEFAULT]],
+                    files: &membres [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@example.com, '2026-09-03'],
+                                     [3, Núria, null, '2026-09-15'], [4, Pere, pere@example.com, '2026-10-02']]}]
+        presenta: Ara, els socis.
+        sortida:
+          - '┌──────────┐'
+          - '│ COUNT(*) │'
+          - '├──────────┤'
+          - '│ 4        │'
+          - '└──────────┘'
+        resultat: Quatre socis.
+      - ordre: SELECT COUNT(email) FROM members;
+        presenta: I si comptem una columna?
+        parts:
+          - [COUNT(email), els correus que hi són, "Amb una columna, [[COUNT]] només compta els valors que no són [[NULL]]."]
+        sortida:
+          - '┌──────────────┐'
+          - '│ COUNT(email) │'
+          - '├──────────────┤'
+          - '│ 3            │'
+          - '└──────────────┘'
+        resultat: Tres. La Núria no té correu, i no compta.
+        estat: {taules: [{nom: members, columnes: *socis, files: *membres, actiu: email}]}
+
+  - titol: El més petit, el més gran i la mitjana
+    objectiu: MIN, MAX, AVG i SUM.
+    parlat: "Pas dos: calculem amb els anys."
+    accions:
+      - ordre: SELECT MIN(year), MAX(year) FROM books;
+        mostra: {taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+        presenta: Quin és l’any més antic, i el més nou?
+        parts:
+          - [MIN(year), el més petit, "[[MIN]] torna el valor més petit de la columna."]
+          - [MAX(year), el més gran, "[[MAX]] torna el més gran."]
+        sortida:
+          - '┌───────────┬───────────┐'
+          - '│ MIN(year) │ MAX(year) │'
+          - '├───────────┼───────────┤'
+          - '│ 1905      │ 2018      │'
+          - '└───────────┴───────────┘'
+        resultat: De mil nou-cents cinc a dos mil divuit.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, actiu: year}]}
+      - ordre: SELECT AVG(year) FROM books;
+        presenta: Ara, l’any mitjà.
+        parts:
+          - [AVG(year), la mitjana, "[[AVG]] calcula la mitjana."]
+        sortida:
+          - '┌───────────┐'
+          - '│ AVG(year) │'
+          - '├───────────┤'
+          - '│ 1979.125  │'
+          - '└───────────┘'
+        resultat: Surt amb decimals, encara que els anys són enters.
+      - ordre: SELECT SUM(2026 - year), ROUND(AVG(2026 - year), 1) FROM books;
+        presenta: Un agregat també pot rebre un càlcul.
+        parts:
+          - [SUM(2026 - year), la suma, "[[SUM]] suma els valors: aquí, l’edat de cada llibre."]
+          - ['ROUND(AVG(2026 - year), 1)', l’edat mitjana, "I l’edat mitjana, arrodonida a un decimal."]
+        sortida:
+          - '┌──────────────────┬────────────────────────────┐'
+          - '│ SUM(2026 - year) │ ROUND(AVG(2026 - year), 1) │'
+          - '├──────────────────┼────────────────────────────┤'
+          - '│ 375              │ 46.9                       │'
+          - '└──────────────────┴────────────────────────────┘'
+        resultat: Entre tots, sumen tres-cents setanta-cinc anys, i de mitjana en tenen quaranta-set.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, extra: {nom: 2026 - year, valors: [52, 64, 121, 70, 15, 22, 23, 8]}}]}
+
+  - titol: Agregats amb WHERE
+    objectiu: Primer es filtren les files, i després es resumeixen.
+    parlat: "Pas tres: resumim només unes files."
+    accions:
+      - ordre: SELECT COUNT(*), MIN(year) FROM books WHERE year >= 2000;
+        mostra: {taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+        presenta: Quants llibres són d’aquest segle, i quin és el primer?
+        sortida:
+          - '┌──────────┬───────────┐'
+          - '│ COUNT(*) │ MIN(year) │'
+          - '├──────────┼───────────┤'
+          - '│ 4        │ 2003      │'
+          - '└──────────┴───────────┘'
+        resultat: Quatre, i el primer és del dos mil tres. El [[WHERE]] tria les files, i l’agregat només resumeix aquestes.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, filtre: [5, 6, 7, 8]}]}
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null, taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+
+resum:
+  - COUNT(*) compta les files, i COUNT d’una columna no compta els NULL.
+  - Les funcions MIN, MAX, AVG i també SUM resumeixen una columna en un sol valor.
+  - Si hi ha un WHERE, primer es trien les files i després es resumeixen.
+practica:
+  text: compta quants llibres són d’abans del 1970 i quin és l’any mitjà.
+  parlat: compta quants llibres són d’abans del mil nou-cents setanta, i quin és el seu any mitjà.

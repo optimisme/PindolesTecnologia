@@ -1,0 +1,123 @@
+titol: Claus foranes
+capcalera: [Claus foranes, "REFERENCES i PRAGMA foreign_keys"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 21. CURRENT_DATE
+# és el dia de la captura.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 3}
+  taules: []
+inici_parlat: La biblioteca deixa llibres als socis. Avui crearem la taula dels préstecs, que apunta als llibres i als socis.
+
+passos:
+  - titol: La taula dels préstecs
+    objectiu: REFERENCES diu a quina taula apunta una columna.
+    parlat: "Pas u: creem la taula dels préstecs."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: [CREATE TABLE loans (, '  id INTEGER PRIMARY KEY,', '  book_id INTEGER REFERENCES books (id),', '  member_id INTEGER REFERENCES members (id),', '  loaned TEXT DEFAULT CURRENT_DATE,', '  returned TEXT', );]
+        presenta: La taula es dirà [[loans]]. Cada préstec diu quin llibre, a quin soci, quan es va deixar i quan es va tornar.
+        parts:
+          - [REFERENCES books (id), apunta a books, "[[REFERENCES]] diu que [[book_id]] guarda l’identificador d’un llibre. És una clau forana.",
+             {taules: [{nom: loans, pla: true, actiu: book_id, columnes: &prestecs [[id, INTEGER PRIMARY KEY], [book_id, REFERENCES books], [member_id, REFERENCES members], [loaned, TEXT DEFAULT], [returned, TEXT]]}]}]
+          - [REFERENCES members (id), apunta a members, "La columna [[member_id]] guarda l’identificador d’un soci.",
+             {taules: [{nom: loans, pla: true, actiu: member_id, columnes: *prestecs}]}]
+          - [returned TEXT, quan es torna, "Mentre el llibre no torni, aquesta columna serà [[NULL]].",
+             {taules: [{nom: loans, pla: true, actiu: returned, columnes: *prestecs}]}]
+        sortida: []
+        estat: {base: {nom: library.db, compte: 4}, taules: [{nom: loans, columnes: *prestecs, nota: {text: creada, color: en_marxa}}]}
+
+  - titol: Activem les claus foranes
+    objectiu: A SQLite, cal demanar-ho a cada connexió.
+    parlat: "Pas dos: posem un préstec a un soci que no existeix."
+    accions:
+      - ordre: INSERT INTO loans (book_id, member_id) VALUES (1, 9);
+        presenta: Deixem el llibre u al soci nou, que no existeix.
+        sortida: []
+        estat: {taules: [{nom: loans, columnes: *prestecs, noves: 1, files: [[1, 1, 9, '2026-10-26', null]], actiu: member_id}]}
+      - ordre: SELECT * FROM loans;
+        sortida:
+          - '┌────┬─────────┬───────────┬────────────┬──────────┐'
+          - '│ id │ book_id │ member_id │   loaned   │ returned │'
+          - '├────┼─────────┼───────────┼────────────┼──────────┤'
+          - '│ 1  │ 1       │ 9         │ 2026-10-26 │ NULL     │'
+          - '└────┴─────────┴───────────┴────────────┴──────────┘'
+        resultat: L’ha acceptat. SQLite no comprova les claus foranes si no li ho demanem.
+      - ordre: DELETE FROM loans;
+        presenta: Esborrem el préstec equivocat.
+        sortida: []
+        estat: {taules: [{nom: loans, columnes: *prestecs}]}
+      - ordre: PRAGMA foreign_keys = ON;
+        presenta: Activem la comprovació.
+        parts:
+          - [PRAGMA foreign_keys = ON, comprova les claus, "[[PRAGMA]] canvia una opció de SQLite. Aquesta activa les claus foranes."]
+        sortida: []
+      - ordre: INSERT INTO loans (book_id, member_id) VALUES (1, 9);
+        presenta: Ho tornem a provar.
+        sortida:
+          - {text: 'Runtime error: FOREIGN KEY constraint failed (19)', tipus: error}
+        resultat: Ara sí que dona error. No hi ha cap soci amb el número nou.
+        estat: {destaca: {text: FOREIGN KEY constraint failed}, taules: [{nom: loans, columnes: *prestecs, nota: {text: soci inexistent, color: error}}]}
+      - diu: Els altres motors comproven sempre les claus foranes. Només SQLite ho té desactivat, per compatibilitat amb versions antigues.
+        estat:
+          taules: [{nom: loans, columnes: *prestecs}]
+          motors:
+            titol: CLAUS FORANES
+            files:
+              - [SQLite, PRAGMA foreign_keys = ON;]
+              - [MySQL, sempre actives]
+              - [PostgreSQL, sempre actives]
+            visibles: 3
+            actiu: SQLite
+
+  - titol: Els préstecs de veritat
+    objectiu: Ara les claus protegeixen les dades.
+    parlat: "Pas tres: posem els préstecs de la biblioteca."
+    accions:
+      - ordre: ['INSERT INTO loans (book_id, member_id, loaned, returned) VALUES', "  (1, 1, '2026-09-05', '2026-09-20'),", "  (5, 2, '2026-09-10', NULL),", "  (2, 1, '2026-10-01', NULL),", "  (7, 3, '2026-10-03', '2026-10-17');"]
+        mostra: {motors: null}
+        presenta: Hi posem quatre préstecs. Dos ja s’han tornat, i dos no.
+        sortida: []
+        estat: {taules: [{nom: loans, columnes: *prestecs, noves: 4, files: &fets [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17']]}]}
+      - ordre: SELECT * FROM loans;
+        sortida:
+          - '┌────┬─────────┬───────────┬────────────┬────────────┐'
+          - '│ id │ book_id │ member_id │   loaned   │  returned  │'
+          - '├────┼─────────┼───────────┼────────────┼────────────┤'
+          - '│ 1  │ 1       │ 1         │ 2026-09-05 │ 2026-09-20 │'
+          - '│ 2  │ 5       │ 2         │ 2026-09-10 │ NULL       │'
+          - '│ 3  │ 2       │ 1         │ 2026-10-01 │ NULL       │'
+          - '│ 4  │ 7       │ 3         │ 2026-10-03 │ 2026-10-17 │'
+          - '└────┴─────────┴───────────┴────────────┴────────────┘'
+        resultat: Quatre préstecs, numerats des de l’u.
+        estat: {taules: [{nom: loans, columnes: *prestecs, files: *fets}]}
+      - ordre: DELETE FROM members WHERE id = 3;
+        presenta: I si esborrem la Núria, que té un préstec?
+        sortida:
+          - {text: 'Runtime error: FOREIGN KEY constraint failed (19)', tipus: error}
+        resultat: Error. Si l’esborrés, el préstec apuntaria a un soci que no existeix.
+        estat: {destaca: {text: FOREIGN KEY constraint failed}, taules: [{nom: loans, columnes: *prestecs, files: *fets, filtre: [4], actiu: member_id}]}
+      - diu: Si hi afegíssim [[ON DELETE CASCADE]], en esborrar el soci s’esborrarien també els seus préstecs. Aquí preferim que no es pugui.
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null, taules: [{nom: loans, columnes: *prestecs, files: *fets}]}
+      - ordre: echo 'PRAGMA foreign_keys = ON;' >> ~/.sqliterc
+        presenta: Volem les claus foranes sempre activades. Ho afegim al fitxer de configuració.
+        sortida: []
+        estat:
+          taules: []
+          fitxer: {nom: ~/.sqliterc, linies: [.mode box, .nullvalue NULL, PRAGMA foreign_keys = ON;], ressalta: [3, 3]}
+        resultat: A partir d’ara, cada vegada que obrim el client, les claus foranes es comproven.
+
+resum:
+  - REFERENCES fa que una columna apunti a l’id d’una altra taula.
+  - SQLite només comprova les claus foranes si les activem amb un PRAGMA.
+  - Una clau forana no deixa apuntar a files que no existeixen, ni esborrar-les.
+practica:
+  text: prova de deixar un llibre que no existeix, el número 20.
+  parlat: prova de deixar un llibre que no existeix, el número vint.
