@@ -1,0 +1,118 @@
+titol: Disparadors
+capcalera: [Disparadors, "CREATE TRIGGER"]
+# Sortides reals de mysql:8.4 (8.4.13), amb la base de dades de la lliçó 42.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 3}
+  taules:
+    - {nom: members, columnes: &socis [[id, INT AUTO_INCREMENT], [name, TEXT NOT NULL], [email, VARCHAR(100) UNIQUE], [joined, DATE]],
+       files: &membres [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume Puig, jaume@example.com, '2026-09-03'], [3, Núria, null, '2026-09-15'], [4, Pere, pere@example.com, '2026-10-02'], [7, Laia, laia@example.com, '2026-10-26']]}
+inici_parlat: Hi ha socis que escriuen el correu amb majúscules. Avui farem que el servidor el passi a minúscules sol, cada vegada que algú n’insereix un.
+
+passos:
+  - titol: Un disparador
+    objectiu: CREATE TRIGGER ... BEFORE INSERT.
+    parlat: "Pas u: creem el disparador."
+    accions:
+      - ordre: docker exec -it mysql mysql -u root -p library
+        presenta: Entrem al client.
+        sortida:
+          - 'Enter password:'
+          - {text: 'Welcome to the MySQL monitor.', etiqueta: sortida resumida}
+        estat: {prompt: mysql>}
+      - ordre: [CREATE TRIGGER members_email BEFORE INSERT ON members, '  FOR EACH ROW SET NEW.email = LOWER(NEW.email);']
+        presenta: Un disparador és una ordre que el servidor fa sol quan passa alguna cosa.
+        parts:
+          - [BEFORE INSERT ON members, quan, "[[BEFORE INSERT]]: abans d’inserir cada soci."]
+          - [FOR EACH ROW, per a cada fila, "Per a cada fila que s’insereix."]
+          - [SET NEW.email = LOWER(NEW.email), què fa, "[[NEW]] és la fila que arriba. En canviem el correu per la versió en minúscules."]
+        sortida:
+          - 'Query OK, 0 rows affected (0.01 sec)'
+        resultat: Desat.
+        estat: {taules: [{nom: members, columnes: *socis, files: *membres, actiu: email, nota: {text: BEFORE INSERT, color: en_marxa}}]}
+      - ordre: "INSERT INTO members (name, email) VALUES ('Marc', 'Marc@Example.COM');"
+        presenta: Inserim en Marc, amb majúscules al correu.
+        sortida:
+          - 'Query OK, 1 row affected (0.01 sec)'
+        estat: {taules: [{nom: members, columnes: *socis, noves: 1, files: &ambmarc [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume Puig, jaume@example.com, '2026-09-03'], [3, Núria, null, '2026-09-15'], [4, Pere, pere@example.com, '2026-10-02'], [7, Laia, laia@example.com, '2026-10-26'], [9, Marc, marc@example.com, '2026-10-26']], actiu: email, nota: {text: BEFORE INSERT, color: en_marxa}}]}
+      - ordre: "SELECT id, name, email FROM members WHERE name = 'Marc';"
+        presenta: Mirem com ha quedat.
+        sortida:
+          - '+----+------+------------------+'
+          - '| id | name | email            |'
+          - '+----+------+------------------+'
+          - '|  9 | Marc | marc@example.com |'
+          - '+----+------+------------------+'
+          - '1 row in set (0.00 sec)'
+        resultat: En minúscules. El disparador l’ha canviat abans de desar-lo.
+
+  - titol: Només quan insereix
+    objectiu: Un UPDATE no el dispara.
+    parlat: "Pas dos: canviem el correu."
+    accions:
+      - ordre: "UPDATE members SET email = 'MARC@EXAMPLE.COM' WHERE name = 'Marc';"
+        presenta: Ara canviem el correu d’en Marc, tot en majúscules.
+        sortida:
+          - 'Query OK, 1 row affected (0.00 sec)'
+          - 'Rows matched: 1  Changed: 1  Warnings: 0'
+        estat: {taules: [{nom: members, columnes: *socis, files: &majuscules [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume Puig, jaume@example.com, '2026-09-03'], [3, Núria, null, '2026-09-15'], [4, Pere, pere@example.com, '2026-10-02'], [7, Laia, laia@example.com, '2026-10-26'], [9, Marc, MARC@EXAMPLE.COM, '2026-10-26']], filtre: [9], actiu: email}]}
+      - ordre: "SELECT id, name, email FROM members WHERE name = 'Marc';"
+        sortida:
+          - '+----+------+------------------+'
+          - '| id | name | email            |'
+          - '+----+------+------------------+'
+          - '|  9 | Marc | MARC@EXAMPLE.COM |'
+          - '+----+------+------------------+'
+          - '1 row in set (0.00 sec)'
+        resultat: Ha quedat en majúscules. El disparador només s’executa quan s’insereix.
+
+  - titol: Un altre per als canvis
+    objectiu: BEFORE UPDATE.
+    parlat: "Pas tres: un disparador per als canvis."
+    accions:
+      - ordre: [CREATE TRIGGER members_email_update BEFORE UPDATE ON members, '  FOR EACH ROW SET NEW.email = LOWER(NEW.email);']
+        presenta: Creem el mateix disparador per a quan es canvia una fila.
+        parts:
+          - [BEFORE UPDATE, abans de canviar, "[[BEFORE UPDATE]]: abans de cada canvi."]
+        sortida:
+          - 'Query OK, 0 rows affected (0.01 sec)'
+        estat: {taules: [{nom: members, columnes: *socis, files: *majuscules, actiu: email, nota: {text: INSERT · UPDATE, color: en_marxa}}]}
+      - ordre: "UPDATE members SET email = 'MARC@EXAMPLE.COM' WHERE name = 'Marc';"
+        presenta: Tornem a fer el canvi.
+        sortida:
+          - 'Query OK, 1 row affected (0.00 sec)'
+          - 'Rows matched: 1  Changed: 1  Warnings: 0'
+      - ordre: "SELECT id, name, email FROM members WHERE name = 'Marc';"
+        sortida:
+          - '+----+------+------------------+'
+          - '| id | name | email            |'
+          - '+----+------+------------------+'
+          - '|  9 | Marc | marc@example.com |'
+          - '+----+------+------------------+'
+          - '1 row in set (0.00 sec)'
+        resultat: Ara sí, en minúscules.
+        estat: {taules: [{nom: members, columnes: *socis, files: *ambmarc, filtre: [9], actiu: email, nota: {text: INSERT · UPDATE, color: en_marxa}}]}
+      - diu: Els tres motors tenen disparadors, però s’escriuen diferent.
+        estat:
+          taules: []
+          motors:
+            titol: DISPARADORS
+            files:
+              - [SQLite, CREATE TRIGGER … BEGIN … END]
+              - [MySQL, CREATE TRIGGER … FOR EACH ROW]
+              - [PostgreSQL, una funció i CREATE TRIGGER]
+            visibles: 3
+            actiu: MySQL
+      - ordre: exit
+        mostra: {motors: null}
+        sortida:
+          - 'Bye'
+        estat: {prompt: null}
+
+resum:
+  - Un disparador és una ordre que el servidor fa sol quan s’insereix, es canvia o s’esborra una fila.
+  - Els disparadors BEFORE es disparen abans de desar la fila, i poden canviar-la amb NEW.
+  - Cada disparador és per a un sol tipus d’ordre.
+practica:
+  text: crea un disparador que posi la data d’avui a joined si arriba buida.
+  parlat: crea un disparador que posi la data d’avui a la columna [[joined]] si arriba buida.

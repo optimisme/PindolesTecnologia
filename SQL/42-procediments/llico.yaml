@@ -1,0 +1,111 @@
+titol: Procediments i funcions
+capcalera: [Procediments i funcions, "CREATE PROCEDURE i CREATE FUNCTION"]
+# Sortides reals de mysql:8.4 (8.4.13), amb la base de dades de la lliçó 41.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 3}
+inici_parlat: Hi ha consultes que fem sovint, com els préstecs d’un soci. Avui les desarem al servidor, amb un nom, i les cridarem quan calgui.
+
+passos:
+  - titol: Canviem el punt i coma
+    objectiu: DELIMITER, per escriure ordres amb punts i comes a dins.
+    parlat: "Pas u: preparem el client."
+    accions:
+      - ordre: docker exec -it mysql mysql -u root -p library
+        presenta: Entrem al client.
+        sortida:
+          - 'Enter password:'
+          - {text: 'Welcome to the MySQL monitor.', etiqueta: sortida resumida}
+        estat: {prompt: mysql>}
+      - ordre: DELIMITER //
+        presenta: Un procediment té ordres a dins, cada una amb el seu punt i coma. El client es pensaria que l’ordre ja s’ha acabat.
+        parts:
+          - [DELIMITER //, el final de l’ordre, "[[DELIMITER]] canvia el final de les ordres: ara és la doble barra."]
+        sortida: []
+        resultat: Ara el punt i coma no envia res al servidor.
+
+  - titol: Un procediment
+    objectiu: CREATE PROCEDURE i CALL.
+    parlat: "Pas dos: creem un procediment."
+    accions:
+      - ordre: [CREATE PROCEDURE member_loans(IN member INT), BEGIN, '  SELECT b.title, l.loaned', '    FROM loans AS l JOIN books AS b ON b.id = l.book_id', '   WHERE l.member_id = member;', END //]
+        presenta: Un procediment que mostra els préstecs d’un soci.
+        parts:
+          - [member_loans(IN member INT), el nom i el paràmetre, "El procediment es diu [[member_loans]], i rep un nombre: el soci."]
+          - [BEGIN, el cos, "Les ordres van entre [[BEGIN]] i també [[END]]. Aquí, una consulta."]
+          - ['   WHERE l.member_id = member;', el paràmetre, "La consulta fa servir el paràmetre, com si fos un valor."]
+          - [END //, el final, "La doble barra acaba l’ordre sencera."]
+        sortida:
+          - 'Query OK, 0 rows affected (0.02 sec)'
+        resultat: Desat al servidor.
+        estat:
+          fitxer: {nom: member_loans, linies: [CREATE PROCEDURE member_loans(IN member INT), BEGIN, '  SELECT b.title, l.loaned', '    FROM loans AS l JOIN books AS b ON b.id = l.book_id', '   WHERE l.member_id = member;', END], nota: procediment}
+      - ordre: DELIMITER ;
+        presenta: Tornem al punt i coma.
+        sortida: []
+      - ordre: CALL member_loans(1);
+        presenta: L’ordre [[CALL]] el crida, per a la sòcia u.
+        sortida:
+          - '+-----------------------+------------+'
+          - '| title                 | loaned     |'
+          - '+-----------------------+------------+'
+          - '| Mirall trencat        | 2026-09-05 |'
+          - '| La plaça del Diamant  | 2026-10-01 |'
+          - '+-----------------------+------------+'
+          - '2 rows in set (0.00 sec)'
+          - 'Query OK, 0 rows affected (0.00 sec)'
+        resultat: Els dos préstecs de l’Ermessenda. Després, un [[Query OK]] del procediment.
+        estat: {destaca: {text: Mirall trencat}}
+
+  - titol: Una funció
+    objectiu: CREATE FUNCTION torna un valor.
+    parlat: "Pas tres: creem una funció."
+    accions:
+      - ordre: [CREATE FUNCTION due_date(d DATE) RETURNS DATE DETERMINISTIC, '  RETURN DATE_ADD(d, INTERVAL 14 DAY);']
+        presenta: Una funció que calcula el dia de tornar un llibre.
+        parts:
+          - [RETURNS DATE, què torna, "Una funció torna un valor. Aquest és una data."]
+          - [DETERMINISTIC, sempre igual, "[[DETERMINISTIC]] diu que, amb la mateixa data, sempre torna el mateix."]
+          - ['  RETURN DATE_ADD(d, INTERVAL 14 DAY);', el càlcul, "[[RETURN]] diu què torna. Com que només és una ordre, no cal canviar el delimitador."]
+        sortida:
+          - 'Query OK, 0 rows affected (0.01 sec)'
+        estat:
+          fitxer: {nom: due_date, linies: [CREATE FUNCTION due_date(d DATE) RETURNS DATE DETERMINISTIC, '  RETURN DATE_ADD(d, INTERVAL 14 DAY);'], nota: funció}
+      - ordre: SELECT id, loaned, due_date(loaned) AS due FROM loans;
+        presenta: La fem servir dins d’un [[SELECT]], com qualsevol funció.
+        sortida:
+          - '+----+------------+------------+'
+          - '| id | loaned     | due        |'
+          - '+----+------------+------------+'
+          - '|  1 | 2026-09-05 | 2026-09-19 |'
+          - '|  2 | 2026-09-10 | 2026-09-24 |'
+          - '|  3 | 2026-10-01 | 2026-10-15 |'
+          - '|  4 | 2026-10-03 | 2026-10-17 |'
+          - '|  5 | 2026-10-26 | 2026-11-09 |'
+          - '+----+------------+------------+'
+          - '5 rows in set (0.00 sec)'
+        resultat: El dia de tornar cada préstec. Un procediment es crida amb [[CALL]]; una funció va dins d’una consulta.
+      - diu: SQLite no té procediments. PostgreSQL té funcions, que veurem al seu bloc.
+        estat:
+          fitxer: null
+          motors:
+            titol: PROCEDIMENTS I FUNCIONS
+            files:
+              - [SQLite, no n’hi ha]
+              - [MySQL, CREATE PROCEDURE · CREATE FUNCTION]
+              - [PostgreSQL, CREATE FUNCTION (lliçó 55)]
+            visibles: 3
+            actiu: MySQL
+      - ordre: exit
+        mostra: {motors: null}
+        sortida:
+          - 'Bye'
+        estat: {prompt: null}
+
+resum:
+  - DELIMITER canvia el final de les ordres, per escriure un cos amb punts i comes.
+  - CREATE PROCEDURE desa unes ordres amb un nom, i CALL les executa.
+  - CREATE FUNCTION desa un càlcul que torna un valor, i es fa servir dins d’un SELECT.
+practica:
+  text: crea el procediment book_loans, que mostri qui s’ha emportat un llibre.
+  parlat: crea un procediment que mostri quins socis s’han emportat un llibre.

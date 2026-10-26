@@ -1,0 +1,185 @@
+titol: Portar library.sql
+capcalera: [Portar library.sql, "El que canvia de SQLite a MySQL"]
+# Sortides reals de mysql:8.4 (8.4.13). library-mysql.sql és el de SQL/recursos.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: mysql:8.4, etiqueta: 4 bases de dades}
+inici_parlat: Tenim la biblioteca en un fitxer d’SQL, el de la lliçó set. Avui la portarem a MySQL, i veurem què hi falla i per què.
+
+passos:
+  - titol: Creem la base de dades
+    objectiu: CREATE DATABASE i USE.
+    parlat: "Pas u: creem la base de dades de la biblioteca."
+    accions:
+      - ordre: docker exec -it mysql mysql -u root -p
+        presenta: Entrem al client.
+        sortida:
+          - 'Enter password:'
+          - {text: 'Welcome to the MySQL monitor.', etiqueta: sortida resumida}
+        estat: {prompt: mysql>}
+      - ordre: CREATE DATABASE library;
+        presenta: Creem la base de dades.
+        parts:
+          - [CREATE DATABASE, una base de dades nova, "Abans, cada base de dades era un fitxer. Aquí la crea el servidor, amb [[CREATE DATABASE]]."]
+        sortida:
+          - 'Query OK, 1 row affected (0.00 sec)'
+        resultat: "[[Query OK]]: ha anat bé."
+        estat: {base: {nom: library, compte: 0}}
+      - ordre: USE library;
+        presenta: Hi entrem.
+        parts:
+          - [USE, la base de dades activa, "[[USE]] tria amb quina base de dades treballem."]
+        sortida:
+          - 'Database changed'
+        resultat: A partir d’ara, les taules seran d’aquesta base de dades.
+
+  - titol: Carreguem el fitxer de SQLite
+    objectiu: source executa un fitxer. Hi ha tres errors.
+    parlat: "Pas dos: carreguem el fitxer tal com és."
+    accions:
+      - ordre: source /HelloSQL/library.sql
+        presenta: L’ordre [[source]] executa les ordres d’un fitxer, com feia punt [[read]].
+        parts:
+          - [/HelloSQL/library.sql, el fitxer, "El camí és el de dins del contenidor, la carpeta del curs que hi vam muntar."]
+        sortida:
+          - 'Query OK, 0 rows affected (0.00 sec)'
+          - 'Query OK, 0 rows affected, 1 warning (0.00 sec)'
+          - 'Query OK, 0 rows affected, 1 warning (0.00 sec)'
+          - 'Query OK, 0 rows affected (0.02 sec)'
+          - {text: 'ERROR 1364 (HY000): Field ''id'' doesn''t have a default value', tipus: error}
+          - {text: 'ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ''CURRENT_DATE', tipus: error}
+          - ')'' at line 5'
+          - {text: 'ERROR 1146 (42S02): Table ''library.members'' doesn''t exist', tipus: error}
+        resultat: Unes ordres van bé, i tres fallen.
+      - diu: El primer error és de l’[[INSERT]] dels llibres. A MySQL, [[INTEGER PRIMARY KEY]] no numera sol les files.
+        estat:
+          base: null
+          fitxer: {nom: library.sql, linies: &sql ['-- The library of Píndoles d’SQL', DROP TABLE IF EXISTS books;, DROP TABLE IF EXISTS members;, '',
+                   CREATE TABLE books (, '  id INTEGER PRIMARY KEY,', '  title TEXT,', '  year INTEGER', );,
+                   'INSERT INTO books (title, year) VALUES', "  ('Mirall trencat', 1974),", "  ('La plaça del Diamant', 1962),",
+                   "  ('Solitud', 1905),", "  ('Incerta glòria', 1956),", "  ('Jo confesso', 2011),",
+                   "  ('Les veus del Pamano', 2004),", "  ('Pa negre', 2003),", "  ('Canto jo i la muntanya balla', 2018);", '',
+                   CREATE TABLE members (, '  id INTEGER PRIMARY KEY,', "  name TEXT NOT NULL CHECK (name <> ''),",
+                   '  email TEXT UNIQUE,', '  joined TEXT DEFAULT CURRENT_DATE', );,
+                   'INSERT INTO members (name, email, joined) VALUES', "  ('Ermessenda', 'ermessenda@example.com', '2026-09-01'),",
+                   "  ('Jaume', 'jaume@example.com', '2026-09-03'),", "  ('Núria', NULL, '2026-09-15'),",
+                   "  ('Pere', 'pere@example.com', '2026-10-02');"], ressalta: [6, 6]}
+          destaca: {text: "Field 'id' doesn't have a default value"}
+      - diu: El segon és de sintaxi. MySQL vol el valor per defecte entre parèntesis quan és una funció, com [[CURRENT_DATE]].
+        estat: {fitxer: {nom: library.sql, linies: *sql, des_de: 14, ressalta: [24, 24]}, destaca: {text: "ERROR 1064"}}
+      - diu: Com que la taula dels socis no s’ha creat, el seu [[INSERT]] tampoc no funciona.
+        estat: {fitxer: {nom: library.sql, linies: *sql, des_de: 14, ressalta: [25, 29]}, destaca: {text: "Table 'library.members' doesn't exist"}}
+
+  - titol: Tres canvis
+    objectiu: AUTO_INCREMENT, VARCHAR i DEFAULT entre parèntesis.
+    parlat: "Pas tres: arreglem el fitxer."
+    accions:
+      - ordre: CREATE TABLE test (email TEXT UNIQUE);
+        presenta: Hi ha un error que encara no ha sortit. Provem una columna [[TEXT UNIQUE]].
+        sortida:
+          - {text: 'ERROR 1170 (42000): BLOB/TEXT column ''email'' used in key specification without a key length', tipus: error}
+        resultat: MySQL no pot fer [[UNIQUE]] sobre un [[TEXT]] sense saber-ne la llargada. Cal [[VARCHAR]], amb un màxim de caràcters.
+      - diu: Hem fet una còpia del fitxer per a MySQL, amb aquests canvis. També és a la descripció.
+        estat:
+          fitxer: {nom: library-mysql.sql, linies: &mysql ['-- The library of Píndoles d’SQL, for MySQL', DROP TABLE IF EXISTS books;, DROP TABLE IF EXISTS members;, '',
+                   CREATE TABLE books (, '  id INT AUTO_INCREMENT PRIMARY KEY,', '  title TEXT,', '  year INTEGER', );,
+                   'INSERT INTO books (title, year) VALUES', "  ('Mirall trencat', 1974),", "  ('La plaça del Diamant', 1962),",
+                   "  ('Solitud', 1905),", "  ('Incerta glòria', 1956),", "  ('Jo confesso', 2011),",
+                   "  ('Les veus del Pamano', 2004),", "  ('Pa negre', 2003),", "  ('Canto jo i la muntanya balla', 2018);", '',
+                   CREATE TABLE members (, '  id INT AUTO_INCREMENT PRIMARY KEY,', "  name TEXT NOT NULL CHECK (name <> ''),",
+                   '  email VARCHAR(100) UNIQUE,', '  joined DATE DEFAULT (CURRENT_DATE)', );,
+                   'INSERT INTO members (name, email, joined) VALUES', "  ('Ermessenda', 'ermessenda@example.com', '2026-09-01'),",
+                   "  ('Jaume', 'jaume@example.com', '2026-09-03'),", "  ('Núria', NULL, '2026-09-15'),",
+                   "  ('Pere', 'pere@example.com', '2026-10-02');"], ressalta: [6, 6]}
+      - diu: Els identificadors, amb [[INT AUTO_INCREMENT]], que els numera sols.
+        estat:
+          fitxer: {nom: library-mysql.sql, linies: *mysql, ressalta: [6, 6]}
+          motors:
+            titol: IDENTIFICADOR AUTOMÀTIC
+            files:
+              - [SQLite, INTEGER PRIMARY KEY]
+              - [MySQL, INT AUTO_INCREMENT PRIMARY KEY]
+              - [PostgreSQL, INT GENERATED ALWAYS AS IDENTITY]
+            visibles: 3
+            actiu: MySQL
+      - diu: El correu, [[VARCHAR]] de cent. La data d’alta, amb el tipus [[DATE]] i el valor per defecte entre parèntesis.
+        estat: {motors: null, fitxer: {nom: library-mysql.sql, linies: *mysql, des_de: 14, ressalta: [23, 24]}}
+
+  - titol: Ara sí
+    objectiu: SHOW TABLES i DESCRIBE.
+    parlat: "Pas quatre: carreguem el fitxer nou."
+    accions:
+      - ordre: source /HelloSQL/library-mysql.sql
+        mostra: {fitxer: null, base: {nom: library, compte: 1}}
+        presenta: Carreguem la versió per a MySQL.
+        sortida:
+          - 'Query OK, 0 rows affected (0.00 sec)'
+          - 'Query OK, 0 rows affected (0.02 sec)'
+          - 'Query OK, 0 rows affected, 1 warning (0.00 sec)'
+          - 'Query OK, 0 rows affected (0.01 sec)'
+          - 'Query OK, 8 rows affected (0.00 sec)'
+          - 'Records: 8  Duplicates: 0  Warnings: 0'
+          - 'Query OK, 0 rows affected (0.02 sec)'
+          - 'Query OK, 4 rows affected (0.00 sec)'
+          - 'Records: 4  Duplicates: 0  Warnings: 0'
+        resultat: Ara totes les ordres diuen [[Query OK]]. Vuit llibres i quatre socis.
+        estat: {base: {nom: library, compte: 2}}
+      - ordre: SHOW TABLES;
+        presenta: Mirem les taules.
+        parts:
+          - [SHOW TABLES, les taules, "Fa el mateix que punt [[tables]]."]
+        sortida:
+          - '+-------------------+'
+          - '| Tables_in_library |'
+          - '+-------------------+'
+          - '| books             |'
+          - '| members           |'
+          - '+-------------------+'
+          - '2 rows in set (0.00 sec)'
+        resultat: Les dues de la biblioteca.
+      - ordre: DESCRIBE members;
+        presenta: Mirem com és la taula dels socis.
+        parts:
+          - [DESCRIBE, les columnes, "[[DESCRIBE]] mostra les columnes, com punt [[schema]], però en una taula."]
+        sortida:
+          - {text: '+--------+--------------+------+-----+-----------+-------------------+', ajusta: 70}
+          - {text: '| Field  | Type         | Null | Key | Default   | Extra             |', ajusta: 70}
+          - {text: '+--------+--------------+------+-----+-----------+-------------------+', ajusta: 70}
+          - {text: '| id     | int          | NO   | PRI | NULL      | auto_increment    |', ajusta: 70}
+          - {text: '| name   | text         | NO   |     | NULL      |                   |', ajusta: 70}
+          - {text: '| email  | varchar(100) | YES  | UNI | NULL      |                   |', ajusta: 70}
+          - {text: '| joined | date         | YES  |     | curdate() | DEFAULT_GENERATED |', ajusta: 70}
+          - {text: '+--------+--------------+------+-----+-----------+-------------------+', ajusta: 70}
+          - '4 rows in set (0.00 sec)'
+        resultat: Cada columna, amb el tipus, si accepta [[NULL]], la clau i el valor per defecte.
+        estat:
+          taules:
+            - {nom: members, columnes: &socis [[id, INT AUTO_INCREMENT], [name, TEXT NOT NULL], [email, VARCHAR(100) UNIQUE], [joined, DATE]]}
+      - ordre: SELECT * FROM members;
+        presenta: I els socis.
+        sortida:
+          - '+----+------------+------------------------+------------+'
+          - '| id | name       | email                  | joined     |'
+          - '+----+------------+------------------------+------------+'
+          - '|  1 | Ermessenda | ermessenda@example.com | 2026-09-01 |'
+          - '|  2 | Jaume      | jaume@example.com      | 2026-09-03 |'
+          - '|  3 | Núria      | NULL                   | 2026-09-15 |'
+          - '|  4 | Pere       | pere@example.com       | 2026-10-02 |'
+          - '+----+------------+------------------------+------------+'
+          - '4 rows in set (0.00 sec)'
+        resultat: Les mateixes dades que a SQLite, amb els accents bé.
+        estat:
+          taules:
+            - {nom: members, columnes: *socis, files: [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@example.com, '2026-09-03'], [3, Núria, null, '2026-09-15'], [4, Pere, pere@example.com, '2026-10-02']]}
+      - ordre: exit
+        sortida:
+          - 'Bye'
+        estat: {prompt: null}
+
+resum:
+  - CREATE DATABASE crea una base de dades al servidor, i USE la tria.
+  - source executa un fitxer d’SQL, com feia .read.
+  - Canvien l’id automàtic, el TEXT UNIQUE i el DEFAULT amb una funció.
+practica:
+  text: crea la base de dades test, carrega-hi library-mysql.sql i compara DESCRIBE books amb .schema books.
+  parlat: crea una base de dades de prova, carrega-hi el fitxer per a MySQL, i compara [[DESCRIBE books]] amb el que mostrava punt [[schema]].

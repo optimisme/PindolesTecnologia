@@ -1,0 +1,133 @@
+titol: Usuaris i permisos
+capcalera: [Usuaris i permisos, "CREATE USER, GRANT i REVOKE"]
+# Sortides reals de mysql:8.4 (8.4.13), amb la base de dades de la lliçó 38.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 3}
+inici_parlat: Fins ara hem entrat sempre com a [[root]], que ho pot fer tot. Una aplicació no n’hauria de tenir tant. Avui crearem un usuari que només pugui fer el que li cal.
+
+passos:
+  - titol: Un usuari per a l’aplicació
+    objectiu: CREATE USER i GRANT.
+    parlat: "Pas u: creem l’usuari de l’aplicació."
+    accions:
+      - ordre: docker exec -it mysql mysql -u root -p library
+        presenta: Entrem com a [[root]].
+        sortida:
+          - 'Enter password:'
+          - {text: 'Welcome to the MySQL monitor.', etiqueta: sortida resumida}
+        estat: {prompt: mysql>}
+      - ordre: "CREATE USER 'app'@'%' IDENTIFIED BY 'app-secret';"
+        presenta: Creem l’usuari [[app]].
+        parts:
+          - ["'app'@'%'", usuari i des d’on, "El nom de l’usuari, i des d’on es pot connectar. El percentatge vol dir des de qualsevol lloc."]
+          - ["IDENTIFIED BY 'app-secret'", la contrasenya, "[[IDENTIFIED BY]] li posa la contrasenya."]
+        sortida:
+          - 'Query OK, 0 rows affected (0.02 sec)'
+        resultat: Ja existeix, però encara no pot fer res.
+        estat:
+          motors: &cap
+            titol: "PERMISOS D’app A library"
+            files: [[SELECT, '—'], [INSERT, '—'], [DELETE, '—']]
+            visibles: 3
+      - ordre: "GRANT SELECT, INSERT ON library.* TO 'app'@'%';"
+        presenta: Li donem permís per consultar i per inserir.
+        parts:
+          - ['SELECT, INSERT', què pot fer, "[[GRANT]] dona permisos: aquí, [[SELECT]] per consultar, i també [[INSERT]] per afegir files."]
+          - [library.*, a quines taules, "A totes les taules de la base de dades [[library]]."]
+        sortida:
+          - 'Query OK, 0 rows affected (0.00 sec)'
+        estat:
+          motors: &pot
+            titol: "PERMISOS D’app A library"
+            files: [[SELECT, sí], [INSERT, sí], [DELETE, '—']]
+            visibles: 3
+            actiu: INSERT
+      - ordre: "SHOW GRANTS FOR 'app'@'%';"
+        presenta: Mirem quins permisos té.
+        sortida:
+          - '+--------------------------------------------------+'
+          - '| Grants for app@%                                 |'
+          - '+--------------------------------------------------+'
+          - '| GRANT USAGE ON *.* TO `app`@`%`                  |'
+          - '| GRANT SELECT, INSERT ON `library`.* TO `app`@`%` |'
+          - '+--------------------------------------------------+'
+          - '2 rows in set (0.00 sec)'
+        resultat: El que li acabem de donar. [[USAGE]] vol dir només que es pot connectar.
+      - ordre: exit
+        sortida:
+          - 'Bye'
+        estat: {prompt: null}
+
+  - titol: Entrem com a app
+    objectiu: El que no té permès, MySQL no ho fa.
+    parlat: "Pas dos: entrem amb l’usuari nou."
+    accions:
+      - ordre: docker exec -it mysql mysql -u app -p library
+        presenta: Ara, amb l’usuari [[app]] i la seva contrasenya.
+        sortida:
+          - 'Enter password:'
+          - {text: 'Welcome to the MySQL monitor.', etiqueta: sortida resumida}
+        estat: {prompt: mysql>, motors: *pot}
+      - ordre: SELECT COUNT(*) FROM books;
+        presenta: Consultem els llibres.
+        sortida:
+          - '+----------+'
+          - '| COUNT(*) |'
+          - '+----------+'
+          - '|        8 |'
+          - '+----------+'
+          - '1 row in set (0.00 sec)'
+        resultat: Pot consultar. Vuit llibres.
+        estat: {motors: {titol: "PERMISOS D’app A library", files: [[SELECT, sí], [INSERT, sí], [DELETE, '—']], visibles: 3, actiu: SELECT}}
+      - ordre: DELETE FROM loans WHERE id = 1;
+        presenta: Intentem esborrar un préstec.
+        sortida:
+          - {text: 'ERROR 1142 (42000): DELETE command denied to user ''app''@''localhost'' for table ''loans''', tipus: error}
+        resultat: "[[DELETE command denied]]: no té permís per esborrar."
+        estat: {motors: {titol: "PERMISOS D’app A library", files: [[SELECT, sí], [INSERT, sí], [DELETE, '—']], visibles: 3, actiu: DELETE}}
+      - ordre: exit
+        sortida:
+          - 'Bye'
+        estat: {prompt: null}
+
+  - titol: Treure un permís
+    objectiu: REVOKE.
+    parlat: "Pas tres: li traiem un permís."
+    accions:
+      - ordre: docker exec -it mysql mysql -u root -p library
+        presenta: Tornem a entrar com a [[root]].
+        sortida:
+          - 'Enter password:'
+          - {text: 'Welcome to the MySQL monitor.', etiqueta: sortida resumida}
+        estat: {prompt: mysql>}
+      - ordre: "REVOKE INSERT ON library.* FROM 'app'@'%';"
+        presenta: Li traiem el permís d’inserir.
+        parts:
+          - [REVOKE INSERT, treu el permís, "[[REVOKE]] és el contrari de [[GRANT]]."]
+        sortida:
+          - 'Query OK, 0 rows affected (0.00 sec)'
+        estat: {motors: {titol: "PERMISOS D’app A library", files: [[SELECT, sí], [INSERT, '—'], [DELETE, '—']], visibles: 3, actiu: INSERT}}
+      - ordre: "SHOW GRANTS FOR 'app'@'%';"
+        sortida:
+          - '+------------------------------------------+'
+          - '| Grants for app@%                         |'
+          - '+------------------------------------------+'
+          - '| GRANT USAGE ON *.* TO `app`@`%`          |'
+          - '| GRANT SELECT ON `library`.* TO `app`@`%` |'
+          - '+------------------------------------------+'
+          - '2 rows in set (0.00 sec)'
+        resultat: Ara només pot consultar.
+      - diu: L’aplicació es connecta amb el seu usuari, i [[root]] queda per administrar. Si algú n’aconsegueix la contrasenya, no pot fer més del que l’usuari pot fer.
+      - ordre: exit
+        sortida:
+          - 'Bye'
+        estat: {prompt: null}
+
+resum:
+  - CREATE USER crea un usuari, amb la contrasenya i des d’on es connecta.
+  - GRANT dona permisos sobre una base de dades, i REVOKE els treu.
+  - Cada aplicació, amb un usuari que només pugui fer el que necessita.
+practica:
+  text: crea l’usuari reader, que només pugui consultar, i comprova que no pot inserir.
+  parlat: crea un usuari que només pugui consultar, i comprova que no pot inserir.

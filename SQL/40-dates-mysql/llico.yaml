@@ -1,0 +1,133 @@
+titol: Dates a MySQL
+capcalera: [Dates a MySQL, "NOW, DATE_ADD i DATEDIFF"]
+# Sortides reals de mysql:8.4 (8.4.13), amb la base de dades de la lliçó 39. Avui és el 26 d’octubre.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 3}
+  taules:
+    - {nom: loans, columnes: &prestecs [[id, INT AUTO_INCREMENT], [book_id, FOREIGN KEY], [member_id, FOREIGN KEY], [loaned, DATE], [returned, DATE]],
+       files: &fets [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17'], [5, 4, 4, '2026-10-26', null]]}
+inici_parlat: A la lliçó trenta-dos vam calcular els préstecs vençuts amb SQLite. Avui ho farem amb les funcions de dates de MySQL.
+
+passos:
+  - titol: Avui i ara
+    objectiu: CURDATE() i NOW().
+    parlat: "Pas u: la data i l’hora."
+    accions:
+      - ordre: docker exec -it mysql mysql -u root -p library
+        presenta: Entrem al client.
+        sortida:
+          - 'Enter password:'
+          - {text: 'Welcome to the MySQL monitor.', etiqueta: sortida resumida}
+        estat: {prompt: mysql>}
+      - ordre: SELECT NOW(), CURDATE();
+        presenta: Demanem l’hora i la data d’avui.
+        parts:
+          - [NOW(), data i hora, "[[NOW]] torna la data i l’hora."]
+          - [CURDATE(), només la data, "[[CURDATE]], només la data. També es pot escriure [[CURRENT_DATE]]."]
+        sortida:
+          - '+---------------------+------------+'
+          - '| NOW()               | CURDATE()  |'
+          - '+---------------------+------------+'
+          - '| 2026-10-26 09:17:07 | 2026-10-26 |'
+          - '+---------------------+------------+'
+          - '1 row in set (0.01 sec)'
+        resultat: L’hora és la del contenidor, que va en temps universal. Per això és una hora menys que a casa.
+
+  - titol: Sumar dies
+    objectiu: DATE_ADD(loaned, INTERVAL 14 DAY).
+    parlat: "Pas dos: quan s’han de tornar?"
+    accions:
+      - ordre: ['SELECT id, loaned, DATE_ADD(loaned, INTERVAL 14 DAY) AS due', '  FROM loans WHERE returned IS NULL;']
+        presenta: Catorze dies després del préstec.
+        parts:
+          - [INTERVAL 14 DAY, catorze dies, "[[DATE_ADD]] suma un interval: catorze dies. També podria ser un mes, amb [[MONTH]]."]
+        sortida:
+          - '+----+------------+------------+'
+          - '| id | loaned     | due        |'
+          - '+----+------------+------------+'
+          - '|  2 | 2026-09-10 | 2026-09-24 |'
+          - '|  3 | 2026-10-01 | 2026-10-15 |'
+          - '|  5 | 2026-10-26 | 2026-11-09 |'
+          - '+----+------------+------------+'
+          - '3 rows in set (0.00 sec)'
+        resultat: Les mateixes dates que a SQLite.
+        estat: {taules: [{nom: loans, columnes: *prestecs, files: *fets, filtre: [2, 3, 5], extra: {nom: due, valors: ['2026-09-19', '2026-09-24', '2026-10-15', '2026-10-17', '2026-11-09']}}]}
+      - diu: Cada motor ho escriu a la seva manera.
+        estat:
+          taules: []
+          motors:
+            titol: CATORZE DIES MÉS
+            files:
+              - [SQLite, "date(loaned, '+14 days')"]
+              - [MySQL, DATE_ADD(loaned, INTERVAL 14 DAY)]
+              - [PostgreSQL, loaned + 14]
+            visibles: 3
+            actiu: MySQL
+
+  - titol: Quants dies fa
+    objectiu: DATEDIFF i els préstecs vençuts.
+    parlat: "Pas tres: quants dies fa de cada préstec?"
+    accions:
+      - ordre: ['SELECT id, DATEDIFF(CURDATE(), loaned) AS days', '  FROM loans WHERE returned IS NULL;']
+        mostra: {motors: null, taules: [{nom: loans, columnes: *prestecs, files: *fets}]}
+        presenta: Restem dues dates.
+        parts:
+          - ['DATEDIFF(CURDATE(), loaned)', dies entre dues dates, "[[DATEDIFF]] diu quants dies hi ha entre avui i el dia del préstec."]
+        sortida:
+          - '+----+------+'
+          - '| id | days |'
+          - '+----+------+'
+          - '|  2 |   46 |'
+          - '|  3 |   25 |'
+          - '|  5 |    0 |'
+          - '+----+------+'
+          - '3 rows in set (0.00 sec)'
+        resultat: Fa quaranta-sis dies del primer, i el d’en Pere és d’avui.
+        estat: {taules: [{nom: loans, columnes: *prestecs, files: *fets, filtre: [2, 3, 5], extra: &dies {nom: days, valors: [51, 46, 25, 23, 0]}}]}
+      - ordre: ['SELECT id, loaned FROM loans', ' WHERE returned IS NULL AND DATEDIFF(CURDATE(), loaned) > 14;']
+        presenta: Els vençuts són els de més de catorze dies.
+        sortida:
+          - '+----+------------+'
+          - '| id | loaned     |'
+          - '+----+------------+'
+          - '|  2 | 2026-09-10 |'
+          - '|  3 | 2026-10-01 |'
+          - '+----+------------+'
+          - '2 rows in set (0.00 sec)'
+        resultat: Els mateixos dos que a SQLite.
+        estat: {taules: [{nom: loans, columnes: *prestecs, files: *fets, filtre: [2, 3], extra: *dies}]}
+
+  - titol: Mostrar dates
+    objectiu: DATE_FORMAT.
+    parlat: "Pas quatre: les dates, com les escrivim nosaltres."
+    accions:
+      - ordre: "SELECT id, DATE_FORMAT(loaned, '%d/%m/%Y') AS loaned FROM loans;"
+        mostra: {taules: [{nom: loans, columnes: *prestecs, files: *fets}]}
+        presenta: Volem el dia primer, després el mes, i l’any.
+        parts:
+          - ["'%d/%m/%Y'", el format, "Cada lletra amb percentatge és una part de la data: el dia, el mes i l’any de quatre xifres."]
+        sortida:
+          - '+----+------------+'
+          - '| id | loaned     |'
+          - '+----+------------+'
+          - '|  1 | 05/09/2026 |'
+          - '|  2 | 10/09/2026 |'
+          - '|  3 | 01/10/2026 |'
+          - '|  4 | 03/10/2026 |'
+          - '|  5 | 26/10/2026 |'
+          - '+----+------------+'
+          - '5 rows in set (0.00 sec)'
+        resultat: Per mostrar-les. Per desar-les i ordenar-les, sempre el format de la base de dades.
+      - ordre: exit
+        sortida:
+          - 'Bye'
+        estat: {prompt: null}
+
+resum:
+  - NOW() és la data i l’hora; CURDATE(), només la data.
+  - DATE_ADD suma un interval, i DATEDIFF compta els dies entre dues dates.
+  - DATE_FORMAT mostra una data en el format que vulguem.
+practica:
+  text: mostra quants dies va durar cada préstec tornat, amb DATEDIFF.
+  parlat: mostra quants dies va durar cada préstec tornat, amb [[DATEDIFF]].

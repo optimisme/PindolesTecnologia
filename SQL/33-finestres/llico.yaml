@@ -1,0 +1,140 @@
+titol: Funcions de finestra
+capcalera: [Funcions de finestra, "ROW_NUMBER, RANK i OVER"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 32.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, etiqueta: 5 taules · 1 vista}
+  taules:
+    - {nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER], [copies, INTEGER DEFAULT 1]],
+       files: &llibres [[1, Mirall trencat, 1974, 1], [2, La plaça del Diamant, 1962, 2], [3, Solitud, 1905, 1], [4, Incerta glòria, 1956, 1], [5, Jo confesso, 2011, 1], [6, Les veus del Pamano, 2004, 1], [7, Pa negre, 2003, 1], [8, Canto jo i la muntanya balla, 2018, 2]]}
+inici_parlat: "[[GROUP BY]] ajunta les files i en deixa una per grup. Avui calcularem coses per a cada fila, mirant les altres, sense ajuntar-les: el número de cada llibre, i el més nou de cada autora."
+
+passos:
+  - titol: Numerar les files
+    objectiu: ROW_NUMBER() OVER (ORDER BY ...).
+    parlat: "Pas u: numerem els llibres per any."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: ['SELECT title, year,', '  ROW_NUMBER() OVER (ORDER BY year) AS n FROM books;']
+        presenta: Volem un número per a cada llibre, del més antic al més nou.
+        parts:
+          - [ROW_NUMBER(), el número de la fila, "[[ROW_NUMBER]] dona un número a cada fila: u, dos, tres."]
+          - [OVER (ORDER BY year), en quin ordre, "[[OVER]] diu sobre quines files compta, i en quin ordre. Aquí, per any."]
+        sortida:
+          - '┌──────────────────────────────┬──────┬───┐'
+          - '│            title             │ year │ n │'
+          - '├──────────────────────────────┼──────┼───┤'
+          - '│ Solitud                      │ 1905 │ 1 │'
+          - '│ Incerta glòria               │ 1956 │ 2 │'
+          - '│ La plaça del Diamant         │ 1962 │ 3 │'
+          - '│ Mirall trencat               │ 1974 │ 4 │'
+          - '│ Pa negre                     │ 2003 │ 5 │'
+          - '│ Les veus del Pamano          │ 2004 │ 6 │'
+          - '│ Jo confesso                  │ 2011 │ 7 │'
+          - '│ Canto jo i la muntanya balla │ 2018 │ 8 │'
+          - '└──────────────────────────────┴──────┴───┘'
+        resultat: Vuit files, com a la taula, i cada una amb el seu número.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, actiu: year, extra: {nom: n, valors: [4, 3, 1, 2, 7, 6, 5, 8]}}]}
+      - diu: Aquesta és la diferència amb [[GROUP BY]]. Cap fila desapareix. Només hi afegim una columna calculada.
+
+  - titol: Empats
+    objectiu: RANK dona el mateix número als empats.
+    parlat: "Pas dos: classifiquem pels exemplars."
+    accions:
+      - ordre: ['SELECT title, copies,', '  RANK() OVER (ORDER BY copies DESC) AS r FROM books;']
+        presenta: Ara els ordenem pels exemplars que tenim, de més a menys.
+        parts:
+          - [RANK(), la posició, "[[RANK]] és la posició, com en una cursa."]
+        sortida:
+          - '┌──────────────────────────────┬────────┬───┐'
+          - '│            title             │ copies │ r │'
+          - '├──────────────────────────────┼────────┼───┤'
+          - '│ La plaça del Diamant         │ 2      │ 1 │'
+          - '│ Canto jo i la muntanya balla │ 2      │ 1 │'
+          - '│ Mirall trencat               │ 1      │ 3 │'
+          - '│ Solitud                      │ 1      │ 3 │'
+          - '│ Incerta glòria               │ 1      │ 3 │'
+          - '│ Jo confesso                  │ 1      │ 3 │'
+          - '│ Les veus del Pamano          │ 1      │ 3 │'
+          - '│ Pa negre                     │ 1      │ 3 │'
+          - '└──────────────────────────────┴────────┴───┘'
+        resultat: Els dos llibres amb dos exemplars són primers. Els altres, empatats, són tercers.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, actiu: copies, extra: {nom: r, valors: [3, 1, 3, 3, 3, 3, 3, 1]}}]}
+      - diu: Després de dos primers no hi ha segon. Amb [[ROW_NUMBER]], cada fila tindria un número diferent.
+
+  - titol: Per grups
+    objectiu: PARTITION BY torna a començar a cada grup.
+    parlat: "Pas tres: numerem els llibres de cada autora."
+    accions:
+      - ordre: ['SELECT a.name, b.title,', '  ROW_NUMBER() OVER (PARTITION BY a.id ORDER BY b.year DESC) AS n', '  FROM books AS b', '  JOIN book_authors AS ba ON ba.book_id = b.id', '  JOIN authors AS a ON a.id = ba.author_id;']
+        presenta: Unim els llibres amb les autores, com a la lliçó vint-i-cinc, i numerem.
+        parts:
+          - [PARTITION BY a.id, cada autora a part, "[[PARTITION BY]] fa grups, però no els ajunta. La numeració torna a començar a cada autora."]
+          - [ORDER BY b.year DESC, el més nou primer, "Dins de cada autora, del llibre més nou al més antic."]
+        sortida:
+          - '┌────────────────┬──────────────────────────────┬───┐'
+          - '│      name      │            title             │ n │'
+          - '├────────────────┼──────────────────────────────┼───┤'
+          - '│ Mercè Rodoreda │ Mirall trencat               │ 1 │'
+          - '│ Mercè Rodoreda │ La plaça del Diamant         │ 2 │'
+          - '│ Víctor Català  │ Solitud                      │ 1 │'
+          - '│ Joan Sales     │ Incerta glòria               │ 1 │'
+          - '│ Jaume Cabré    │ Jo confesso                  │ 1 │'
+          - '│ Jaume Cabré    │ Les veus del Pamano          │ 2 │'
+          - '│ Emili Teixidor │ Pa negre                     │ 1 │'
+          - '│ Irene Solà     │ Canto jo i la muntanya balla │ 1 │'
+          - '└────────────────┴──────────────────────────────┴───┘'
+        resultat: La Mercè Rodoreda i el Jaume Cabré tenen dos llibres. El més nou de cada un és el número u.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, actiu: year, extra: &perautora {nom: n, valors: [1, 2, 1, 1, 1, 2, 1, 1]}}]}
+
+  - titol: El més nou de cada autora
+    objectiu: Amb WITH, ens quedem amb el número u.
+    parlat: "Pas quatre: ens quedem amb el primer de cada autora."
+    accions:
+      - ordre: [WITH ranked AS (, '  SELECT a.name, b.title,', '    ROW_NUMBER() OVER (PARTITION BY a.id ORDER BY b.year DESC) AS n', '    FROM books AS b', '    JOIN book_authors AS ba ON ba.book_id = b.id', '    JOIN authors AS a ON a.id = ba.author_id', ), 'SELECT name, title FROM ranked WHERE n = 1;']
+        presenta: Posem la consulta d’abans dins d’un [[WITH]], com a la lliçó vint-i-nou.
+        parts:
+          - ['SELECT name, title FROM ranked WHERE n = 1;', només el primer, "Fora, ens quedem amb les files que tenen el número u."]
+        sortida:
+          - '┌────────────────┬──────────────────────────────┐'
+          - '│      name      │            title             │'
+          - '├────────────────┼──────────────────────────────┤'
+          - '│ Mercè Rodoreda │ Mirall trencat               │'
+          - '│ Víctor Català  │ Solitud                      │'
+          - '│ Joan Sales     │ Incerta glòria               │'
+          - '│ Jaume Cabré    │ Jo confesso                  │'
+          - '│ Emili Teixidor │ Pa negre                     │'
+          - '│ Irene Solà     │ Canto jo i la muntanya balla │'
+          - '└────────────────┴──────────────────────────────┘'
+        resultat: Un llibre per autora, el més nou de cada una.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, extra: *perautora, filtre: [1, 3, 4, 5, 7, 8]}]}
+      - diu: Dins del mateix [[SELECT]] no podem posar un [[WHERE]] sobre la [[n]]. Es calcula al final, i per això cal el [[WITH]].
+      - diu: Els tres motors tenen funcions de finestra. MySQL les té des de la versió vuit.
+        estat:
+          taules: []
+          motors:
+            titol: FUNCIONS DE FINESTRA
+            files:
+              - [SQLite, des de la 3.25]
+              - [MySQL, des de la 8.0]
+              - [PostgreSQL, totes les versions actuals]
+            visibles: 3
+            actiu: MySQL
+      - ordre: .quit
+        mostra: {motors: null}
+        sortida: []
+        estat: {prompt: null, taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+
+resum:
+  - Les funcions de finestra calculen un valor per a cada fila, sense ajuntar-les.
+  - ROW_NUMBER numera les files, i RANK hi posa la posició, amb empats.
+  - PARTITION BY torna a començar a cada grup.
+practica:
+  text: numera els préstecs de cada soci, del més antic al més nou.
+  parlat: numera els préstecs de cada soci, del més antic al més nou.

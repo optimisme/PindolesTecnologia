@@ -1,0 +1,126 @@
+titol: Índexs
+capcalera: [Índexs, "CREATE INDEX i EXPLAIN QUERY PLAN"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 30.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, etiqueta: 5 taules · 1 vista}
+  taules:
+    - {nom: books, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER], [copies, INTEGER DEFAULT 1]],
+       files: &llibres [[1, Mirall trencat, 1974, 1], [2, La plaça del Diamant, 1962, 2], [3, Solitud, 1905, 1], [4, Incerta glòria, 1956, 1], [5, Jo confesso, 2011, 1], [6, Les veus del Pamano, 2004, 1], [7, Pa negre, 2003, 1], [8, Canto jo i la muntanya balla, 2018, 2]]}
+inici_parlat: Amb vuit llibres, qualsevol consulta és instantània. Amb un milió, no. Avui veurem com busca la base de dades, i com l’ajuda un índex.
+
+passos:
+  - titol: Com busca SQLite
+    objectiu: EXPLAIN QUERY PLAN explica com farà la consulta.
+    parlat: "Pas u: preguntem com busca un llibre per any."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT * FROM books WHERE year = 1962;
+        presenta: Busquem els llibres del mil nou-cents seixanta-dos.
+        sortida:
+          - '┌────┬──────────────────────┬──────┬────────┐'
+          - '│ id │        title         │ year │ copies │'
+          - '├────┼──────────────────────┼──────┼────────┤'
+          - '│ 2  │ La plaça del Diamant │ 1962 │ 2      │'
+          - '└────┴──────────────────────┴──────┴────────┘'
+        resultat: «La plaça del Diamant».
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, filtre: [2]}]}
+      - ordre: EXPLAIN QUERY PLAN SELECT * FROM books WHERE year = 1962;
+        presenta: Ara, al davant, hi posem [[EXPLAIN QUERY PLAN]].
+        parts:
+          - [EXPLAIN QUERY PLAN, com la farà, "[[EXPLAIN QUERY PLAN]] no fa la consulta: explica com la faria."]
+        sortida:
+          - 'QUERY PLAN'
+          - '`--SCAN books'
+        resultat: "[[SCAN]] vol dir que recorre tota la taula, fila per fila, per trobar l’any."
+        estat: {destaca: {text: SCAN books}, taules: [{nom: books, columnes: *columnes, files: *llibres, actiu: year}]}
+      - diu: Cada motor té la seva manera de demanar-ho.
+        estat:
+          taules: []
+          motors:
+            titol: COM FARÀ LA CONSULTA
+            files:
+              - [SQLite, EXPLAIN QUERY PLAN]
+              - [MySQL, EXPLAIN]
+              - [PostgreSQL, EXPLAIN ANALYZE]
+            visibles: 3
+            actiu: SQLite
+
+  - titol: La clau primària ja és un índex
+    objectiu: Buscar per id no recorre la taula.
+    parlat: "Pas dos: busquem per identificador."
+    accions:
+      - ordre: EXPLAIN QUERY PLAN SELECT * FROM books WHERE id = 2;
+        mostra: {motors: null, taules: [{nom: books, columnes: *columnes, files: *llibres}]}
+        presenta: Fem la mateixa pregunta, però buscant per [[id]].
+        sortida:
+          - 'QUERY PLAN'
+          - '`--SEARCH books USING INTEGER PRIMARY KEY (rowid=?)'
+        resultat: "[[SEARCH]]: va directament a la fila, amb la clau primària."
+        estat: {destaca: {text: SEARCH books}, taules: [{nom: books, columnes: *columnes, files: *llibres, actiu: id}]}
+      - diu: La clau primària sempre té un índex. Per això buscar per [[id]] és ràpid encara que hi hagi milions de files.
+
+  - titol: Creem un índex
+    objectiu: CREATE INDEX per a la columna year.
+    parlat: "Pas tres: creem un índex per a l’any."
+    accions:
+      - ordre: CREATE INDEX idx_books_year ON books (year);
+        presenta: Creem un índex per a la columna dels anys.
+        parts:
+          - [idx_books_year, el nom de l’índex, "El nom diu de quina taula i de quina columna és."]
+          - [ON books (year), la columna, "I entre parèntesis, la columna que indexem."]
+        sortida: []
+        resultat: Un índex és una llista ordenada dels anys, amb la fila on és cada un.
+        estat:
+          taules:
+            - {nom: idx_books_year, columnes: [[year, INTEGER], [id, la fila]], files: [[1905, 3], [1956, 4], [1962, 2], [1974, 1], [2003, 7], [2004, 6], [2011, 5], [2018, 8]], nota: {text: índex, color: en_marxa}}
+      - ordre: EXPLAIN QUERY PLAN SELECT * FROM books WHERE year = 1962;
+        presenta: Tornem a preguntar com busca per any.
+        sortida:
+          - 'QUERY PLAN'
+          - '`--SEARCH books USING INDEX idx_books_year (year=?)'
+        resultat: Ara també és [[SEARCH]], amb l’índex. Troba l’any a la llista ordenada i va a la fila.
+        estat:
+          destaca: {text: USING INDEX idx_books_year}
+          taules:
+            - {nom: idx_books_year, columnes: [[year, INTEGER], [id, la fila]], files: [[1905, 3], [1956, 4], [1962, 2], [1974, 1], [2003, 7], [2004, 6], [2011, 5], [2018, 8]], filtre: [1962], nota: {text: índex, color: en_marxa}}
+      - ordre: .indexes books
+        presenta: Punt [[indexes]] llista els índexs d’una taula.
+        sortida:
+          - 'idx_books_year'
+        resultat: El que acabem de crear. El de la clau primària no surt, perquè és el de la taula mateixa.
+
+  - titol: El que costa un índex
+    objectiu: Ocupa espai i s’ha d’actualitzar.
+    parlat: "Pas quatre: els índexs no són gratis."
+    accions:
+      - ordre: .schema books
+        presenta: Mirem l’esquema de la taula.
+        sortida:
+          - 'CREATE TABLE books ('
+          - '  id INTEGER PRIMARY KEY,'
+          - '  title TEXT,'
+          - '  year INTEGER'
+          - ', copies INTEGER DEFAULT 1);'
+          - 'CREATE INDEX idx_books_year ON books (year);'
+        resultat: L’índex hi surt com una ordre més, desada amb la taula.
+        estat: {taules: [{nom: books, columnes: *columnes, files: *llibres, actiu: year}]}
+      - diu: Cada [[INSERT]], cada [[UPDATE]] i també cada [[DELETE]] ha d’actualitzar l’índex, que a més ocupa espai.
+      - diu: Per això no indexem totes les columnes. Només les que fem servir sovint per buscar, ordenar o fer [[JOIN]].
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - EXPLAIN QUERY PLAN diu si la consulta recorre la taula (SCAN) o hi va directament (SEARCH).
+  - CREATE INDEX crea una llista ordenada d’una columna, per buscar-hi de pressa.
+  - Els índexs ocupen espai i alenteixen els canvis; només per a les columnes que busquem sovint.
+practica:
+  text: crea un índex per a loans.member_id i comprova-ho amb EXPLAIN QUERY PLAN.
+  parlat: crea un índex per a la columna [[member_id]] dels préstecs, i comprova-ho amb [[EXPLAIN QUERY PLAN]].

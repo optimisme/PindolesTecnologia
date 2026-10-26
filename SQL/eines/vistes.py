@@ -14,7 +14,7 @@ canviar i sortir les coses sense descriure-ho a mà.
 Estat de l’esquema (claus de `estat`):
 
     base: {nom: library.db, compte: 2}   el fitxer de la base de dades, amb quantes taules té
-                                      (`compte`, si no es dibuixen totes)
+                                      (`compte`, si no es dibuixen totes; `etiqueta`, un altre text)
     taules: [{nom: books,
               columnes: [[id, INTEGER PRIMARY KEY], [title, TEXT]],
               visibles: 2,            columnes que ja hi són (les altres encara no)
@@ -326,6 +326,7 @@ def base(o, e, tema, text, rect, pastilla, ty):
     n = b.get('compte', len([t for t in e.get('taules') or [] if not t.get('pla')]))
     taules = n > 0
     compte = {0: 'cap taula', 1: '1 taula'}.get(n, f'{n} taules')
+    compte = b.get('etiqueta', compte)
     ample = tema.font(19, 'mitja').getlength(compte) + 32
     pastilla(f'base:compte:{compte}', x + w - 48 - ample, ty + 20, compte, 'accent_suau' if taules else 'vora', 19,
              'accent' if taules else 'secundari', z=2, corba='rebot', entra={'escala': .7, 'dy': 0})

@@ -1,0 +1,115 @@
+titol: Esdeveniments
+capcalera: [Esdeveniments, "CREATE EVENT"]
+# Sortides reals de mysql:8.4 (8.4.13), amb la base de dades de la lliçó 43.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 3}
+  taules:
+    - {nom: loans, compacta: true, columnes: &prestecs [[id, INT AUTO_INCREMENT], [book_id, FOREIGN KEY], [member_id, FOREIGN KEY], [loaned, DATE], [returned, DATE]],
+       files: &fets [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17'], [5, 4, 4, '2026-10-26', null]]}
+inici_parlat: Cada nit, la biblioteca vol apuntar quins préstecs han vençut. Avui farem que MySQL ho faci sol, a l’hora que toqui.
+
+passos:
+  - titol: El planificador
+    objectiu: event_scheduler ha d’estar en marxa.
+    parlat: "Pas u: comprovem el planificador."
+    accions:
+      - ordre: docker exec -it mysql mysql -u root -p library
+        presenta: Entrem al client.
+        sortida:
+          - 'Enter password:'
+          - {text: 'Welcome to the MySQL monitor.', etiqueta: sortida resumida}
+        estat: {prompt: mysql>}
+      - ordre: SHOW VARIABLES LIKE 'event_scheduler';
+        presenta: Els esdeveniments els executa el planificador. Mirem si està en marxa.
+        sortida:
+          - '+-----------------+-------+'
+          - '| Variable_name   | Value |'
+          - '+-----------------+-------+'
+          - '| event_scheduler | ON    |'
+          - '+-----------------+-------+'
+          - '1 row in set (0.01 sec)'
+        resultat: "El valor és [[ON]]: a la versió vuit ja ve engegat."
+      - ordre: CREATE TABLE overdue (loan_id INT, checked DATE);
+        presenta: Creem una taula per apuntar-hi els préstecs vençuts.
+        sortida:
+          - 'Query OK, 0 rows affected (0.03 sec)'
+        estat:
+          base: {nom: library, compte: 4}
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
+            - {nom: overdue, compacta: true, columnes: &vencuts [[loan_id, INT], [checked, DATE]], nota: {text: creada, color: en_marxa}}
+
+  - titol: Un esdeveniment
+    objectiu: CREATE EVENT ... ON SCHEDULE EVERY 1 DAY.
+    parlat: "Pas dos: creem l’esdeveniment."
+    accions:
+      - ordre: [CREATE EVENT check_overdue, '  ON SCHEDULE EVERY 1 DAY STARTS CURRENT_TIMESTAMP', '  DO INSERT INTO overdue', '    SELECT id, CURDATE() FROM loans', '     WHERE returned IS NULL AND DATEDIFF(CURDATE(), loaned) > 14;']
+        presenta: Un esdeveniment és una ordre que el servidor fa sol, quan toca.
+        parts:
+          - [EVERY 1 DAY, cada dia, "[[ON SCHEDULE EVERY]] diu cada quant: un cop al dia."]
+          - [STARTS CURRENT_TIMESTAMP, a partir d’ara, "[[STARTS]] diu quan comença. Ara mateix."]
+          - ['  DO INSERT INTO overdue', què fa, "Després de [[DO]], l’ordre: apunta els préstecs vençuts amb la data d’avui."]
+        sortida:
+          - 'Query OK, 0 rows affected (0.01 sec)'
+        resultat: Desat. Com que comença ara, ja s’ha executat una vegada.
+      - ordre: SELECT * FROM overdue;
+        presenta: Mirem la taula.
+        sortida:
+          - '+---------+------------+'
+          - '| loan_id | checked    |'
+          - '+---------+------------+'
+          - '|       2 | 2026-10-26 |'
+          - '|       3 | 2026-10-26 |'
+          - '+---------+------------+'
+          - '2 rows in set (0.01 sec)'
+        resultat: Els dos préstecs vençuts, apuntats avui. Demà s’hi afegiran els d’aleshores.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets, filtre: [2, 3]}
+            - {nom: overdue, compacta: true, columnes: *vencuts, noves: 2, files: [[2, '2026-10-26'], [3, '2026-10-26']]}
+
+  - titol: Veure i aturar
+    objectiu: information_schema.events i ALTER EVENT.
+    parlat: "Pas tres: mirem i aturem l’esdeveniment."
+    accions:
+      - ordre: ['SELECT event_name, interval_value, interval_field, status', '  FROM information_schema.events;']
+        presenta: Els esdeveniments del servidor són a [[information_schema]].
+        sortida:
+          - '+---------------+----------------+----------------+---------+'
+          - '| EVENT_NAME    | INTERVAL_VALUE | INTERVAL_FIELD | STATUS  |'
+          - '+---------------+----------------+----------------+---------+'
+          - '| check_overdue | 1              | DAY            | ENABLED |'
+          - '+---------------+----------------+----------------+---------+'
+          - '1 row in set (0.01 sec)'
+        resultat: Cada dia, i activat.
+      - ordre: ALTER EVENT check_overdue DISABLE;
+        presenta: Si el volem aturar sense esborrar-lo, el desactivem.
+        parts:
+          - [DISABLE, aturat, "[[DISABLE]] l’atura. Amb [[ENABLE]] torna a funcionar, i [[DROP EVENT]] l’esborra."]
+        sortida:
+          - 'Query OK, 0 rows affected (0.01 sec)'
+      - diu: Els esdeveniments són de MySQL. SQLite no en té, i PostgreSQL fa servir una extensió, o el [[cron]] del sistema.
+        estat:
+          taules: []
+          motors:
+            titol: ORDRES PROGRAMADES
+            files:
+              - [SQLite, no n’hi ha]
+              - [MySQL, CREATE EVENT]
+              - [PostgreSQL, pg_cron o el cron del sistema]
+            visibles: 3
+            actiu: MySQL
+      - ordre: exit
+        mostra: {motors: null}
+        sortida:
+          - 'Bye'
+        estat: {prompt: null}
+
+resum:
+  - El planificador de MySQL executa els esdeveniments; ha d’estar en ON.
+  - CREATE EVENT ... ON SCHEDULE EVERY 1 DAY DO fa una ordre cada dia.
+  - ALTER EVENT ... DISABLE l’atura, i DROP EVENT l’esborra.
+practica:
+  text: crea un esdeveniment que cada setmana esborri les files d’overdue de fa més d’un mes.
+  parlat: crea un esdeveniment que, cada setmana, esborri les files dels vençuts de fa més d’un mes.

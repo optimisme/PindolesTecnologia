@@ -10,7 +10,7 @@ que en produeix la veu, les animacions i els subtítols.
 | [Docker](Docker/README.md) | 34 lliçons, de la 0 a la 33, produïdes amb veu |
 | [Terminal](Terminal/README.md) | 36 lliçons, de la 0 a la 35, produïdes amb veu |
 | [Web](Web/README.md) | 72 lliçons d’HTML, CSS i JavaScript, de la 0 a la 71, produïdes amb veu |
-| [SQL](SQL/README.md) | Pla de 61 lliçons: SQL amb SQLite i blocs de MySQL i PostgreSQL; de la 0 a la 29 produïdes (la 3 amb veu, les altres sense) |
+| [SQL](SQL/README.md) | Pla de 61 lliçons: SQL amb SQLite i blocs de MySQL i PostgreSQL; de la 0 a la 44 produïdes (la 3 amb veu, les altres sense) |
 
 ## Organització
 

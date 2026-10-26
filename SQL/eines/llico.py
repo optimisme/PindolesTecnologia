@@ -24,7 +24,8 @@ Format de `llico.yaml` (el de Terminal, amb aquestes diferències):
 
 Una ordre en forma de llista s’escriu en diverses línies, com al client: la primera amb el
 prompt i les altres amb el de continuació. A SQLite és «   ...>», o «(x1...>» quan hi ha
-un parèntesi obert (el número diu quants n’hi ha).
+un parèntesi obert (el número diu quants n’hi ha), i «'  ...>» amb una cometa sense tancar.
+A MySQL (`prompt: mysql>`) és «    ->», i a bash, «>».
 `prompt` canvia el prompt de bash pel del client (`sqlite>`), i `null` el torna.
 Una línia de sortida amb `ajusta: N` no es parteix: es redueix fins que hi càpiguen N caràcters
 (l’ordre i la fletxa d’un error, que han de quedar alineades).
@@ -127,7 +128,14 @@ class Guio:
         return self.e.get('prompt') or vistes.prompt(self.e.get('aqui', vistes.CASA), self.e.get('shell', 'bash'))
 
     def continuacio(self, anteriors):
-        """Prompt de les línies que continuen una ordre: el de SQLite compta els parèntesis oberts."""
+        """Prompt de les línies que continuen una ordre: el de SQLite compta els parèntesis oberts
+        i avisa d’una cometa sense tancar; el de MySQL sempre és «->»."""
+        if not self.e.get('prompt'):
+            return '>'
+        if self.e.get('prompt') == 'mysql>':
+            return '    ->'
+        if sum(l.count("'") for l in anteriors) % 2:
+            return "'  ...>"
         oberts = sum(l.count('(') - l.count(')') for l in anteriors)
         return f'(x{oberts}...>' if oberts > 0 else '   ...>'
 

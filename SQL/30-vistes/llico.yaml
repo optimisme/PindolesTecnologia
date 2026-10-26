@@ -1,0 +1,132 @@
+titol: Vistes
+capcalera: [Vistes, "CREATE VIEW"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 29.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, compte: 5}
+  taules:
+    - {nom: loans, compacta: true, columnes: &prestecs [[id, INTEGER PRIMARY KEY], [book_id, REFERENCES books], [member_id, REFERENCES members], [loaned, TEXT DEFAULT], [returned, TEXT]],
+       files: &fets [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17']]}
+inici_parlat: A la lliçó vint-i-nou vam escriure la consulta dels préstecs pendents. Avui la desarem a la base de dades, amb un nom, per no haver-la d’escriure cada vegada.
+
+passos:
+  - titol: Desem una consulta
+    objectiu: CREATE VIEW guarda la consulta, no el resultat.
+    parlat: "Pas u: desem la consulta dels préstecs pendents."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: .tables
+        presenta: Mirem quines taules hi ha.
+        sortida:
+          - 'authors       book_authors  books         loans         members     '
+        resultat: Les cinc taules de la biblioteca.
+      - ordre: [CREATE VIEW open_loans AS, 'SELECT b.title, m.name, l.loaned', '  FROM loans AS l', '  JOIN books AS b ON l.book_id = b.id', '  JOIN members AS m ON l.member_id = m.id', ' WHERE l.returned IS NULL;']
+        presenta: Creem una vista amb els préstecs que encara no han tornat.
+        parts:
+          - [CREATE VIEW open_loans AS, una consulta amb nom, "[[CREATE VIEW]] dona un nom a la consulta que ve després, i la desa."]
+          - [' WHERE l.returned IS NULL;', els pendents, "És la consulta de sempre: els préstecs sense data de retorn, amb el títol i el soci."]
+        sortida: []
+        resultat: No surt res. La vista ja és a la base de dades.
+        estat:
+          base: {nom: library.db, etiqueta: 5 taules · 1 vista}
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets}
+            - {nom: open_loans, compacta: true, columnes: &vista [[title, books], [name, members], [loaned, loans]], nota: {text: vista, color: en_marxa}}
+      - ordre: .tables
+        sortida:
+          - 'authors       books         members     '
+          - 'book_authors  loans         open_loans  '
+        resultat: Punt [[tables]] la mostra amb les taules.
+        estat: {destaca: {text: open_loans}}
+
+  - titol: La fem servir com una taula
+    objectiu: SELECT ... FROM open_loans.
+    parlat: "Pas dos: consultem la vista."
+    accions:
+      - ordre: SELECT * FROM open_loans;
+        presenta: La consultem com si fos una taula.
+        sortida:
+          - '┌──────────────────────┬────────────┬────────────┐'
+          - '│        title         │    name    │   loaned   │'
+          - '├──────────────────────┼────────────┼────────────┤'
+          - '│ Jo confesso          │ Jaume      │ 2026-09-10 │'
+          - '│ La plaça del Diamant │ Ermessenda │ 2026-10-01 │'
+          - '└──────────────────────┴────────────┴────────────┘'
+        resultat: Els dos préstecs pendents, amb el títol i el nom.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets, filtre: [2, 3]}
+            - {nom: open_loans, compacta: true, columnes: *vista, files: [[Jo confesso, Jaume, '2026-09-10'], [La plaça del Diamant, Ermessenda, '2026-10-01']], nota: {text: vista, color: en_marxa}}
+      - diu: Cada vegada que la consultem, la base de dades torna a fer la consulta desada, amb els dos [[JOIN]].
+
+  - titol: Una vista no copia les dades
+    objectiu: Si les taules canvien, la vista també.
+    parlat: "Pas tres: afegim un préstec nou."
+    accions:
+      - ordre: INSERT INTO loans (book_id, member_id) VALUES (4, 4);
+        presenta: La Laia s’emporta «Incerta glòria».
+        parts:
+          - ['(4, 4)', llibre i sòcia, "El llibre quatre i la sòcia quatre. La data, avui, la posa el [[DEFAULT]]."]
+        sortida: []
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, noves: 1, files: &fets5 [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17'], [5, 4, 4, '2026-10-26', null]]}
+            - {nom: open_loans, compacta: true, columnes: *vista, files: [[Jo confesso, Jaume, '2026-09-10'], [La plaça del Diamant, Ermessenda, '2026-10-01']], nota: {text: vista, color: en_marxa}}
+      - ordre: SELECT * FROM open_loans;
+        presenta: Tornem a consultar la vista.
+        sortida:
+          - '┌──────────────────────┬────────────┬────────────┐'
+          - '│        title         │    name    │   loaned   │'
+          - '├──────────────────────┼────────────┼────────────┤'
+          - '│ Jo confesso          │ Jaume      │ 2026-09-10 │'
+          - '│ La plaça del Diamant │ Ermessenda │ 2026-10-01 │'
+          - '│ Incerta glòria       │ Laia       │ 2026-10-26 │'
+          - '└──────────────────────┴────────────┴────────────┘'
+        resultat: Ara n’hi ha tres. No hem tocat la vista, però surt el préstec nou.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets5, filtre: [2, 3, 5]}
+            - {nom: open_loans, compacta: true, columnes: *vista, noves: 1, files: &pendents [[Jo confesso, Jaume, '2026-09-10'], [La plaça del Diamant, Ermessenda, '2026-10-01'], [Incerta glòria, Laia, '2026-10-26']], nota: {text: vista, color: en_marxa}}
+      - ordre: SELECT name FROM open_loans WHERE loaned >= '2026-10-01';
+        presenta: També hi podem posar un [[WHERE]], com a qualsevol taula.
+        sortida:
+          - '┌────────────┐'
+          - '│    name    │'
+          - '├────────────┤'
+          - '│ Ermessenda │'
+          - '│ Laia       │'
+          - '└────────────┘'
+        resultat: Les sòcies amb préstecs pendents d’aquest mes.
+        estat:
+          taules:
+            - {nom: loans, compacta: true, columnes: *prestecs, files: *fets5}
+            - {nom: open_loans, compacta: true, columnes: *vista, files: *pendents, filtre: [La plaça del Diamant, Incerta glòria], tria: [name], nota: {text: vista, color: en_marxa}}
+      - diu: Per canviar una vista, SQLite l’esborra amb [[DROP VIEW]], i després la torna a crear. Els altres dos motors ho fan en una sola ordre.
+        estat:
+          taules: []
+          motors:
+            titol: CANVIAR UNA VISTA
+            files:
+              - [SQLite, DROP VIEW i CREATE VIEW]
+              - [MySQL, CREATE OR REPLACE VIEW]
+              - [PostgreSQL, CREATE OR REPLACE VIEW]
+            visibles: 3
+            actiu: SQLite
+      - ordre: .quit
+        mostra: {motors: null, taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets5}]}
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - CREATE VIEW desa una consulta amb un nom.
+  - Una vista es consulta com una taula, però no en copia les dades.
+  - Cada vegada que la consultem, torna a fer la consulta, amb les dades del moment.
+practica:
+  text: crea la vista member_count, amb quants préstecs té cada soci, i consulta-la.
+  parlat: crea una vista que compti quants préstecs té cada soci, i consulta-la.

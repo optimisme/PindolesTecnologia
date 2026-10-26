@@ -1,0 +1,154 @@
+titol: Importar i exportar
+capcalera: [Importar i exportar, ".import i .output"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 33. new_books.csv és el de SQL/recursos.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, etiqueta: 5 taules · 1 vista}
+  taules:
+    - {nom: books, compacta: true, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER], [copies, INTEGER DEFAULT 1]],
+       files: &llibres [[1, Mirall trencat, 1974, 1], [2, La plaça del Diamant, 1962, 2], [3, Solitud, 1905, 1], [4, Incerta glòria, 1956, 1], [5, Jo confesso, 2011, 1], [6, Les veus del Pamano, 2004, 1], [7, Pa negre, 2003, 1], [8, Canto jo i la muntanya balla, 2018, 2]]}
+inici_parlat: La biblioteca rep una llista de llibres nous en un full de càlcul. Avui la portarem a la base de dades, i en traurem els préstecs pendents en un fitxer.
+
+passos:
+  - titol: Un fitxer CSV
+    objectiu: Text, una fila per línia, i comes entre les columnes.
+    parlat: "Pas u: mirem el fitxer."
+    accions:
+      - ordre: cat new_books.csv
+        presenta: Hem baixat el fitxer dels llibres nous a la carpeta del curs. L’enllaç és a la descripció.
+        sortida: ['title,year', 'Aloma,1938', 'Bearn,1956', 'K.L. Reich,1963']
+        resultat: Un fitxer [[CSV]]. Cada línia és una fila, i les comes separen les columnes.
+        estat:
+          base: null
+          taules: []
+          fitxer: {nom: new_books.csv, linies: ['title,year', 'Aloma,1938', 'Bearn,1956', 'K.L. Reich,1963'], ressalta: [1, 1], nota: capçalera}
+      - diu: La primera línia és la capçalera, amb el nom de cada columna. Els fulls de càlcul els poden desar així.
+
+  - titol: Importem
+    objectiu: .import crea una taula amb el fitxer.
+    parlat: "Pas dos: l’importem."
+    accions:
+      - ordre: sqlite3 library.db
+        mostra: {fitxer: null, base: {nom: library.db, etiqueta: 5 taules · 1 vista}}
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: .import --csv new_books.csv new_books
+        presenta: Amb punt [[import]], el portem a una taula nova.
+        parts:
+          - [--csv, és un CSV, "Doble guionet [[CSV]] diu el format del fitxer."]
+          - [new_books, la taula, "La taula on van les files és [[new_books]]. Si no existeix, la crea."]
+        sortida: []
+        resultat: No diu res. Ha anat bé.
+      - ordre: .schema new_books
+        presenta: Mirem com és la taula.
+        sortida:
+          - 'CREATE TABLE IF NOT EXISTS "new_books"('
+          - '"title" TEXT, "year" TEXT);'
+        resultat: Ha fet servir la capçalera per als noms de les columnes. Les dues són de text.
+        estat:
+          base: {nom: library.db, etiqueta: 6 taules · 1 vista}
+          taules:
+            - {nom: books, compacta: true, columnes: *columnes, files: *llibres}
+            - {nom: new_books, compacta: true, columnes: &nous [[title, TEXT], [year, TEXT]], files: &fila_nous [[Aloma, '1938'], [Bearn, '1956'], [K.L. Reich, '1963']], nota: {text: creada, color: en_marxa}}
+      - ordre: SELECT * FROM new_books;
+        sortida:
+          - '┌────────────┬──────┐'
+          - '│   title    │ year │'
+          - '├────────────┼──────┤'
+          - '│ Aloma      │ 1938 │'
+          - '│ Bearn      │ 1956 │'
+          - '│ K.L. Reich │ 1963 │'
+          - '└────────────┴──────┘'
+        resultat: Els tres llibres del fitxer.
+
+  - titol: Els passem a books
+    objectiu: INSERT ... SELECT.
+    parlat: "Pas tres: posem els llibres nous amb els altres."
+    accions:
+      - ordre: INSERT INTO books (title, year) SELECT title, year FROM new_books;
+        presenta: Inserim a [[books]] el resultat d’una consulta.
+        parts:
+          - ['SELECT title, year FROM new_books', les files d’origen, "En lloc de [[VALUES]], hi posem un [[SELECT]]. Cada fila del resultat és una fila nova."]
+        sortida: []
+        estat:
+          taules:
+            - {nom: books, compacta: true, columnes: *columnes, noves: 3, files: [[4, Incerta glòria, 1956, 1], [5, Jo confesso, 2011, 1], [6, Les veus del Pamano, 2004, 1], [7, Pa negre, 2003, 1], [8, Canto jo i la muntanya balla, 2018, 2], [9, Aloma, 1938, 1], [10, Bearn, 1956, 1], [11, K.L. Reich, 1963, 1]]}
+            - {nom: new_books, compacta: true, columnes: *nous, files: *fila_nous}
+      - ordre: SELECT * FROM books WHERE id > 8;
+        presenta: Mirem els llibres nous.
+        sortida:
+          - '┌────┬────────────┬──────┬────────┐'
+          - '│ id │   title    │ year │ copies │'
+          - '├────┼────────────┼──────┼────────┤'
+          - '│ 9  │ Aloma      │ 1938 │ 1      │'
+          - '│ 10 │ Bearn      │ 1956 │ 1      │'
+          - '│ 11 │ K.L. Reich │ 1963 │ 1      │'
+          - '└────┴────────────┴──────┴────────┘'
+        resultat: Tenen un [[id]] nou, i un exemplar, pel [[DEFAULT]]. L’any ja és un número, perquè la columna és [[INTEGER]].
+      - ordre: DROP TABLE new_books;
+        presenta: La taula del fitxer ja no ens cal.
+        sortida: []
+        estat:
+          base: {nom: library.db, etiqueta: 5 taules · 1 vista}
+          taules:
+            - {nom: books, compacta: true, columnes: *columnes, files: [[4, Incerta glòria, 1956, 1], [5, Jo confesso, 2011, 1], [6, Les veus del Pamano, 2004, 1], [7, Pa negre, 2003, 1], [8, Canto jo i la muntanya balla, 2018, 2], [9, Aloma, 1938, 1], [10, Bearn, 1956, 1], [11, K.L. Reich, 1963, 1]]}
+            - {nom: new_books, compacta: true, columnes: *nous, files: *fila_nous, esborra: true}
+        despres:
+          taules:
+            - {nom: books, compacta: true, columnes: *columnes, files: [[4, Incerta glòria, 1956, 1], [5, Jo confesso, 2011, 1], [6, Les veus del Pamano, 2004, 1], [7, Pa negre, 2003, 1], [8, Canto jo i la muntanya balla, 2018, 2], [9, Aloma, 1938, 1], [10, Bearn, 1956, 1], [11, K.L. Reich, 1963, 1]]}
+
+  - titol: Exportem
+    objectiu: .mode csv i .output.
+    parlat: "Pas quatre: traiem els préstecs pendents en un fitxer."
+    accions:
+      - ordre: .headers on
+        presenta: Volem la capçalera al fitxer.
+        sortida: []
+      - ordre: .mode csv
+        presenta: El resultat, en format [[CSV]].
+        sortida: []
+      - ordre: .output open_loans.csv
+        presenta: I, en lloc de la pantalla, a un fitxer.
+        parts:
+          - [.output, on va el resultat, "Punt [[output]] envia els resultats al fitxer que li diem."]
+        sortida: []
+      - ordre: SELECT * FROM open_loans;
+        presenta: Consultem la vista dels préstecs pendents.
+        sortida: []
+        resultat: No surt res, perquè el resultat ha anat al fitxer.
+      - ordre: .output
+        presenta: Punt [[output]] sol torna a la pantalla.
+        sortida: []
+      - ordre: .mode box
+        presenta: I tornem a les taules amb vores.
+        sortida: []
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null}
+      - ordre: cat open_loans.csv
+        presenta: Mirem el fitxer des de bash.
+        sortida: ['title,name,loaned', '"Jo confesso",Jaume,2026-09-10', '"La plaça del Diamant",Ermessenda,2026-10-01', '"Incerta glòria",Laia,2026-10-26']
+        resultat: Els tres préstecs, amb capçalera. Els títols amb espais van entre cometes. Es pot obrir amb un full de càlcul.
+      - diu: Cada motor importa a la seva manera.
+        estat:
+          taules: []
+          motors:
+            titol: IMPORTAR UN CSV
+            files:
+              - [SQLite, .import]
+              - [MySQL, LOAD DATA]
+              - [PostgreSQL, \copy]
+            visibles: 3
+            actiu: SQLite
+
+resum:
+  - .import --csv porta un fitxer CSV a una taula, i en crea la taula si cal.
+  - INSERT INTO ... SELECT insereix el resultat d’una consulta.
+  - .mode csv i .output desen un resultat en un fitxer.
+practica:
+  text: exporta la llista de socis a members.csv i obre-la amb un full de càlcul.
+  parlat: exporta la llista de socis al fitxer [[members.csv]], i obre’l amb un full de càlcul.

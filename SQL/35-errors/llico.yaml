@@ -1,0 +1,124 @@
+titol: Quan alguna cosa falla
+capcalera: [Quan alguna cosa falla, "Els errors més habituals"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 34.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, etiqueta: 5 taules · 1 vista}
+  taules:
+    - {nom: books, compacta: true, columnes: &columnes [[id, INTEGER PRIMARY KEY], [title, TEXT], [year, INTEGER], [copies, INTEGER DEFAULT 1]],
+       files: &llibres [[4, Incerta glòria, 1956, 1], [5, Jo confesso, 2011, 1], [6, Les veus del Pamano, 2004, 1], [7, Pa negre, 2003, 1], [8, Canto jo i la muntanya balla, 2018, 2], [9, Aloma, 1938, 1], [10, Bearn, 1956, 1], [11, K.L. Reich, 1963, 1]]}
+inici_parlat: Avui no hi ha ordres noves. Repassarem els errors que més sovint ens trobarem, què volen dir i com s’arreglen.
+
+passos:
+  - titol: Falta el punt i coma
+    objectiu: El client espera la resta de l’ordre.
+    parlat: "Pas u: l’ordre que no s’acaba."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: [SELECT title FROM books WHERE year > 2010, ;]
+        presenta: Escrivim una consulta i premem retorn sense el punt i coma.
+        parts:
+          - [;, aquí s’acaba, "El client espera. El prompt dels tres punts vol dir que l’ordre continua. N’hi ha prou amb el punt i coma."]
+        sortida:
+          - '┌──────────────────────────────┐'
+          - '│            title             │'
+          - '├──────────────────────────────┤'
+          - '│ Jo confesso                  │'
+          - '│ Canto jo i la muntanya balla │'
+          - '└──────────────────────────────┘'
+        resultat: Amb el punt i coma, la consulta es fa.
+        estat: {taules: [{nom: books, compacta: true, columnes: *columnes, files: *llibres, filtre: [5, 8]}]}
+
+  - titol: Noms que no existeixen
+    objectiu: no such table i no such column.
+    parlat: "Pas dos: un nom mal escrit."
+    accions:
+      - ordre: SELECT title FROM book;
+        mostra: {taules: [{nom: books, compacta: true, columnes: *columnes, files: *llibres}]}
+        presenta: Ens oblidem la essa de [[books]].
+        sortida:
+          - {text: 'Parse error: no such table: book', tipus: error}
+        resultat: "[[no such table]]: no hi ha cap taula amb aquest nom. Comprovem-ho amb punt [[tables]]."
+      - ordre: SELECT titel FROM books;
+        presenta: Ara, una columna mal escrita.
+        sortida:
+          - {text: 'Parse error: no such column: titel', tipus: error}
+          - '  SELECT titel FROM books;'
+          - '         ^--- error here'
+        resultat: "[[no such column]], i la fletxa assenyala el nom. Punt [[schema]] mostra les columnes de la taula."
+        estat: {taules: [{nom: books, compacta: true, columnes: *columnes, files: *llibres, actiu: title}]}
+
+  - titol: Una cometa sense tancar
+    objectiu: El prompt avisa que hi ha un text obert.
+    parlat: "Pas tres: una cometa que falta."
+    accions:
+      - ordre: ["SELECT * FROM books WHERE title = 'Pa negre;", "';"]
+        mostra: {taules: [{nom: books, compacta: true, columnes: *columnes, files: *llibres}]}
+        presenta: Ens oblidem la cometa del final.
+        parts:
+          - ["';", la cometa que faltava, "El prompt comença amb una cometa: el text encara és obert, i el punt i coma n’és una part. Tanquem la cometa i el punt i coma."]
+        sortida: []
+        resultat: No surt cap llibre, perquè buscava un títol amb el punt i coma i el salt de línia.
+      - ordre: SELECT * FROM books WHERE title = 'Pa negre';
+        presenta: La tornem a escriure bé.
+        sortida:
+          - '┌────┬──────────┬──────┬────────┐'
+          - '│ id │  title   │ year │ copies │'
+          - '├────┼──────────┼──────┼────────┤'
+          - '│ 7  │ Pa negre │ 2003 │ 1      │'
+          - '└────┴──────────┴──────┴────────┘'
+        resultat: Ara sí.
+        estat: {taules: [{nom: books, compacta: true, columnes: *columnes, files: *llibres, filtre: [7]}]}
+
+  - titol: Una columna ambigua
+    objectiu: Amb dues taules, cal dir de quina és.
+    parlat: "Pas quatre: la columna que és a les dues taules."
+    accions:
+      - ordre: ['SELECT id, title', '  FROM loans JOIN books ON loans.book_id = books.id;']
+        mostra: {taules: [{nom: books, compacta: true, columnes: *columnes, files: *llibres}]}
+        presenta: Unim préstecs i llibres, i demanem l’[[id]].
+        sortida:
+          - {text: 'Parse error: ambiguous column name: id', tipus: error}
+          - {text: '  SELECT id, title FROM loans JOIN books ON loans.book_id = books.id;', ajusta: 69}
+          - {text: '         ^--- error here', ajusta: 69}
+        resultat: "[[ambiguous column name]]: les dues taules tenen una columna [[id]]. Cal dir de quina taula és, com a la lliçó vint-i-tres: [[loans.id]], per exemple."
+        estat: {taules: [{nom: books, compacta: true, columnes: *columnes, files: *llibres, actiu: id}]}
+
+  - titol: NULL amb igual
+    objectiu: Cap error, però cap fila.
+    parlat: "Pas cinc: l’error que no avisa."
+    accions:
+      - ordre: SELECT * FROM loans WHERE returned = NULL;
+        mostra: {taules: [{nom: loans, compacta: true, columnes: &prestecs [[id, INTEGER PRIMARY KEY], [book_id, REFERENCES books], [member_id, REFERENCES members], [loaned, TEXT DEFAULT], [returned, TEXT]], files: &fets [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17'], [5, 4, 4, '2026-10-26', null]]}]}
+        presenta: Busquem els préstecs pendents amb un igual.
+        sortida: []
+        resultat: No surt res, i no hi ha cap error. Res no és igual a [[NULL]], com vam veure a la lliçó onze.
+      - ordre: SELECT * FROM loans WHERE returned IS NULL;
+        presenta: Si fem servir [[IS NULL]], ara sí que surten.
+        sortida:
+          - '┌────┬─────────┬───────────┬────────────┬──────────┐'
+          - '│ id │ book_id │ member_id │   loaned   │ returned │'
+          - '├────┼─────────┼───────────┼────────────┼──────────┤'
+          - '│ 2  │ 5       │ 2         │ 2026-09-10 │ NULL     │'
+          - '│ 3  │ 2       │ 1         │ 2026-10-01 │ NULL     │'
+          - '│ 5  │ 4       │ 4         │ 2026-10-26 │ NULL     │'
+          - '└────┴─────────┴───────────┴────────────┴──────────┘'
+        resultat: Els tres préstecs pendents.
+        estat: {taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets, filtre: [2, 3, 5]}]}
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - Si el prompt canvia i no passa res, falta un punt i coma o una cometa.
+  - Els missatges com no such table diuen quin nom cal revisar.
+  - Per buscar NULL, IS NULL; amb un igual no surt res, i no avisa.
+practica:
+  text: torna a provar cada error d’aquesta lliçó i llegeix què diu el client.
+  parlat: torna a provar cada error d’aquesta lliçó, i llegeix bé què diu el client.

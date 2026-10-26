@@ -1,0 +1,111 @@
+titol: Inserir o actualitzar
+capcalera: [Inserir o actualitzar, "ON DUPLICATE KEY UPDATE"]
+# Sortides reals de mysql:8.4 (8.4.13), amb la base de dades de la lliçó 40.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 3}
+  taules:
+    - {nom: members, columnes: &socis [[id, INT AUTO_INCREMENT], [name, TEXT NOT NULL], [email, VARCHAR(100) UNIQUE], [joined, DATE]],
+       files: &membres [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume, jaume@example.com, '2026-09-03'], [3, Núria, null, '2026-09-15'], [4, Pere, pere@example.com, '2026-10-02']]}
+inici_parlat: La biblioteca rep una llista de socis. Uns són nous, i d’altres ja hi són. Avui els inserirem tots d’una vegada, sense errors pels que ja existeixen.
+
+passos:
+  - titol: Un correu repetit
+    objectiu: UNIQUE no deixa inserir-lo dues vegades.
+    parlat: "Pas u: un soci que ja hi és."
+    accions:
+      - ordre: docker exec -it mysql mysql -u root -p library
+        presenta: Entrem al client.
+        sortida:
+          - 'Enter password:'
+          - {text: 'Welcome to the MySQL monitor.', etiqueta: sortida resumida}
+        estat: {prompt: mysql>}
+      - ordre: ['INSERT INTO members (name, email)', "  VALUES ('Jaume Puig', 'jaume@example.com');"]
+        presenta: El Jaume ara ens dona el nom sencer. L’inserim.
+        sortida:
+          - {text: 'ERROR 1062 (23000): Duplicate entry ''jaume@example.com'' for key ''members.email''', tipus: error}
+        resultat: "[[Duplicate entry]]: ja hi ha un soci amb aquest correu, i la columna és [[UNIQUE]]."
+        estat: {taules: [{nom: members, columnes: *socis, files: *membres, filtre: [2], actiu: email}]}
+
+  - titol: Inserir o actualitzar
+    objectiu: ON DUPLICATE KEY UPDATE.
+    parlat: "Pas dos: si ja hi és, l’actualitzem."
+    accions:
+      - ordre: ['INSERT INTO members (name, email)', "  VALUES ('Jaume Puig', 'jaume@example.com')", '  AS new ON DUPLICATE KEY UPDATE name = new.name;']
+        presenta: Hi afegim una segona part, per quan el correu ja existeix.
+        parts:
+          - [AS new, la fila nova, "[[AS new]] dona un nom a la fila que intentem inserir."]
+          - [ON DUPLICATE KEY UPDATE, si ja hi és, "Si xoca amb una clau [[UNIQUE]], en lloc de l’error, fa aquest [[UPDATE]]."]
+          - [name = new.name, el nom nou, "Posa a la fila que ja existia el nom de la fila nova."]
+        sortida:
+          - 'Query OK, 2 rows affected (0.00 sec)'
+        resultat: Dues files afectades. MySQL compta dos quan actualitza, i u quan insereix.
+        estat: {taules: [{nom: members, columnes: *socis, files: [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume Puig, jaume@example.com, '2026-09-03'], [3, Núria, null, '2026-09-15'], [4, Pere, pere@example.com, '2026-10-02']], filtre: [2], actiu: name}]}
+      - ordre: ['INSERT INTO members (name, email)', "  VALUES ('Laia', 'laia@example.com')", '  AS new ON DUPLICATE KEY UPDATE name = new.name;']
+        presenta: La mateixa ordre amb una sòcia nova.
+        sortida:
+          - 'Query OK, 1 row affected (0.01 sec)'
+        resultat: Una fila. Com que no hi era, l’ha inserida.
+        estat: {taules: [{nom: members, columnes: *socis, noves: 1, files: &ara [[1, Ermessenda, ermessenda@example.com, '2026-09-01'], [2, Jaume Puig, jaume@example.com, '2026-09-03'], [3, Núria, null, '2026-09-15'], [4, Pere, pere@example.com, '2026-10-02'], [7, Laia, laia@example.com, '2026-10-26']]}]}
+      - diu: És el que se’n diu [[upsert]]. Els altres dos motors ho escriuen d’una altra manera.
+        estat:
+          taules: []
+          motors:
+            titol: INSERIR O ACTUALITZAR
+            files:
+              - [SQLite, ON CONFLICT (email) DO UPDATE]
+              - [MySQL, ON DUPLICATE KEY UPDATE]
+              - [PostgreSQL, ON CONFLICT (email) DO UPDATE]
+            visibles: 3
+            actiu: MySQL
+
+  - titol: Ignorar els repetits
+    objectiu: INSERT IGNORE i SHOW WARNINGS.
+    parlat: "Pas tres: si ja hi és, no fem res."
+    accions:
+      - ordre: ['INSERT IGNORE INTO members (name, email)', "  VALUES ('Pere Soler', 'pere@example.com');"]
+        mostra: {motors: null, taules: [{nom: members, columnes: *socis, files: *ara}]}
+        presenta: De vegades no volem canviar res. Només que no falli.
+        parts:
+          - [INSERT IGNORE, sense error, "[[INSERT IGNORE]] se salta les files que xocarien."]
+        sortida:
+          - 'Query OK, 0 rows affected, 1 warning (0.01 sec)'
+        resultat: Cap fila, i un avís.
+      - ordre: SHOW WARNINGS;
+        presenta: Mirem l’avís.
+        sortida:
+          - {text: '+---------+------+------------------------------------------------------------+', ajusta: 79}
+          - {text: '| Level   | Code | Message                                                    |', ajusta: 79}
+          - {text: '+---------+------+------------------------------------------------------------+', ajusta: 79}
+          - {text: '| Warning | 1062 | Duplicate entry ''pere@example.com'' for key ''members.email'' |', ajusta: 79}
+          - {text: '+---------+------+------------------------------------------------------------+', ajusta: 79}
+          - '1 row in set (0.00 sec)'
+        resultat: El mateix error d’abans, però com a avís.
+      - ordre: SELECT id, name, email FROM members;
+        presenta: Mirem els socis.
+        sortida:
+          - '+----+------------+------------------------+'
+          - '| id | name       | email                  |'
+          - '+----+------------+------------------------+'
+          - '|  1 | Ermessenda | ermessenda@example.com |'
+          - '|  2 | Jaume Puig | jaume@example.com      |'
+          - '|  3 | Núria      | NULL                   |'
+          - '|  4 | Pere       | pere@example.com       |'
+          - '|  7 | Laia       | laia@example.com       |'
+          - '+----+------------+------------------------+'
+          - '5 rows in set (0.00 sec)'
+        resultat: El Jaume té el nom nou, el Pere no ha canviat, i la Laia és la set.
+        estat: {taules: [{nom: members, columnes: *socis, files: *ara, filtre: [7]}]}
+      - diu: Els números que han fet servir els intents no es tornen a donar. Per això la Laia no és la cinc. Un identificador només ha de ser únic, no seguit.
+      - ordre: exit
+        sortida:
+          - 'Bye'
+        estat: {prompt: null}
+
+resum:
+  - Una clau UNIQUE no deixa inserir un valor repetit.
+  - ON DUPLICATE KEY UPDATE actualitza la fila que ja existia, en lloc de fallar.
+  - INSERT IGNORE se salta les files repetides, amb un avís.
+practica:
+  text: insereix tres socis, un de repetit, en una sola ordre amb ON DUPLICATE KEY UPDATE.
+  parlat: insereix tres socis en una sola ordre, un d’ells repetit, amb [[ON DUPLICATE KEY UPDATE]].

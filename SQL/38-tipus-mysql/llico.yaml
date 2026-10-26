@@ -1,0 +1,130 @@
+titol: Tipus de MySQL
+capcalera: [Tipus de MySQL, "INT, VARCHAR, DATE i el mode estricte"]
+# Sortides reals de mysql:8.4 (8.4.13), amb la base de dades de la lliçó 37.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library, compte: 2}
+  taules:
+    - {nom: books, compacta: true, columnes: &columnes [[id, INT AUTO_INCREMENT], [title, TEXT], [year, INT]],
+       files: &llibres [[1, Mirall trencat, 1974], [2, La plaça del Diamant, 1962], [3, Solitud, 1905], [4, Incerta glòria, 1956], [5, Jo confesso, 2011], [6, Les veus del Pamano, 2004], [7, Pa negre, 2003], [8, Canto jo i la muntanya balla, 2018]]}
+inici_parlat: SQLite és molt permissiu amb els tipus. MySQL, no. Avui veurem què rebutja, i crearem la taula dels préstecs amb dates de debò.
+
+passos:
+  - titol: MySQL comprova els tipus
+    objectiu: El mode estricte rebutja els valors que no hi caben.
+    parlat: "Pas u: provem el que SQLite deixava passar."
+    accions:
+      - ordre: docker exec -it mysql mysql -u root -p library
+        presenta: Entrem al client. Al final hi posem la base de dades, i ens estalviem el [[USE]].
+        sortida:
+          - 'Enter password:'
+          - {text: 'Welcome to the MySQL monitor.', etiqueta: sortida resumida}
+        estat: {prompt: mysql>}
+      - ordre: DESCRIBE books;
+        presenta: Mirem els tipus dels llibres.
+        sortida:
+          - '+-------+------+------+-----+---------+----------------+'
+          - '| Field | Type | Null | Key | Default | Extra          |'
+          - '+-------+------+------+-----+---------+----------------+'
+          - '| id    | int  | NO   | PRI | NULL    | auto_increment |'
+          - '| title | text | YES  |     | NULL    |                |'
+          - '| year  | int  | YES  |     | NULL    |                |'
+          - '+-------+------+------+-----+---------+----------------+'
+          - '3 rows in set (0.00 sec)'
+        resultat: L’any és un [[INT]], un nombre enter.
+        estat: {taules: [{nom: books, compacta: true, columnes: *columnes, files: *llibres, actiu: year}]}
+      - ordre: INSERT INTO books (title, year) VALUES ('Aloma', 'hello');
+        presenta: Hi intentem posar una paraula, com a la lliçó cinc.
+        sortida:
+          - {text: 'ERROR 1366 (HY000): Incorrect integer value: ''hello'' for column ''year'' at row 1', tipus: error}
+        resultat: MySQL la rebutja. És el mode estricte, que ve activat.
+      - diu: SQLite l’acceptava, i PostgreSQL també la rebutja.
+        estat:
+          taules: []
+          motors:
+            titol: "'hello' EN UNA COLUMNA DE NOMBRES"
+            files:
+              - [SQLite, l’accepta]
+              - [MySQL, la rebutja]
+              - [PostgreSQL, la rebutja]
+            visibles: 3
+            actiu: MySQL
+
+  - titol: Una taula amb dates
+    objectiu: DATE i FOREIGN KEY.
+    parlat: "Pas dos: creem la taula dels préstecs."
+    accions:
+      - ordre: [CREATE TABLE loans (, '  id INT AUTO_INCREMENT PRIMARY KEY,', '  book_id INT NOT NULL,', '  member_id INT NOT NULL,', '  loaned DATE DEFAULT (CURRENT_DATE),', '  returned DATE,', '  FOREIGN KEY (book_id) REFERENCES books (id),', '  FOREIGN KEY (member_id) REFERENCES members (id)', );]
+        mostra: {motors: null, taules: [{nom: loans, compacta: true, pla: true, columnes: &prestecs [[id, INT AUTO_INCREMENT], [book_id, FOREIGN KEY], [member_id, FOREIGN KEY], [loaned, DATE], [returned, DATE]]}]}
+        presenta: La mateixa taula de préstecs que a SQLite, amb els tipus de MySQL.
+        parts:
+          - ['  loaned DATE DEFAULT (CURRENT_DATE),', una data, "[[DATE]] és un tipus de veritat per a les dates, no un text."]
+          - ['  FOREIGN KEY (book_id) REFERENCES books (id),', la clau forana, "Les claus foranes s’escriuen a part, al final. A MySQL sempre es comproven."]
+        sortida:
+          - 'Query OK, 0 rows affected (0.04 sec)'
+        resultat: Taula creada.
+        estat:
+          base: {nom: library, compte: 3}
+          taules: [{nom: loans, compacta: true, columnes: *prestecs, nota: {text: creada, color: en_marxa}}]
+      - ordre: ['INSERT INTO loans (book_id, member_id, loaned, returned) VALUES', "  (1, 1, '2026-09-05', '2026-09-20'),", "  (5, 2, '2026-09-10', NULL),", "  (2, 1, '2026-10-01', NULL),", "  (7, 3, '2026-10-03', '2026-10-17');"]
+        presenta: Hi posem els quatre préstecs de sempre.
+        sortida:
+          - 'Query OK, 4 rows affected (0.01 sec)'
+          - 'Records: 4  Duplicates: 0  Warnings: 0'
+        resultat: Quatre files inserides.
+        estat: {taules: [{nom: loans, compacta: true, columnes: *prestecs, noves: 4, files: &fets [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17']]}]}
+      - ordre: INSERT INTO loans (book_id, member_id) VALUES (4, 4);
+        presenta: I un d’avui, sense data.
+        sortida:
+          - 'Query OK, 1 row affected (0.01 sec)'
+        estat: {taules: [{nom: loans, compacta: true, columnes: *prestecs, noves: 1, files: &fets5 [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17'], [5, 4, 4, '2026-10-26', null]]}]}
+      - ordre: SELECT * FROM loans;
+        sortida:
+          - '+----+---------+-----------+------------+------------+'
+          - '| id | book_id | member_id | loaned     | returned   |'
+          - '+----+---------+-----------+------------+------------+'
+          - '|  1 |       1 |         1 | 2026-09-05 | 2026-09-20 |'
+          - '|  2 |       5 |         2 | 2026-09-10 | NULL       |'
+          - '|  3 |       2 |         1 | 2026-10-01 | NULL       |'
+          - '|  4 |       7 |         3 | 2026-10-03 | 2026-10-17 |'
+          - '|  5 |       4 |         4 | 2026-10-26 | NULL       |'
+          - '+----+---------+-----------+------------+------------+'
+          - '5 rows in set (0.00 sec)'
+        resultat: El préstec cinc té la data d’avui, pel valor per defecte.
+
+  - titol: Dates i claus que no existeixen
+    objectiu: MySQL comprova les dates i les claus foranes.
+    parlat: "Pas tres: provem dades equivocades."
+    accions:
+      - ordre: "INSERT INTO loans (book_id, member_id, loaned) VALUES (1, 1, '2026-02-30');"
+        presenta: Un préstec del trenta de febrer.
+        sortida:
+          - {text: 'ERROR 1292 (22007): Incorrect date value: ''2026-02-30'' for column ''loaned'' at row 1', tipus: error}
+        resultat: Rebutjat. Aquest dia no existeix. SQLite l’hauria desat com un text qualsevol.
+      - ordre: INSERT INTO loans (book_id, member_id) VALUES (99, 1);
+        presenta: Un préstec d’un llibre que no existeix.
+        sortida:
+          - {text: 'ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (`library`.`loans`, CONSTRAINT `loans_ibfk_1` FOREIGN KEY (`book_id`) REFERENCES `books` (`id`))', tipus: error}
+        resultat: La clau forana falla. No hi ha cap llibre noranta-nou.
+      - ordre: SELECT TRUE, FALSE;
+        presenta: Una última curiositat. Com són els booleans?
+        sortida:
+          - '+------+-------+'
+          - '| TRUE | FALSE |'
+          - '+------+-------+'
+          - '|    1 |     0 |'
+          - '+------+-------+'
+          - '1 row in set (0.00 sec)'
+        resultat: Un i zero. Aquí, [[BOOLEAN]] és un nombre petit, com a SQLite. PostgreSQL, en canvi, té valors de veritat i fals.
+      - ordre: exit
+        sortida:
+          - 'Bye'
+        estat: {prompt: null}
+
+resum:
+  - MySQL rebutja els valors que no són del tipus de la columna (el mode estricte).
+  - DATE guarda dates de debò, i MySQL comprova que existeixin.
+  - Les claus foranes s’escriuen amb FOREIGN KEY i sempre es comproven.
+practica:
+  text: afegeix a books una columna price DECIMAL(5, 2) i prova d’hi posar un preu amb tres decimals.
+  parlat: afegeix als llibres una columna de preu, de tipus [[DECIMAL]], i prova d’hi posar un preu amb tres decimals.

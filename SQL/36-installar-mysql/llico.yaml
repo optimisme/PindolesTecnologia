@@ -1,0 +1,116 @@
+titol: Instal·lar MySQL
+capcalera: [Instal·lar MySQL, "Un servidor, amb Docker"]
+# Sortides reals de Docker 20.10 i mysql:8.4 (8.4.13). La baixada de la imatge és resumida.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  sistemes:
+    files: &sistemes
+      - {nom: Linux · Ubuntu, ordre: sudo apt install mysql-server, com: amb el gestor de paquets, shell: bash}
+      - {nom: Windows · WSL, ordre: sudo apt install mysql-server, com: "a l’app Ubuntu, com a Linux", shell: bash}
+      - {nom: macOS, ordre: brew install mysql, com: amb Homebrew, shell: zsh}
+    visibles: 3
+inici_parlat: Comença el bloc de MySQL. Fins ara la base de dades era un fitxer. MySQL és un servidor, un programa que està sempre en marxa i al qual ens connectem. Avui l’engegarem.
+
+passos:
+  - titol: Client i servidor
+    objectiu: El servidor guarda les dades; el client hi envia ordres.
+    parlat: "Pas u: com s’instal·la MySQL."
+    accions:
+      - diu: El client de SQLite obria el fitxer directament. En canvi, el servidor de MySQL guarda les dades, i el client s’hi connecta per enviar-li ordres.
+      - diu: Es pot instal·lar a cada sistema. A Ubuntu, i també dins de WSL, amb el gestor de paquets.
+        estat: {sistemes: {files: *sistemes, visibles: 3, actiu: Linux · Ubuntu}}
+      - diu: Al Mac, amb [[Homebrew]].
+        estat: {sistemes: {files: *sistemes, visibles: 3, actiu: macOS}}
+      - diu: Al curs, però, l’engegarem amb Docker, com a la lliçó vint de Docker. És la mateixa ordre als tres sistemes, i després no queda res instal·lat.
+        estat: {sistemes: {files: *sistemes, visibles: 3}}
+
+  - titol: Engeguem el servidor
+    objectiu: docker run amb la imatge mysql:8.4.
+    parlat: "Pas dos: engeguem MySQL amb Docker."
+    accions:
+      - ordre: ['docker run -d --name mysql \', '-e MYSQL_ROOT_PASSWORD=secret -e LANG=C.UTF-8 \', '-v mysql-data:/var/lib/mysql \', '-v ~/HelloSQL:/HelloSQL mysql:8.4']
+        mostra: {sistemes: null}
+        presenta: Des de la carpeta del curs, engeguem un contenidor amb MySQL. L’ordre és llarga, i l’escrivim en quatre línies.
+        parts:
+          - [MYSQL_ROOT_PASSWORD=secret, la contrasenya, "La contrasenya de [[root]], l’administrador de MySQL."]
+          - [LANG=C.UTF-8, els accents, "[[LANG]] fa que el client entengui els accents. Sense això, «Núria» es desaria malament."]
+          - ['-v mysql-data:/var/lib/mysql', les dades, "Les dades, en un volum, perquè no es perdin si esborrem el contenidor."]
+          - ['-v ~/HelloSQL:/HelloSQL', la carpeta del curs, "I la carpeta del curs, a dins del contenidor, per poder-hi llegir fitxers."]
+          - [mysql:8.4, la imatge, "La imatge oficial de MySQL, la versió vuit punt quatre."]
+        sortida:
+          - Unable to find image 'mysql:8.4' locally
+          - {text: '8.4: Pulling from library/mysql', etiqueta: sortida resumida}
+          - 'Status: Downloaded newer image for mysql:8.4'
+          - {text: e80e27848d04169634727563c6994401e57fff789cbe7139e6eeaf1d183dfa10, ajusta: 64}
+        resultat: Baixa la imatge, la primera vegada, i engega el contenidor.
+        estat: {base: {nom: mysql:8.4, etiqueta: arrencant}, taules: []}
+      - ordre: docker exec -it mysql mysql -u root -p
+        presenta: Hi entrem amb el client de MySQL, que ve a la imatge.
+        parts:
+          - [docker exec -it mysql, dins del contenidor, "[[docker exec]] fa una ordre dins del contenidor."]
+          - [mysql, el client, "L’ordre és [[mysql]], el client."]
+          - [-u root, l’usuari, "Guionet u diu l’usuari: [[root]]."]
+          - [-p, la contrasenya, "Guionet pe fa que ens la demani."]
+        sortida:
+          - 'Enter password:'
+          - {text: "ERROR 2002 (HY000): Can't connect to local MySQL server through socket '/var/run/mysqld/mysqld.sock' (2)", tipus: error}
+        resultat: No s’hi pot connectar. El servidor encara arrenca.
+      - ordre: docker logs --tail 1 mysql
+        presenta: Esperem uns segons i mirem l’última línia dels registres.
+        sortida:
+          - {text: '[Server] /usr/sbin/mysqld: ready for connections.', etiqueta: sortida resumida}
+          - "Version: '8.4.13'  port: 3306  MySQL Community Server - GPL."
+        resultat: "[[ready for connections]]: ara ja accepta connexions."
+        estat: {base: {nom: mysql:8.4, etiqueta: en marxa}, destaca: {text: ready for connections}}
+
+  - titol: Entrem al client
+    objectiu: El prompt mysql> i les bases de dades del servidor.
+    parlat: "Pas tres: ens connectem."
+    accions:
+      - ordre: docker exec -it mysql mysql -u root -p
+        presenta: Tornem-hi. Escrivim la contrasenya, que no es veu.
+        sortida:
+          - 'Enter password:'
+          - {text: 'Welcome to the MySQL monitor.', etiqueta: sortida resumida}
+          - 'Server version: 8.4.13 MySQL Community Server - GPL'
+        resultat: Ens dona la benvinguda i ens diu la versió del servidor.
+        estat: {prompt: mysql>}
+      - ordre: SELECT VERSION();
+        presenta: Comprovem la versió amb una consulta.
+        sortida:
+          - '+-----------+'
+          - '| VERSION() |'
+          - '+-----------+'
+          - '| 8.4.13    |'
+          - '+-----------+'
+          - '1 row in set (0.00 sec)'
+        resultat: Vuit punt quatre. Sota el resultat, MySQL diu quantes files hi ha i quant ha trigat.
+      - ordre: SHOW DATABASES;
+        presenta: Un servidor pot tenir moltes bases de dades. Mirem quines hi ha.
+        parts:
+          - [SHOW DATABASES, les bases de dades, "[[SHOW DATABASES]] les llista. No és una ordre amb punt: a MySQL, les ordres del client també són ordres d’SQL."]
+        sortida:
+          - '+--------------------+'
+          - '| Database           |'
+          - '+--------------------+'
+          - '| information_schema |'
+          - '| mysql              |'
+          - '| performance_schema |'
+          - '| sys                |'
+          - '+--------------------+'
+          - '4 rows in set (0.01 sec)'
+        resultat: Quatre bases de dades del sistema. A la lliçó següent hi crearem la de la biblioteca.
+        estat: {base: {nom: mysql:8.4, etiqueta: 4 bases de dades}}
+      - ordre: exit
+        presenta: Per sortir, [[exit]].
+        sortida:
+          - 'Bye'
+        estat: {prompt: null}
+
+resum:
+  - MySQL és un servidor; el client mysql s’hi connecta per enviar-li ordres.
+  - Al curs l’engeguem amb Docker, amb un volum per a les dades i LANG=C.UTF-8.
+  - El client s’obre amb docker exec, dins del contenidor, i exit en surt.
+practica:
+  text: engega MySQL amb Docker, entra al client i mira quines bases de dades hi ha.
+  parlat: engega MySQL amb Docker, entra al client, i mira quines bases de dades hi ha.

@@ -17,8 +17,9 @@ La sèrie té tres parts:
 - **Pla de 61 lliçons**, numerades del 0 al 60.
 - **Lliçó 3, prototip produït amb veu:** fixa l’aspecte («Fitxa») i el format de la resta, com la 5
   de Docker. Sortides reals de `sqlite3` 3.45.1 (`ubuntu:24.04`, el d’Ubuntu i WSL).
-- **Lliçons 0 a 29, produïdes sense veu**, amb les sortides reals de la mateixa sessió (i de
-  `sqlite3` 3.54.0 a macOS, a la lliçó 1).
+- **Lliçons 0 a 44, produïdes sense veu**, amb les sortides reals de la mateixa sessió (i de
+  `sqlite3` 3.54.0 a macOS, a la lliçó 1). Les de MySQL (36 a 44), amb `mysql:8.4` (8.4.13) a
+  Docker.
 - Per decidir: l’aspecte (tema i capçalera) i la versió de PostgreSQL (`postgres:18`, o la 17
   com a la lliçó 28 de Docker).
 
@@ -43,6 +44,11 @@ biblioteca, `library.db`, que creix al llarg de la sèrie:
 - Canvis de dades al llarg del bloc: la 18 torna a carregar `library.sql` i dona un correu a la
   Núria; la 19 esborra el Pere; la 20 afegeix la Laia i canvia el correu del Jaume.
 - A la lliçó 22, `~/.sqliterc` s’amplia amb `PRAGMA foreign_keys = ON`.
+- La 30 crea la vista `open_loans` i el préstec 5 (la Laia, el dia de la gravació), i la 34 hi
+  afegeix tres llibres des de [`recursos/new_books.csv`](recursos/new_books.csv).
+- El bloc de MySQL comença amb [`recursos/library-mysql.sql`](recursos/library-mysql.sql) (lliçó 37),
+  i la 38 hi crea `loans` amb `DATE` i `FOREIGN KEY`. El contenidor s’engega amb `LANG=C.UTF-8`:
+  sense, el client desa els accents malament (`Núria` ocupa 6 caràcters).
 - Els blocs de MySQL i PostgreSQL comencen portant-hi `library.sql`: el que falla és la
   primera llista de diferències (lliçons 37 i 49).
 - **Els noms de taules, columnes i fitxers són sempre en anglès**, perquè la veu anglesa els
@@ -106,8 +112,13 @@ amb una funció diferent**:
 | 26 | Canviar el tipus d’una columna | no es pot: taula nova | `MODIFY COLUMN` | `ALTER COLUMN … TYPE` |
 | 28 | `INTERSECT` i `EXCEPT` | sí | des de la 8.0.31 | sí |
 | 31 | Pla d’una consulta | `EXPLAIN QUERY PLAN` | `EXPLAIN` | `EXPLAIN ANALYZE` |
+| 30 | Canviar una vista | `DROP VIEW` i `CREATE VIEW` | `CREATE OR REPLACE VIEW` | `CREATE OR REPLACE VIEW` |
 | 32 | Dates | text ISO, `date('now', '+7 days')` | `DATE`, `DATE_ADD` | `date`, `+ interval '7 days'` |
+| 33 | Funcions de finestra | des de la 3.25 | des de la 8.0 | sí |
 | 34 | Importar un CSV | `.import` | `LOAD DATA` | `\copy` |
+| 37 | `DEFAULT` amb una funció | `DEFAULT CURRENT_DATE` | `DEFAULT (CURRENT_DATE)` | `DEFAULT CURRENT_DATE` |
+| 37 | `UNIQUE` en un text | `TEXT UNIQUE` | `VARCHAR(n) UNIQUE` | `TEXT UNIQUE` |
+| 38 | Dates impossibles (`'2026-02-30'`) | les desa com a text | les rebutja | les rebutja |
 | 41, 53 | Inserir o actualitzar | `ON CONFLICT` | `ON DUPLICATE KEY UPDATE` | `ON CONFLICT` |
 
 ## Lliçons
@@ -145,22 +156,23 @@ amb una funció diferent**:
 | | 27 | Subconsultes | `IN (SELECT …)`, una subconsulta que torna un valor i `EXISTS` |
 | | 28 | Combinar consultes | `UNION` i `UNION ALL`; `INTERSECT` i `EXCEPT` en una frase |
 | | 29 | WITH | Consultes amb nom (CTE) per llegir una consulta llarga per parts |
-| | 30 | Vistes | `CREATE VIEW` per als préstecs pendents; una vista no copia les dades |
+| | 30 | Vistes | `CREATE VIEW open_loans` per als préstecs pendents; una vista no copia les dades (un préstec nou hi surt); `CREATE OR REPLACE VIEW` a la targeta |
 | | 31 | Índexs | `CREATE INDEX`, `EXPLAIN QUERY PLAN` (`SCAN` i `SEARCH`), el que costen |
-| | 32 | Dates | Text ISO (`'2026-10-25'`), comparar i ordenar dates, `CURRENT_DATE`; sumar dies, en cada bloc |
-| | 33 | Funcions de finestra | `ROW_NUMBER`, `RANK` i `OVER (PARTITION BY …)`: el llibre més llarg de cada autora |
-| Eines | 34 | Importar i exportar | `.mode csv`, `.import` i `.output`; un CSV de llibres nous |
+| | 30 | Canviar una vista | `DROP VIEW` i `CREATE VIEW` | `CREATE OR REPLACE VIEW` | `CREATE OR REPLACE VIEW` |
+| 32 | Dates | Text ISO (`'2026-10-25'`), comparar i ordenar dates, `CURRENT_DATE`; sumar dies, en cada bloc |
+| | 33 | Funcions de finestra | `ROW_NUMBER`, `RANK` (empats als exemplars) i `OVER (PARTITION BY …)`: el llibre més nou de cada autora, amb `WITH` |
+| Eines | 34 | Importar i exportar | `.import --csv new_books.csv`, `INSERT … SELECT`; `.headers on`, `.mode csv` i `.output` per exportar `open_loans` |
 | Repàs | 35 | Quan alguna cosa falla | Sense ordres noves: el `...>` sense punt i coma, «no such table», «no such column», cometes, columna ambigua i `NULL` |
 | **MySQL** | | | |
-| Preparació | 36 | Instal·lar MySQL | `mysql:8.4` amb Docker, contrasenya i volum (com a Docker 20); la instal·lació nativa a la targeta; client i servidor; `mysql -u root -p` |
-| | 37 | Portar library.sql | `CREATE DATABASE`, `USE`, `SHOW TABLES`, `DESCRIBE` i `source`; el que falla (`INTEGER PRIMARY KEY`, `\|\|`) i com s’arregla |
-| | 38 | Tipus de MySQL | `INT`, `DECIMAL`, `VARCHAR(n)`, `DATE`, `DATETIME`, `BOOLEAN` i `ENUM`; el mode estricte rebutja el que SQLite acceptava |
+| Preparació | 36 | Instal·lar MySQL | `mysql:8.4` amb Docker, contrasenya, volum, la carpeta del curs i `LANG=C.UTF-8`; la instal·lació nativa a la targeta; client i servidor; l’error de connectar-s’hi massa d’hora; `SHOW DATABASES` |
+| | 37 | Portar library.sql | `CREATE DATABASE`, `USE`, `source`, `SHOW TABLES` i `DESCRIBE`; el que falla (`INTEGER PRIMARY KEY`, `DEFAULT CURRENT_DATE`, `TEXT UNIQUE`) i `library-mysql.sql` |
+| | 38 | Tipus de MySQL | El mode estricte rebutja `'hello'`; la taula `loans` amb `DATE`, `DEFAULT (CURRENT_DATE)` i `FOREIGN KEY`; dates impossibles i claus que no existeixen; `BOOLEAN` és `1` i `0` |
 | | 39 | Usuaris i permisos | `CREATE USER 'app'@'%'`, `GRANT`, `SHOW GRANTS` i `REVOKE`; no fer servir `root` per a l’aplicació |
 | | 40 | Dates a MySQL | `NOW()`, `CURDATE()`, `DATE_ADD`, `DATEDIFF` i `DATE_FORMAT`; préstecs vençuts |
-| | 41 | Inserir o actualitzar | `ON DUPLICATE KEY UPDATE` i `INSERT IGNORE` |
+| | 41 | Inserir o actualitzar | L’error de `UNIQUE`, `ON DUPLICATE KEY UPDATE` amb `AS new`, `INSERT IGNORE` i `SHOW WARNINGS`; els `id` que no es reaprofiten |
 | | 42 | Procediments i funcions | `DELIMITER`, `CREATE PROCEDURE`, paràmetres i `CALL`; `CREATE FUNCTION`, que torna un valor i es fa servir dins d’un `SELECT` |
-| | 43 | Disparadors | `CREATE TRIGGER … BEFORE INSERT`; omplir `loaned` sol |
-| | 44 | Esdeveniments | `event_scheduler`, `CREATE EVENT … ON SCHEDULE EVERY 1 DAY` i `SHOW EVENTS`: cada nit, els préstecs vençuts |
+| | 43 | Disparadors | `CREATE TRIGGER … BEFORE INSERT` que passa el correu a minúscules; un `UPDATE` no el dispara, i cal un `BEFORE UPDATE` |
+| | 44 | Esdeveniments | `event_scheduler`, `CREATE EVENT … ON SCHEDULE EVERY 1 DAY` que apunta els préstecs vençuts a `overdue`; `information_schema.events` i `ALTER EVENT … DISABLE` |
 | | 45 | JSON | Columna `JSON`, `->` i `->>` |
 | | 46 | EXPLAIN | `EXPLAIN` amb i sense índex, la columna `type` i `rows` |
 | | 47 | Còpies de seguretat | `mysqldump` i restaurar amb `mysql <`; amb `docker exec` |

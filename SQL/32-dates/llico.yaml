@@ -1,0 +1,134 @@
+titol: Dates
+capcalera: [Dates, "Text ISO i CURRENT_DATE"]
+# Sortides reals de sqlite3 3.45.1 (ubuntu:24.04), amb les dades de la lliçó 31. Avui és el 26 d’octubre.
+estat:
+  aqui: /home/ermessenda/HelloSQL
+  base: {nom: library.db, etiqueta: 5 taules · 1 vista}
+  taules:
+    - {nom: loans, compacta: true, columnes: &prestecs [[id, INTEGER PRIMARY KEY], [book_id, REFERENCES books], [member_id, REFERENCES members], [loaned, TEXT DEFAULT], [returned, TEXT]],
+       files: &fets [[1, 1, 1, '2026-09-05', '2026-09-20'], [2, 5, 2, '2026-09-10', null], [3, 2, 1, '2026-10-01', null], [4, 7, 3, '2026-10-03', '2026-10-17'], [5, 4, 4, '2026-10-26', null]]}
+inici_parlat: Els préstecs tenen dates, i la biblioteca vol saber quins han vençut. Avui veurem com guarda les dates SQLite, i com en calcula de noves.
+
+passos:
+  - titol: Les dates són text
+    objectiu: Any, mes i dia, en aquest ordre.
+    parlat: "Pas u: mirem com és una data."
+    accions:
+      - ordre: sqlite3 library.db
+        presenta: Obrim la base de dades.
+        sortida:
+          - '-- Loading resources from /home/ermessenda/.sqliterc'
+          - 'SQLite version 3.45.1 2024-01-30 16:01:20'
+          - 'Enter ".help" for usage hints.'
+        estat: {prompt: sqlite>}
+      - ordre: SELECT CURRENT_DATE;
+        presenta: "[[CURRENT_DATE]] és la data d’avui."
+        sortida:
+          - '┌──────────────┐'
+          - '│ CURRENT_DATE │'
+          - '├──────────────┤'
+          - '│ 2026-10-26   │'
+          - '└──────────────┘'
+        resultat: El vint-i-sis d’octubre. Primer l’any, després el mes i el dia, amb guionets.
+      - diu: SQLite no té un tipus per a les dates. Les guarda com a text, en aquest format, que es diu [[ISO]].
+        estat: {taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets, actiu: loaned}]}
+
+  - titol: Comparar i ordenar
+    objectiu: El format ISO s’ordena bé com a text.
+    parlat: "Pas dos: comparem i ordenem dates."
+    accions:
+      - ordre: SELECT * FROM loans WHERE loaned >= '2026-10-01';
+        presenta: Els préstecs d’octubre, a partir del dia u.
+        sortida:
+          - '┌────┬─────────┬───────────┬────────────┬────────────┐'
+          - '│ id │ book_id │ member_id │   loaned   │  returned  │'
+          - '├────┼─────────┼───────────┼────────────┼────────────┤'
+          - '│ 3  │ 2       │ 1         │ 2026-10-01 │ NULL       │'
+          - '│ 4  │ 7       │ 3         │ 2026-10-03 │ 2026-10-17 │'
+          - '│ 5  │ 4       │ 4         │ 2026-10-26 │ NULL       │'
+          - '└────┴─────────┴───────────┴────────────┴────────────┘'
+        resultat: Tres préstecs. Comparar dates és comparar text, i funciona perquè l’any va primer.
+        estat: {taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets, actiu: loaned, filtre: [3, 4, 5]}]}
+      - ordre: SELECT * FROM loans ORDER BY loaned DESC;
+        presenta: Els ordenem del més nou al més antic.
+        sortida:
+          - '┌────┬─────────┬───────────┬────────────┬────────────┐'
+          - '│ id │ book_id │ member_id │   loaned   │  returned  │'
+          - '├────┼─────────┼───────────┼────────────┼────────────┤'
+          - '│ 5  │ 4       │ 4         │ 2026-10-26 │ NULL       │'
+          - '│ 4  │ 7       │ 3         │ 2026-10-03 │ 2026-10-17 │'
+          - '│ 3  │ 2       │ 1         │ 2026-10-01 │ NULL       │'
+          - '│ 2  │ 5       │ 2         │ 2026-09-10 │ NULL       │'
+          - '│ 1  │ 1       │ 1         │ 2026-09-05 │ 2026-09-20 │'
+          - '└────┴─────────┴───────────┴────────────┴────────────┘'
+        resultat: El d’avui primer. Si les dates fossin dia, mes i any, aquest ordre no sortiria bé.
+        estat: {taules: [{nom: loans, compacta: true, columnes: *prestecs, files: [[5, 4, 4, '2026-10-26', null], [4, 7, 3, '2026-10-03', '2026-10-17'], [3, 2, 1, '2026-10-01', null], [2, 5, 2, '2026-09-10', null], [1, 1, 1, '2026-09-05', '2026-09-20']], actiu: loaned}]}
+
+  - titol: Sumar dies
+    objectiu: date(loaned, '+14 days').
+    parlat: "Pas tres: calculem quan s’han de tornar."
+    accions:
+      - ordre: ["SELECT id, loaned, date(loaned, '+14 days') AS due", '  FROM loans WHERE returned IS NULL;']
+        mostra: {taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets}]}
+        presenta: Cada préstec dura catorze dies. Calculem el dia de tornar-lo.
+        parts:
+          - ["date(loaned, '+14 days')", catorze dies més, "La funció [[date]] parteix de la data del préstec i hi suma catorze dies."]
+        sortida:
+          - '┌────┬────────────┬────────────┐'
+          - '│ id │   loaned   │    due     │'
+          - '├────┼────────────┼────────────┤'
+          - '│ 2  │ 2026-09-10 │ 2026-09-24 │'
+          - '│ 3  │ 2026-10-01 │ 2026-10-15 │'
+          - '│ 5  │ 2026-10-26 │ 2026-11-09 │'
+          - '└────┴────────────┴────────────┘'
+        resultat: Els tres préstecs pendents, amb el dia de tornar-los.
+        estat: {taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets, filtre: [2, 3, 5], extra: &venciment {nom: due, valors: ['2026-09-19', '2026-09-24', '2026-10-15', '2026-10-17', '2026-11-09']}}]}
+      - diu: Aquí els tres motors són diferents.
+        estat:
+          motors:
+            titol: CATORZE DIES MÉS
+            files:
+              - [SQLite, "date(loaned, '+14 days')"]
+              - [MySQL, DATE_ADD(loaned, INTERVAL 14 DAY)]
+              - [PostgreSQL, loaned + 14]
+            visibles: 3
+            actiu: SQLite
+      - diu: Ho veurem funcionant als blocs de MySQL, i també de PostgreSQL.
+        estat:
+          motors:
+            titol: CATORZE DIES MÉS
+            files:
+              - [SQLite, "date(loaned, '+14 days')"]
+              - [MySQL, DATE_ADD(loaned, INTERVAL 14 DAY)]
+              - [PostgreSQL, loaned + 14]
+            visibles: 3
+
+  - titol: Els préstecs vençuts
+    objectiu: El dia de tornar-lo, abans d’avui.
+    parlat: "Pas quatre: quins préstecs han vençut?"
+    accions:
+      - ordre: ["SELECT id, date(loaned, '+14 days') AS due", '  FROM loans WHERE returned IS NULL', "   AND date(loaned, '+14 days') < CURRENT_DATE;"]
+        mostra: {motors: null}
+        presenta: Ens quedem amb els pendents que s’havien de tornar abans d’avui.
+        parts:
+          - ["< CURRENT_DATE", abans d’avui, "Comparem el dia de tornar-lo amb [[CURRENT_DATE]]."]
+        sortida:
+          - '┌────┬────────────┐'
+          - '│ id │    due     │'
+          - '├────┼────────────┤'
+          - '│ 2  │ 2026-09-24 │'
+          - '│ 3  │ 2026-10-15 │'
+          - '└────┴────────────┘'
+        resultat: Dos préstecs vençuts. El de la Laia és d’avui, i encara té temps.
+        estat: {taules: [{nom: loans, compacta: true, columnes: *prestecs, files: *fets, filtre: [2, 3], extra: *venciment}]}
+      - ordre: .quit
+        sortida: []
+        estat: {prompt: null}
+
+resum:
+  - SQLite guarda les dates com a text, any-mes-dia, i així es comparen i s’ordenen bé.
+  - CURRENT_DATE és la data d’avui.
+  - date(loaned, '+14 days') suma dies; als altres motors s’escriu diferent.
+practica:
+  text: mostra els préstecs pendents que s’han de tornar abans de set dies a partir d’avui.
+  parlat: mostra els préstecs pendents que s’han de tornar en els propers set dies.
