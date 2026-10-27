@@ -1,0 +1,129 @@
+titol: Canviar atributs
+capcalera: [Canviar atributs, "setAttribute, src, disabled i dataset"]
+presentacio: Canviar atributs
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Photo</title>
+        <script src="script.js" defer></script>
+      </head>
+      <body>
+        <img src="images/mountain.jpg" alt="Mountains" width="300">
+        <button>Square</button>
+      </body>
+    </html>
+  script.js: ""
+recursos:
+  images/mountain.jpg: recursos/mountain.jpg
+  images/mountain-square.jpg: recursos/mountain-square.jpg
+estat: {actiu: script.js, dividit: index.html}
+inici_parlat: Els atributs de l’HTML, com el src d’una imatge i el disabled d’un botó, també es poden llegir i canviar des de JavaScript.
+
+passos:
+  - titol: Llegir i canviar un atribut
+    objectiu: getAttribute el llegeix, i setAttribute el canvia.
+    parlat: "Pas u: llegir i canviar un atribut."
+    accions:
+      - codi: |
+          const photo = document.querySelector('img');
+          const button = document.querySelector('button');
+
+          button.addEventListener('click', () => {
+            photo.setAttribute('src', 'images/mountain-square.jpg');
+          });
+        presenta: En fer clic, canviem el src de la foto.
+        parts:
+          - [setAttribute, canviar, "setAttribute: el nom de l’atribut, i el valor nou."]
+      - navegador: {consola: true, avalua: ["photo.getAttribute('src')"]}
+        presenta: A la consola, getAttribute ens diu el que hi ha ara.
+        resultat: La foto ampla.
+      - navegador: {consola: null, clic: button}
+        presenta: Fem clic a Square.
+        resultat: La imatge canvia per la quadrada.
+
+  - titol: Les propietats
+    objectiu: Els atributs habituals també són propietats de l’element.
+    parlat: "Pas dos: les propietats."
+    accions:
+      - codi: |
+          const photo = document.querySelector('img');
+          const button = document.querySelector('button');
+
+          button.addEventListener('click', () => {
+            photo.src = 'images/mountain-square.jpg';
+            photo.alt = 'Square mountains';
+          });
+        presenta: Més curt, amb un punt.
+        parts:
+          - ["photo.src =", la propietat, "src, alt, href o id es poden canviar com una variable."]
+      - navegador: {clic: button}
+        presenta: Clic.
+        resultat: Igual que abans.
+
+  - titol: Activar i desactivar
+    objectiu: disabled és un atribut sense valor; la propietat és true o false.
+    parlat: "Pas tres: activar i desactivar."
+    accions:
+      - codi: |
+          const photo = document.querySelector('img');
+          const button = document.querySelector('button');
+
+          button.addEventListener('click', () => {
+            photo.src = 'images/mountain-square.jpg';
+            photo.alt = 'Square mountains';
+            button.disabled = true;
+          });
+        presenta: Després del clic, el botó queda desactivat.
+        parts:
+          - ["button.disabled = true", desactivar, "true el desactiva; false el tornaria a activar."]
+      - navegador: {clic: button}
+        presenta: Clic.
+        resultat: La foto canvia i el botó queda gris. Ja no es pot tornar a prémer.
+
+  - titol: Dades pròpies
+    objectiu: Els atributs data- guarden dades nostres, i dataset les llegeix.
+    parlat: "Pas quatre: dades pròpies."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Photo</title>
+              <script src="script.js" defer></script>
+            </head>
+            <body>
+              <img src="images/mountain.jpg" alt="Mountains" width="300">
+              <button data-photo="images/mountain-square.jpg">Square</button>
+            </body>
+          </html>
+        fitxer: index.html
+        presenta: Al botó, un atribut data-photo, amb la foto que ha de posar.
+        parts:
+          - ["data-photo=", la dada, "Un atribut que comença per data- és nostre. El navegador no en fa res."]
+        desa: false
+      - codi: |
+          const photo = document.querySelector('img');
+          const button = document.querySelector('button');
+
+          button.addEventListener('click', () => {
+            photo.src = button.dataset.photo;
+            photo.alt = 'Square mountains';
+            button.disabled = true;
+          });
+        fitxer: script.js
+        presenta: Al JavaScript, en lloc del nom del fitxer, la dada del botó.
+        parts:
+          - [button.dataset.photo, dataset, "dataset photo llegeix data-photo."]
+      - navegador: {clic: button}
+        presenta: Clic.
+        resultat: Funciona igual, però ara la foto la tria l’HTML. Amb més botons, el mateix codi serviria per a tots.
+
+resum:
+  - getAttribute i setAttribute llegeixen i canvien atributs.
+  - Els habituals, com src o disabled, també són propietats.
+  - Els atributs data- guarden dades nostres, i dataset les llegeix.
+practica: Fes tres botons amb data-photo que canviïn la mateixa imatge.

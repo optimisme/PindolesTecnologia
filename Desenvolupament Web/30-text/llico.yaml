@@ -1,0 +1,109 @@
+titol: Text amb CSS
+capcalera: [Text amb CSS, "mida, interlineat, alineació i punts suspensius"]
+presentacio: El text amb CSS
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Text</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <h1>My trip</h1>
+        <p>We walked to the lake and stayed there all afternoon, watching the clouds over the mountains.</p>
+        <p class="short">A very long title that does not fit in one line</p>
+      </body>
+    </html>
+  styles.css: |
+    body {
+      font-family: Arial, sans-serif;
+    }
+estat: {actiu: styles.css, dividit: index.html}
+inici_parlat: Un text còmode de llegir té la mida justa i aire entre les línies. Avui ajustarem la mida, l’interlineat, l’alineació, i tallarem un text que no hi cap.
+
+passos:
+  - titol: Mida i interlineat
+    objectiu: font-size és la mida de la lletra, i line-height, l’alçada de cada línia.
+    parlat: "Pas u: mida i interlineat."
+    accions:
+      - codi: |
+          body {
+            font-family: Arial, sans-serif;
+          }
+
+          p {
+            font-size: 1.25rem;
+            line-height: 1.6;
+          }
+        presenta: Una mida i un interlineat per als paràgrafs.
+        parts:
+          - [1.25rem, la mida, "Una mica més gran que la de sempre: vint píxels."]
+          - ["1.6", l’interlineat, "line-height sense unitat vol dir vegades la mida de la lletra."]
+        resultat: El paràgraf respira. Per a textos llargs, entre un i mig i un i set va bé.
+
+  - titol: Alineació i majúscules
+    objectiu: text-align alinea, text-transform canvia majúscules, letter-spacing separa lletres.
+    parlat: "Pas dos: alineació i majúscules."
+    accions:
+      - codi: |
+          body {
+            font-family: Arial, sans-serif;
+          }
+
+          p {
+            font-size: 1.25rem;
+            line-height: 1.6;
+          }
+
+          h1 {
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+          }
+        presenta: Tres propietats per al títol.
+        parts:
+          - [center, centrat, "text-align centra el text dins de la caixa."]
+          - [uppercase, majúscules, "text-transform el posa en majúscules, sense tocar l’HTML."]
+          - [4px, l’espai, "I letter-spacing separa les lletres."]
+        resultat: El títol, centrat, en majúscules i ample.
+
+  - titol: Punts suspensius
+    objectiu: text-overflow posa punts suspensius al text que no hi cap.
+    parlat: "Pas tres: punts suspensius."
+    accions:
+      - codi: |
+          body {
+            font-family: Arial, sans-serif;
+          }
+
+          p {
+            font-size: 1.25rem;
+            line-height: 1.6;
+          }
+
+          h1 {
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+          }
+
+          .short {
+            width: 240px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+        presenta: L’últim paràgraf, en una sola línia estreta.
+        parts:
+          - [nowrap, sense salts, "nowrap no deixa partir el text en línies."]
+          - [hidden, amaga, "hidden amaga el que surt de la caixa,"]
+          - [ellipsis, punts, "i ellipsis hi posa tres punts."]
+        resultat: El títol llarg acaba en tres punts. Calen les quatre propietats.
+
+resum:
+  - font-size i line-height fan el text còmode de llegir.
+  - text-align, text-transform i letter-spacing canvien com s’hi posa.
+  - text-overflow posa punts suspensius al que no hi cap.
+practica: Posa un interlineat d’1.6 als paràgrafs de la teva pàgina.

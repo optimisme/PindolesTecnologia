@@ -1,0 +1,160 @@
+titol: Flexbox
+capcalera: [Flexbox, "display: flex, direcció, wrap, gap i grow"]
+presentacio: Flexbox
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Flexbox</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <div class="row">
+          <p>One</p>
+          <p>Two</p>
+          <p>Three</p>
+        </div>
+      </body>
+    </html>
+  styles.css: |
+    .row p {
+      background: gold;
+      padding: 12px;
+      margin: 0;
+    }
+estat: {actiu: styles.css, dividit: index.html}
+inici_parlat: Flexbox col·loca els fills d’un element en una fila o en una columna, i reparteix l’espai entre ells. És la manera més fàcil de posar coses una al costat de l’altra.
+
+passos:
+  - titol: Una fila
+    objectiu: "display: flex al pare posa els fills en fila."
+    parlat: "Pas u: una fila."
+    accions:
+      - diu: Tres paràgrafs dins d’un div. Ara són un sota l’altre.
+      - codi: |
+          .row {
+            display: flex;
+          }
+
+          .row p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+          }
+        presenta: Al pare, display flex.
+        parts:
+          - [flex, el contenidor, "El div es torna un contenidor flex, i els seus fills, elements flex."]
+        resultat: Els tres, en fila, cada un tan ample com el seu text.
+
+  - titol: Direcció i espai
+    objectiu: flex-direction tria fila o columna, i gap separa els elements.
+    parlat: "Pas dos: direcció i espai."
+    accions:
+      - codi: |
+          .row {
+            display: flex;
+            flex-direction: column;
+          }
+
+          .row p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+          }
+        presenta: La direcció, en columna.
+        resultat: Un sota l’altre, però ara podem repartir l’espai com en una fila.
+      - codi: |
+          .row {
+            display: flex;
+            gap: 12px;
+          }
+
+          .row p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+          }
+        presenta: Tornem a la fila, i hi posem gap.
+        parts:
+          - [gap, l’espai, "gap és l’espai entre els elements, sense marges."]
+        resultat: Dotze píxels entre cada un, i cap a les vores.
+
+  - titol: Quan no hi caben
+    objectiu: Els elements s’encongeixen; amb flex-wrap, passen a la línia següent.
+    parlat: "Pas tres: quan no hi caben."
+    accions:
+      - codi: |
+          .row {
+            display: flex;
+            gap: 12px;
+          }
+
+          .row p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+            width: 250px;
+          }
+        presenta: Cada element, de dos-cents cinquanta píxels. Tres no hi caben.
+        resultat: S’encongeixen per caber-hi. Flexbox prefereix no sortir de la fila.
+      - codi: |
+          .row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+          }
+
+          .row p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+            width: 250px;
+          }
+        presenta: Amb flex-wrap,
+        resultat: el que no hi cap passa a la línia de sota, i tots fan la seva amplada.
+
+  - titol: Créixer
+    objectiu: flex-grow diu qui es queda l’espai que sobra.
+    parlat: "Pas quatre: créixer."
+    accions:
+      - codi: |
+          .row {
+            display: flex;
+            gap: 12px;
+          }
+
+          .row p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+          }
+
+          .row p:first-child {
+            flex-grow: 1;
+          }
+        presenta: Traiem l’amplada, i el primer pot créixer.
+        parts:
+          - [flex-grow, créixer, "flex-grow u: es queda l’espai que sobra a la fila."]
+        resultat: El primer s’estira fins a omplir la fila.
+      - codi: |
+          .row {
+            display: flex;
+            gap: 12px;
+          }
+
+          .row p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+            flex: 1;
+          }
+        presenta: Si tots tenen flex u,
+        resultat: es reparteixen la fila a parts iguals. flex resumeix grow, shrink i basis.
+
+resum:
+  - "display: flex posa els fills en fila; flex-direction, en columna."
+  - gap separa els elements, i flex-wrap els deixa passar a la línia de sota.
+  - flex-grow diu qui es queda l’espai que sobra.
+practica: Fes una fila de tres targetes iguals amb flex 1 i gap.

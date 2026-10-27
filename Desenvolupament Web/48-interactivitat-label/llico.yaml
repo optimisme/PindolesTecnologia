@@ -1,0 +1,97 @@
+titol: Interactivitat amb label
+capcalera: [Interactivitat amb label, ":checked i un menú que s’obre"]
+presentacio: La interactivitat amb label
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Menu</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <input type="checkbox" id="menu">
+        <label for="menu">Menu</label>
+        <nav>
+          <a href="#">Home</a>
+          <a href="#">Blog</a>
+          <a href="#">About</a>
+        </nav>
+      </body>
+    </html>
+  styles.css: |
+    label { background: gold; padding: 8px 16px; }
+    nav a { display: block; padding: 8px; }
+estat: {actiu: styles.css, dividit: index.html}
+inici_parlat: Un label activa el seu camp, encara que el camp sigui en un altre lloc. Amb una casella i el selector checked, podem obrir i tancar un menú sense JavaScript.
+
+passos:
+  - titol: La casella i l’etiqueta
+    objectiu: Fer clic al label marca la casella.
+    parlat: "Pas u: la casella i l’etiqueta."
+    accions:
+      - diu: La casella té l’id menu, i el label hi apunta amb for, com a la lliçó catorze.
+      - navegador: {clic: label}
+        presenta: Fem clic a l’etiqueta Menu.
+        resultat: La casella es marca, tot i que no l’hem tocat.
+
+  - titol: Obrir el menú
+    objectiu: ":checked ~ nav canvia el menú quan la casella està marcada."
+    parlat: "Pas dos: obrir el menú."
+    accions:
+      - codi: |
+          label { background: gold; padding: 8px 16px; }
+          nav a { display: block; padding: 8px; }
+
+          nav { display: none; }
+          #menu:checked ~ nav { display: block; }
+        presenta: El menú, amagat, i visible si la casella està marcada.
+        parts:
+          - ["#menu:checked", marcada, "checked: la casella menu, quan està marcada,"]
+          - ["~ nav", el germà, "i la titlla, el nav que ve després."]
+        resultat: El menú no hi és.
+      - navegador: {clic: label}
+        presenta: Clic a Menu.
+        resultat: S’obre. Un altre clic el tornaria a tancar.
+
+  - titol: Amagar la casella
+    objectiu: La casella fa la feina, però no cal veure-la.
+    parlat: "Pas tres: amagar la casella."
+    accions:
+      - codi: |
+          label { background: gold; padding: 8px 16px; }
+          nav a { display: block; padding: 8px; }
+
+          nav { display: none; }
+          #menu:checked ~ nav { display: block; }
+
+          #menu { display: none; }
+        presenta: Amaguem la casella.
+        resultat: Només hi ha el botó. Funciona igual, perquè el label continua marcant-la.
+
+  - titol: Que llisqui
+    objectiu: Amb transform i una transició, el menú entra de costat.
+    parlat: "Pas quatre: que llisqui."
+    accions:
+      - codi: |
+          label { background: gold; padding: 8px 16px; }
+          nav a { display: block; padding: 8px; }
+
+          nav { transform: translateX(-100%); transition: transform .5s; }
+          #menu:checked ~ nav { transform: none; }
+
+          #menu { display: none; }
+        presenta: En lloc de display, que no es pot animar, fem servir transform.
+        parts:
+          - ["translateX(-100%)", fora, "Tancat, el menú és fora, a l’esquerra."]
+          - ["transform: none", dins, "Obert, torna al seu lloc."]
+      - navegador: {clic: label, fotogrames: true}
+        presenta: Clic a Menu.
+        resultat: El menú entra lliscant. Així es fan molts menús de telèfon.
+
+resum:
+  - El label marca la casella amb què va lligat.
+  - ":checked ~ tria el que ve després d’una casella marcada."
+  - Amb transform i transition, el canvi es mou.
+practica: Fes una pregunta que mostri la resposta en fer clic, amb una casella i un label.

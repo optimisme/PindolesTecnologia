@@ -1,0 +1,101 @@
+titol: Formularis amb JavaScript
+capcalera: [Formularis amb JavaScript, "submit, preventDefault, FormData i setCustomValidity"]
+presentacio: Els formularis amb JavaScript
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Sign up</title>
+        <script src="script.js" defer></script>
+      </head>
+      <body>
+        <form>
+          <input name="email" type="email" placeholder="Email" required>
+          <input name="password" type="password" placeholder="Password" required>
+          <input name="repeat" type="password" placeholder="Repeat password" required>
+          <button>Sign up</button>
+        </form>
+        <p id="result"></p>
+      </body>
+    </html>
+  script.js: ""
+estat: {actiu: script.js, dividit: index.html}
+inici_parlat: A la lliçó catorze, un formulari enviat carregava una pàgina nova. Amb JavaScript, podem atrapar l’enviament, llegir les dades, i fer comprovacions que l’HTML no sap fer.
+
+passos:
+  - titol: Atrapar l’enviament
+    objectiu: submit passa en enviar el formulari, i preventDefault no deixa carregar cap pàgina.
+    parlat: "Pas u: atrapar l’enviament."
+    accions:
+      - codi: |
+          const form = document.querySelector('form');
+          const result = document.querySelector('#result');
+
+          form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            result.textContent = 'Thanks!';
+          });
+        presenta: Escoltem el submit del formulari.
+        parts:
+          - ["'submit'", enviar, "submit passa quan s’envia, amb el botó o amb Retorn."]
+          - ["event.preventDefault()", aturar, "preventDefault impedeix el que faria el navegador: anar a una altra pàgina."]
+      - navegador: {omple: [["input[name=email]", anna@example.com], ["input[name=password]", secret1], ["input[name=repeat]", secret1]], clic: button}
+        presenta: Omplim els camps i enviem.
+        resultat: La pàgina es queda, i diu Thanks. Les comprovacions de l’HTML, com required, continuen funcionant.
+
+  - titol: Llegir les dades
+    objectiu: FormData llegeix tots els camps pel seu name.
+    parlat: "Pas dos: llegir les dades."
+    accions:
+      - codi: |
+          const form = document.querySelector('form');
+          const result = document.querySelector('#result');
+
+          form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const data = new FormData(form);
+            result.textContent = `Welcome, ${data.get('email')}`;
+          });
+        presenta: Fem un FormData amb el formulari.
+        parts:
+          - ["new FormData(form)", les dades, "FormData agafa tots els camps,"]
+          - ["data.get('email')", un camp, "i get en torna un pel seu name."]
+      - navegador: {omple: [["input[name=email]", anna@example.com], ["input[name=password]", secret1], ["input[name=repeat]", secret1]], clic: button}
+        presenta: Tornem a enviar.
+        resultat: Welcome, i el correu. Aquestes dades són les que s’enviarien a un servidor.
+
+  - titol: Una comprovació pròpia
+    objectiu: setCustomValidity fa que un camp no sigui vàlid, amb el nostre missatge.
+    parlat: "Pas tres: una comprovació pròpia."
+    accions:
+      - codi: |
+          const form = document.querySelector('form');
+          const result = document.querySelector('#result');
+          const repeat = form.elements.repeat;
+
+          repeat.addEventListener('input', () => {
+            const same = repeat.value === form.elements.password.value;
+            repeat.setCustomValidity(same ? '' : 'Passwords do not match');
+          });
+
+          form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const data = new FormData(form);
+            result.textContent = `Welcome, ${data.get('email')}`;
+          });
+        presenta: Cada vegada que es canvia la repetició, la comparem amb la contrasenya.
+        parts:
+          - ["===", iguals, "Tres iguals pregunta si són exactament iguals."]
+          - ["same ? '' : 'Passwords do not match'", "? :", "Si són iguals, cap missatge; si no, el nostre."]
+          - [setCustomValidity, el missatge, "setCustomValidity amb un text fa que el camp no sigui vàlid."]
+      - navegador: {omple: [["input[name=email]", anna@example.com], ["input[name=password]", secret1], ["input[name=repeat]", secret2]], clic: button}
+        presenta: Hi posem dues contrasenyes diferents, i enviem.
+        resultat: El navegador no l’envia, i ensenya el nostre missatge, com si fos seu.
+
+resum:
+  - submit passa en enviar; preventDefault no deixa canviar de pàgina.
+  - FormData llegeix els camps pel seu name.
+  - setCustomValidity afegeix comprovacions pròpies, amb el missatge del navegador.
+practica: Fes que el camp de nom d’usuari no accepti espais, amb setCustomValidity.

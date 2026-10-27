@@ -2,7 +2,7 @@
 
 Lliçons curtes d’SQL en català, amb el mateix motor, la mateixa veu i la mateixa estructura
 de **guia pas a pas** que les sèries de [Docker](../Docker/README.md),
-[Terminal](../Terminal/README.md) i [Web](../Web/README.md).
+[Terminal](../Terminal/README.md) i [Web](../Desenvolupament%20Web/README.md).
 
 La sèrie té tres parts:
 

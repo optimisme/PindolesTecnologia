@@ -1,0 +1,117 @@
+titol: Fons
+capcalera: [Fons, "color, degradats i imatge"]
+presentacio: Els fons
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Backgrounds</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <p class="box">Hello!</p>
+      </body>
+    </html>
+  styles.css: |
+    .box {
+      height: 200px;
+      padding: 16px;
+    }
+recursos:
+  images/mountain.jpg: recursos/mountain.jpg
+estat: {actiu: styles.css, dividit: index.html}
+inici_parlat: El fons d’un element pot ser un color, una barreja de colors, o una imatge. Avui els provarem tots en la mateixa caixa.
+
+passos:
+  - titol: Un color
+    objectiu: background-color pinta el fons d’un color.
+    parlat: "Pas u: un color."
+    accions:
+      - codi: |
+          .box {
+            height: 200px;
+            padding: 16px;
+            background-color: gold;
+          }
+        presenta: Un color de fons.
+        resultat: La caixa, groga, amb el farciment inclòs.
+
+  - titol: Un degradat
+    objectiu: linear-gradient() passa d’un color a un altre en línia recta.
+    parlat: "Pas dos: un degradat."
+    accions:
+      - codi: |
+          .box {
+            height: 200px;
+            padding: 16px;
+            background: linear-gradient(gold, tomato);
+          }
+        presenta: En lloc del color, un degradat.
+        parts:
+          - [linear-gradient, en línia recta, "linear-gradient barreja els colors en línia recta: de dalt a baix."]
+        resultat: Del groc al vermell. Un degradat és una imatge, i per això va a background.
+      - codi: |
+          .box {
+            height: 200px;
+            padding: 16px;
+            background: linear-gradient(to right, gold, tomato);
+          }
+        presenta: Si li diem cap a on,
+        resultat: va d’esquerra a dreta.
+
+  - titol: Rodó i cònic
+    objectiu: radial-gradient() surt del centre; conic-gradient() hi dona la volta.
+    parlat: "Pas tres: rodó i cònic."
+    accions:
+      - codi: |
+          .box {
+            height: 200px;
+            padding: 16px;
+            background: radial-gradient(gold, tomato);
+          }
+        presenta: Un degradat radial.
+        resultat: Surt del centre cap a fora.
+      - codi: |
+          .box {
+            height: 200px;
+            padding: 16px;
+            background: conic-gradient(gold, tomato, gold);
+          }
+        presenta: I un de cònic.
+        resultat: Dona la volta al centre, com les agulles d’un rellotge.
+
+  - titol: Una imatge
+    objectiu: background-image posa una imatge, i background-size la fa encaixar.
+    parlat: "Pas quatre: una imatge."
+    accions:
+      - codi: |
+          .box {
+            height: 200px;
+            padding: 16px;
+            background-image: url(images/mountain.jpg);
+          }
+        presenta: Una imatge de fons.
+        parts:
+          - [url(images/mountain.jpg), on és, "url, i el camí de la imatge."]
+        resultat: Surt a la seva mida, i només se’n veu un tros.
+      - codi: |
+          .box {
+            height: 200px;
+            padding: 16px;
+            background-image: url(images/mountain.jpg);
+            background-size: cover;
+            background-position: center;
+          }
+        presenta: Li diem com ha d’encaixar.
+        parts:
+          - [cover, cobreix, "cover la fa tan gran com calgui per cobrir tota la caixa."]
+          - [center, centrada, "I position, quin tros es veu: el centre."]
+        resultat: Ara la muntanya omple la caixa. Si fos més petita, es repetiria; no-repeat ho evita.
+
+resum:
+  - background-color pinta un color.
+  - linear, radial i conic-gradient barregen colors.
+  - "background-image, amb size: cover, omple la caixa amb una imatge."
+practica: Posa un degradat de dos colors al fons del body.

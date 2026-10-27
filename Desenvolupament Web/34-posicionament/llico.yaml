@@ -1,0 +1,141 @@
+titol: Posicionament
+capcalera: [Posicionament, "relative, absolute, sticky i z-index"]
+presentacio: El posicionament
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Position</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <p class="box">Box</p>
+        <p>Next</p>
+      </body>
+    </html>
+  styles.css: |
+    .box {
+      background: gold;
+      width: 200px;
+    }
+estat: {actiu: styles.css, dividit: index.html}
+inici_parlat: Normalment, els elements es col·loquen un darrere l’altre. Amb position, en podem moure un del seu lloc, posar-lo a sobre d’un altre o deixar-lo enganxat quan la pàgina baixa.
+
+passos:
+  - titol: Relatiu
+    objectiu: "position: relative mou l’element, però li guarda el lloc."
+    parlat: "Pas u: relatiu."
+    accions:
+      - codi: |
+          .box {
+            background: gold;
+            width: 200px;
+            position: relative;
+            top: 20px;
+            left: 40px;
+          }
+        presenta: La caixa, relativa, i dues distàncies.
+        parts:
+          - [relative, relatiu, "relative vol dir: respecte d’on seria."]
+          - [top, des de dalt, "top la baixa vint píxels, i left la porta quaranta cap a la dreta."]
+        resultat: Es mou, i tapa el paràgraf de sota. Però el seu lloc es queda buit.
+
+  - titol: Absolut
+    objectiu: "position: absolute col·loca l’element dins del pare posicionat més proper."
+    parlat: "Pas dos: absolut."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Position</title>
+              <link rel="stylesheet" href="styles.css">
+            </head>
+            <body>
+              <div class="box">
+                Box
+                <span class="badge">New</span>
+              </div>
+              <p>Next</p>
+            </body>
+          </html>
+        fitxer: index.html
+        presenta: La caixa passa a ser un div, amb una etiqueta a dins.
+      - codi: |
+          .box {
+            background: gold;
+            width: 200px;
+            padding: 20px;
+            position: relative;
+          }
+
+          .badge {
+            background: tomato;
+            position: absolute;
+            top: 0;
+            right: 0;
+          }
+        fitxer: styles.css
+        presenta: La caixa, relativa i sense moure-la. L’etiqueta, absoluta.
+        parts:
+          - [absolute, absolut, "absolute la treu del flux, i la col·loca respecte del pare relatiu."]
+          - ["right: 0", a la cantonada, "top zero i right zero: a dalt a la dreta."]
+        resultat: L’etiqueta, a la cantonada. Si la caixa es mou, se l’endú.
+      - diu: Si dos elements es tapen, z-index diu quin va a sobre. El número més alt guanya.
+
+  - titol: Enganxat
+    objectiu: "position: sticky deixa l’element enganxat quan la pàgina baixa."
+    parlat: "Pas tres: enganxat."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Position</title>
+              <link rel="stylesheet" href="styles.css">
+            </head>
+            <body>
+              <header>My blog</header>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+              <p>Lorem ipsum dolor sit amet.</p>
+            </body>
+          </html>
+        fitxer: index.html
+        pega: true
+        presenta: Una pàgina llarga, amb una capçalera i text de farciment.
+      - codi: |
+          header {
+            background: gold;
+            padding: 12px;
+            position: sticky;
+            top: 0;
+          }
+        fitxer: styles.css
+        presenta: La capçalera, sticky, a dalt de tot.
+        parts:
+          - [sticky, enganxada, "sticky la deixa al seu lloc fins que, en baixar, arriba al top."]
+      - navegador: {desplaça: 300}
+        presenta: Baixem la pàgina.
+        resultat: El text puja, i la capçalera es queda a dalt. Amb fixed, sempre estaria al mateix lloc de la pantalla.
+
+resum:
+  - relative mou un element i li guarda el lloc.
+  - absolute el col·loca dins del pare relatiu.
+  - sticky el deixa enganxat en baixar; z-index diu quin va a sobre.
+practica: Posa una etiqueta absoluta a la cantonada d’una targeta.

@@ -1,0 +1,123 @@
+titol: Grid
+capcalera: [Grid, "columnes, fr, repeat() i auto-fit"]
+presentacio: Grid
+# La pàgina porta el viewport perquè el telèfon la mostri a la seva mida (lliçó 4).
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+        <title>Grid</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <div class="grid">
+          <p>1</p>
+          <p>2</p>
+          <p>3</p>
+          <p>4</p>
+          <p>5</p>
+          <p>6</p>
+        </div>
+      </body>
+    </html>
+  styles.css: |
+    .grid p {
+      background: gold;
+      padding: 12px;
+      margin: 0;
+    }
+estat: {actiu: styles.css, dividit: index.html}
+inici_parlat: Flexbox va en una direcció. Grid fa una quadrícula, amb files i columnes alhora. Avui en farem una, i farem que s’adapti sola a la pantalla.
+
+passos:
+  - titol: Columnes
+    objectiu: grid-template-columns diu quantes columnes hi ha i quant fan.
+    parlat: "Pas u: columnes."
+    accions:
+      - codi: |
+          .grid {
+            display: grid;
+            grid-template-columns: 200px 200px;
+          }
+
+          .grid p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+          }
+        presenta: Al pare, display grid i dues columnes.
+        parts:
+          - [200px 200px, dues columnes, "Un valor per columna: dues de dos-cents píxels."]
+        resultat: Sis elements en tres files de dos. Els fills van omplint les cel·les.
+
+  - titol: Fraccions
+    objectiu: fr és una part de l’espai que queda.
+    parlat: "Pas dos: fraccions."
+    accions:
+      - codi: |
+          .grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 12px;
+          }
+
+          .grid p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+          }
+        presenta: Ara, en fraccions, i amb gap.
+        parts:
+          - [1fr 2fr, fraccions, "La segona fa el doble que la primera, i entre les dues omplen la fila."]
+        resultat: Una columna estreta i una d’ampla.
+      - codi: |
+          .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+          }
+
+          .grid p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+          }
+        presenta: Amb repeat,
+        parts:
+          - ["repeat(3, 1fr)", tres iguals, "repeat tres, u fr: tres columnes iguals."]
+        resultat: tres columnes iguals, sense escriure-les una a una.
+
+  - titol: Columnes que s’adapten
+    objectiu: auto-fit i minmax() fan tantes columnes com hi càpiguen.
+    parlat: "Pas tres: columnes que s’adapten."
+    accions:
+      - codi: |
+          .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+          }
+
+          .grid p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+          }
+        presenta: En lloc d’un número, auto-fit.
+        parts:
+          - [auto-fit, les que hi càpiguen, "auto-fit vol dir: tantes columnes com hi càpiguen."]
+          - ["minmax(150px, 1fr)", entre dues mides, "Cada una, de cent cinquanta píxels com a mínim, i com a màxim, una part igual."]
+        resultat: A l’ordinador, n’hi caben tres per fila.
+      - navegador: {mobil: true}
+        presenta: Al telèfon,
+        resultat: només dues per fila. Sense cap media query.
+
+resum:
+  - "display: grid i grid-template-columns fan una quadrícula."
+  - fr reparteix l’espai, i repeat() repeteix columnes.
+  - repeat(auto-fit, minmax()) fa columnes que s’adapten.
+practica: Fes una galeria de targetes amb auto-fit i minmax.

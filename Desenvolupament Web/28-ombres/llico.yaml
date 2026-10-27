@@ -1,0 +1,136 @@
+titol: Ombres
+capcalera: [Ombres, "box-shadow, inset, text-shadow i drop-shadow"]
+presentacio: Les ombres
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Shadows</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <h1>Shadows</h1>
+        <p class="card">Hello!</p>
+      </body>
+    </html>
+  icon.svg: |
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
+      <circle cx="5" cy="5" r="5" fill="tomato"/>
+    </svg>
+  styles.css: |
+    .card {
+      padding: 20px;
+      width: 200px;
+    }
+estat: {actiu: styles.css, dividit: index.html}
+inici_parlat: Una ombra fa que un element sembli que sura sobre la pàgina, o que és enfonsat. Avui posarem ombres a una caixa, a dins d’una caixa, a un text i a una imatge.
+
+passos:
+  - titol: L’ombra d’una caixa
+    objectiu: box-shadow porta un desplaçament, un difuminat i un color.
+    parlat: "Pas u: l’ombra d’una caixa."
+    accions:
+      - codi: |
+          .card {
+            padding: 20px;
+            width: 200px;
+            box-shadow: 0 4px 12px rgb(0 0 0 / 30%);
+          }
+        presenta: Una ombra per a la targeta.
+        parts:
+          - [0 4px, el desplaçament, "Primer, quant es mou: zero cap als costats, quatre cap avall."]
+          - [12px, el difuminat, "Després, el difuminat: com més gran, més suau."]
+          - [rgb(0 0 0 / 30%), el color, "I el color: un negre transparent."]
+        resultat: La targeta sembla que s’aixeca de la pàgina.
+
+  - titol: Una ombra a dins
+    objectiu: inset posa l’ombra a dins de la caixa.
+    parlat: "Pas dos: una ombra a dins."
+    accions:
+      - codi: |
+          .card {
+            padding: 20px;
+            width: 200px;
+            box-shadow: inset 0 2px 8px rgb(0 0 0 / 40%);
+          }
+        presenta: Davant de tot, inset.
+        resultat: L’ombra queda a dins, i la targeta sembla enfonsada, com un camp de formulari.
+
+  - titol: L’ombra d’un text
+    objectiu: text-shadow fa l’ombra de les lletres.
+    parlat: "Pas tres: l’ombra d’un text."
+    accions:
+      - codi: |
+          .card {
+            padding: 20px;
+            width: 200px;
+            box-shadow: inset 0 2px 8px rgb(0 0 0 / 40%);
+          }
+
+          h1 {
+            text-shadow: 3px 3px 0 gold;
+          }
+        presenta: Una ombra per al títol.
+        resultat: Les lletres porten una ombra daurada, sense difuminat.
+
+  - titol: L’ombra d’una forma
+    objectiu: "filter: drop-shadow() segueix la forma del dibuix, no la de la caixa."
+    parlat: "Pas quatre: l’ombra d’una forma."
+    accions:
+      - codi: |
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Shadows</title>
+              <link rel="stylesheet" href="styles.css">
+            </head>
+            <body>
+              <h1>Shadows</h1>
+              <p class="card">Hello!</p>
+              <img src="icon.svg" width="80" height="80">
+            </body>
+          </html>
+        fitxer: index.html
+        presenta: A l’HTML, el cercle de la lliçó quatre.
+      - codi: |
+          .card {
+            padding: 20px;
+            width: 200px;
+            box-shadow: inset 0 2px 8px rgb(0 0 0 / 40%);
+          }
+
+          h1 {
+            text-shadow: 3px 3px 0 gold;
+          }
+
+          img {
+            box-shadow: 0 4px 12px rgb(0 0 0 / 50%);
+          }
+        fitxer: styles.css
+        presenta: Amb box-shadow,
+        resultat: l’ombra és quadrada, perquè la imatge és una caixa.
+      - codi: |
+          .card {
+            padding: 20px;
+            width: 200px;
+            box-shadow: inset 0 2px 8px rgb(0 0 0 / 40%);
+          }
+
+          h1 {
+            text-shadow: 3px 3px 0 gold;
+          }
+
+          img {
+            filter: drop-shadow(0 4px 6px rgb(0 0 0 / 50%));
+          }
+        presenta: Amb drop-shadow,
+        resultat: l’ombra segueix el cercle. Va bé per a imatges amb transparència.
+
+resum:
+  - box-shadow fa l’ombra d’una caixa; amb inset, a dins.
+  - text-shadow fa l’ombra de les lletres.
+  - drop-shadow segueix la forma d’una imatge.
+practica: Fes una targeta amb una ombra suau i un títol amb text-shadow.

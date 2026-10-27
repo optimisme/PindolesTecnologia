@@ -1,0 +1,83 @@
+titol: Errors de validació amb CSS
+capcalera: [Errors de validació amb CSS, ":invalid, :user-invalid i ~"]
+presentacio: Els errors de validació amb CSS
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Sign up</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <form>
+          <label for="email">Email</label>
+          <input id="email" type="email" required>
+          <p class="error">Write a valid email.</p>
+        </form>
+      </body>
+    </html>
+  styles.css: |
+    input { display: block; padding: 8px; border: 3px solid #ccc; }
+estat: {actiu: styles.css, dividit: index.html}
+inici_parlat: A la lliçó catorze, el navegador comprovava el formulari en enviar-lo. Amb CSS, podem marcar els camps malament mentre s’escriuen, i ensenyar un missatge al costat.
+
+passos:
+  - titol: Els camps no vàlids
+    objectiu: ":invalid i :valid depenen de les regles del camp."
+    parlat: "Pas u: els camps no vàlids."
+    accions:
+      - codi: |
+          input { display: block; padding: 8px; border: 3px solid #ccc; }
+
+          input:invalid { border-color: tomato; }
+          input:valid { border-color: seagreen; }
+        presenta: Vermell si no és vàlid, verd si ho és.
+        resultat: Ja és vermell, i encara no hem escrit res. Un camp obligatori buit no és vàlid.
+      - navegador: {omple: [[input, anna@example.com]], prem: [Tab]}
+        presenta: Hi escrivim un correu.
+        resultat: Verd.
+
+  - titol: Després d’escriure
+    objectiu: ":user-invalid només marca els camps que l’usuari ha tocat."
+    parlat: "Pas dos: després d’escriure."
+    accions:
+      - codi: |
+          input { display: block; padding: 8px; border: 3px solid #ccc; }
+
+          input:user-invalid { border-color: tomato; }
+          input:valid { border-color: seagreen; }
+        presenta: Canviem invalid per user-invalid.
+        parts:
+          - ["input:user-invalid", tocat, "user-invalid: no és vàlid, i l’usuari ja hi ha escrit."]
+        resultat: En carregar, el camp no surt vermell. No renyem ningú abans que comenci.
+      - navegador: {omple: [[input, anna]], prem: [Tab]}
+        presenta: Hi escrivim un correu sense arrova, i sortim del camp.
+        resultat: Ara sí que és vermell.
+
+  - titol: Un missatge al costat
+    objectiu: El combinador ~ tria els germans que venen després.
+    parlat: "Pas tres: un missatge al costat."
+    accions:
+      - codi: |
+          input { display: block; padding: 8px; border: 3px solid #ccc; }
+
+          input:user-invalid { border-color: tomato; }
+          input:valid { border-color: seagreen; }
+
+          .error { display: none; color: tomato; }
+          input:user-invalid ~ .error { display: block; }
+        presenta: El missatge, amagat, i visible quan el camp està malament.
+        parts:
+          - ["~ .error", els germans, "La titlla tria els germans de després: el paràgraf que va després de l’input."]
+        resultat: Sense escriure, no hi ha missatge.
+      - navegador: {omple: [[input, anna]], prem: [Tab]}
+        presenta: Escrivim anna, i sortim.
+        resultat: Surt el missatge, sense una línia de JavaScript.
+
+resum:
+  - ":invalid i :valid segueixen les regles del camp."
+  - ":user-invalid espera que l’usuari hi hagi escrit."
+  - "~ tria els germans de després, per ensenyar un missatge."
+practica: Afegeix una contrasenya amb minlength i un missatge que surti si és massa curta.

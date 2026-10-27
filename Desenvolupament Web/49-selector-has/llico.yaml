@@ -1,0 +1,107 @@
+titol: El selector :has()
+capcalera: [El selector :has(), "estils segons el contingut"]
+presentacio: El selector has
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Plans</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <label class="card"><input type="radio" name="plan"> Free</label>
+        <label class="card"><input type="radio" name="plan"> Pro</label>
+        <form>
+          <input type="email" placeholder="Email" required>
+          <button>Send</button>
+        </form>
+      </body>
+    </html>
+  styles.css: |
+    .card { display: block; padding: 16px; margin: 8px 0; }
+    form { padding: 16px; }
+    .card, form { border: 3px solid #ccc; }
+estat: {actiu: styles.css, dividit: index.html}
+inici_parlat: Fins ara, un selector tria un element pel que és, o pel que té a sobre. has fa al revés, i tria un element pel que porta a dins.
+
+passos:
+  - titol: Una targeta marcada
+    objectiu: ".card:has(:checked) tria la targeta que té el botó marcat."
+    parlat: "Pas u: una targeta marcada."
+    accions:
+      - codi: |
+          .card { display: block; padding: 16px; margin: 8px 0; }
+          form { padding: 16px; }
+          .card, form { border: 3px solid #ccc; }
+
+          .card:has(:checked) {
+            border-color: tomato;
+            background: #fff0ec;
+          }
+        presenta: Una regla per a la targeta que té el botó marcat.
+        parts:
+          - [":has(:checked)", que té, "has, entre parèntesis, el que ha de tenir a dins: un element marcat."]
+      - navegador: {clic: "text=Pro"}
+        presenta: Triem Pro.
+        resultat: Tota la targeta es marca, no només el botó rodó.
+
+  - titol: Un formulari amb errors
+    objectiu: El formulari canvia si algun camp no és vàlid.
+    parlat: "Pas dos: un formulari amb errors."
+    accions:
+      - codi: |
+          .card { display: block; padding: 16px; margin: 8px 0; }
+          form { padding: 16px; }
+          .card, form { border: 3px solid #ccc; }
+
+          .card:has(:checked) {
+            border-color: tomato;
+            background: #fff0ec;
+          }
+
+          form:has(:user-invalid) {
+            border-color: tomato;
+          }
+        presenta: Un formulari que té un camp malament, de la lliçó quaranta-set.
+        parts:
+          - ["form:has(:user-invalid)", el formulari, "El formulari, si té a dins un camp no vàlid."]
+      - navegador: {omple: [["input[type=email]", anna]], prem: [Tab]}
+        presenta: Hi escrivim un correu dolent.
+        resultat: La vora vermella és de tot el formulari.
+
+  - titol: Apagar el botó
+    objectiu: has també serveix per canviar un altre element de dins.
+    parlat: "Pas tres: apagar el botó."
+    accions:
+      - codi: |
+          .card { display: block; padding: 16px; margin: 8px 0; }
+          form { padding: 16px; }
+          .card, form { border: 3px solid #ccc; }
+
+          .card:has(:checked) {
+            border-color: tomato;
+            background: #fff0ec;
+          }
+
+          form:has(:user-invalid) {
+            border-color: tomato;
+          }
+
+          form:has(:invalid) button {
+            opacity: .4;
+          }
+        presenta: El botó d’un formulari que no està bé.
+        parts:
+          - ["form:has(:invalid) button", el botó, "El botó d’un formulari que té algun camp no vàlid."]
+        resultat: Amb el camp buit, el botó surt apagat.
+      - navegador: {omple: [["input[type=email]", anna@example.com]]}
+        presenta: Hi escrivim un correu bo.
+        resultat: El botó s’encén.
+
+resum:
+  - ":has() tria un element pel que té a dins."
+  - Una targeta o un formulari poden canviar segons els seus camps.
+  - "Després de :has() es pot triar un altre element de dins."
+practica: Fes que una llista de tasques ratlli les que tenen la casella marcada.

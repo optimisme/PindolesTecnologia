@@ -1,0 +1,120 @@
+titol: Disseny responsiu
+capcalera: [Disseny responsiu, "primer el mòbil i @media"]
+presentacio: El disseny responsiu
+# A partir del pas dos, el navegador mostra la mateixa pàgina a l’escriptori i al telèfon.
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+        <title>Responsive</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <h1>My blog</h1>
+        <div class="posts">
+          <p>Post 1</p>
+          <p>Post 2</p>
+          <p>Post 3</p>
+          <p>Post 4</p>
+        </div>
+      </body>
+    </html>
+  styles.css: ""
+estat: {actiu: styles.css, dividit: index.html}
+inici_parlat: Una pàgina responsiva s’adapta a la pantalla, del telèfon a l’ordinador. La idea és començar pel mòbil, i afegir regles quan hi ha més espai.
+
+passos:
+  - titol: Primer el mòbil
+    objectiu: Els estils de base són per a la pantalla petita.
+    parlat: "Pas u: primer el mòbil."
+    accions:
+      - codi: |
+          .posts {
+            display: grid;
+            gap: 12px;
+          }
+
+          .posts p {
+            background: gold;
+            padding: 24px;
+            margin: 0;
+          }
+        presenta: Les entrades, en una sola columna.
+        navegador: {mobil: true}
+        resultat: Al telèfon, una columna és el que toca.
+
+  - titol: A l’ordinador
+    objectiu: La mateixa regla, en una pantalla gran, queda massa ampla.
+    parlat: "Pas dos: a l’ordinador."
+    accions:
+      - navegador: {mobil: null, costat: true}
+        presenta: Mirem-la a l’ordinador i al telèfon alhora.
+        resultat: A l’esquerra, l’ordinador. Les entrades són tires llargues, i sobra molt d’espai.
+
+  - titol: Una media query
+    objectiu: "@media aplica regles només a partir d’una amplada."
+    parlat: "Pas tres: una media query."
+    accions:
+      - codi: |
+          .posts {
+            display: grid;
+            gap: 12px;
+          }
+
+          .posts p {
+            background: gold;
+            padding: 24px;
+            margin: 0;
+          }
+
+          @media (min-width: 600px) {
+            .posts {
+              grid-template-columns: 1fr 1fr;
+            }
+          }
+        presenta: Una regla que només val a partir de sis-cents píxels.
+        parts:
+          - ["min-width: 600px", a partir de, "min-width: si la pantalla fa sis-cents píxels o més."]
+          - [1fr 1fr, dues columnes, "Llavors, dues columnes."]
+        resultat: L’ordinador mostra dues columnes, i el telèfon continua amb una.
+      - diu: Aquest sis-cents és un punt de tall. Se’n posen on el disseny comença a quedar malament, no per a cada aparell.
+
+  - titol: Més espai, més columnes
+    objectiu: Es poden afegir punts de tall de petit a gran.
+    parlat: "Pas quatre: més espai, més columnes."
+    accions:
+      - codi: |
+          .posts {
+            display: grid;
+            gap: 12px;
+          }
+
+          .posts p {
+            background: gold;
+            padding: 24px;
+            margin: 0;
+          }
+
+          @media (min-width: 600px) {
+            .posts {
+              grid-template-columns: 1fr 1fr;
+            }
+          }
+
+          @media (min-width: 900px) {
+            h1 {
+              font-size: 3rem;
+            }
+          }
+        presenta: Un altre punt de tall, per a pantalles encara més grans.
+        resultat: La nostra finestra no arriba a nou-cents píxels, i el títol no canvia. Només s’aplica quan la condició es compleix.
+
+resum:
+  - Primer els estils del mòbil.
+  - "@media (min-width: ...) hi afegeix regles quan hi ha espai."
+  - Els punts de tall van on el disseny ho demana.
+practica: Fes que el menú de la teva web passi a fila a partir de 600 píxels.

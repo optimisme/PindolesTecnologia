@@ -1,0 +1,101 @@
+titol: Unitats
+capcalera: [Unitats, "px, %, rem, vw i clamp()"]
+presentacio: Les unitats
+# La pàgina porta el viewport perquè el telèfon la mostri a la seva mida (lliçó 4).
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+        <title>Units</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <h1>Hello!</h1>
+        <p class="box">Box</p>
+      </body>
+    </html>
+  styles.css: |
+    .box {
+      background: gold;
+    }
+estat: {actiu: styles.css, dividit: index.html}
+inici_parlat: Una mida sempre porta una unitat. N’hi ha de fixes, i n’hi ha que depenen d’una altra cosa, com la pantalla. Avui farem servir les més útils amb una caixa groga.
+
+passos:
+  - titol: Píxels
+    objectiu: px és una mida fixa.
+    parlat: "Pas u: píxels."
+    accions:
+      - diu: El paràgraf té un fons groc, i ocupa tota l’amplada.
+      - codi: |
+          .box {
+            background: gold;
+            width: 200px;
+          }
+        presenta: Li donem una amplada en píxels.
+        resultat: Fa dos-cents píxels, i en farà dos-cents a qualsevol pantalla.
+
+  - titol: Percentatges
+    objectiu: "% és una part de l’element que el conté."
+    parlat: "Pas dos: percentatges."
+    accions:
+      - codi: |
+          .box {
+            background: gold;
+            width: 50%;
+          }
+        presenta: Ara, un percentatge.
+        resultat: La meitat del body, que és el que la conté.
+      - navegador: {mobil: true}
+        presenta: En un telèfon,
+        resultat: també és la meitat. El percentatge s’adapta.
+
+  - titol: Mides de text
+    objectiu: rem és relatiu a la mida de lletra de la pàgina, 16 píxels.
+    parlat: "Pas tres: mides de text."
+    accions:
+      - codi: |
+          .box {
+            background: gold;
+            width: 50%;
+            font-size: 2rem;
+          }
+        presenta: Una mida de lletra en rem.
+        navegador: {mobil: false}
+        parts:
+          - [2rem, dues vegades, "Un rem és la mida de lletra de la pàgina, setze píxels. Dos rem, trenta-dos."]
+        resultat: Si qui mira la pàgina posa la lletra més gran al navegador, tot creix amb ella.
+      - diu: També hi ha em, relatiu a la lletra de l’element pare. rem és més fàcil de seguir.
+
+  - titol: La mida de la pantalla
+    objectiu: vw és una part de l’amplada de la pantalla, i clamp() en posa límits.
+    parlat: "Pas quatre: la mida de la pantalla."
+    accions:
+      - codi: |
+          .box {
+            background: gold;
+            width: 50%;
+            font-size: 2rem;
+          }
+
+          h1 {
+            font-size: clamp(2rem, 10vw, 4rem);
+          }
+        presenta: Un títol que creix amb la pantalla.
+        parts:
+          - [10vw, la pantalla, "Un vw és una centèsima de l’amplada de la pantalla. Deu vw, la desena part."]
+          - [clamp, entre dos límits, "clamp en posa un mínim i un màxim: entre dos i quatre rem."]
+        resultat: A l’ordinador, el títol arriba al màxim.
+      - navegador: {mobil: true}
+        presenta: Al telèfon,
+        resultat: és més petit, però no baixa del mínim.
+
+resum:
+  - px és fix, i % depèn de l’element que el conté.
+  - rem depèn de la mida de lletra de la pàgina.
+  - vw depèn de la pantalla, i clamp() hi posa límits.
+practica: Fes una caixa de 80% d’amplada amb un text de 1.5rem.

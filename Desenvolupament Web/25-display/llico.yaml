@@ -1,0 +1,148 @@
+titol: Display
+capcalera: [Display, "block, inline, none i overflow"]
+presentacio: Display
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Display</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <p>One <span>two</span> three</p>
+        <p class="box">A box with some longer text inside.</p>
+        <p>Last</p>
+      </body>
+    </html>
+  styles.css: ""
+estat: {actiu: styles.css, dividit: index.html}
+inici_parlat: Cada element es col·loca a la pàgina segons el seu display. Uns fan una línia nova i ocupen tota l’amplada, altres van dins del text. Avui veurem els més importants, i com amagar un element.
+
+passos:
+  - titol: Block i inline
+    objectiu: Un element block ocupa tota l’amplada; un inline, només el que ocupa el seu text.
+    parlat: "Pas u: block i inline."
+    accions:
+      - codi: |
+          p {
+            background: gold;
+          }
+
+          span {
+            background: tomato;
+          }
+        presenta: Pintem el fons dels paràgrafs i del span.
+        resultat: Cada p comença una línia i arriba fins a la dreta. És block. El span es queda dins del text. És inline.
+
+  - titol: Inline-block
+    objectiu: inline-block va dins del text, però accepta amplada i alçada.
+    parlat: "Pas dos: inline-block."
+    accions:
+      - codi: |
+          p {
+            background: gold;
+          }
+
+          span {
+            background: tomato;
+            width: 100px;
+          }
+        presenta: Donem una amplada al span.
+        resultat: No canvia res. Un element inline no té amplada pròpia.
+      - codi: |
+          p {
+            background: gold;
+          }
+
+          span {
+            background: tomato;
+            width: 100px;
+            display: inline-block;
+          }
+        presenta: Li canviem el display.
+        resultat: Ara sí que fa cent píxels, i continua dins de la línia.
+
+  - titol: Amagar
+    objectiu: "display: none treu l’element; visibility: hidden l’amaga però li guarda el lloc."
+    parlat: "Pas tres: amagar."
+    accions:
+      - codi: |
+          p {
+            background: gold;
+          }
+
+          span {
+            background: tomato;
+            width: 100px;
+            display: inline-block;
+          }
+
+          .box {
+            display: none;
+          }
+        presenta: Display none a la caixa.
+        resultat: Desapareix, i el paràgraf de sota puja.
+      - codi: |
+          p {
+            background: gold;
+          }
+
+          span {
+            background: tomato;
+            width: 100px;
+            display: inline-block;
+          }
+
+          .box {
+            visibility: hidden;
+          }
+        presenta: Ara, visibility hidden.
+        resultat: No es veu, però deixa un forat on era.
+
+  - titol: El que no hi cap
+    objectiu: overflow diu què passa amb el contingut que surt de la caixa.
+    parlat: "Pas quatre: el que no hi cap."
+    accions:
+      - codi: |
+          p {
+            background: gold;
+          }
+
+          span {
+            background: tomato;
+            width: 100px;
+            display: inline-block;
+          }
+
+          .box {
+            width: 160px;
+            height: 20px;
+          }
+        presenta: Una caixa petita per a tant de text.
+        resultat: El text en surt per sota, i tapa el paràgraf següent.
+      - codi: |
+          p {
+            background: gold;
+          }
+
+          span {
+            background: tomato;
+            width: 100px;
+            display: inline-block;
+          }
+
+          .box {
+            width: 160px;
+            height: 20px;
+            overflow: hidden;
+          }
+        presenta: Hi afegim overflow hidden.
+        resultat: El que no hi cap, no es veu. Amb auto, sortiria una barra per desplaçar-lo.
+
+resum:
+  - block fa una línia nova; inline va dins del text.
+  - "display: none treu l’element; visibility: hidden li guarda el lloc."
+  - overflow diu què es fa amb el que no hi cap.
+practica: Fes que els enllaços d’un paràgraf siguin inline-block amb farciment.

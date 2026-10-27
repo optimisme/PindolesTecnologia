@@ -1,0 +1,147 @@
+titol: Justify i align
+capcalera: [Justify i align, "els dos eixos de flexbox"]
+presentacio: Justify i align
+fitxers:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="utf-8">
+        <title>Align</title>
+        <link rel="stylesheet" href="styles.css">
+      </head>
+      <body>
+        <div class="row">
+          <p>One</p>
+          <p>Two</p>
+          <p class="last">Three</p>
+        </div>
+      </body>
+    </html>
+  styles.css: |
+    .row {
+      display: flex;
+      height: 240px;
+      background: #eee;
+    }
+
+    .row p {
+      background: gold;
+      padding: 12px;
+      margin: 0;
+    }
+estat: {actiu: styles.css, dividit: index.html}
+inici_parlat: Un contenidor flex té dos eixos. El principal, per on van els elements, i el que el creua. justify mou els elements per l’eix principal, i align, per l’altre.
+
+passos:
+  - titol: L’eix principal
+    objectiu: justify-content reparteix els elements per l’eix principal.
+    parlat: "Pas u: l’eix principal."
+    accions:
+      - diu: El contenidor és gris i alt, perquè es vegi l’espai que sobra.
+      - codi: |
+          .row {
+            display: flex;
+            height: 240px;
+            background: #eee;
+            justify-content: center;
+          }
+
+          .row p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+          }
+        presenta: justify-content, al centre.
+        resultat: Els tres, al mig de la fila.
+      - codi: |
+          .row {
+            display: flex;
+            height: 240px;
+            background: #eee;
+            justify-content: space-between;
+          }
+
+          .row p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+          }
+        presenta: Amb space-between,
+        resultat: el primer a l’esquerra, l’últim a la dreta, i l’espai entre ells. És el típic d’un menú.
+
+  - titol: L’altre eix
+    objectiu: align-items col·loca els elements a l’eix que creua.
+    parlat: "Pas dos: l’altre eix."
+    accions:
+      - codi: |
+          .row {
+            display: flex;
+            height: 240px;
+            background: #eee;
+            justify-content: space-between;
+            align-items: center;
+          }
+
+          .row p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+          }
+        presenta: align-items, al centre.
+        resultat: Ara són al mig de l’alçada. Amb justify i align al centre, un element queda centrat del tot.
+
+  - titol: Si canvia la direcció
+    objectiu: En una columna, els eixos es giren.
+    parlat: "Pas tres: si canvia la direcció."
+    accions:
+      - codi: |
+          .row {
+            display: flex;
+            height: 240px;
+            background: #eee;
+            justify-content: space-between;
+            align-items: center;
+            flex-direction: column;
+          }
+
+          .row p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+          }
+        presenta: La direcció, en columna.
+        resultat: Ara justify reparteix de dalt a baix, i align centra d’esquerra a dreta. Els noms segueixen els eixos.
+
+  - titol: Un sol element
+    objectiu: align-self canvia l’alineació d’un sol element.
+    parlat: "Pas quatre: un sol element."
+    accions:
+      - codi: |
+          .row {
+            display: flex;
+            height: 240px;
+            background: #eee;
+            justify-content: space-between;
+            align-items: center;
+          }
+
+          .row p {
+            background: gold;
+            padding: 12px;
+            margin: 0;
+          }
+
+          .last {
+            align-self: flex-end;
+          }
+        presenta: Tornem a la fila, i l’últim es mou pel seu compte.
+        parts:
+          - [align-self, ell sol, "align-self fa el mateix que align-items, però només per a aquest element."]
+        resultat: L’últim baixa a baix de tot, i els altres es queden al mig.
+
+resum:
+  - justify-content reparteix per l’eix principal.
+  - align-items col·loca per l’eix que creua.
+  - En una columna, els eixos es giren; align-self mou un sol element.
+practica: Centra del tot un títol dins d’una caixa alta amb flexbox.
