@@ -11,8 +11,7 @@ dona per vista i va molt més enllà.
 ## Estat
 
 - **Pla de 36 lliçons**, numerades del 0 al 35. L’ordre és a [serie.yaml](serie.yaml).
-- **Les 36 lliçons, de la 0 a la 35, produïdes sense veu**, per revisar-les abans de
-  posar-hi la veu. La 11 (`ssh-copy-id`) va ser el prototip que fixa l’aspecte de la resta.
+- **Les 36 lliçons, de la 0 a la 35, produïdes amb veu.** La 11 (`ssh-copy-id`) va ser el prototip que fixa l’aspecte de la resta.
   Sortides reals d’OpenSSH 9.6p1 al laboratori (`ubuntu:24.04`), en tres captures seguides:
   la 0 a la 21, la 22 a la 26 i la 27 a la 33. La 34 (fora del laboratori) mostra ordres
   sense sortida i la resposta de GitHub de la seva documentació, marcada com a exemple; la 35

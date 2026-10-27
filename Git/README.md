@@ -13,10 +13,9 @@ comprova a partir d’aquí.
 - Totes les ordres de les lliçons pràctiques s’han executat en repositoris temporals i
   les afirmacions del guió s’han comprovat ([eines/repeticio.py](eines/repeticio.py)).
   Les sortides i els identificadors que es veuran a la pantalla són els reals.
-- **Cap vídeo de la nova numeració està produït encara.** Els vídeos anteriors (amb la
-  numeració antiga) són a [arxiu/produccio-anterior](arxiu/produccio-anterior/).
-  Les lliçons 0 i 3 conserven la caché de veu aprovada: només caldrà sintetitzar de nou
-  la presentació («Tercera lliçó…») i la frase final de la lliçó 0.
+- **Les 38 lliçons estan produïdes amb veu** (Azure, 3 a 8 minuts cadascuna) i
+  verificades. Els MP4 són a [output/](output/README.md). Els vídeos de la numeració
+  antiga són a [arxiu/produccio-anterior](arxiu/produccio-anterior/).
 
 | Lliçó | Tema | Guió | Pràctica | YouTube |
 | ---: | --- | --- | --- | --- |

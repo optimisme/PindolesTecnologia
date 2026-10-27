@@ -26,7 +26,7 @@ passos:
         sortida: [{text: 'ssh: connect to host server port 22: Connection refused', tipus: error}]
         estat:
           missatges: [{de: laptop, a: server, text: port 22, ok: false}]
-        resultat: ...el servei és aturat, és en un altre port, o un tallafoc com fail2ban ens bloqueja.
+        resultat: ...el servei és aturat, és en un altre port, o un tallafoc com [[fail2ban]] ens bloqueja.
       - diu: I si no contesta res, el missatge és [[Connection timed out]]. Com la connexió penjada de la lliçó 21, la màquina no respon.
         estat: {missatges: null}
 
