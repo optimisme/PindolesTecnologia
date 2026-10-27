@@ -12,7 +12,7 @@ passos:
       - ordre: docker create --name web nginx:1.27
         parts:
           - ["docker create", "crea sense engegar", "Amb docker create creem un contenidor, però no l’engeguem."]
-          - ["--name web", "el nom del contenidor", "Doble guionet [[name]] li dona el nom web. Així no caldrà fer servir l’identificador."]
+          - ["--name web", "el nom del contenidor", "--name li dona el nom web. Així no caldrà fer servir l’identificador."]
           - ["nginx:1.27", "un servidor web", "nginx és un servidor web. L’etiqueta fixa la versió."]
         abans: {registre: true, flux: {cami: [registre, imatges], ok: true}}
         espera: 2.4
@@ -31,7 +31,7 @@ passos:
         resultat: "No n’hi ha cap: el contenidor web encara no s’executa."
         estat: {registre: null}
       - ordre: docker ps -a
-        presenta: "Amb guionet a els veiem tots."
+        presenta: "Amb -a els veiem tots."
         sortida:
           - {text: "NAMES     IMAGE        STATUS", etiqueta: columnes retallades}
           - "web       nginx:1.27   Created"
@@ -60,7 +60,7 @@ passos:
         resultat: "El contenidor s’atura, però no desapareix."
         estat: {contenidor: {nom: web, estat: aturat}}
       - ordre: docker ps -a
-        presenta: "Ho comprovem amb guionet a."
+        presenta: "Ho comprovem amb -a."
         sortida:
           - {text: "NAMES     IMAGE        STATUS", etiqueta: columnes retallades}
           - "web       nginx:1.27   Exited (0) Less than a second ago"
@@ -85,5 +85,5 @@ passos:
 resum:
   - "docker create crea un contenidor sense engegar-lo."
   - "docker start i docker stop l’engeguen i l’aturen sense esborrar-lo."
-  - "docker rm l’esborra; docker ps guionet a els mostra tots."
+  - "docker rm l’esborra; docker ps -a els mostra tots."
 practica: "crea un contenidor amb un altre nom i fes-lo passar per tots els estats."

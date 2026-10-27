@@ -50,7 +50,7 @@ passos:
       - ordre: docker build -t hellodocker:1.0 .
         parts:
           - ["docker build", "construeix una imatge", "docker build construeix una imatge seguint el Dockerfile."]
-          - ["-t hellodocker:1.0", "nom i etiqueta", "Guionet te li dona un nom i una etiqueta: hellodocker, versió u punt zero."]
+          - ["-t hellodocker:1.0", "nom i etiqueta", "-t li dona un nom i una etiqueta: hellodocker, versió u punt zero."]
           - [" .", "la carpeta del projecte", "I el punt indica la carpeta on són el Dockerfile i el programa."]
         abans: {registre: true, flux: {cami: ["fitxer:Dockerfile", imatges], ok: true}}
         espera: 2.4
@@ -83,6 +83,6 @@ passos:
 
 resum:
   - "Un Dockerfile és la recepta: FROM, WORKDIR, COPY i CMD."
-  - "docker build guionet te construeix la imatge i li dona nom i etiqueta."
+  - "docker build -t construeix la imatge i li dona nom i etiqueta."
   - "La imatge porta el programa i tot el que necessita per funcionar."
 practica: "canvia la salutació, construeix la versió 1.1 i executa-la."

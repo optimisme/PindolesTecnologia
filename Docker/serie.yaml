@@ -245,6 +245,9 @@ versions_parlades: true
 
 # Identificadors escrits sense accent a les ordres que la veu llegeix en català.
 formes_parlades:
+  # Opcions que no es diuen com la regla general d’opcions_parlades.
+  --tail 3: "Doble guionet [[tail]] tres"
+  0.0.0.0: zero punt zero punt zero punt zero
   construccio: construcció
   nginx: engine x
   salutacio: salutació
@@ -258,8 +261,8 @@ plantilles:
     ordre: docker run -it --rm {imatge} {ordre_contenidor}
     text: Amb [[docker run]] creem un contenidor a partir d’una imatge i l’engeguem.
     parts:
-      - -it: Guionet i te connecta el teclat i la pantalla al contenidor.
-      - --rm: Doble guionet erra ema esborra el contenidor quan s’atura.
+      - -it: -it connecta el teclat i la pantalla al contenidor.
+      - --rm: --rm esborra el contenidor quan s’atura.
       - "{imatge}": És la imatge de partida.
       - "{ordre_contenidor}": És el programa que s’executa dins del contenidor.
     visual: Copiar la imatge al panell CONTENIDORS amb l’estat ▶ en marxa.
@@ -267,8 +270,8 @@ plantilles:
     ordre: docker run -d --name {nom} {imatge}
     text: Engeguem el contenidor en segon pla.
     parts:
-      - -d: Guionet de el deixa funcionant sense ocupar la terminal.
-      - --name: Doble guionet [[name]] li dona un nom per referir-nos-hi després.
+      - -d: -d el deixa funcionant sense ocupar la terminal.
+      - --name: --name li dona un nom per referir-nos-hi després.
       - "{imatge}": És la imatge de partida.
     visual: Contenidor nou amb el nom visible i l’estat ▶ en marxa.
   run-breu:
@@ -280,7 +283,7 @@ plantilles:
     ordre: docker ps -a
     text: Amb [[docker ps]] llistem els contenidors.
     parts:
-      - -a: Guionet a hi afegeix els aturats; sense l’opció, només surten els que estan en marxa.
+      - -a: -a hi afegeix els aturats; sense l’opció, només surten els que estan en marxa.
     visual: Ressaltar la columna STATUS i el nom de cada contenidor.
   ps-breu:
     ordre: docker ps -a
@@ -297,7 +300,7 @@ plantilles:
     ordre: docker build -t {etiqueta} .
     text: Amb [[docker build]] construïm una imatge seguint el [[Dockerfile]].
     parts:
-      - -t: Guionet te dona un nom i una etiqueta a la imatge.
+      - -t: -t dona un nom i una etiqueta a la imatge.
       - .: El punt indica la carpeta de context, la que s’envia a la construcció.
     visual: Apilar una capa per instrucció al panell IMATGES.
   build-breu:
@@ -310,7 +313,7 @@ plantilles:
     text: Amb [[docker compose]] engeguem tots els serveis del fitxer [[compose.yaml]].
     parts:
       - up: Crea el que falta i engega els serveis.
-      - -d: Guionet de els deixa en segon pla.
+      - -d: -d els deixa en segon pla.
     visual: Un contenidor per servei, connectats a la xarxa del projecte.
   compose-down:
     ordre: docker compose down
@@ -322,3 +325,4 @@ plantilles:
     text: Comprovem que l’aplicació respon.
     parts: []
     visual: Mostrar la resposta real al costat del panell HOST, amb la fletxa del port.
+opcions_parlades: true

@@ -232,11 +232,14 @@ Cada ordre segueix sempre el mateix patró:
 - Veu **en-US-AndrewMultilingualNeural** amb SSML: català +5 %, anglès +0 % i una pausa de
   **250 ms** en cada canvi d’idioma (a Git és de 500 ms).
 - Es llegeixen en anglès les ordres i els termes de `termes_angles` (`docker run`, `curl`,
-  `localhost`…) i el que va entre `[[ ]]` (per exemple, `[[PORTS]]`, `doble guionet
-  [[name]]`). Les paraules catalanes que coincideixen amb un terme anglès (com «ports») no
+  `localhost`…) i el que va entre `[[ ]]` (per exemple, `[[PORTS]]`). Les paraules catalanes que coincideixen amb un terme anglès (com «ports») no
   s’afegeixen a la llista: es marquen a mà. `nginx` es llegeix «engine x» (`formes_parlades`).
-- Les opcions es diuen en català: «guionet de», «guionet pe», «doble guionet [[name]]».
-  Els números de port es llegeixen tal com s’escriuen.
+- Les opcions s’escriuen al text com es teclegen (`-d`, `-p`, `--name`), i així surten als
+  subtítols; la veu les diu en català: «guionet de», «guionet pe», «doble guionet [[name]]».
+  Ho fa el motor amb `opcions_parlades: true` (vegeu la
+  [guia comuna](../README.md#guia-destil-comuna)); les excepcions van a `formes_parlades`
+  (`--tail 3`, «doble guionet [[tail]] tres»). Els números de port es llegeixen tal com
+  s’escriuen.
 - Les imatges s’anomenen tal com s’escriuen (`mysql:8.4`) i les versions es llegeixen amb
   «dos punts» i «punt» («mysql dos punts vuit punt quatre»), no com una hora
   (`versions_parlades` a [serie.yaml](serie.yaml)). Els subtítols mostren el nom escrit.

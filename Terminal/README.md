@@ -244,6 +244,15 @@ canvi d’idioma.
   `pwd` «P W D». Les ordres que són paraules (`grep`, `sudo`, `curl`) es llegeixen com a terme.
 - Els símbols es diuen en català, perquè formen part de la frase: `..` «dos punts», `~`
   «titlla», `/` «barra», `-` «guionet», `|` «barra vertical».
+- **Opcions de les ordres:** al text de la lliçó s’escriuen com es teclegen (`-v`, `-C`,
+  `--build`, `-name`), i així surten als subtítols i a les pantalles de pas. La veu les diu en
+  català: «guionet ve», «guionet ce majúscula», «doble guionet [[build]]», «guionet [[name]]».
+  Ho fa el motor si `serie.yaml` porta `opcions_parlades: true`: fins a tres lletres es
+  lletregen (`-czf`, «guionet ce zeta efa»), a partir de quatre és una paraula en anglès, i
+  una xifra es diu en català (`-9`, «guionet nou»). Una lectura diferent va a
+  `formes_parlades` (`--csv: "doble guionet [[C S V]]"`). No s’escriu mai «guionet ve» al
+  text, perquè els subtítols el mostrarien així. Les lliçons ja produïdes encara diuen «guionet ela» al text; es passen a la forma
+  escrita quan se’ls torni a fer la veu.
 - Els noms de fitxers i carpetes de l’exemple són en anglès i són a `termes_angles`.
   Les rutes no es llegeixen senceres: «barra Users, barra ermessenda» com a molt.
 - Els missatges d’error es llegeixen en anglès entre `[[ ]]`: «[[No such file or directory]]».

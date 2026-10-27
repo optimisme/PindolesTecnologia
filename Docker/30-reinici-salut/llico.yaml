@@ -11,7 +11,7 @@ passos:
     accions:
       - ordre: ["docker run -d --name prova --restart on-failure:3 \\", "alpine:3.20 sh -c \"sleep 2; exit 1\""]
         parts:
-          - ["--restart on-failure:3", "reinicia si falla, 3 cops", "Doble guionet [[restart]] diu què fa Docker quan el procés acaba. [[on-failure]] 3: el torna a engegar si falla, com a màxim tres vegades."]
+          - ["--restart on-failure:3", "reinicia si falla, 3 cops", "--restart diu què fa Docker quan el procés acaba. [[on-failure]] 3: el torna a engegar si falla, com a màxim tres vegades."]
           - ["sh -c \"sleep 2; exit 1\"", "falla al cap de 2 segons", "El procés espera dos segons i acaba amb un error."]
         sortida: [e714d07ed36dd39629f3e279973bc0baf46506705b9bd1ff856139b028e6f534]
         estat: {contenidor: {nom: prova, desc: "sleep 2; exit 1", estat: creat}}
@@ -151,7 +151,7 @@ passos:
         estat: {contenidor: {nom: web, etiqueta: sa}}
 
 resum:
-  - "Doble guionet [[restart]] fa que Docker torni a engegar un contenidor que s’atura."
+  - "--restart fa que Docker torni a engegar un contenidor que s’atura."
   - "on-failure el reinicia si falla; unless-stopped, sempre, tret que l’aturem."
   - "HEALTHCHECK comprova si l’aplicació funciona de debò, no només si està en marxa."
 practica: "afegeix una comprovació de salut a nginx que faci curl a localhost i mira-la amb docker ps."

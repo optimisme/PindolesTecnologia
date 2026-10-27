@@ -54,7 +54,7 @@ passos:
         estat: {destaca: {text: "FROM python:3.12 AS construccio", nota: etapa de construcció}}
       - diu: "La segona parteix de la imatge [[slim]]. És la que serà la imatge final."
         estat: {destaca: {text: "FROM python:3.12-slim", nota: imatge final}}
-      - diu: "I [[COPY]] doble guionet [[from]] n’agafa només el resultat de la primera etapa. Les eines de construir no hi arriben."
+      - diu: "I [[COPY]] --from n’agafa només el resultat de la primera etapa. Les eines de construir no hi arriben."
         estat: {destaca: {text: "COPY --from=construccio /wheels /wheels", nota: només el resultat}}
       - ordre: docker build -t hellodocker:3.0 .
         presenta: "Construïm la versió 3.0."
@@ -102,5 +102,5 @@ passos:
 resum:
   - "Les variants slim són molt més petites que la imatge completa."
   - "Una construcció multietapa separa les eines de construir de la imatge final."
-  - "COPY doble guionet from porta només el resultat d’una etapa anterior."
+  - "COPY --from porta només el resultat d’una etapa anterior."
 practica: "construeix l’aplicació amb la versió [[alpine]] de python:3.12 i compara’n la mida."

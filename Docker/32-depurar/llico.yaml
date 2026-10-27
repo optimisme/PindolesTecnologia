@@ -9,7 +9,7 @@ passos:
     objectiu: "Si s’ha aturat, els registres diuen per què."
     parlat: "Pas u: el contenidor està en marxa."
     accions:
-      - diu: "La primera pregunta és si el contenidor està en marxa. Ho veiem amb docker ps, i amb docker ps guionet a si s’ha aturat."
+      - diu: "La primera pregunta és si el contenidor està en marxa. Ho veiem amb docker ps, i amb docker ps -a si s’ha aturat."
         estat: {concepte: {nom: depurar, fase: 1, ordre: "docker ps -a"}}
       - diu: "Si s’ha aturat, docker logs ens diu què ha escrit el programa abans d’acabar."
         estat: {concepte: {nom: depurar, fase: 2, ordre: "docker logs web"}}
@@ -24,11 +24,11 @@ passos:
     accions:
       - diu: "Si està en marxa però no respon des de l’ordinador, mirem els ports."
         estat: {concepte: {nom: depurar, fase: 3, ordre: "docker ps"}}
-      - diu: "La columna [[PORTS]] de docker ps diu si el port està publicat amb guionet pe, i a quin port de l’ordinador."
+      - diu: "La columna [[PORTS]] de docker ps diu si el port està publicat amb -p, i a quin port de l’ordinador."
         estat: {concepte: {nom: depurar, fase: 4, ordre: "docker ps"}}
       - diu: "Els ports es fixen en crear el contenidor: per canviar-los, cal crear-ne un de nou."
         estat: {concepte: {nom: depurar, fase: 4, ordre: "docker rm -f web"}}
-      - diu: "I l’aplicació ha d’escoltar a totes les adreces del contenidor, no només a localhost. Per això Flask necessitava doble guionet [[host]] zero punt zero punt zero punt zero."
+      - diu: "I l’aplicació ha d’escoltar a totes les adreces del contenidor, no només a localhost. Per això Flask necessitava --host 0.0.0.0."
         estat: {concepte: {nom: depurar, fase: 4, ordre: "flask run --host 0.0.0.0"}}
       - diu: "Si el port de l’ordinador ja és ocupat, en publiquem un altre, com el 3307 de la lliçó de MySQL."
         estat: {concepte: {nom: depurar, fase: 4, ordre: "docker run -d -p 3307:3306 salutacions-db:1.0"}}

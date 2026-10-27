@@ -60,10 +60,10 @@ passos:
       - ordre: ["docker run -d --name web -p 8000:5000 \\", '-e FLASK_DEBUG=1 -v "$(pwd)":/app hellodocker:2.0']
         presenta: "I el tornem a crear, ara amb dues opcions noves."
         parts:
-          - ['-v "$(pwd)":/app', "carpeta : carpeta del contenidor", "Guionet ve, ara amb una carpeta de l’ordinador a l’esquerra. És un [[bind mount]]."]
+          - ['-v "$(pwd)":/app', "carpeta : carpeta del contenidor", "-v, ara amb una carpeta de l’ordinador a l’esquerra. És un [[bind mount]]."]
           - ['"$(pwd)"', "la carpeta actual", "[[pwd]] és la carpeta on som, la del projecte, i les cometes protegeixen els espais."]
           - ["/app", "on apareix", "Dins del contenidor apareix a barra [[app]], on la imatge tenia el codi."]
-          - ["-e FLASK_DEBUG=1", "torna a carregar el codi", "Guionet e activa el mode de depuració de Flask, que torna a carregar el codi quan canvia."]
+          - ["-e FLASK_DEBUG=1", "torna a carregar el codi", "-e activa el mode de depuració de Flask, que torna a carregar el codi quan canvia."]
         sortida: [1f4cd36e07cc049598600367a529a0b57256a4ac2db5ccf735ec03df5c529fbe]
         estat: {volums: [{nom: HelloDocker, tipus: carpeta}], fitxers: null,
                 contenidor: {nom: web, desc: aplicació Flask, port: "5000", publicat: "8000", estat: creat,

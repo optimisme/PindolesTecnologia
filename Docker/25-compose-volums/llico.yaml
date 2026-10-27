@@ -79,7 +79,7 @@ passos:
           - "    env_file: .env"
           - "    volumes:"
           - "      - dades:/var/lib/mysql"
-        resultat: "És com guionet ve: el volum dades, a la carpeta de MySQL."
+        resultat: "És com -v: el volum dades, a la carpeta de MySQL."
         estat: {destaca: {text: "- dades:/var/lib/mysql", nota: "volum : carpeta"}}
       - ordre: tail -2 compose.yaml
         presenta: "I al final del fitxer, la llista de volums del projecte."
@@ -160,7 +160,7 @@ passos:
       - ordre: docker compose down -v
         presenta: "Per veure-ho des de zero, ho esborrem tot, volum inclòs."
         parts:
-          - ["-v", "també els volums", "Guionet ve esborra també els volums del projecte, amb les dades."]
+          - ["-v", "també els volums", "-v esborra també els volums del projecte, amb les dades."]
         sortida:
           - {text: "Volume hellodocker_dades  Removed", etiqueta: sortida resumida}
           - "Network hellodocker_default  Removed"

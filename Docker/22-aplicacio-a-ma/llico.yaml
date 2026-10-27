@@ -69,7 +69,7 @@ passos:
       - ordre: curl -d "text=Bona nit, Ermessenda!" localhost:8000
         presenta: "Ara n’hi enviem una de nova."
         parts:
-          - ["-d", "envia dades", "Aquí, guionet de vol dir dades: el text de la salutació nova."]
+          - ["-d", "envia dades", "Aquí, -d vol dir dades: el text de la salutació nova."]
         abans: {flux: {cami: [curl, "port:8000", web], ok: true}}
         espera: 2.4
         sortida: [{text: "Desada", tipus: ok}]

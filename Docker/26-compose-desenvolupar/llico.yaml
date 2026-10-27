@@ -95,7 +95,7 @@ passos:
       - ordre: docker compose run --rm web flask routes
         parts:
           - ["run", "un contenidor nou", "[[run]] crea un contenidor nou del servei web, amb la mateixa configuració, només per a aquesta ordre."]
-          - ["--rm", "s’esborra en acabar", "Doble guionet [[rm]] l’esborra quan acaba."]
+          - ["--rm", "s’esborra en acabar", "--rm l’esborra quan acaba."]
           - ["flask routes", "llista les rutes", "I flask routes llista les adreces que atén l’aplicació."]
         sortida:
           - "Container hellodocker-bd-1  Running"
@@ -108,10 +108,10 @@ passos:
       - ordre: docker compose ps --services
         presenta: "Mirem quins serveis tenen contenidors."
         parts:
-          - ["--services", "només els noms", "Doble guionet [[services]] mostra només els noms dels serveis."]
+          - ["--services", "només els noms", "--services mostra només els noms dels serveis."]
         sortida: [adminer, bd, web]
         resultat: "Els mateixos tres: el contenidor de run ja s’ha esborrat."
-      - diu: "exec entra en un contenidor que ja funciona. run en crea un de nou, i amb doble guionet [[rm]] no en deixa cap rastre."
+      - diu: "exec entra en un contenidor que ja funciona. run en crea un de nou, i amb --rm no en deixa cap rastre."
 
 resum:
   - "Un bind mount a Compose porta el codi en directe al contenidor."

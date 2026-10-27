@@ -12,8 +12,8 @@ passos:
       - ordre: docker run -d --name web nginx:1.27
         parts:
           - [docker run, crea un contenidor i l’engega, Amb docker run creem un contenidor a partir d’una imatge i l’engeguem.]
-          - [-d, en segon pla, Guionet de el deixa en segon pla i ens torna la terminal.]
-          - [--name web, el nom del contenidor, "Doble guionet [[name]] li dona el nom web."]
+          - [-d, en segon pla, -d el deixa en segon pla i ens torna la terminal.]
+          - [--name web, el nom del contenidor, "--name li dona el nom web."]
           - [nginx:1.27, "la imatge: un servidor web", "nginx és la imatge: un servidor web, amb la versió fixada."]
         sortida: [bd2dbd61a50ac75df68cf40567fbe41ce22055738fd9d95c4e3de4000f289bf1]
         resultat: Docker ens torna l’identificador. El contenidor ja és dins de Docker.
@@ -71,14 +71,14 @@ passos:
       - ordre: docker rm -f web
         presenta: Per això, primer esborrem el contenidor que ja tenim.
         parts:
-          - [-f, l’atura abans d’esborrar-lo, Guionet efa l’atura abans d’esborrar-lo.]
+          - [-f, l’atura abans d’esborrar-lo, -f l’atura abans d’esborrar-lo.]
         sortida: [web]
         resultat: "El contenidor ja no hi és. La imatge, sí: en podem crear un altre amb el mateix nom."
         estat: {contenidor: {nom: web, esborra: true}}
       - ordre: docker run -d --name web -p 8080:80 nginx:1.27
         presenta: Tornem a crear-lo, ara amb un port publicat.
         parts:
-          - [-p, publica un port, Guionet pe publica un port.]
+          - [-p, publica un port, -p publica un port.]
           - ['8080:80', 'ordinador : contenidor', 'A l’esquerra, el port de l’ordinador; a la dreta, el port del contenidor.']
         sortida: [4822a7bc41f997533b55ab0c7d24963d4c686fde2a22210b134a02ffac2b8795]
         resultat: Docker connecta el port 8080 de l’ordinador amb el 80 del contenidor.
@@ -98,13 +98,13 @@ passos:
           - {text: "<title>Welcome to nginx!</title>", tipus: ok}
         resultat: "Ara sí: la petició arriba a nginx i ens respon la pàgina de benvinguda."
         estat: {resposta: Welcome to nginx!}
-      - diu: Un contenidor només és accessible des de fora pels ports que publiquem amb guionet pe.
+      - diu: Un contenidor només és accessible des de fora pels ports que publiquem amb -p.
         estat: {camera: {x: 480, y: 600, zoom: 1.25}}
       - estat: {camera: null, flux: null}
         espera: 1.2
 
 resum:
   - Un contenidor no és accessible des de fora si no en publiquem cap port.
-  - Guionet pe connecta un port de l’ordinador amb un del contenidor.
+  - -p connecta un port de l’ordinador amb un del contenidor.
   - Els ports es fixen en crear el contenidor; per canviar-los, cal crear-ne un de nou.
 practica: publica nginx al port 9090 i comprova-ho amb curl.

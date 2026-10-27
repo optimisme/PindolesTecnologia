@@ -12,7 +12,7 @@ passos:
       - ordre: docker run -it --rm alpine:3.20 sh
         presenta: "Engeguem un contenidor amb un terminal, com a la lliçó dos."
         parts:
-          - ["--rm", "s’esborra en sortir", "Recordem que doble guionet [[rm]] esborra el contenidor quan en sortim."]
+          - ["--rm", "s’esborra en sortir", "Recordem que --rm esborra el contenidor quan en sortim."]
         sortida: []
         estat: {contenidor: {nom: alpine, titol: contenidor alpine, desc: "procés: sh", estat: marxa, it: true}}
       - ordre: echo Hola > /dades.txt
@@ -76,7 +76,7 @@ passos:
     accions:
       - ordre: docker run -it --rm -v dades:/dades alpine:3.20 sh
         parts:
-          - ["-v", "munta un volum", "Guionet ve munta un volum dins del contenidor."]
+          - ["-v", "munta un volum", "-v munta un volum dins del contenidor."]
           - ["dades:/dades", "volum : carpeta del contenidor", "A l’esquerra, el volum; a la dreta, la carpeta on apareix dins del contenidor."]
         sortida: []
         estat: {contenidor: {nom: alpine, titol: contenidor alpine, desc: "procés: sh", estat: marxa, it: true,
@@ -115,6 +115,6 @@ passos:
 
 resum:
   - "Les dades de la capa del contenidor es perden quan l’esborrem."
-  - "Guionet ve munta un volum: nom del volum i carpeta del contenidor."
+  - "-v munta un volum: nom del volum i carpeta del contenidor."
   - "Un volum es conserva fins que l’esborrem amb docker volume rm."
 practica: "crea un volum notes, desa-hi un fitxer des d’un contenidor i llegeix-lo des d’un altre."

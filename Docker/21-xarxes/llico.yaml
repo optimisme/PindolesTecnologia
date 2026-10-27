@@ -55,8 +55,8 @@ passos:
     accions:
       - ordre: ["docker run -d --name web -p 8000:5000 \\", "--env-file .env -e DB_HOST=localhost \\", "hellodocker:3.0"]
         parts:
-          - ["--env-file .env", "usuari i contrasenya", "Doble guionet [[env-file]] li passa l’usuari i la contrasenya de MySQL."]
-          - ["-e DB_HOST=localhost", "on és MySQL", "I guionet e li diu on és el servidor. Provem amb localhost."]
+          - ["--env-file .env", "usuari i contrasenya", "--env-file li passa l’usuari i la contrasenya de MySQL."]
+          - ["-e DB_HOST=localhost", "on és MySQL", "I -e li diu on és el servidor. Provem amb localhost."]
         sortida: [d180236396029d08d482c055913b4e988d7282bcf4aa7b03be2a3128f899682d]
         estat: {port_host: "8000", contenidor: {nom: web, desc: aplicació Flask, port: "5000", publicat: "8000",
                                                 estat: creat}}
@@ -143,7 +143,7 @@ passos:
       - ordre: ["docker run -d --name web -p 8000:5000 \\", "--network hellodocker --env-file .env \\", "-e DB_HOST=bd hellodocker:3.0"]
         presenta: "I el creem dins de la xarxa."
         parts:
-          - ["--network hellodocker", "dins de la xarxa", "Doble guionet [[network]] el crea dins de la xarxa hellodocker."]
+          - ["--network hellodocker", "dins de la xarxa", "--network el crea dins de la xarxa hellodocker."]
         sortida: [ffa4fa7ee3874acc397bb160d2644a4220cee0e64b796c37c45d18dbdd85db46]
         estat: {contenidor: {nom: web, desc: aplicació Flask, port: "5000", publicat: "8000", estat: creat,
                              xarxes: [hellodocker]}}

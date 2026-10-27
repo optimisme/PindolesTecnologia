@@ -21,7 +21,7 @@ passos:
         sortida: ["CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES"]
         resultat: "La llista és buida. El contenidor ja s’ha aturat."
       - ordre: docker ps -a
-        presenta: "Amb guionet a el trobem."
+        presenta: "Amb -a el trobem."
         sortida:
           - {text: "NAMES     IMAGE         STATUS", etiqueta: columnes retallades}
           - "prova     alpine:3.20   Exited (0) 4 seconds ago"
@@ -38,10 +38,10 @@ passos:
       - ordre: docker inspect --format '{{.Config.Cmd}}' prova
         parts:
           - ["docker inspect", "tota la configuració", "docker inspect mostra tota la configuració d’un contenidor."]
-          - ["--format '{{.Config.Cmd}}'", "el programa que executa", "Amb doble guionet [[format]] en triem una part: el programa que executa."]
+          - ["--format '{{.Config.Cmd}}'", "el programa que executa", "Amb --format en triem una part: el programa que executa."]
         sortida: ["[/bin/sh]"]
         resultat: "El programa és sh, un intèrpret d’ordres."
-      - diu: "sh espera ordres del teclat. Sense guionet i te no en té, així que acaba de seguida. I quan acaba el procés principal, el contenidor s’atura."
+      - diu: "sh espera ordres del teclat. Sense -it no en té, així que acaba de seguida. I quan acaba el procés principal, el contenidor s’atura."
         estat: {contenidor: {nom: prova, nota: el procés principal ha acabat}, camera: {a: ct:prova, zoom: 1.4}}
       - estat: {camera: null, contenidor: {nom: prova, nota: null}}
         espera: 1
@@ -97,6 +97,6 @@ passos:
 
 resum:
   - "Un contenidor viu mentre viu el seu procés principal."
-  - "docker ps guionet a mostra el codi de sortida: zero vol dir que tot ha anat bé."
+  - "docker ps -a mostra el codi de sortida: zero vol dir que tot ha anat bé."
   - "docker logs i docker inspect ajuden a esbrinar per què s’ha aturat."
-practica: "engega alpine amb guionet de i sense; compara què passa amb docker ps guionet a."
+practica: "engega alpine amb -d i sense; compara què passa amb docker ps -a."

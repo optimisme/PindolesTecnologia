@@ -68,7 +68,7 @@ passos:
         resultat: "Hi ha la contrasenya de MySQL en una variable d’entorn."
       - ordre: docker build -q -t hellodocker:malament malament
         parts:
-          - ["-q", "només l’identificador", "Guionet cu fa que la construcció només escrigui l’identificador de la imatge."]
+          - ["-q", "només l’identificador", "-q fa que la construcció només escrigui l’identificador de la imatge."]
         sortida: ["sha256:380f4ccce6298ae7fcfe29516386902e82393d3c536b2d5fc536138503304530"]
         estat: {imatge: "hellodocker:malament"}
       - ordre: docker history hellodocker:malament
@@ -79,7 +79,7 @@ passos:
           - '<missing>      CMD ["flask" "run" "--host" "0.0.0.0"]'
         resultat: "La contrasenya hi és, a la vista de qualsevol que tingui la imatge."
       - diu: "I si copiem un fitxer amb secrets i l’esborrem en una instrucció posterior, continua dins de la capa anterior."
-      - diu: "Les contrasenyes no van mai a la imatge: es passen en engegar el contenidor, amb doble guionet [[env-file]] o amb Compose, com hem fet amb MySQL."
+      - diu: "Les contrasenyes no van mai a la imatge: es passen en engegar el contenidor, amb --env-file o amb Compose, com hem fet amb MySQL."
 
   - titol: Versions fixades
     objectiu: "L’etiqueta pot canviar; el digest, no."
@@ -97,7 +97,7 @@ passos:
         estat: {flux: null, imatge: "python:3.12-slim"}
       - ordre: docker images --digests python
         parts:
-          - ["--digests", "mostra el digest", "Doble guionet [[digests]] afegeix la columna del digest."]
+          - ["--digests", "mostra el digest", "--digests afegeix la columna del digest."]
         sortida:
           - {text: "TAG         DIGEST", etiqueta: columnes retallades}
           - "3.12-slim   sha256:a0f57064cbdcd6285fa45f51237ab0b35ea8ebaed06a1f5973e89e19dfb86704"

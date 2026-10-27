@@ -22,7 +22,7 @@ passos:
     accions:
       - ordre: docker --version
         parts:
-          - ["--version", "mostra la versió", "Doble guionet [[version]] demana la versió instal·lada."]
+          - ["--version", "mostra la versió", "--version demana la versió instal·lada."]
         sortida: ["Docker version 20.10.22, build 3a2c30b"]
         resultat: "La terminal coneix l’ordre docker. Ara falta comprovar que el motor també respon."
 
@@ -47,7 +47,7 @@ passos:
         parts:
           - ["sudo", "com a administrador", "Amb sudo executem l’ordre com a administrador."]
           - ["usermod", "modifica un usuari", "usermod modifica un usuari del sistema."]
-          - ["-aG", "afegeix a un grup", "Guionet a, ge majúscula, l’afegeix a un grup sense treure’l dels altres."]
+          - ["-aG", "afegeix a un grup", "-aG l’afegeix a un grup sense treure’l dels altres."]
           - ["docker", "el grup", "docker és el nom del grup."]
           - ["$USER", "el teu usuari", "I dòlar [[USER]] és el nom del nostre usuari."]
         resultat: "No mostra res. Si no hi ha cap missatge, l’ordre ha funcionat."
@@ -91,9 +91,9 @@ passos:
       - diu: "El programa escriu el missatge i acaba. Quan acaba el programa, el contenidor s’atura."
         estat: {contenidor: {nom: adoring_gates, estat: aturat, etiqueta: "aturat: ha acabat"}}
       - ordre: docker ps -a
-        presenta: "Amb docker ps guionet a veiem també els contenidors aturats."
+        presenta: "Amb docker ps -a veiem també els contenidors aturats."
         parts:
-          - ["-a", "també els aturats", "Guionet a hi afegeix els contenidors aturats."]
+          - ["-a", "també els aturats", "-a hi afegeix els contenidors aturats."]
         sortida:
           - {text: "NAMES           IMAGE         STATUS", etiqueta: columnes retallades}
           - "adoring_gates   hello-world   Exited (0) 6 seconds ago"
@@ -104,4 +104,4 @@ resum:
   - "A Linux, afegeix l’usuari al grup docker per no haver de fer servir sudo."
   - "docker run descarrega la imatge si cal, crea el contenidor i l’engega."
   - "Quan el programa acaba, el contenidor s’atura, però no desapareix."
-practica: "executa docker run hello-world dues vegades i compta quants contenidors mostra docker ps guionet a."
+practica: "executa docker run hello-world dues vegades i compta quants contenidors mostra docker ps -a."

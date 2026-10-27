@@ -29,9 +29,9 @@ passos:
         estat: {destaca: {text: "services:", nota: els serveis}}
       - diu: "[[image]] és la imatge de partida, com a docker run."
         estat: {destaca: {text: "image: hellodocker:3.0", nota: la imatge}}
-      - diu: "[[env_file]] fa el mateix que doble guionet [[env-file]]: passa les variables del fitxer punt [[env]]."
+      - diu: "[[env_file]] fa el mateix que --env-file: passa les variables del fitxer punt [[env]]."
         estat: {destaca: {text: "env_file: .env", nota: com --env-file}}
-      - diu: "[[environment]] defineix variables una a una, com guionet e. I [[ports]] publica ports, com guionet pe."
+      - diu: "[[environment]] defineix variables una a una, com -e. I [[ports]] publica ports, com -p."
         estat: {destaca: {text: "DB_HOST: bd", nota: com -e}}
       - diu: "No hi ha cap xarxa: Compose en crea una per a tots els serveis del fitxer."
         estat: {destaca: null}
@@ -44,7 +44,7 @@ passos:
         parts:
           - ["docker compose", "llegeix compose.yaml", "docker compose llegeix el fitxer compose.yaml de la carpeta on som."]
           - ["up", "crea i engega", "[[up]] crea el que falta i ho engega."]
-          - ["-d", "en segon pla", "I guionet de ho deixa en segon pla."]
+          - ["-d", "en segon pla", "I -d ho deixa en segon pla."]
         sortida:
           - {text: "Network hellodocker_default  Created", etiqueta: sortida resumida}
           - "Container hellodocker-bd-1  Created"

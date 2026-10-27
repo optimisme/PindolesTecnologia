@@ -40,7 +40,7 @@ passos:
         resultat: "Parteix de la imatge oficial de Node.js, en la versió [[slim]]."
       - diu: "Primer copiem només [[package.json]] i el fitxer de versions, i instal·lem les llibreries. Després, el codi. Així, la memòria cau de la lliçó 12 també funciona aquí."
         estat: {destaca: {text: "COPY package*.json ./", nota: primer les dependències}}
-      - diu: "[[npm ci]] instal·la exactament les versions del fitxer de versions, i doble guionet [[omit]] deixa fora les eines de desenvolupament."
+      - diu: "[[npm ci]] instal·la exactament les versions del fitxer de versions, i --omit deixa fora les eines de desenvolupament."
         estat: {destaca: {text: "RUN npm ci --omit=dev", nota: versions exactes}}
       - ordre: cat app/.dockerignore
         presenta: "I el fitxer punt [[dockerignore]]."

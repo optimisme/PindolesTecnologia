@@ -13,6 +13,20 @@ que en produeix la veu, les animacions i els subtítols.
 | [SQL](SQL/README.md) | Pla de 61 lliçons: SQL amb SQLite i blocs de MySQL i PostgreSQL; de la 0 a la 60 produïdes (la 3 amb veu, les altres sense) |
 | [SSH](SSH/README.md) | Pla de 36 lliçons: connexió, claus i protecció del servidor en un laboratori de Docker; 0 a 35 produïdes sense veu, per revisar |
 
+## Guia d’estil comuna
+
+Cada sèrie té la seva guia d’estil al seu README, a partir de la de
+[Docker](Docker/README.md#guia-destil). Això val per a totes:
+
+- **Opcions de les ordres:** al text de la lliçó s’escriuen com es teclegen (`-v`, `-C`,
+  `--build`, `-name`), i així surten als subtítols i a les pantalles de pas. La veu les diu en
+  català: «guionet ve», «guionet ce majúscula», «doble guionet [[build]]», «guionet [[name]]».
+  Ho fa el motor si `serie.yaml` porta `opcions_parlades: true`: fins a tres lletres es
+  lletregen (`-czf`, «guionet ce zeta efa»), a partir de quatre és una paraula en anglès, i
+  una xifra es diu en català (`-9`, «guionet nou»). Una lectura diferent va a
+  `formes_parlades` (`--csv: "doble guionet [[C S V]]"`). No s’escriu mai «guionet ve» al
+  text, perquè els subtítols el mostrarien així.
+
 ## Organització
 
 ```text

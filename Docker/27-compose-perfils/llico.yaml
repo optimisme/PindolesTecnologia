@@ -41,7 +41,7 @@ passos:
       - ordre: docker compose -f compose.yaml up -d
         presenta: "Ara, com en producció: només amb el fitxer principal."
         parts:
-          - ["-f compose.yaml", "només aquest fitxer", "Guionet efa diu quins fitxers ha de llegir. Així, l’override queda fora."]
+          - ["-f compose.yaml", "només aquest fitxer", "-f diu quins fitxers ha de llegir. Així, l’override queda fora."]
         sortida:
           - {text: "Container hellodocker-adminer-1  Running", etiqueta: sortida resumida}
           - "Container hellodocker-bd-1  Running"
@@ -111,7 +111,7 @@ passos:
         resultat: "Adminer no hi és."
       - ordre: docker compose --profile eines up -d
         parts:
-          - ["--profile eines", "activa el perfil", "Doble guionet [[profile]] activa un perfil, i amb ell els seus serveis."]
+          - ["--profile eines", "activa el perfil", "--profile activa un perfil, i amb ell els seus serveis."]
         sortida:
           - "Container hellodocker-bd-1  Running"
           - "Container hellodocker-web-1  Running"
@@ -159,6 +159,6 @@ passos:
 
 resum:
   - "compose.override.yaml s’afegeix sol al fitxer principal."
-  - "Amb guionet efa triem quins fitxers fa servir Compose."
+  - "Amb -f triem quins fitxers fa servir Compose."
   - "Un perfil agrupa serveis opcionals, i cal activar-lo per engegar-los i aturar-los."
 practica: "crea un perfil proves amb un servei alpine que faci un sleep, engega’l i atura’l amb el perfil."

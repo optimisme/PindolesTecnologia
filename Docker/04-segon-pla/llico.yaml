@@ -11,8 +11,8 @@ passos:
     accions:
       - ordre: docker run -d --name web nginx:1.27
         parts:
-          - ["-d", "en segon pla", "Guionet de l’engega en segon pla: el contenidor continua funcionant i la terminal queda lliure."]
-          - ["--name web", "el nom del contenidor", "Doble guionet [[name]] li dona el nom web."]
+          - ["-d", "en segon pla", "-d l’engega en segon pla: el contenidor continua funcionant i la terminal queda lliure."]
+          - ["--name web", "el nom del contenidor", "--name li dona el nom web."]
         sortida: [bd2dbd61a50ac75df68cf40567fbe41ce22055738fd9d95c4e3de4000f289bf1]
         resultat: "Docker ens torna l’identificador del contenidor i ens deixa la terminal."
         estat: {contenidor: {nom: web, desc: servidor web nginx, estat: creat}}
@@ -49,7 +49,7 @@ passos:
       - ordre: docker logs --tail 3 web
         presenta: "Quan n’hi ha molts, podem demanar només els últims."
         parts:
-          - ["--tail 3", "només les tres últimes", "Doble guionet [[tail]] tres mostra només les tres últimes línies."]
+          - ["--tail 3", "només les tres últimes", "--tail 3 mostra només les tres últimes línies."]
         sortida:
           - "2026/10/22 14:52:02 [notice] 1#1: start worker process 30"
           - "2026/10/22 14:52:02 [notice] 1#1: start worker process 31"
@@ -63,7 +63,7 @@ passos:
       - ordre: docker exec -it web sh
         parts:
           - ["docker exec", "executa dins del contenidor", "docker exec executa un programa nou dins d’un contenidor en marxa."]
-          - ["-it", "teclat i pantalla", "Guionet i te ens hi connecta, com amb docker run."]
+          - ["-it", "teclat i pantalla", "-it ens hi connecta, com amb docker run."]
           - ["sh", "un intèrpret d’ordres", "I sh és el programa que hi executem: un intèrpret d’ordres."]
         resultat: "Ara som dins del contenidor web, mentre nginx continua treballant."
         estat: {contenidor: {nom: web, it: "sh, amb docker exec"}}
@@ -86,13 +86,13 @@ passos:
       - ordre: docker rm -f web
         presenta: "Per acabar, l’esborrem."
         parts:
-          - ["-f", "l’atura i l’esborra", "Guionet efa l’atura i l’esborra d’una vegada."]
+          - ["-f", "l’atura i l’esborra", "-f l’atura i l’esborra d’una vegada."]
         sortida: [web]
         resultat: "Ja hem fet net."
         estat: {contenidor: {nom: web, esborra: true}}
 
 resum:
-  - "Guionet de engega el contenidor en segon pla i deixa la terminal lliure."
+  - "-d engega el contenidor en segon pla i deixa la terminal lliure."
   - "docker logs mostra el que ha escrit el programa del contenidor."
   - "docker exec executa un altre programa dins d’un contenidor en marxa."
 practica: "engega nginx en segon pla, entra-hi amb docker exec i mostra index.html amb cat."

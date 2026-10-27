@@ -11,8 +11,8 @@ passos:
     accions:
       - ordre: docker run -it --rm alpine:3.20 sh
         parts:
-          - ["-it", "teclat i pantalla", "Guionet i te connecta el nostre teclat i la nostra pantalla al contenidor."]
-          - ["--rm", "s’esborra en sortir", "Doble guionet [[rm]] l’esborra quan s’aturi."]
+          - ["-it", "teclat i pantalla", "-it connecta el nostre teclat i la nostra pantalla al contenidor."]
+          - ["--rm", "s’esborra en sortir", "--rm l’esborra quan s’aturi."]
           - ["alpine:3.20", "un Linux molt petit", "alpine és un sistema Linux molt petit, de pocs megabytes."]
           - ["sh", "el programa de dins", "I sh és el programa que s’executarà a dins: un intèrpret d’ordres."]
         abans: {registre: true, flux: {cami: [registre, imatges], ok: true}}
@@ -71,16 +71,16 @@ passos:
         simbol: "/ #"
         parts:
           - ["exit", "tanca sh", "exit tanca l’intèrpret sh, el procés principal del contenidor."]
-        resultat: "En acabar sh, el contenidor s’atura. I, per doble guionet [[rm]], s’esborra."
+        resultat: "En acabar sh, el contenidor s’atura. I, per --rm, s’esborra."
         estat: {contenidor: {nom: alpine, estat: aturat, it: null}}
         despres: {contenidor: {nom: alpine, esborra: true}}
       - ordre: docker ps -a
-        presenta: "Ho comprovem amb docker ps guionet a."
+        presenta: "Ho comprovem amb docker ps -a."
         sortida: ["CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES"]
         resultat: "La llista és buida: el contenidor ja no existeix. La imatge, en canvi, continua a l’ordinador."
 
 resum:
-  - "Guionet i te connecta la teva terminal amb el programa del contenidor."
+  - "-it connecta la teva terminal amb el programa del contenidor."
   - "Un contenidor té les seves carpetes i els seus processos, separats de l’ordinador."
-  - "Quan el procés principal acaba, el contenidor s’atura; amb doble guionet rm, s’esborra."
+  - "Quan el procés principal acaba, el contenidor s’atura; amb --rm, s’esborra."
 practica: "entra en un contenidor alpine, crea un fitxer amb touch, surt i torna a entrar: el fitxer ja no hi és."

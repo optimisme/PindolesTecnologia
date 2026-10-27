@@ -60,9 +60,9 @@ passos:
       - ordre: ["docker run -d --name bd --env-file .env \\", "-p 3306:3306 -v dades-mysql:/var/lib/mysql \\", "salutacions-db:1.0"]
         presenta: "Engeguem el contenidor. L’ordre és llarga i l’escrivim en tres línies."
         parts:
-          - ["--env-file .env", "usuari i contrasenyes", "Doble guionet [[env-file]] li passa les variables del fitxer punt [[env]]."]
-          - ["-p 3306:3306", "el port de MySQL", "Guionet pe publica el port 3306, el de MySQL."]
-          - ["-v dades-mysql:/var/lib/mysql", "volum : dades de MySQL", "I guionet ve munta el volum a la carpeta on MySQL desa les dades."]
+          - ["--env-file .env", "usuari i contrasenyes", "--env-file li passa les variables del fitxer punt [[env]]."]
+          - ["-p 3306:3306", "el port de MySQL", "-p publica el port 3306, el de MySQL."]
+          - ["-v dades-mysql:/var/lib/mysql", "volum : dades de MySQL", "I -v munta el volum a la carpeta on MySQL desa les dades."]
         sortida: [8301c58e304a764f129b46650c750c322f714d55d06d00575417f42ee050fea8]
         estat: {port_host: "3306", contenidor: {nom: bd, desc: MySQL 8.4, port: "3306", publicat: "3306",
                                                 estat: creat, munta: "dades-mysql:/var/lib/mysql"}}
@@ -77,8 +77,8 @@ passos:
         presenta: "Hi entrem amb el client de MySQL que porta la imatge."
         parts:
           - ["mysql", "el client de MySQL", "mysql és el client, el programa per fer consultes."]
-          - ["-u ermessenda", "l’usuari", "Guionet u indica l’usuari."]
-          - ["-p", "demana la contrasenya", "Guionet pe, aquí, fa que ens demani la contrasenya."]
+          - ["-u ermessenda", "l’usuari", "-u indica l’usuari."]
+          - ["-p", "demana la contrasenya", "-p, aquí, fa que ens demani la contrasenya."]
           - ["salutacions", "la base de dades", "I salutacions és la base de dades."]
         sortida:
           - "Enter password:"
@@ -210,5 +210,5 @@ passos:
 resum:
   - "Les contrasenyes van al fitxer punt [[env]], mai al Dockerfile."
   - "Les dades de MySQL van en un volum i sobreviuen al contenidor."
-  - "Si el port és ocupat, en publiquem un altre: guionet pe 3307:3306."
+  - "Si el port és ocupat, en publiquem un altre: -p 3307:3306."
 practica: "afegeix una altra salutació, recrea el contenidor bd i comprova que encara hi és."

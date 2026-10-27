@@ -12,7 +12,7 @@ passos:
       - diu: "El primer és la capa del contenidor. Tot el que el contenidor escriu hi va a parar si no diem res més."
         estat: {concepte: {nom: llocs, fase: 1}}
       - diu: "Aquesta capa es crea amb el contenidor i s’esborra amb ell. Amb docker rm, les dades es perden."
-      - diu: "El segon és un volum. El gestiona Docker, viu fora del contenidor i el muntem amb guionet ve."
+      - diu: "El segon és un volum. El gestiona Docker, viu fora del contenidor i el muntem amb -v."
         estat: {concepte: {nom: llocs, fase: 2}}
       - diu: "El tercer és un [[bind mount]]: una carpeta del nostre ordinador que apareix dins del contenidor."
         estat: {concepte: {nom: llocs, fase: 3}}

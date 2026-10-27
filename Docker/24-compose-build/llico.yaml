@@ -57,7 +57,7 @@ passos:
         resultat: "Compose posa a cada imatge el nom del projecte i el del servei."
 
   - titol: Canviem el codi
-    objectiu: "Sense doble guionet build, el canvi no arriba."
+    objectiu: "Sense --build, el canvi no arriba."
     parlat: "Pas dos: canviem el codi de l’aplicació."
     accions:
       - diu: "A l’editor, fem que cada salutació comenci amb un guionet."
@@ -79,7 +79,7 @@ passos:
         estat: {flux: null}
       - ordre: docker compose up -d --build
         parts:
-          - ["--build", "torna a construir", "Doble guionet [[build]] torna a construir les imatges abans d’engegar."]
+          - ["--build", "torna a construir", "--build torna a construir les imatges abans d’engegar."]
         sortida:
           - {text: "#13 naming to docker.io/library/hellodocker-web done", etiqueta: sortida resumida}
           - "Container hellodocker-bd-1  Running"
@@ -143,6 +143,6 @@ passos:
 
 resum:
   - "build indica la carpeta del Dockerfile; Compose construeix la imatge."
-  - "Després de canviar el codi, cal docker compose up amb doble guionet build."
+  - "Després de canviar el codi, cal docker compose up amb --build."
   - "Compose substitueix les variables amb els valors del fitxer punt [[env]]."
 practica: "posa el port d’Adminer en una variable del fitxer punt [[env]] i canvia’l a 9080."
