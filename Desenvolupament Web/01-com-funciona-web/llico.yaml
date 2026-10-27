@@ -57,7 +57,7 @@ passos:
       - ordre: python3 -m http.server
         presenta: Python en porta un.
         parts:
-          - [python3, Python, "python3 és Python. A Windows, potser és python, sense el tres."]
+          - [python3, Python, "python3 és Python. Si fas servir Windows, potser és python, sense el tres."]
           - [-m http.server, un servidor web, "-m [[http.server]] engega un servidor web."]
         sortida: ["Serving HTTP on :: port 8000 (http://[::]:8000/) ..."]
         resultat: Ja escolta, al port vuit mil.
