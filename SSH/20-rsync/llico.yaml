@@ -1,0 +1,123 @@
+titol: Sincronitzar amb rsync
+capcalera: [Sincronitzar amb rsync, Només el que ha canviat]
+# Sortides reals de rsync 3.2 al laboratori. L’agent ja té la clau del laptop (lliçó 14).
+estat:
+  maquina: laptop
+  carpeta: ~/HelloSSH
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: site, nota: 3 fitxers}]}
+    server: {servei: 'sshd :22', fitxers: []}
+inici_parlat: Si copiem una carpeta sovint, scp ho torna a enviar tot. rsync només envia el que ha canviat.
+
+passos:
+  - titol: La primera còpia
+    objectiu: rsync -av origen destí.
+    parlat: "Pas u: la primera còpia."
+    accions:
+      - ordre: rsync -av site/ lab:backup/
+        presenta: Fem una còpia de la web al servidor, a la carpeta [[backup]].
+        parts:
+          - [-av, arxiu i detalls, "-a conserva dates i permisos, i entra a les carpetes. I -v, que ens digui què fa."]
+          - [site/, el contingut, "La barra al final vol dir: el que hi ha dins de site."]
+          - ['lab:backup/', el destí, "I el destí és la carpeta backup del servidor."]
+        sortida:
+          - sending incremental file list
+          - created directory backup
+          - ./
+          - about.html
+          - index.html
+          - old.html
+          - ''
+          - sent 328 bytes  received 105 bytes  288.67 bytes/sec
+          - total size is 58  speedup is 0.13
+        estat:
+          missatges: [{de: laptop, a: server, text: 3 fitxers, fitxer: true, durada: 2}]
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: site, nota: 3 fitxers}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: backup, nota: 3 fitxers, estat: nou}]}
+        resultat: Crea la carpeta i hi envia els tres fitxers.
+
+  - titol: Només el que canvia
+    objectiu: La segona vegada, res; després, un fitxer.
+    parlat: "Pas dos: només el que canvia."
+    accions:
+      - ordre: rsync -av site/ lab:backup/
+        mostra: {terminal: null, missatges: null}
+        presenta: Si ho tornem a fer...
+        sortida:
+          - sending incremental file list
+          - ''
+          - sent 134 bytes  received 12 bytes  292.00 bytes/sec
+          - total size is 58  speedup is 0.40
+        resultat: Cap fitxer a la llista. Tot era igual.
+      - ordre: echo "<p>New line</p>" >> site/index.html
+        presenta: Canviem un fitxer. Hi afegim una línia.
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: site, nota: index.html ha canviat, estat: nou}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: backup, nota: 3 fitxers}]}
+      - ordre: rsync -av site/ lab:backup/
+        presenta: I tornem a sincronitzar.
+        sortida:
+          - sending incremental file list
+          - index.html
+          - ''
+          - sent 220 bytes  received 41 bytes  522.00 bytes/sec
+          - total size is 74  speedup is 0.28
+        estat:
+          destaca: {text: index.html, nota: només aquest}
+          missatges: [{de: laptop, a: server, text: index.html, fitxer: true, durada: 2}]
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: site, nota: 3 fitxers}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: backup, nota: index.html al dia, estat: ok}]}
+        resultat: Només ha enviat el fitxer que ha canviat.
+
+  - titol: Esborrar el que sobra
+    objectiu: -n prova; --delete esborra.
+    parlat: "Pas tres: esborrar el que sobra."
+    accions:
+      - ordre: rm site/old.html
+        mostra: {terminal: null, missatges: null, destaca: null}
+        presenta: Esborrem una pàgina al laptop.
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: site, nota: 2 fitxers}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: backup, nota: 3 fitxers}]}
+      - ordre: rsync -avn --delete site/ lab:backup/
+        presenta: Per defecte, rsync no esborra res al destí. Però amb --delete, sí que ho fa.
+        parts:
+          - [-n, només prova, "Però abans, -n: diu què faria, sense fer-ho."]
+          - [--delete, esborra el que sobra, "I --delete esborra al destí el que ja no hi ha a l’origen."]
+        sortida:
+          - sending incremental file list
+          - deleting old.html
+          - ./
+          - ''
+          - sent 126 bytes  received 34 bytes  106.67 bytes/sec
+          - total size is 58  speedup is 0.36 (DRY RUN)
+        estat:
+          destaca: {text: (DRY RUN), nota: només una prova}
+        resultat: Esborraria la pàgina old.html. És el que volem.
+      - ordre: rsync -av --delete site/ lab:backup/
+        presenta: Ara sí, sense -n.
+        sortida:
+          - sending incremental file list
+          - deleting old.html
+          - ./
+          - ''
+          - sent 126 bytes  received 34 bytes  320.00 bytes/sec
+          - total size is 58  speedup is 0.36
+        estat:
+          destaca: {text: deleting old.html, nota: esborrat}
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: site, nota: 2 fitxers}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: backup, nota: 2 fitxers, estat: ok}]}
+        resultat: Les dues carpetes tornen a ser iguals.
+
+resum:
+  - rsync -av envia només el que ha canviat.
+  - La barra al final de site/ vol dir el contingut.
+  - Amb --delete esborra el que sobra; -n primer, per provar.
+practica:
+  text: sincronitza una carpeta, canvia un fitxer i torna a sincronitzar.
+  parlat: sincronitza una carpeta, canvia un fitxer, i torna a sincronitzar.

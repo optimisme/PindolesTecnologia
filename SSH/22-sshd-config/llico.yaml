@@ -1,0 +1,155 @@
+titol: La configuració del servidor
+capcalera: [La configuració del servidor, sshd_config sense quedar-nos fora]
+# Sortides reals d’OpenSSH 9.6 al laboratori (SSH/build/captura3). L’agent ja té la clau del
+# laptop (lliçó 14). `ls` amb l’amplada de la terminal del vídeo (70 columnes). La terminal de sota és la sessió de seguretat, una altra captura en paral·lel.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+    server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+inici_parlat: El servidor SSH té la seva pròpia configuració. Si la canviem malament, ens podem quedar fora. Avui la canviarem sense córrer riscos.
+
+passos:
+  - titol: Una sessió de seguretat
+    objectiu: Una segona terminal, ja dins del servidor.
+    parlat: "Pas u: una sessió de seguretat."
+    accions:
+      - diu: La regla d’or és aquesta. Abans de tocar res, obrim una segona terminal i entrem al servidor.
+        sessio: 2
+        prompt: true
+        estat:
+          notes: [{text: una sessió oberta de reserva, color: avis}]
+      - ordre: ssh lab
+        presenta: Fem servir el nom curt de la lliçó 17.
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+        estat: {connexio: tub}
+      - diu: Aquesta sessió no la tocarem. Si ens equivoquem, continuarà oberta, i des d’aquí ho podrem arreglar.
+        abans: {maquina: server}
+        prompt: true
+
+  - titol: On és la configuració
+    objectiu: /etc/ssh/sshd_config, i la carpeta sshd_config.d.
+    parlat: "Pas dos: on és la configuració."
+    accions:
+      - diu: Treballem a la terminal de dalt.
+        sessio: 1
+        estat: {notes: null}
+      - ordre: ssh lab
+        presenta: També hi entrem.
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+      - diu: Som al servidor.
+        abans: {maquina: server}
+        prompt: true
+      - ordre: ls /etc/ssh
+        presenta: La configuració d’SSH és a la carpeta barra [[etc]] barra ssh.
+        sortida:
+          - 'moduli              ssh_host_ecdsa_key.pub    ssh_host_rsa_key.pub'
+          - 'ssh_config          ssh_host_ed25519_key      sshd_config'
+          - 'ssh_config.d        ssh_host_ed25519_key.pub  sshd_config.d'
+          - 'ssh_host_ecdsa_key  ssh_host_rsa_key'
+        estat:
+          destaca: {text: sshd_config, nota: el del servidor}
+        resultat: El fitxer del servidor és [[sshd_config]], amb una de. [[ssh_config]], sense la de, és el del client.
+      - ordre: grep Include /etc/ssh/sshd_config
+        presenta: Però no l’editarem. Mirem què hi diu la línia [[Include]].
+        sortida: [Include /etc/ssh/sshd_config.d/*.conf]
+        estat:
+          destaca: null
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: sshd_config, nota: la configuració}, {nom: sshd_config.d, nota: els nostres canvis}]}
+        resultat: També llegeix els fitxers de la carpeta [[sshd_config.d]]. Hi posarem els nostres canvis en un fitxer a part.
+
+  - titol: Comprovem abans de recarregar
+    objectiu: sshd -t troba els errors.
+    parlat: "Pas tres: comprovem abans de recarregar."
+    accions:
+      - ordre: [echo "MaxAuthTrys 3" | \, sudo tee /etc/ssh/sshd_config.d/10-hardening.conf]
+        presenta: Volem que el servidor només deixi provar tres claus per connexió.
+        parts:
+          - ['"MaxAuthTrys 3"', l’opció, "MaxAuthTries diu quants intents deixa. Però l’hem escrit malament."]
+          - [sudo tee, ho escriu com a administrador, "La carpeta és del sistema. sudo tee escriu el fitxer com a administrador."]
+        sortida: ['[sudo] password for ermessenda:']
+        resultat: sudo demana la contrasenya de l’ermessenda al servidor.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: [MaxAuthTrys 3]
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: sshd_config, nota: la configuració},
+                                                   {nom: 10-hardening.conf, nota: MaxAuthTrys 3, estat: error}]}
+        diu: tee escriu el fitxer i en repeteix el contingut.
+      - ordre: sudo sshd -t
+        presenta: Abans de recarregar el servei, sshd -t comprova la configuració.
+        sortida:
+          - '/etc/ssh/sshd_config.d/10-hardening.conf: line 1: Bad configuration option: MaxAuthTrys'
+          - '/etc/ssh/sshd_config.d/10-hardening.conf: terminating, 1 bad configuration options'
+        estat:
+          destaca: {text: 'Bad configuration option: MaxAuthTrys', nota: l’error}
+        resultat: Ha trobat l’error, i ens diu el fitxer i la línia. Amb aquest error, el servidor no podria arrencar.
+      - ordre: [echo "MaxAuthTries 3" | \, sudo tee /etc/ssh/sshd_config.d/10-hardening.conf]
+        mostra: {destaca: null}
+        presenta: L’arreglem.
+        sortida: [MaxAuthTries 3]
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: sshd_config, nota: la configuració},
+                                                   {nom: 10-hardening.conf, nota: MaxAuthTries 3, estat: nou}]}
+        resultat: Aquesta vegada sudo no torna a demanar la contrasenya. Se’n recorda una estona.
+      - ordre: sudo sshd -t
+        presenta: Ho tornem a comprovar.
+        resultat: No diu res. Vol dir que tot és correcte.
+
+  - titol: Recarreguem el servei
+    objectiu: reload, i comprovem que podem entrar.
+    parlat: "Pas quatre: recarreguem el servei."
+    accions:
+      - ordre: sudo service ssh reload
+        presenta: Ara recarreguem el servei, perquè llegeixi la configuració nova.
+        sortida:
+          - " * Reloading OpenBSD Secure Shell server's configuration sshd"
+          - '   ...done.'
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: sshd_config, nota: la configuració},
+                                                   {nom: 10-hardening.conf, nota: MaxAuthTries 3, estat: ok}]}
+        resultat: Les sessions obertes continuen. Als servidors de veritat, l’ordre és [[systemctl reload ssh]].
+      - ordre: sudo sshd -T | grep maxauthtries
+        presenta: sshd -T, amb te majúscula, mostra la configuració que fa servir.
+        sortida: [maxauthtries 3]
+        estat:
+          destaca: {text: maxauthtries 3, nota: el canvi}
+        resultat: El canvi ja hi és.
+      - ordre: exit
+        mostra: {destaca: null}
+        presenta: Sortim, i provem una connexió nova.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop}
+      - ordre: ssh lab hostname
+        presenta: Si funciona, ja podem tancar la sessió de seguretat.
+        sortida: [server]
+        estat:
+          missatges: [{de: laptop, a: server, text: connexió nova}]
+        resultat: Funciona. Si no hagués funcionat, ho arreglaríem des de la terminal de sota.
+      - ordre: exit
+        sessio: 2
+        mostra: {missatges: null}
+        presenta: Ara sí, tanquem la de sota.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null}
+      - diu: I tornem a tenir una sola terminal.
+        sessio: 0
+
+resum:
+  - La configuració del servidor és a /etc/ssh/sshd_config.
+  - Els canvis van en un fitxer de sshd_config.d.
+  - Primer sudo sshd -t, després reload.
+  - Sempre amb una segona sessió oberta.
+practica:
+  text: obre una sessió de seguretat, canvia MaxAuthTries i comprova-ho amb sshd -t.
+  parlat: obre una sessió de seguretat, canvia [[MaxAuthTries]], i comprova-ho amb sshd -t.

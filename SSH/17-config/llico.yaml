@@ -1,0 +1,58 @@
+titol: El fitxer config
+capcalera: [El fitxer config, Un nom curt per a cada servidor]
+# Sortides reals d’OpenSSH 9.6 al laboratori. L’agent ja té la clau del laptop (lliçó 14).
+# El fitxer es crea amb un heretdoc per poder-lo veure sencer a la terminal.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {servei: ssh-agent,
+             fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent},
+                       {nom: known_hosts, nota: claus dels servidors}]}
+    server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+inici_parlat: Escriure ermessenda arrova server cada vegada és llarg. Al fitxer config li donem un nom curt, i ssh hi posa la resta.
+
+passos:
+  - titol: Escrivim el fitxer
+    objectiu: Un bloc Host per a cada servidor.
+    parlat: "Pas u: escrivim el fitxer."
+    accions:
+      - ordre: [cat > ~/.ssh/config << EOF, Host lab, '  HostName server', '  User ermessenda', EOF]
+        presenta: Fem servir cat per escriure unes quantes línies en un fitxer, fins a la paraula [[EOF]].
+        parts:
+          - [Host lab, el nom curt, "[[Host]] obre un bloc amb el nom que farem servir: [[lab]]."]
+          - [HostName server, on és, "[[HostName]] diu on és de debò la màquina. Pot ser un nom o una adreça."]
+          - [User ermessenda, amb quin usuari, "I l’opció [[User]] diu amb quin usuari hi entrem."]
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent,
+                     fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent},
+                               {nom: known_hosts, nota: claus dels servidors},
+                               {nom: config, nota: noms curts, estat: nou, linia: Host lab}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+        resultat: El fitxer ja és a la carpeta .ssh. També el podem escriure amb [[nano]].
+
+  - titol: Fem servir el nom curt
+    objectiu: ssh lab, i prou.
+    parlat: "Pas dos: fem servir el nom curt."
+    accions:
+      - ordre: ssh lab hostname
+        presenta: Ara, en lloc de l’usuari i el servidor, només escrivim lab.
+        sortida: [server]
+        estat:
+          missatges: [{de: laptop, a: server, text: ermessenda@server}]
+        resultat: ssh ha llegit el bloc i ha entrat a server com a ermessenda.
+      - diu: El nom curt també serveix per a scp, sftp i rsync, les eines de les lliçons següents.
+        estat:
+          missatges: null
+          notes: [{text: 'també per a scp, sftp i rsync', color: accent}]
+      - diu: Cada servidor pot tenir el seu bloc, amb el port, la clau o l’usuari que calgui.
+        estat:
+          notes: [{text: 'també per a scp, sftp i rsync', color: accent}, {text: un bloc per servidor, color: accent}]
+
+resum:
+  - El fitxer ~/.ssh/config dona noms curts als servidors.
+  - Host és el nom curt; HostName i User, on i amb qui entrem.
+  - El nom curt serveix per a ssh, scp, sftp i rsync.
+practica:
+  text: crea el bloc lab al teu config i entra amb ssh lab.
+  parlat: crea el bloc [[lab]] al teu fitxer [[config]], i després entra-hi amb el nom curt.

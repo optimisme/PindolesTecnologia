@@ -1,0 +1,117 @@
+titol: Copiar la clau a mà
+capcalera: [Copiar la clau a mà, Quan no tenim ssh-copy-id]
+# Sortides reals d’OpenSSH 9.6 al laboratori. Primer s’esborra la carpeta .ssh del servidor
+# per tornar a començar; després es copia la clau amb una sola ordre.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: amb contrasenya},
+                       {nom: id_ed25519.pub, tipus: publica, nota: la pública},
+                       {nom: known_hosts, nota: claus dels servidors}]}
+    server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+inici_parlat: Hi ha sistemes que no porten ssh-copy-id. Llavors copiem la clau nosaltres, amb una sola ordre. Així també veiem què fa ssh-copy-id per dins.
+
+passos:
+  - titol: Tornem a començar
+    objectiu: Esborrem la carpeta .ssh del servidor.
+    parlat: "Pas u: tornem a començar."
+    accions:
+      - ordre: ssh ermessenda@server rm -r .ssh
+        presenta: Al servidor, esborrem la carpeta .ssh, i la clau que hi vam posar.
+        sortida: ["Enter passphrase for key '/home/ermessenda/.ssh/id_ed25519':"]
+        resultat: Encara entrem amb la clau. Ens demana la seva contrasenya.
+      - tecla: Retorn
+        mostra_tecla: true
+        prompt: true
+        estat:
+          maquines:
+            laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: amb contrasenya},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública},
+                               {nom: known_hosts, nota: claus dels servidors}]}
+            server: {servei: 'sshd :22', fitxers: []}
+        diu: Fet. El servidor ja no coneix la clau.
+      - ordre: [ssh \, -o PreferredAuthentications=publickey \, -o PasswordAuthentication=no \, ermessenda@server]
+        presenta: Ho comprovem.
+        sortida:
+          - {text: 'ermessenda@server: Permission denied (publickey,password).', tipus: error}
+        estat:
+          missatges: [{de: laptop, a: server, text: clau pública, ok: false}]
+        resultat: Ara la clau no serveix.
+
+  - titol: La copiem amb una ordre
+    objectiu: cat llegeix la clau, i ssh l’afegeix al servidor.
+    parlat: "Pas dos: copiem la clau amb una sola ordre."
+    accions:
+      - ordre: [cat ~/.ssh/id_ed25519.pub | ssh ermessenda@server \, "'umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys'"]
+        mostra: {terminal: null, missatges: null}
+        presenta: És una ordre llarga. La mirem a trossos.
+        parts:
+          - [cat ~/.ssh/id_ed25519.pub, llegeix la clau, "Primer, cat llegeix la clau pública, aquí al laptop."]
+          - ['|', la passa a ssh, "La barra vertical passa aquest text a ssh, que l’envia al servidor."]
+          - ['umask 077;', permisos estrictes, "Al servidor, umask 077 fa que tot el que es creï només ho pugui llegir l’ermessenda."]
+          - [mkdir -p ~/.ssh;, crea la carpeta, "Després crea la carpeta punt ssh, si no existeix."]
+          - [cat >> ~/.ssh/authorized_keys, l’afegeix al final, "I aquest cat afegeix el text que arriba al final d’[[authorized_keys]]. Amb dos signes de més gran, no esborra les claus que ja hi havia."]
+        sortida: ["ermessenda@server's password:"]
+        resultat: El servidor encara no coneix la clau, així que entrem amb contrasenya.
+      - tecla: Retorn
+        mostra_tecla: true
+        prompt: true
+        estat:
+          missatges: [{de: laptop, a: server, text: id_ed25519.pub, fitxer: true, durada: 2}]
+          maquines:
+            laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: amb contrasenya},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública},
+                               {nom: known_hosts, nota: claus dels servidors}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop, estat: nou}]}
+        diu: No diu res, però la clau ha viatjat i ja és a la llista.
+      - diu: Les cometes simples són importants. Fan que tot aquest tros s’executi al servidor, i no aquí.
+        estat:
+          notes: [{text: 'les cometes: al servidor', color: accent}]
+
+  - titol: Comprovem
+    objectiu: Ara la clau sí que serveix.
+    parlat: "Pas tres: comprovem."
+    accions:
+      - ordre: [ssh \, -o PreferredAuthentications=publickey \, -o PasswordAuthentication=no \, ermessenda@server]
+        mostra: {terminal: null, notes: null, missatges: null}
+        presenta: La mateixa comprovació d’abans.
+        sortida: ["Enter passphrase for key '/home/ermessenda/.ssh/id_ed25519':"]
+        resultat: Ara demana la contrasenya de la clau. Bon senyal.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+        estat:
+          missatges: [{de: laptop, a: server, text: signatura}]
+          maquines:
+            laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: amb contrasenya},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública},
+                               {nom: known_hosts, nota: claus dels servidors}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau és bona, estat: ok}]}
+        diu: Som dins, i sense la contrasenya del servidor.
+      - diu: Som al servidor.
+        abans: {maquina: server}
+        prompt: true
+        estat: {connexio: tub, missatges: null}
+      - ordre: ls -la ~/.ssh
+        presenta: Mirem els permisos que ha deixat umask.
+        sortida:
+          - total 12
+          - drwx------ 2 ermessenda ermessenda 4096 Oct 26 18:03 .
+          - drwxr-x--- 1 ermessenda ermessenda 4096 Oct 26 18:03 ..
+          - -rw------- 1 ermessenda ermessenda   99 Oct 26 18:03 authorized_keys
+        estat:
+          destaca: {text: -rw-------, nota: només ella}
+        resultat: La carpeta i el fitxer només són de l’ermessenda. És el que vol el servidor.
+      - ordre: exit
+        presenta: Sortim.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null, destaca: null}
+
+resum:
+  - cat llegeix la clau i ssh l’envia al servidor.
+  - Al servidor, umask, mkdir i cat afegeixen la clau a authorized_keys.
+  - Els dos signes de més gran afegeixen sense esborrar.
+practica:
+  text: esborra la clau del servidor i torna-la a copiar a mà.
+  parlat: esborra la clau del servidor, i torna-la a copiar a mà.

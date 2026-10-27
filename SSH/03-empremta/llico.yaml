@@ -1,0 +1,85 @@
+titol: L’empremta del servidor
+capcalera: [L’empremta del servidor, Com sap ssh que parlem amb el servidor de sempre]
+# Sortides reals d’OpenSSH 9.6 al laboratori. Les claus del servidor són les de la lliçó 2.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {fitxers: [{nom: known_hosts, nota: servidors coneguts}]}
+    server: {servei: 'sshd :22', fitxers: []}
+inici_parlat: A la lliçó anterior vam respondre que sí a una pregunta sobre una empremta. Mirem què vam acceptar.
+
+passos:
+  - titol: Mirem known_hosts
+    objectiu: ssh hi guarda la clau de cada servidor.
+    parlat: "Pas u: mirem el fitxer dels servidors coneguts."
+    accions:
+      - ordre: cat ~/.ssh/known_hosts
+        presenta: El fitxer és dins de la carpeta .ssh, que és al laptop.
+        sortida:
+          - {text: '|1|tPe4sNoCzDS14kM/Y2l/gWSCTxw=|Vk+SvLFVLBbkTt9ZrPSl0H1MW4c= ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA2RESahGeET8pPth+GsY10DKtIShMGvb3Z0EeszCX3H', etiqueta: sortida resumida}
+        resultat: Cada línia és la clau pública d’un servidor. El nom del servidor hi és amagat, al principi.
+        estat:
+          maquines:
+            laptop: {fitxers: [{nom: known_hosts, nota: claus dels servidors, estat: nou}]}
+            server: {servei: 'sshd :22', fitxers: []}
+      - ordre: ssh-keygen -l -F server
+        presenta: L’ordre ssh-keygen també hi pot buscar un servidor.
+        parts:
+          - [-F server, busca el servidor, "-F busca el servidor, encara que el nom estigui amagat."]
+          - [-l, l’empremta, "I -l mostra l’empremta, una versió curta de la clau."]
+        sortida:
+          - '# Host server found: line 1 '
+          - server ED25519 SHA256:QCBK2c8iMQLsrlP/VLhUELtaXnslf+obbqoGsYQxwAo
+        resultat: És l’empremta que ens va ensenyar ssh la primera vegada.
+        estat:
+          destaca: {text: QCBK2c8i, nota: l’empremta}
+
+  - titol: Ens tornem a connectar
+    objectiu: Si l’empremta coincideix, ssh no pregunta res.
+    parlat: "Pas dos: ens tornem a connectar."
+    accions:
+      - ordre: ssh ermessenda@server
+        presenta: Entrem un altre cop.
+        sortida: ["ermessenda@server's password:"]
+        estat:
+          missatges: [{de: laptop, a: server, text: hola}, {de: server, a: laptop, text: empremta, retard: 1.6}]
+          maquines:
+            laptop: {fitxers: [{nom: known_hosts, nota: l’empremta coincideix, estat: ok}]}
+            server: {servei: 'sshd :22', fitxers: []}
+        resultat: Aquesta vegada, cap pregunta. El servidor envia la seva clau, ssh la troba a [[known_hosts]] i coincideix.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+        estat: {connexio: tub}
+        diu: Escrivim la contrasenya i som dins.
+      - diu: Som al servidor.
+        abans: {maquina: server}
+        prompt: true
+
+  - titol: Comprovem l’empremta al servidor
+    objectiu: La de debò és a /etc/ssh, al servidor.
+    parlat: "Pas tres: comprovem l’empremta al mateix servidor."
+    accions:
+      - ordre: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+        presenta: El servidor guarda les seves claus a la carpeta barra [[etc]] barra ssh.
+        sortida: ['256 SHA256:QCBK2c8iMQLsrlP/VLhUELtaXnslf+obbqoGsYQxwAo root@server (ED25519)']
+        estat:
+          destaca: {text: QCBK2c8i, nota: la mateixa}
+          maquines:
+            laptop: {fitxers: [{nom: known_hosts, nota: l’empremta coincideix}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: ssh_host_ed25519_key.pub, tipus: publica, nota: la clau del servidor, estat: ok}]}
+        resultat: És la mateixa empremta. Ara sabem que la primera vegada vam dir que sí al servidor bo.
+      - diu: Amb un servidor nou, l’administrador ens pot donar l’empremta abans de connectar-nos, i la comparem amb la que ens ensenya ssh.
+      - ordre: exit
+        presenta: Tornem al laptop.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null}
+
+resum:
+  - known_hosts guarda la clau de cada servidor on hem entrat.
+  - Si la clau coincideix, ssh no pregunta res.
+  - L’empremta es pot comprovar al servidor amb ssh-keygen -lf.
+practica:
+  text: busca el server a known_hosts amb ssh-keygen -l -F server.
+  parlat: busca el servidor dins de [[known_hosts]], fent servir ssh-keygen -l, -F.

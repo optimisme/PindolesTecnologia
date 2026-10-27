@@ -1,0 +1,86 @@
+titol: Veure què passa amb ssh -v
+capcalera: [ssh -v, Què passa quan ens connectem]
+# Sortida real d’ssh -v (OpenSSH 9.6) al laboratori. Se’n mostren només les línies que comenta
+# la lliçó: n’hi ha més de cinquanta.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {fitxers: [{nom: known_hosts, nota: claus dels servidors}]}
+    server: {servei: 'sshd :22', fitxers: []}
+inici_parlat: Quan una connexió falla, cal saber en quin moment. -v ens ho explica tot, pas a pas.
+
+passos:
+  - titol: Demanem els detalls
+    objectiu: -v escriu cada pas de la connexió.
+    parlat: "Pas u: demanem els detalls."
+    accions:
+      - ordre: ssh -v ermessenda@server
+        presenta: Afegim -v.
+        parts:
+          - [-v, explica-ho tot, "-v vol dir [[verbose]]: ssh escriu cada pas, en línies que comencen amb [[debug1]]."]
+        sortida:
+          - {text: 'debug1: Connecting to server [172.22.0.3] port 22.', etiqueta: sortida resumida}
+          - 'debug1: Connection established.'
+          - 'debug1: Server host key: ssh-ed25519 SHA256:kBoV0y+7PpZeaIzNz6sqbpMICaAUP0utqIfJ072PN+o'
+          - "debug1: Host 'server' is known and matches the ED25519 host key."
+          - 'debug1: Authentications that can continue: publickey,password'
+          - 'debug1: Trying private key: /home/ermessenda/.ssh/id_ed25519'
+          - 'debug1: Next authentication method: password'
+          - "ermessenda@server's password:"
+        resultat: Són moltes línies. Ens fixem en tres moments.
+
+  - titol: Arribem al servidor
+    objectiu: Primer, la connexió al port 22.
+    parlat: "Pas dos: arribem al servidor."
+    accions:
+      - diu: La connexió al port 22 s’ha establert. Si el servidor no respongués, ja ho veuríem aquí.
+        estat:
+          destaca: {text: Connection established, nota: hem arribat}
+          missatges: [{de: laptop, a: server, text: port 22}]
+
+  - titol: Reconeixem el servidor
+    objectiu: Després, la clau del servidor.
+    parlat: "Pas tres: reconeixem el servidor."
+    accions:
+      - diu: El servidor envia la seva clau, i ssh la troba a [[known_hosts]].
+        estat:
+          destaca: {text: is known and matches, nota: la coneixem}
+          missatges: [{de: server, a: laptop, text: empremta}]
+          connexio: tub
+          maquines:
+            laptop: {fitxers: [{nom: known_hosts, nota: l’empremta coincideix, estat: ok}]}
+            server: {servei: 'sshd :22', fitxers: []}
+
+  - titol: Ens identifiquem
+    objectiu: Finalment, com entrem.
+    parlat: "Pas quatre: ens identifiquem."
+    accions:
+      - diu: El servidor accepta dues maneres d’entrar, amb clau o amb contrasenya.
+        estat:
+          destaca: {text: 'publickey,password', nota: dues maneres}
+      - diu: ssh busca claus a la carpeta .ssh, però encara no en tenim cap. Per això demana la contrasenya.
+        estat:
+          destaca: {text: 'method: password', nota: la contrasenya}
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida:
+          - 'Authenticated to server ([172.22.0.3]:22) using "password".'
+        estat:
+          destaca: {text: using "password", nota: com hem entrat}
+        diu: Aquesta línia diu com hem entrat. Quan tinguem claus, hi dirà [[publickey]].
+      - diu: Som dins.
+        abans: {maquina: server}
+        prompt: true
+        estat: {destaca: null}
+      - ordre: exit
+        presenta: En sortim.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null}
+
+resum:
+  - ssh -v explica cada pas de la connexió.
+  - Primer arribem, després reconeixem el servidor i, al final, ens identifiquem.
+  - La línia Authenticated diu com hem entrat.
+practica:
+  text: connecta’t amb ssh -v i busca la línia Authenticated.
+  parlat: connecta’t amb ssh -v, i busca la línia que diu [[Authenticated]].

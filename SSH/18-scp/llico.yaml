@@ -1,0 +1,89 @@
+titol: Copiar fitxers amb scp
+capcalera: [Copiar fitxers amb scp, D’una màquina a l’altra]
+# Sortides reals d’OpenSSH 9.6 al laboratori. L’agent ja té la clau del laptop (lliçó 14).
+# De les línies de progrés d’scp només es mostra l’última, la del 100%.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: HelloSSH/notes.txt, nota: unes notes}, {nom: HelloSSH/site, nota: una web}]}
+    server: {servei: 'sshd :22', fitxers: []}
+inici_parlat: scp copia fitxers entre màquines, per dins d’SSH. S’escriu com cp, però un dels dos llocs és al servidor.
+
+passos:
+  - titol: Del laptop al servidor
+    objectiu: L’origen primer, el destí després.
+    parlat: "Pas u: del laptop al servidor."
+    accions:
+      - ordre: cd HelloSSH
+        presenta: Entrem a la carpeta [[HelloSSH]].
+        estat: {carpeta: ~/HelloSSH}
+      - ordre: ls
+        presenta: Mirem què hi ha.
+        sortida: ['notes.txt  site']
+      - ordre: 'scp notes.txt lab:'
+        presenta: Copiem les notes al servidor.
+        parts:
+          - [notes.txt, l’origen, "Primer, què copiem. Aquí és un fitxer del laptop."]
+          - ['lab:', el destí, "Després, on. Els dos punts volen dir: al servidor. Sense res més, a la carpeta de l’usuari."]
+        sortida: ['notes.txt                    100%   69    37.7KB/s   00:00']
+        estat:
+          missatges: [{de: laptop, a: server, text: notes.txt, fitxer: true, durada: 2}]
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: HelloSSH/notes.txt, nota: unes notes}, {nom: HelloSSH/site, nota: una web}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: notes.txt, nota: la còpia, estat: nou}]}
+        resultat: Cent per cent. Ja és allà.
+      - ordre: ssh lab ls
+        presenta: Ho comprovem.
+        sortida: [notes.txt]
+        estat: {missatges: null}
+
+  - titol: Del servidor al laptop
+    objectiu: Ara l’origen és al servidor.
+    parlat: "Pas dos: del servidor al laptop."
+    accions:
+      - ordre: scp lab:notes.txt notes-copy.txt
+        presenta: Si l’origen porta els dos punts, copiem cap al laptop.
+        parts:
+          - ['lab:notes.txt', l’origen, "L’origen, ara, és el fitxer del servidor."]
+          - [notes-copy.txt, el destí, "I el destí, un fitxer nou al laptop, amb un altre nom."]
+        sortida: ['notes.txt                    100%   69    80.0KB/s   00:00']
+        estat:
+          missatges: [{de: server, a: laptop, text: notes.txt, fitxer: true, durada: 2}]
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: HelloSSH/notes.txt, nota: unes notes}, {nom: HelloSSH/site, nota: una web},
+                                                  {nom: notes-copy.txt, nota: la còpia, estat: nou}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: notes.txt, nota: la còpia}]}
+
+  - titol: Una carpeta sencera
+    objectiu: -r copia carpetes.
+    parlat: "Pas tres: una carpeta sencera."
+    accions:
+      - ordre: 'scp -r site lab:'
+        mostra: {terminal: null, missatges: null}
+        presenta: Per copiar una carpeta, afegim -r.
+        parts:
+          - [-r, amb tot el que hi ha, "-r copia la carpeta i tot el que conté."]
+        sortida:
+          - 'index.html                   100%   19     9.7KB/s   00:00'
+          - 'about.html                   100%   23    76.8KB/s   00:00'
+          - 'old.html                     100%   16    59.4KB/s   00:00'
+        estat:
+          missatges: [{de: laptop, a: server, text: site, fitxer: true, durada: 2}]
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: HelloSSH/notes.txt, nota: unes notes}, {nom: HelloSSH/site, nota: una web},
+                                                  {nom: notes-copy.txt, nota: la còpia}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: notes.txt, nota: la còpia}, {nom: site, nota: 3 fitxers, estat: nou}]}
+        resultat: Una línia per fitxer.
+      - ordre: ssh lab ls site
+        presenta: I ho comprovem.
+        sortida: [about.html, index.html, old.html]
+        estat: {missatges: null}
+        resultat: Els tres fitxers són al servidor.
+
+resum:
+  - scp origen destí, com cp.
+  - Els dos punts, com a lab:, volen dir al servidor.
+  - scp -r copia carpetes senceres.
+practica:
+  text: copia un fitxer al servidor i torna’l a portar amb un altre nom.
+  parlat: copia un fitxer al servidor, i torna’l a portar amb un altre nom.

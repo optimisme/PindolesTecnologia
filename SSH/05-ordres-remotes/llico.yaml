@@ -1,0 +1,87 @@
+titol: Ordres a distància
+capcalera: [Ordres a distància, Una ordre al servidor sense obrir-hi una terminal]
+# Sortides reals d’OpenSSH 9.6 al laboratori. Cada ordre demana la contrasenya del servidor.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {fitxers: [{nom: known_hosts, nota: claus dels servidors}]}
+    server: {servei: 'sshd :22', fitxers: []}
+inici_parlat: Per a una sola ordre no cal entrar al servidor. ssh la pot executar allà i tornar-nos el resultat.
+
+passos:
+  - titol: Una ordre al servidor
+    objectiu: El que va després del servidor s’executa allà.
+    parlat: "Pas u: executem una ordre al servidor."
+    accions:
+      - ordre: ssh ermessenda@server hostname
+        presenta: Escrivim l’ordre després del servidor.
+        parts:
+          - [hostname, s’executa al servidor, "Tot el que va després del servidor s’executa allà."]
+        sortida: ["ermessenda@server's password:"]
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: [server]
+        prompt: true
+        estat:
+          missatges:
+            - {de: laptop, a: server, text: hostname}
+            - {de: server, a: laptop, text: server, retard: 1.6}
+        diu: El servidor executa hostname i ens torna el resultat. I ja som al laptop.
+
+  - titol: On s’expandeixen les variables
+    objectiu: Sense cometes, al laptop. Amb cometes simples, al servidor.
+    parlat: "Pas dos: compte amb les variables."
+    accions:
+      - ordre: ssh ermessenda@server echo $HOSTNAME
+        mostra: {terminal: null}
+        presenta: La variable HOSTNAME també té el nom de la màquina.
+        sortida: ["ermessenda@server's password:"]
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: [laptop]
+        prompt: true
+        estat:
+          destaca: {text: laptop, nota: és el laptop!}
+        diu: Ha sortit el nom del laptop. La bash del laptop ha canviat la variable abans d’enviar l’ordre.
+      - ordre: ssh ermessenda@server 'echo $HOSTNAME'
+        presenta: Amb cometes simples, la bash del laptop no la toca.
+        parts:
+          - ["'echo $HOSTNAME'", viatja tal qual, "Les cometes simples envien l’ordre tal qual, i la variable es llegeix al servidor."]
+        sortida: ["ermessenda@server's password:"]
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: [server]
+        prompt: true
+        estat:
+          destaca: {text: server, nota: ara sí}
+        diu: Ara sí, server.
+
+  - titol: Les dues màquines en una línia
+    objectiu: Una canonada pot començar al servidor i acabar al laptop.
+    parlat: "Pas tres: barregem les dues màquines."
+    accions:
+      - ordre: ssh ermessenda@server cat /etc/os-release | grep PRETTY
+        mostra: {terminal: null}
+        presenta: Llegim un fitxer del servidor i el filtrem al laptop.
+        parts:
+          - [cat /etc/os-release, al servidor, "cat s’executa al servidor i en surt el fitxer sencer."]
+          - [grep PRETTY, al laptop, "Després de la barra vertical, grep s’executa al laptop."]
+        sortida: ["ermessenda@server's password:"]
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: ['PRETTY_NAME="Ubuntu 24.04.5 LTS"']
+        prompt: true
+        estat:
+          missatges:
+            - {de: laptop, a: server, text: cat /etc/os-release}
+            - {de: server, a: laptop, text: el fitxer, retard: 1.6}
+        diu: El fitxer viatja del servidor al laptop. Després, grep en treu la línia que volem.
+      - diu: Escriure la contrasenya cada vegada és pesat. Ho arreglarem amb les claus.
+
+resum:
+  - El que va després del servidor s’executa allà.
+  - Sense cometes, les variables les canvia la bash del laptop.
+  - Una canonada pot començar al servidor i acabar al laptop.
+practica:
+  text: "prova ssh ermessenda@server 'echo $HOSTNAME', amb cometes i sense."
+  parlat: executa echo de la variable HOSTNAME al servidor, amb cometes simples i sense.

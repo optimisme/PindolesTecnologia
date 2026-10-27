@@ -1,0 +1,98 @@
+titol: La primera connexió
+capcalera: [La primera connexió, Entrem al servidor amb la contrasenya]
+# Sortides reals d’OpenSSH 9.6 al laboratori. La contrasenya no es veu mai.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {fitxers: []}
+    server: {servei: 'sshd :22', fitxers: []}
+inici_parlat: Som al laptop. Entrarem al servidor amb el compte de l’ermessenda i la seva contrasenya.
+
+passos:
+  - titol: Ens connectem
+    objectiu: ssh, l’usuari, una arrova i el servidor.
+    parlat: "Pas u: ens connectem al servidor."
+    accions:
+      - ordre: ssh ermessenda@server
+        presenta: Escrivim ssh i on volem entrar.
+        parts:
+          - [ermessenda, l’usuari, "Primer, l’usuari del servidor."]
+          - ['@server', la màquina, "Després, una arrova i el nom del servidor. També hi podria anar una adreça I P."]
+        sortida:
+          - "The authenticity of host 'server (172.22.0.3)' can't be established."
+          - ED25519 key fingerprint is SHA256:QCBK2c8iMQLsrlP/VLhUELtaXnslf+obbqoGsYQxwAo.
+          - This key is not known by any other names.
+          - 'Are you sure you want to continue connecting (yes/no/[fingerprint])?'
+        estat:
+          missatges: [{de: laptop, a: server, text: hola}, {de: server, a: laptop, text: empremta, retard: 1.6}]
+        resultat: La primera vegada, ssh no coneix el servidor i ens pregunta si en confiem.
+      - escriu: 'yes'
+        resposta: true
+        presenta: Responem que sí. A la lliçó següent veurem què hem acceptat.
+      - tecla: Retorn
+        sortida:
+          - "Warning: Permanently added 'server' (ED25519) to the list of known hosts."
+          - "ermessenda@server's password:"
+        estat:
+          connexio: tub
+          maquines:
+            laptop: {fitxers: [{nom: known_hosts, nota: servidors coneguts, estat: nou}]}
+            server: {servei: 'sshd :22', fitxers: []}
+        diu: ssh el recorda al fitxer [[known_hosts]], i el camí ja és xifrat. Ara demana la contrasenya del servidor.
+
+  - titol: Escrivim la contrasenya
+    objectiu: No es veu mentre l’escrivim.
+    parlat: "Pas dos: escrivim la contrasenya."
+    accions:
+      - diu: Mentre l’escrivim, no surt res a la pantalla, ni tan sols punts. És normal.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+        estat:
+          missatges: [{de: laptop, a: server, text: contrasenya}]
+        diu: La contrasenya viatja pel canal xifrat, i el servidor ens dona la benvinguda.
+      - diu: El prompt i la barra ara diuen [[server]]. Som al servidor.
+        abans: {maquina: server}
+        prompt: true
+        estat:
+          maquines:
+            laptop: {fitxers: [{nom: known_hosts, nota: servidors coneguts}]}
+            server: {servei: 'sshd :22', fitxers: []}
+
+  - titol: Treballem al servidor
+    objectiu: Les ordres s’executen a l’altra màquina.
+    parlat: "Pas tres: treballem al servidor."
+    accions:
+      - ordre: hostname
+        presenta: Primer, el nom de la màquina.
+        sortida: [server]
+      - ordre: whoami
+        presenta: Després, qui som.
+        sortida: [ermessenda]
+        resultat: Som l’ermessenda, però al servidor. És un altre compte, en una altra màquina.
+      - ordre: ls
+        presenta: I què hi ha a la carpeta personal.
+        sortida: []
+        resultat: Res. La carpeta HelloSSH és al laptop, no aquí.
+
+  - titol: Tornem al laptop
+    objectiu: exit tanca la connexió.
+    parlat: "Pas quatre: tornem al laptop."
+    accions:
+      - ordre: exit
+        presenta: Sortim del servidor amb exit.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null}
+        resultat: ssh tanca la connexió, i la terminal torna a ser la del laptop.
+      - ordre: hostname
+        presenta: Ho comprovem.
+        sortida: [laptop]
+
+resum:
+  - ssh usuari@servidor obre una terminal al servidor.
+  - La contrasenya no es veu mentre l’escrivim.
+  - exit tanca la connexió i ens torna al laptop.
+practica:
+  text: entra al server, mira-hi hostname i whoami, i surt amb exit.
+  parlat: entra al servidor, mira-hi el hostname i l’usuari amb whoami, i després surt amb exit.

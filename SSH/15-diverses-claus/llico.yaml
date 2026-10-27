@@ -1,0 +1,102 @@
+titol: Diverses claus
+capcalera: [Diverses claus, Una clau per a cada cosa]
+# Sortides reals d’OpenSSH 9.6 al laboratori. L’agent ja té carregada la clau del laptop
+# (lliçó 14); la captura n’amaga la preparació. La clau de feina es crea sense contrasenya
+# per simplificar la lliçó.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {servei: ssh-agent,
+             fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent},
+                       {nom: id_ed25519.pub, tipus: publica, nota: la pública}]}
+    server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: 1 clau}]}
+inici_parlat: Sovint convé tenir més d’una clau, per exemple una per a la feina. Així, si en perdem una, només cal canviar aquella.
+
+passos:
+  - titol: Una clau nova amb un altre nom
+    objectiu: -f diu on la desem.
+    parlat: "Pas u: una clau nova, amb un altre nom."
+    accions:
+      - diu: L’agent ja té la clau del laptop, com a la lliçó anterior.
+      - ordre: [ssh-keygen -t ed25519 \, -f ~/.ssh/id_ed25519_work -C "ermessenda@work"]
+        presenta: Creem la clau de la feina.
+        parts:
+          - [-f ~/.ssh/id_ed25519_work, el nom, "-f li dona un altre nom, per no trepitjar la que ja tenim."]
+          - ['-C "ermessenda@work"', el comentari, "I el comentari diu que és la de la feina."]
+        sortida:
+          - Generating public/private ed25519 key pair.
+          - 'Enter passphrase (empty for no passphrase):'
+        resultat: Per anar de pressa, aquí la deixem sense contrasenya.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: ['Enter same passphrase again:']
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida:
+          - {text: Your identification has been saved in /home/ermessenda/.ssh/id_ed25519_work, etiqueta: sortida resumida}
+          - Your public key has been saved in /home/ermessenda/.ssh/id_ed25519_work.pub
+          - SHA256:mzlReXmLl5rPR1q60iAgdimy6wlI3Yg+5s9qsOVylY4 ermessenda@work
+        prompt: true
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent,
+                     fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent},
+                               {nom: id_ed25519_work, tipus: privada, nota: la de feina, estat: nou},
+                               {nom: id_ed25519_work.pub, tipus: publica, nota: la de feina, estat: nou}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: 1 clau}]}
+        diu: Ara el laptop té dues parelles de claus.
+
+  - titol: La copiem
+    objectiu: -i diu quina clau copia ssh-copy-id.
+    parlat: "Pas dos: la copiem al servidor."
+    accions:
+      - ordre: [ssh-copy-id -i ~/.ssh/id_ed25519_work.pub \, ermessenda@server]
+        mostra: {terminal: null}
+        presenta: La copiem amb ssh-copy-id, com a la lliçó 11.
+        parts:
+          - [-i ~/.ssh/id_ed25519_work.pub, quina clau, "-i diu quina clau pública copiem. Sense, copiaria la de sempre."]
+        sortida:
+          - {text: '/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed', etiqueta: sortida resumida}
+          - ''
+          - 'Number of key(s) added: 1'
+        estat:
+          missatges: [{de: laptop, a: server, text: id_ed25519_work.pub, fitxer: true, durada: 2}]
+          maquines:
+            laptop: {servei: ssh-agent,
+                     fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent},
+                               {nom: id_ed25519_work, tipus: privada, nota: la de feina},
+                               {nom: id_ed25519_work.pub, tipus: publica, nota: la de feina}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: 2 claus, estat: nou}]}
+        resultat: No ha demanat cap contrasenya. Per entrar a copiar-la, ha fet servir la clau de l’agent.
+
+  - titol: Entrem amb la de feina
+    objectiu: IdentitiesOnly fa servir només la clau que diem.
+    parlat: "Pas tres: entrem amb la clau de la feina."
+    accions:
+      - ordre: [ssh -i ~/.ssh/id_ed25519_work \, -o IdentitiesOnly=yes \, ermessenda@server hostname]
+        mostra: {terminal: null, missatges: null}
+        presenta: -i també serveix per triar la clau quan entrem.
+        parts:
+          - [-i ~/.ssh/id_ed25519_work, la clau privada, "Aquí, -i porta la clau privada."]
+          - [-o IdentitiesOnly=yes, només aquesta, "Però ssh també provaria les claus de l’agent. [[IdentitiesOnly]] igual a [[yes]] fa que només provi la que diem."]
+        sortida: [server]
+        estat:
+          missatges: [{de: laptop, a: server, text: signatura de feina}]
+        resultat: Ha entrat amb la clau de la feina.
+      - ordre: ssh ermessenda@server cat .ssh/authorized_keys
+        presenta: Mirem la llista del servidor.
+        sortida:
+          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIENjrGyBNbSkNpfjOVT/0tPRw88K9p4eosxCCsTOL8nq ermessenda@laptop
+          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDo1pojgAiBbHi2GSi8hz4OcJRT2OlDT3dEGTMtDYLzU ermessenda@work
+        estat:
+          missatges: null
+          destaca: {text: ermessenda@work, nota: la de feina}
+        resultat: Dues línies, una per clau. Els comentaris ens diuen quina és quina.
+
+resum:
+  - ssh-keygen -f crea una clau amb un altre nom.
+  - ssh-copy-id -i copia una clau concreta.
+  - ssh -i, amb IdentitiesOnly=yes, entra només amb aquella clau.
+practica:
+  text: crea una segona clau, copia-la i entra amb ssh -i.
+  parlat: crea una segona clau, copia-la, i entra amb ssh -i.

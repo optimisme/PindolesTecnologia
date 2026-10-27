@@ -1,0 +1,112 @@
+titol: L’agent d’SSH
+capcalera: [L’agent d’SSH, 'La contrasenya de la clau, una sola vegada']
+# Sortides reals d’OpenSSH 9.6 al laboratori.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: amb contrasenya},
+                       {nom: id_ed25519.pub, tipus: publica, nota: la pública}]}
+    server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+inici_parlat: La contrasenya de la clau protegeix, però escriure-la cada vegada cansa. L’agent la recorda mentre treballem.
+
+passos:
+  - titol: Cada vegada, la contrasenya
+    objectiu: Sense agent, ssh l’obre cada vegada.
+    parlat: "Pas u: cada vegada, la contrasenya."
+    accions:
+      - ordre: ssh ermessenda@server hostname
+        presenta: Executem una ordre al servidor.
+        sortida: ["Enter passphrase for key '/home/ermessenda/.ssh/id_ed25519':"]
+        resultat: Demana la contrasenya de la clau.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: [server]
+        prompt: true
+        diu: Funciona. Però a la següent ordre, la tornarà a demanar.
+
+  - titol: Engeguem l’agent
+    objectiu: ssh-agent guarda les claus obertes, en memòria.
+    parlat: "Pas dos: engeguem l’agent."
+    accions:
+      - ordre: eval "$(ssh-agent)"
+        presenta: L’agent és un programa que es queda en marxa al laptop.
+        parts:
+          - [ssh-agent, l’agent, "ssh-agent engega l’agent i escriu on trobar-lo."]
+          - [eval, ho aplica, "Gràcies a [[eval]], el terminal fa seves aquestes indicacions. Així ssh sabrà on és l’agent."]
+        sortida: [Agent pid 204]
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent,
+                     fitxers: [{nom: id_ed25519, tipus: privada, nota: amb contrasenya},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+        resultat: L’agent ja corre. És buit.
+      - ordre: ssh-add
+        presenta: Li donem la clau amb ssh-add.
+        sortida: ['Enter passphrase for /home/ermessenda/.ssh/id_ed25519:']
+        resultat: Per obrir-la, demana la contrasenya. És l’última vegada.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: ['Identity added: /home/ermessenda/.ssh/id_ed25519 (ermessenda@laptop)']
+        prompt: true
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent,
+                     fitxers: [{nom: id_ed25519, tipus: privada, nota: oberta a l’agent, estat: ok},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+        diu: La clau és a l’agent, oberta. El fitxer continua xifrat al disc.
+      - ordre: ssh-add -l
+        presenta: -l fa la llista de les claus que té l’agent.
+        sortida: ['256 SHA256:TiQfLellDtO3DcsI+D4hibvZcplTPL8V4b+P965ppWE ermessenda@laptop (ED25519)']
+        estat:
+          destaca: {text: ermessenda@laptop, nota: la nostra clau}
+        resultat: Una clau, amb la seva empremta i el comentari.
+
+  - titol: Ara, sense preguntes
+    objectiu: ssh demana la signatura a l’agent.
+    parlat: "Pas tres: ara, sense preguntes."
+    accions:
+      - ordre: ssh ermessenda@server hostname
+        presenta: Tornem a executar la mateixa ordre.
+        sortida: [server]
+        estat:
+          destaca: null
+          missatges: [{de: server, a: laptop, text: repte}, {de: laptop, a: server, text: signatura, retard: 1.6}]
+        resultat: Cap pregunta. L’agent ha signat el repte per nosaltres.
+      - diu: L’agent només viu mentre dura la sessió. Quan apaguem el laptop, s’oblida de la clau.
+        estat:
+          notes: [{text: només mentre dura la sessió, color: accent}]
+
+  - titol: Buidem l’agent
+    objectiu: ssh-add -D oblida totes les claus.
+    parlat: "Pas quatre: buidem l’agent."
+    accions:
+      - ordre: ssh-add -D
+        presenta: -D les esborra totes de l’agent, no del disc.
+        sortida: [All identities removed.]
+        estat:
+          notes: null
+          maquines:
+            laptop: {servei: ssh-agent,
+                     fitxers: [{nom: id_ed25519, tipus: privada, nota: amb contrasenya},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+        resultat: Ho fem quan deixem l’ordinador sol.
+      - ordre: ssh ermessenda@server hostname
+        presenta: I ho comprovem.
+        sortida: ["Enter passphrase for key '/home/ermessenda/.ssh/id_ed25519':"]
+        resultat: Torna a demanar la contrasenya. L’agent ja no té la clau.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: [server]
+        prompt: true
+        diu: A partir d’ara, a les lliçons tindrem l’agent en marxa, amb la clau carregada.
+
+resum:
+  - eval "$(ssh-agent)" engega l’agent.
+  - ssh-add hi posa la clau, i ssh-add -l les llista.
+  - ssh-add -D les esborra de l’agent.
+practica:
+  text: engega l’agent, afegeix-hi la clau i executa dues ordres al servidor.
+  parlat: engega l’agent, afegeix-hi la clau, i executa dues ordres al servidor.

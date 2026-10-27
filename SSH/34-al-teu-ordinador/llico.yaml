@@ -1,0 +1,86 @@
+titol: Al teu ordinador
+capcalera: [Al teu ordinador, Fora del laboratori]
+# Fora del laboratori: les ordres són les de les lliçons 8, 11 i 12. Aquí no hi ha captura; la
+# resposta de GitHub i la seva empremta són les de la documentació de GitHub, marcades com a exemple.
+estat:
+  maquina: ordinador
+  prompt: '$'
+  maquines:
+    ordinador: {fitxers: []}
+inici_parlat: Ja ho tenim tot per fer servir SSH de debò. Avui ho portem al teu ordinador, a un servidor de veritat, i a GitHub.
+
+passos:
+  - titol: La clau al teu ordinador
+    objectiu: La mateixa ordre a macOS, Linux i Windows.
+    parlat: "Pas u: la clau al teu ordinador."
+    accions:
+      - diu: macOS, Linux i Windows ja porten el client d’SSH. A macOS i Linux, obrim el Terminal. A Windows, el [[PowerShell]].
+        estat:
+          notes: [{text: 'macOS i Linux: Terminal', color: accent}, {text: 'Windows: PowerShell', color: accent}]
+      - ordre: ssh-keygen -t ed25519 -C "ermessenda@laptop"
+        presenta: La clau es crea igual que a la lliçó 8.
+        estat:
+          maquines:
+            ordinador: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: amb contrasenya, estat: nou},
+                                                     {nom: id_ed25519.pub, tipus: publica, nota: la pública, estat: nou}]}
+        resultat: Fa les mateixes preguntes. Posem-hi una contrasenya, i l’agent la recordarà.
+      - diu: La clau va a la carpeta .ssh de l’usuari. A Windows, és dins de la carpeta de l’usuari, a [[Users]].
+        estat:
+          notes: [{text: '~/.ssh/id_ed25519', color: accent}, {text: 'C:\Users\ermessenda\.ssh', color: accent}]
+
+  - titol: Al servidor de veritat
+    objectiu: ssh-copy-id, o el mètode de la lliçó 12.
+    parlat: "Pas dos: al servidor de veritat."
+    accions:
+      - ordre: ssh-copy-id ermessenda@server.example.com
+        mostra: {notes: null}
+        presenta: A macOS i Linux, copiem la clau amb ssh-copy-id, com a la lliçó 11.
+        resultat: Encara demana la contrasenya del servidor. És l’última vegada.
+      - ordre: ['type $env:USERPROFILE\.ssh\id_ed25519.pub | \', 'ssh ermessenda@server.example.com \', '"umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys"']
+        presenta: A Windows no hi ha ssh-copy-id. Fem servir el mètode de la lliçó 12.
+        parts:
+          - ['type $env:USERPROFILE\.ssh\id_ed25519.pub', la clau pública, "[[type]] fa el que feia [[cat]]: escriu la clau pública."]
+          - ['"umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys"', al servidor, "I la resta és igual: el servidor l’afegeix a authorized_keys."]
+        resultat: A PowerShell, una línia llarga es parteix amb un accent greu, no amb la barra. Aquí la partim per llegir-la millor.
+      - diu: Després, comprovem que entrem amb la clau. I, quan funcioni, podem treure les contrasenyes, com a la lliçó 23.
+
+  - titol: GitHub
+    objectiu: La clau pública al compte, i ssh -T.
+    parlat: "Pas tres: [[GitHub]]."
+    accions:
+      - ordre: cat ~/.ssh/id_ed25519.pub
+        presenta: GitHub també fa servir claus SSH. Primer, mirem la pública.
+        sortida:
+          - {text: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIENjrGyBNbSkNpfjOVT/0tPRw88K9p4eosxCCsTOL8nq ermessenda@laptop, etiqueta: exemple}
+        resultat: La copiem, i l’enganxem a GitHub, a la pàgina de claus SSH del compte.
+      - ordre: ssh -T git@github.com
+        presenta: -T vol dir sense terminal. Només volem saber si ens reconeix.
+        sortida:
+          - {text: "The authenticity of host 'github.com' can't be established.", etiqueta: exemple}
+          - ED25519 key fingerprint is SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU.
+          - 'Are you sure you want to continue connecting (yes/no/[fingerprint])?'
+        estat:
+          destaca: {text: 'SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU', nota: la de GitHub}
+        resultat: La primera vegada, la pregunta de sempre. GitHub publica les seves empremtes a la documentació. Aquí sí que les podem comparar.
+      - escriu: 'yes'
+        resposta: true
+        mostra: {destaca: null}
+        presenta: Si coincideix, responem que sí.
+      - tecla: Retorn
+        sortida:
+          - {text: "Hi ermessenda! You've successfully authenticated, but GitHub does not provide shell access.", etiqueta: exemple}
+        estat:
+          destaca: {text: Hi ermessenda!, nota: ens reconeix}
+        diu: GitHub ens saluda pel nom. Ara, git ja pot fer servir SSH.
+      - diu: També hi ha claus de maquinari, en una petita memòria USB. Es creen amb el tipus [[ed25519-sk]], i cal tocar-la per entrar.
+        estat:
+          destaca: null
+          notes: [{text: ed25519-sk, color: accent}]
+
+resum:
+  - ssh-keygen funciona igual a macOS, Linux i Windows.
+  - A Windows, la clau es copia amb type i ssh.
+  - A GitHub, la clau pública va a Settings, i ssh -T ho comprova.
+practica:
+  text: crea una clau al teu ordinador i afegeix-la al teu compte de GitHub.
+  parlat: crea una clau al teu ordinador, i afegeix-la al teu compte de [[GitHub]].

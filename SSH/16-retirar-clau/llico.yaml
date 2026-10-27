@@ -1,0 +1,84 @@
+titol: Retirar una clau
+capcalera: [Retirar una clau, Quan una clau es perd o ja no cal]
+# Sortides reals d’OpenSSH 9.6 al laboratori. L’agent ja té la clau del laptop (lliçó 14).
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {servei: ssh-agent,
+             fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent},
+                       {nom: id_ed25519_work, tipus: privada, nota: la de feina},
+                       {nom: id_ed25519_work.pub, tipus: publica, nota: la de feina}]}
+    server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: 2 claus}]}
+inici_parlat: Si perdem un ordinador o deixem una feina, aquella clau no ha de poder entrar més. Per retirar-la, l’esborrem d’authorized_keys.
+
+passos:
+  - titol: L’esborrem de la llista
+    objectiu: sed esborra la línia que porta el comentari.
+    parlat: "Pas u: l’esborrem de la llista."
+    accions:
+      - ordre: [ssh ermessenda@server \, "\"sed -i '/ermessenda@work/d' .ssh/authorized_keys\""]
+        presenta: Fem servir [[sed]] al servidor.
+        parts:
+          - ["sed -i", canvia el fitxer, "sed -i canvia el fitxer directament."]
+          - ["'/ermessenda@work/d'", esborra aquesta línia, "Aquest tros vol dir: la línia que conté ermessenda arrova work, esborra-la."]
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent,
+                     fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent},
+                               {nom: id_ed25519_work, tipus: privada, nota: la de feina},
+                               {nom: id_ed25519_work.pub, tipus: publica, nota: la de feina}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: 1 clau, estat: nou}]}
+        resultat: No diu res. Per això els comentaris són útils, per trobar la línia.
+      - ordre: ssh ermessenda@server cat .ssh/authorized_keys
+        presenta: Ho comprovem.
+        sortida:
+          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIENjrGyBNbSkNpfjOVT/0tPRw88K9p4eosxCCsTOL8nq ermessenda@laptop
+        estat:
+          destaca: {text: ermessenda@laptop, nota: només queda aquesta}
+        resultat: Només hi queda la clau del laptop.
+
+  - titol: La clau ja no entra
+    objectiu: El servidor no la coneix.
+    parlat: "Pas dos: la clau ja no entra."
+    accions:
+      - ordre: [ssh -i ~/.ssh/id_ed25519_work \, -o IdentitiesOnly=yes \, ermessenda@server hostname]
+        mostra: {terminal: null, destaca: null}
+        presenta: Provem d’entrar amb la clau de la feina.
+        sortida: ["ermessenda@server's password:"]
+        estat:
+          missatges: [{de: laptop, a: server, text: clau de feina, ok: false}]
+        resultat: El servidor ja no la coneix, i passa a demanar la contrasenya.
+      - tecla: Ctrl+C
+        mostra_tecla: true
+        sortida: ['']
+        prompt: true
+        diu: No en volem entrar. Ho parem amb Control C.
+
+  - titol: L’esborrem del laptop
+    objectiu: Si ja no cal, fora.
+    parlat: "Pas tres: l’esborrem del laptop."
+    accions:
+      - ordre: rm ~/.ssh/id_ed25519_work ~/.ssh/id_ed25519_work.pub
+        presenta: Esborrem tots dos fitxers.
+        estat:
+          missatges: null
+          maquines:
+            laptop: {servei: ssh-agent,
+                     fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: 1 clau}]}
+        resultat: Ja no queda cap rastre de la clau de feina.
+      - diu: Per canviar una clau per una de nova, l’ordre és important. Primer, creem la nova i la copiem.
+        estat:
+          notes: [{text: 1. crea i copia la nova, color: accent}]
+      - diu: Després, comprovem que entra. I, al final, retirem la vella. Així no ens quedem mai fora.
+        estat:
+          notes: [{text: 1. crea i copia la nova, color: accent}, {text: 2. comprova-la, color: accent},
+                  {text: 3. retira la vella, color: accent}]
+
+resum:
+  - Per retirar una clau, se n’esborra la línia d’authorized_keys.
+  - El comentari ajuda a trobar la línia.
+  - Per canviar una clau, primer la nova i després fora la vella.
+practica:
+  text: crea una clau de prova, copia-la, retira-la i comprova que ja no entra.
+  parlat: crea una clau de prova, copia-la, retira-la, i comprova que ja no entra.

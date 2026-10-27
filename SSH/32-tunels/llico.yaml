@@ -1,0 +1,84 @@
+titol: Túnels
+capcalera: [Túnels, Un port del servidor al laptop]
+# Sortides reals d’OpenSSH 9.6 i curl al laboratori (SSH/build/captura4): el túnel a dalt i el
+# curl a sota, en captures paral·leles. La web del servidor (python3 -m http.server 8000
+# --bind 127.0.0.1) es va engegar fora de càmera. El salt pel bastió (lliçó 30) és al config.
+estat:
+  maquina: laptop
+  divisio: .45
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: ProxyJump bastion}]}
+    bastion: {servei: 'sshd :22', fitxers: []}
+    server: {servei: 'sshd :2222', fitxers: [{nom: 'web :8000', nota: només localhost}]}
+inici_parlat: Al servidor hi ha una web que només escolta a [[localhost]]. Des de fora no s’hi arriba. Amb un túnel d’SSH, la podem veure des del laptop.
+
+passos:
+  - titol: Una web amagada
+    objectiu: Des del laptop no s’hi arriba.
+    parlat: "Pas u: una web amagada."
+    accions:
+      - diu: La web escolta al port 8000 del servidor, però només per a ell mateix. És habitual en bases de dades i panells d’administració.
+        estat:
+          destaca: null
+      - diu: Obrim dues terminals al laptop. A la de sota provarem la web.
+        sessio: 2
+        prompt: true
+      - ordre: curl localhost:8000
+        presenta: curl demana una pàgina web, aquí al laptop.
+        sortida: ["curl: (7) Failed to connect to localhost port 8000 after 4 ms: Couldn't connect to server"]
+        estat:
+          destaca: {text: Couldn't connect to server, nota: no hi ha res}
+        resultat: Aquí, al port 8000 del laptop, no hi ha res.
+
+  - titol: El túnel
+    objectiu: ssh -L porta un port del laptop al servidor.
+    parlat: "Pas dos: el túnel."
+    accions:
+      - ordre: ssh -N -L 8080:localhost:8000 lab
+        sessio: 1
+        mostra: {destaca: null}
+        presenta: A la terminal de dalt, obrim el túnel.
+        parts:
+          - [-L 8080:localhost:8000, el túnel, "-L: el port 8080 del laptop va al localhost 8000, vist des del servidor."]
+          - [-N, cap ordre, "-N vol dir que no volem cap terminal, només el túnel."]
+        estat:
+          connexio: tub
+          notes: [{text: 'laptop :8080 → server :8000', color: accent}]
+        resultat: No diu res, i es queda obert. Mentre ho estigui, el túnel funciona.
+      - ordre: curl localhost:8080
+        sessio: 2
+        presenta: A sota, demanem el port 8080 del laptop.
+        sortida: ['<h1>Hello SSH</h1>']
+        estat:
+          missatges: [{de: laptop, a: server, text: ':8080'}, {de: server, a: laptop, text: '<h1>', retard: 1.4}]
+          destaca: {text: '<h1>Hello SSH</h1>', nota: la web del servidor}
+        resultat: És la pàgina del servidor. Ha viatjat pel túnel xifrat.
+
+  - titol: Tanquem el túnel
+    objectiu: Control C, i ja no hi arriba.
+    parlat: "Pas tres: tanquem el túnel."
+    accions:
+      - tecla: Ctrl+C
+        sessio: 1
+        mostra_tecla: true
+        sortida: ['^C']
+        prompt: true
+        estat: {destaca: null, missatges: null, connexio: null, notes: null}
+        diu: A dalt, tanquem el túnel amb Control C.
+      - ordre: curl localhost:8080
+        sessio: 2
+        presenta: Tornem a provar-ho.
+        sortida: ["curl: (7) Failed to connect to localhost port 8080 after 1 ms: Couldn't connect to server"]
+        resultat: Sense túnel, no hi ha res.
+      - diu: Hi ha dos túnels més. -R fa el contrari, porta un port del servidor al laptop. I -D converteix el servidor en un intermediari per navegar.
+        sessio: 0
+        estat:
+          notes: [{text: '-R, al revés · -D, per navegar', color: accent}]
+
+resum:
+  - ssh -L obre un port al laptop que va a un port del servidor.
+  - -N obre només el túnel, sense terminal.
+  - El túnel dura mentre la connexió és oberta.
+practica:
+  text: obre un túnel amb ssh -N -L i prova’l amb curl.
+  parlat: obre un túnel amb ssh -N -L, i prova’l amb [[curl]].

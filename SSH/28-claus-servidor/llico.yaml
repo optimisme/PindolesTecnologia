@@ -1,0 +1,97 @@
+titol: Les claus del servidor
+capcalera: [Les claus del servidor, El que comprova l’empremta]
+# Sortides reals d’OpenSSH 9.6 al laboratori (SSH/build/captura4). L’agent ja té la clau del
+# laptop (lliçó 14). El servidor escolta al port 2222 (lliçó 27).
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: known_hosts, nota: servidors coneguts}]}
+    server: {servei: 'sshd :2222', fitxers: [{nom: 10-hardening.conf, nota: Port 2222}]}
+inici_parlat: A la lliçó 3 vam acceptar l’empremta del servidor. Avui mirem d’on surt, les claus del servidor.
+
+passos:
+  - titol: On són
+    objectiu: /etc/ssh/ssh_host_*.
+    parlat: "Pas u: on són les claus del servidor."
+    accions:
+      - ordre: ssh lab
+        presenta: Entrem al servidor.
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+        estat: {connexio: tub}
+      - diu: Som dins.
+        abans: {maquina: server}
+        prompt: true
+      - ordre: ls /etc/ssh/ssh_host_*
+        presenta: Les claus del servidor comencen per [[ssh_host]].
+        sortida:
+          - '/etc/ssh/ssh_host_ecdsa_key      /etc/ssh/ssh_host_ed25519_key.pub'
+          - '/etc/ssh/ssh_host_ecdsa_key.pub  /etc/ssh/ssh_host_rsa_key'
+          - '/etc/ssh/ssh_host_ed25519_key    /etc/ssh/ssh_host_rsa_key.pub'
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: known_hosts, nota: servidors coneguts}]}
+            server: {servei: 'sshd :2222', fitxers: [{nom: ssh_host_ed25519_key, tipus: privada, nota: i la .pub, estat: nou}]}
+        resultat: Tres parelles, una per a cada tipus de clau. Com les nostres, la privada no surt mai del servidor.
+      - ordre: [ssh-keygen -lf \, /etc/ssh/ssh_host_ed25519_key.pub]
+        presenta: Mirem l’empremta de la [[ED25519]], com a la lliçó 3.
+        sortida: ['256 SHA256:kBoV0y+7PpZeaIzNz6sqbpMICaAUP0utqIfJ072PN+o root@server (ED25519)']
+        estat:
+          destaca: {text: 'SHA256:kBoV0y', nota: l’empremta}
+        resultat: Aquesta és l’empremta del servidor.
+      - ordre: exit
+        mostra: {destaca: null}
+        presenta: Sortim.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null}
+
+  - titol: La que coneix el laptop
+    objectiu: ssh-keygen -F busca a known_hosts.
+    parlat: "Pas dos: la que coneix el laptop."
+    accions:
+      - ordre: ssh-keygen -lF server
+        presenta: -F busca un servidor al fitxer known_hosts. Amb -l, en mostra les empremtes.
+        sortida:
+          - '# Host server found: line 1'
+          - server ED25519 SHA256:kBoV0y+7PpZeaIzNz6sqbpMICaAUP0utqIfJ072PN+o
+          - '# Host server found: line 2'
+          - server RSA SHA256:NYsJDcrGOZYhAeNOgcOJHfBpvUKHOJYO0IiKm4ZBxcQ
+          - '# Host server found: line 3'
+          - server ECDSA SHA256:kTFTd1iNlXUB7xmCxvqxNip520aPVx5bRXfwE9mNvA8
+        estat:
+          destaca: {text: 'SHA256:kBoV0y', nota: la mateixa}
+        resultat: La de la primera línia és la mateixa. El laptop parla amb el servidor de debò.
+      - diu: Si el servidor es reinstal·la i en crea unes de noves, surt l’avís de la lliçó 4. Per això, quan canviem de servidor, les claus es guarden i es tornen a posar.
+        estat: {destaca: null}
+
+  - titol: Publicar l’empremta
+    objectiu: Que els usuaris la puguin comparar.
+    parlat: "Pas tres: publicar l’empremta."
+    accions:
+      - ordre: [ssh-keyscan -p 2222 server 2> /dev/null | \, ssh-keygen -lf -]
+        presenta: ssh-keyscan demana les claus al servidor per la xarxa, i ssh-keygen en calcula les empremtes.
+        parts:
+          - [ssh-keyscan -p 2222 server, demana les claus, "ssh-keyscan demana les claus públiques, sense entrar-hi."]
+          - [ssh-keygen -lf -, en fa les empremtes, "El guionet final vol dir: llegeix el que arriba per la canonada."]
+        sortida:
+          - '256 SHA256:kTFTd1iNlXUB7xmCxvqxNip520aPVx5bRXfwE9mNvA8 [server]:2222 (ECDSA)'
+          - '3072 SHA256:NYsJDcrGOZYhAeNOgcOJHfBpvUKHOJYO0IiKm4ZBxcQ [server]:2222 (RSA)'
+          - '256 SHA256:kBoV0y+7PpZeaIzNz6sqbpMICaAUP0utqIfJ072PN+o [server]:2222 (ED25519)'
+        estat:
+          missatges: [{de: server, a: laptop, text: claus públiques}]
+        resultat: Són les que envia el servidor. Serveixen per veure-les, però no per confiar-hi. Podrien venir d’un impostor.
+      - diu: Per això, qui administra el servidor en publica les empremtes per un altre camí. Per exemple, a la documentació de l’empresa.
+        estat:
+          missatges: null
+          notes: [{text: empremta publicada, color: accent}]
+      - diu: Així, la primera vegada, cada usuari la compara abans de dir [[yes]].
+        estat:
+          notes: [{text: empremta publicada, color: accent}, {text: es compara abans del yes, color: accent}]
+
+resum:
+  - Les claus del servidor són a /etc/ssh/ssh_host_*.
+  - ssh-keygen -lF busca un servidor a known_hosts.
+  - L’empremta es publica per un altre camí, per comparar-la.
+practica:
+  text: compara l’empremta del servidor amb la que té el teu known_hosts.
+  parlat: compara l’empremta del servidor amb la que té el teu [[known_hosts]].

@@ -1,0 +1,130 @@
+titol: Limitar una clau
+capcalera: [Limitar una clau, Una clau que només fa una cosa]
+# Sortides reals d’OpenSSH 9.6 al laboratori (SSH/build/captura4). L’agent ja té la clau del
+# laptop (lliçó 14). L’usuari deploy i el seu backup.sh es van crear fora de càmera; la clau
+# pública s’hi copia també fora de càmera, i deploy s’afegeix a AllowUsers.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+    server: {servei: 'sshd :2222', fitxers: [{nom: 10-hardening.conf, nota: Port 2222}, {nom: backup.sh, nota: de l’usuari deploy}]}
+inici_parlat: Un script que fa còpies de seguretat cada nit ha d’entrar sol, sense ningú que escrigui la contrasenya de la clau. Aquesta clau, la limitarem perquè només pugui fer la còpia.
+
+passos:
+  - titol: Una clau per a un script
+    objectiu: Sense contrasenya, i per tant perillosa.
+    parlat: "Pas u: una clau per a un script."
+    accions:
+      - ordre: [ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_backup \, -N "" -C "backup@laptop"]
+        presenta: Creem una clau nova per a les còpies.
+        parts:
+          - ['-N ""', sense contrasenya, "-N dona la contrasenya de la clau. Les cometes buides volen dir: cap."]
+        sortida:
+          - {text: Generating public/private ed25519 key pair., etiqueta: sortida resumida}
+          - Your identification has been saved in /home/ermessenda/.ssh/id_ed25519_backup
+          - SHA256:TjPhUCOxj/wsR4E6QRCatIjfDLjXnS7OBV1BcppXJUE backup@laptop
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab},
+                                                  {nom: id_ed25519_backup, tipus: privada, nota: sense contrasenya, estat: nou}]}
+            server: {servei: 'sshd :2222', fitxers: [{nom: 10-hardening.conf, nota: Port 2222}, {nom: backup.sh, nota: de l’usuari deploy}]}
+        resultat: Sense contrasenya, qui tingui aquest fitxer entra al servidor. Per això, la limitarem.
+      - diu: Ja l’hem copiada a l’usuari [[deploy]] del servidor, com a la lliçó 24, i l’hem afegit a [[AllowUsers]].
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab},
+                                                  {nom: id_ed25519_backup, tipus: privada, nota: sense contrasenya}]}
+            server: {servei: 'sshd :2222', fitxers: [{nom: backup.sh, nota: de l’usuari deploy},
+                                                     {nom: authorized_keys, tipus: publica, nota: de deploy, estat: nou}]}
+
+  - titol: Un nom al config
+    objectiu: Host backup, amb el seu usuari i la seva clau.
+    parlat: "Pas dos: un nom al fitxer config."
+    accions:
+      - ordre: [cat >> ~/.ssh/config << EOF, Host backup, '  HostName server', '  Port 2222', '  User deploy',
+                '  IdentityFile ~/.ssh/id_ed25519_backup', '  IdentitiesOnly yes', EOF]
+        presenta: Afegim un bloc nou al config. Amb dues fletxes, s’afegeix al final.
+        parts:
+          - [User deploy, l’usuari, "Entrarà com a [[deploy]]..."]
+          - [IdentityFile ~/.ssh/id_ed25519_backup, la clau, "[[IdentityFile]] diu amb quina clau."]
+          - [IdentitiesOnly yes, només aquesta, "[[IdentitiesOnly]] fa que no en provi cap altra, com a la lliçó 15."]
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host backup, estat: nou},
+                                                  {nom: id_ed25519_backup, tipus: privada, nota: sense contrasenya}]}
+            server: {servei: 'sshd :2222', fitxers: [{nom: backup.sh, nota: de l’usuari deploy},
+                                                     {nom: authorized_keys, tipus: publica, nota: de deploy}]}
+      - ordre: ssh backup
+        presenta: Provem-la.
+        estat:
+          connexio: tub
+          missatges: [{de: laptop, a: server, text: deploy}]
+      - diu: Som al servidor com a [[deploy]].
+        abans: {maquina: server, prompt: 'deploy@server:~$'}
+        prompt: true
+      - ordre: hostname
+        mostra: {missatges: null}
+        presenta: I hi podem fer el que vulguem.
+        sortida: [server]
+        resultat: Si algú ens roba aquesta clau, també.
+      - ordre: exit
+        presenta: Sortim.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, prompt: null, connexio: null}
+
+  - titol: Només la còpia
+    objectiu: restrict i command= a authorized_keys.
+    parlat: "Pas tres: només la còpia."
+    accions:
+      - ordre: ssh lab
+        presenta: Entrem com a ermessenda per canviar l’authorized_keys de deploy.
+        estat: {connexio: tub}
+      - diu: Som dins.
+        abans: {maquina: server}
+        prompt: true
+      - ordre: [sudo sed -i \, '''s|^|restrict,command="/home/deploy/backup.sh" |'' \', /home/deploy/.ssh/authorized_keys]
+        presenta: sed posa unes opcions al davant de la clau.
+        parts:
+          - [restrict, sense extres, "[[restrict]] treu tot el que no és executar: ni terminal, ni túnels, ni l’agent."]
+          - ['command="/home/deploy/backup.sh"', només això, "[[command]] diu l’única ordre que pot fer aquesta clau."]
+        sortida: ['[sudo] password for ermessenda:']
+      - tecla: Retorn
+        mostra_tecla: true
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host backup},
+                                                  {nom: id_ed25519_backup, tipus: privada, nota: sense contrasenya}]}
+            server: {servei: 'sshd :2222', fitxers: [{nom: backup.sh, nota: de l’usuari deploy},
+                                                     {nom: authorized_keys, tipus: publica, nota: restrict, estat: nou}]}
+        diu: sed no diu res.
+      - ordre: [sudo cut -c 1-60 \, /home/deploy/.ssh/authorized_keys]
+        presenta: Mirem el principi de la línia.
+        sortida: ['restrict,command="/home/deploy/backup.sh" ssh-ed25519 AAAAC3']
+        estat:
+          destaca: {text: 'restrict,command="/home/deploy/backup.sh"', nota: les opcions}
+        resultat: Les opcions van davant de la clau, separades per comes.
+      - ordre: exit
+        mostra: {destaca: null}
+        presenta: Sortim.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null}
+      - ordre: ssh backup
+        presenta: Tornem a entrar amb la clau de les còpies.
+        sortida: [PTY allocation request failed on channel 0, Backup done on server, Connection to server closed.]
+        estat:
+          destaca: {text: Backup done on server, nota: backup.sh}
+          missatges: [{de: laptop, a: server, text: deploy}]
+        resultat: No hi ha terminal. El servidor executa backup.sh i tanca.
+      - ordre: ssh backup ls /
+        mostra: {destaca: null, missatges: null}
+        presenta: I si li demanem una altra ordre?
+        sortida: [Backup done on server]
+        resultat: El servidor no en fa cas. Amb aquesta clau, només es fa la còpia. Amb [[from]], també podem dir des de quina adreça.
+
+resum:
+  - Una clau sense contrasenya és per a scripts, i s’ha de limitar.
+  - restrict treu terminal, túnels i agent.
+  - command= diu l’única ordre que pot fer la clau.
+practica:
+  text: crea una clau per a un script i limita-la amb restrict i command=.
+  parlat: crea una clau per a un script, i limita-la amb [[restrict]], i amb [[command]].

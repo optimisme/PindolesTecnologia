@@ -1,0 +1,71 @@
+titol: Comprovar si la clau funciona
+capcalera: [Comprovar si la clau funciona, Entrar només amb la clau]
+# Sortides reals d’OpenSSH 9.6 al laboratori: el server encara no coneix la clau del laptop.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: amb contrasenya},
+                       {nom: id_ed25519.pub, tipus: publica, nota: la pública},
+                       {nom: known_hosts, nota: claus dels servidors}]}
+    server: {servei: 'sshd :22', fitxers: []}
+inici_parlat: Quan ssh entra, no sempre és amb la clau. Si la clau falla, prova la contrasenya sense dir res. Necessitem una manera de saber-ho.
+
+passos:
+  - titol: Una connexió normal
+    objectiu: Si la clau no serveix, ssh passa a la contrasenya.
+    parlat: "Pas u: una connexió normal."
+    accions:
+      - ordre: ssh ermessenda@server
+        presenta: Ens connectem com sempre.
+        sortida: ["ermessenda@server's password:"]
+        estat:
+          missatges:
+            - {de: laptop, a: server, text: clau pública, ok: false}
+        resultat: ssh ha ofert la clau, el servidor no la coneix, i ens demana la contrasenya sense avisar.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+        diu: Amb la contrasenya hi som. Hem entrat, però no amb la clau.
+      - diu: Som al servidor.
+        abans: {maquina: server}
+        prompt: true
+        estat: {connexio: tub, missatges: null}
+      - ordre: exit
+        presenta: Sortim.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null}
+
+  - titol: Només amb la clau
+    objectiu: Dues opcions prohibeixen la contrasenya.
+    parlat: "Pas dos: provem només amb la clau."
+    accions:
+      - ordre: [ssh \, -o PreferredAuthentications=publickey \, -o PasswordAuthentication=no \, ermessenda@server]
+        mostra: {terminal: null}
+        presenta: Una ordre llarga es pot partir en línies, amb una barra inversa al final de cada línia.
+        parts:
+          - [-o, una opció, "-o canvia una opció d’ssh només per a aquesta connexió."]
+          - [PreferredAuthentications=publickey, només amb clau, "La primera diu que volem entrar amb una clau."]
+          - [PasswordAuthentication=no, sense contrasenya, "La segona prohibeix la contrasenya."]
+        sortida:
+          - {text: 'ermessenda@server: Permission denied (publickey,password).', tipus: error}
+        estat:
+          missatges: [{de: laptop, a: server, text: clau pública, ok: false}]
+          maquines:
+            laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: amb contrasenya},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública},
+                               {nom: known_hosts, nota: claus dels servidors}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, nota: no existeix, estat: error}]}
+        resultat: Ara ho veiem clar. El servidor no coneix la clau, i no podem fer trampa amb la contrasenya.
+      - diu: Aquesta és la comprovació que farem servir a la resta de la sèrie. Si entra, és segur que ha estat amb la clau.
+        estat:
+          notes: [{text: 'si entra, és amb la clau', color: accent}]
+      - diu: A la lliçó següent, posarem la clau al servidor.
+
+resum:
+  - Si la clau falla, ssh prova la contrasenya sense avisar.
+  - Les opcions amb -o canvien ssh per a una sola connexió.
+  - Amb PasswordAuthentication=no, si entrem, és amb la clau.
+practica:
+  text: prova la comprovació. Ara ha de dir Permission denied.
+  parlat: prova la comprovació. Ara ha de dir [[Permission denied]].

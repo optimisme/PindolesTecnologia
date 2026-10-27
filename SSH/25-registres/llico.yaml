@@ -1,0 +1,127 @@
+titol: Els registres
+capcalera: [Els registres, Qui ha provat d’entrar]
+# Sortides reals d’OpenSSH 9.6 i rsyslog al laboratori (SSH/build/captura3): dues captures en
+# paral·lel, el laptop a dalt i el tail -f del servidor a sota. Les línies del registre surten
+# sense la data, l’hora fina ni el nom de la màquina, i sense les línies de pam_unix i de desconnexió.
+estat:
+  maquina: laptop
+  divisio: .5
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+    server: {servei: 'sshd :22', fitxers: [{nom: 10-hardening.conf, nota: AllowUsers ermessenda}, {nom: auth.log, nota: el registre}]}
+inici_parlat: El servidor apunta cada intent d’entrar, bo o dolent. Mirant el registre, sabem qui hi ha entrat i qui ho ha provat.
+
+passos:
+  - titol: Mirem el registre
+    objectiu: tail -f mostra les línies noves.
+    parlat: "Pas u: mirem el registre."
+    accions:
+      - diu: A la terminal de sota, entrem al servidor.
+        sessio: 2
+        prompt: true
+      - ordre: ssh lab
+        presenta: Fem servir el nom curt.
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+        estat: {connexio: tub}
+      - diu: Som al servidor.
+        abans: {maquina: server}
+        prompt: true
+      - ordre: tail -n 0 -f /var/log/auth.log
+        presenta: Els intents d’entrar es guarden al fitxer [[auth.log]].
+        parts:
+          - [-f, segueix el fitxer, "-f no acaba. Mostra cada línia nova, quan arriba."]
+          - [-n 0, cap línia vella, "-n 0 vol dir que no mostri les línies que ja hi havia."]
+        estat:
+          destaca: null
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: 10-hardening.conf, nota: AllowUsers ermessenda}, {nom: auth.log, nota: el registre, estat: nou}]}
+        resultat: No cal sudo. L’ermessenda és al grup [[adm]], que pot llegir els registres. Ara espera.
+
+  - titol: Provem d’entrar
+    objectiu: Una entrada bona i dues de dolentes.
+    parlat: "Pas dos: provem d’entrar."
+    accions:
+      - diu: A dalt, al laptop, provem d’entrar de tres maneres.
+        sessio: 1
+      - ordre: ssh lab hostname
+        presenta: Primer, l’entrada bona.
+        sortida: [server]
+        estat:
+          missatges: [{de: laptop, a: server, text: ermessenda}]
+      - tecla: null
+        sessio: 2
+        sortida:
+          - {text: 'sshd[775]: Accepted publickey for ermessenda from 172.22.0.2 port 32992 ssh2', etiqueta: registre resumit}
+        estat:
+          destaca: {text: Accepted publickey, nota: ha entrat}
+        diu: Al registre surt l’entrada. Qui, des de quina adreça, i amb quina clau.
+      - ordre: ssh hacker@server
+        sessio: 1
+        mostra: {missatges: null}
+        presenta: Ara, un usuari que no existeix.
+        sortida: ['hacker@server: Permission denied (publickey).']
+        estat:
+          missatges: [{de: laptop, a: server, text: hacker, ok: false}]
+      - tecla: null
+        sessio: 2
+        sortida:
+          - 'sshd[788]: Invalid user hacker from 172.22.0.2 port 32998'
+        estat:
+          destaca: {text: Invalid user hacker, nota: no existeix}
+        diu: El servidor apunta [[Invalid user]]. Així és com es veuen els robots que proven noms a l’atzar.
+      - ordre: ssh guest@server
+        sessio: 1
+        mostra: {missatges: null}
+        presenta: I l’usuari [[guest]], que existeix però no és a la llista.
+        sortida: ['guest@server: Permission denied (publickey).']
+        estat:
+          missatges: [{de: laptop, a: server, text: guest, ok: false}]
+      - tecla: null
+        sessio: 2
+        sortida:
+          - 'sshd[790]: User guest from 172.22.0.2 not allowed because not listed in AllowUsers'
+        estat:
+          destaca: {text: not listed in AllowUsers, nota: no és a la llista}
+        diu: A fora, totes dues diuen el mateix. El registre diu el motiu.
+
+  - titol: Busquem al registre
+    objectiu: grep compta i troba.
+    parlat: "Pas tres: busquem al registre."
+    accions:
+      - tecla: Ctrl+C
+        mostra_tecla: true
+        sortida: ['^C']
+        prompt: true
+        estat: {destaca: null, missatges: null}
+        diu: Parem tail amb Control C.
+      - ordre: grep -c "Invalid user" /var/log/auth.log
+        presenta: grep busca al registre sencer, i -c compta les línies.
+        sortida: ['2']
+        resultat: Dos usuaris que no existeixen.
+      - ordre: grep "Invalid user" /var/log/auth.log
+        presenta: Sense -c, les veiem.
+        sortida:
+          - {text: '19:43:50 sshd[391]: Invalid user hacker', etiqueta: registre resumit}
+          - '20:42:51 sshd[788]: Invalid user hacker'
+        resultat: La d’ara, i una d’una prova anterior.
+      - ordre: grep -c "Accepted publickey" /var/log/auth.log
+        presenta: I quantes vegades hem entrat amb clau?
+        sortida: ['31']
+        resultat: Als servidors de veritat, el registre també es pot mirar amb [[journalctl -u ssh]].
+      - ordre: exit
+        presenta: Sortim del servidor.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null}
+      - diu: I tornem a una sola terminal.
+        sessio: 0
+
+resum:
+  - Els intents d’entrar es guarden a /var/log/auth.log.
+  - tail -f mostra les línies noves quan arriben.
+  - Invalid user és un usuari que no existeix.
+  - grep -c compta les línies que coincideixen.
+practica:
+  text: segueix el registre amb tail -f i prova d’entrar amb un usuari que no existeix.
+  parlat: segueix el registre amb tail -f, i prova d’entrar amb un usuari que no existeix.

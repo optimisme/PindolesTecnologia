@@ -1,0 +1,88 @@
+titol: Per què claus
+capcalera: [Per què claus, Una parella de claus en lloc d’una contrasenya]
+# Lliçó d’idees: només hi ha una ordre real (ls). Les claus de l’esquema encara no existeixen;
+# es creen a la lliçó 8.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {fitxers: [{nom: known_hosts, nota: claus dels servidors}]}
+    server: {servei: 'sshd :22', fitxers: []}
+inici_parlat: Fins ara hem entrat amb contrasenya. Funciona, però té problemes. Les claus els resolen.
+
+passos:
+  - titol: El problema de les contrasenyes
+    objectiu: S’endevinen, s’escriuen i viatgen.
+    parlat: "Pas u: el problema de les contrasenyes."
+    accions:
+      - ordre: ls ~/.ssh
+        presenta: Mirem què tenim ara a la carpeta .ssh.
+        sortida: ['known_hosts  known_hosts.old']
+        resultat: Només els servidors coneguts. Cap clau.
+      - diu: Una contrasenya es pot endevinar. Hi ha programes que en proven milers per minut.
+        estat:
+          notes: [{text: es pot endevinar, color: error}]
+      - diu: L’hem d’escriure cada vegada, i el servidor la rep. Si algú controla el servidor, la veu.
+        estat:
+          notes: [{text: es pot endevinar, color: error}, {text: el servidor la rep, color: error}]
+          missatges: [{de: laptop, a: server, text: contrasenya}]
+
+  - titol: Una parella de claus
+    objectiu: La privada es queda al laptop; la pública va al servidor.
+    parlat: "Pas dos: una parella de claus."
+    accions:
+      - diu: Amb claus, en tenim dues que van juntes. Una és privada i l’altra és pública.
+        estat:
+          notes: null
+          maquines:
+            laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: la privada, estat: nou},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública, estat: nou},
+                               {nom: known_hosts, nota: claus dels servidors}]}
+            server: {servei: 'sshd :22', fitxers: []}
+      - diu: La privada no surt mai del laptop. És com la clau de casa.
+        estat:
+          notes: [{text: la privada no surt mai del laptop, color: avis}]
+      - diu: La pública es pot donar a qualsevol servidor. És com el pany, que tothom pot veure.
+        estat:
+          missatges: [{de: laptop, a: server, text: id_ed25519.pub, fitxer: true, durada: 2}]
+      - diu: El servidor la guarda a la llista de claus que poden entrar, el fitxer [[authorized_keys]].
+        estat:
+          maquines:
+            laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: la privada},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública},
+                               {nom: known_hosts, nota: claus dels servidors}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: claus que poden entrar, estat: nou}]}
+
+  - titol: Repte i signatura
+    objectiu: El laptop demostra que té la privada sense enviar-la.
+    parlat: "Pas tres: com entrem amb la clau."
+    accions:
+      - diu: Quan ens connectem, el servidor envia un repte, un missatge que no ha fet servir mai.
+        estat:
+          notes: null
+          missatges: [{de: server, a: laptop, text: repte}]
+      - diu: Aleshores, el laptop el signa amb la clau privada i torna la signatura.
+        estat:
+          missatges: [{de: laptop, a: server, text: signatura}]
+          maquines:
+            laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: signa el repte, estat: nou},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública},
+                               {nom: known_hosts, nota: claus dels servidors}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: claus que poden entrar}]}
+      - diu: El servidor la comprova amb la clau pública. Només la privada bona pot fer aquesta signatura.
+        estat:
+          maquines:
+            laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: la privada},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública},
+                               {nom: known_hosts, nota: claus dels servidors}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la signatura és bona, estat: ok}]}
+      - diu: Res secret no ha viatjat. I el repte canvia cada vegada, de manera que copiar una signatura no serveix de res.
+        estat:
+          notes: [{text: res secret no viatja, color: accent}]
+
+resum:
+  - Una contrasenya s’endevina i el servidor la rep.
+  - La clau privada no surt mai del laptop; la pública va al servidor.
+  - El laptop signa un repte, i el servidor ho comprova amb la pública.
+practica:
+  text: "mira ~/.ssh: a la lliçó següent hi crearem les claus."
+  parlat: mira què hi ha a la carpeta .ssh. A la lliçó següent hi crearem les claus.

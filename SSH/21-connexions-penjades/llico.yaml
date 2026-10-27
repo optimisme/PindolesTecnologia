@@ -1,0 +1,110 @@
+titol: Connexions penjades
+capcalera: [Connexions penjades, Quan el servidor deixa de respondre]
+# Sortides reals d’OpenSSH 9.6 al laboratori. El tall es fa des de l’ordinador amb
+# «docker compose pause server»: el servidor queda congelat, sense tancar la connexió.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: config, nota: Host lab}]}
+    server: {servei: 'sshd :22', fitxers: []}
+inici_parlat: De vegades la xarxa cau i la connexió es queda penjada. El terminal no respon a res. Veurem com sortir-ne i com evitar-ho.
+
+passos:
+  - titol: El servidor deixa de respondre
+    objectiu: Ni tan sols surten les lletres.
+    parlat: "Pas u: el servidor deixa de respondre."
+    accions:
+      - ordre: ssh lab
+        presenta: Entrem al servidor.
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+      - diu: Som dins.
+        abans: {maquina: server}
+        prompt: true
+        estat: {connexio: tub}
+      - ordre: hostname
+        presenta: Tot funciona.
+        sortida: [server]
+      - diu: Ara, des de l’ordinador, congelem el servidor amb Docker. És com si la xarxa caigués.
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: config, nota: Host lab}]}
+            server: {servei: 'en pausa', fitxers: []}
+          notes: [{text: docker compose pause server, color: avis}]
+      - diu: Escrivim una ordre i premem Retorn, però no surt res. Ni tan sols les lletres, perquè les escriu el servidor.
+        estat:
+          missatges: [{de: laptop, a: server, text: ls, ok: false}]
+
+  - titol: Les seqüències d’escapament
+    objectiu: ssh escolta la titlla a l’inici de línia.
+    parlat: "Pas dos: com en sortim."
+    accions:
+      - ordre: '~?'
+        mostra: {missatges: null, notes: null}
+        presenta: Aquí no serveix Control C, que també va al servidor. Però ssh escolta una titlla a l’inici de la línia.
+        sortida:
+          - 'Supported escape sequences:'
+          - ' ~.   - terminate connection (and any multiplexed sessions)'
+          - ' ~B   - send a BREAK to the remote system'
+          - ' ~R   - request rekey'
+          - ' ~?   - this message'
+          - '(Note that escapes are only recognized immediately after newline.)'
+        resultat: Titlla i interrogant, i el laptop ens ensenya la llista. Ho respon ssh, aquí, sense el servidor.
+      - diu: La que ens cal és titlla i punt, que talla la connexió.
+        estat:
+          destaca: {text: terminate connection, nota: la que volem}
+      - tecla: '~.'
+        mostra_tecla: true
+        sortida: [Connection to server closed.]
+        abans: {maquina: laptop, connexio: null, destaca: null}
+        prompt: true
+        diu: Premem Retorn, titlla i punt. Tornem a ser al laptop.
+
+  - titol: Que ssh ho detecti sol
+    objectiu: ServerAliveInterval pregunta cada 15 segons.
+    parlat: "Pas tres: que ssh ho detecti sol."
+    accions:
+      - ordre: echo "  ServerAliveInterval 15" >> ~/.ssh/config
+        mostra: {terminal: null}
+        presenta: Afegim una línia al bloc lab del fitxer config. Mentrestant, el servidor torna a funcionar.
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: config, nota: Host lab}]}
+            server: {servei: 'sshd :22', fitxers: []}
+        parts:
+          - [ServerAliveInterval 15, pregunta cada 15 segons, "Gràcies a [[ServerAliveInterval]], ssh pregunta al servidor si hi és cada 15 segons. Si no respon unes quantes vegades, talla."]
+      - ordre: cat ~/.ssh/config
+        presenta: Mirem el fitxer.
+        sortida: [Host lab, '  HostName server', '  User ermessenda', '  ServerAliveInterval 15']
+        estat:
+          destaca: {text: ServerAliveInterval 15, nota: la línia nova}
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: config, nota: amb ServerAliveInterval, estat: nou}]}
+            server: {servei: 'sshd :22', fitxers: []}
+      - ordre: ssh lab
+        mostra: {terminal: null, destaca: null}
+        presenta: Tornem a entrar, i tornem a congelar el servidor.
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+      - diu: El servidor torna a estar congelat.
+        abans: {maquina: server}
+        prompt: true
+        estat:
+          connexio: tub
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: config, nota: amb ServerAliveInterval}]}
+            server: {servei: 'en pausa', fitxers: []}
+          missatges: [{de: laptop, a: server, text: 'hi ets?', ok: false}]
+      - tecla: Retorn
+        sortida: [{text: 'Timeout, server server not responding.', tipus: error}]
+        abans: {maquina: laptop, connexio: null, missatges: null}
+        prompt: true
+        diu: Al cap de mig minut, sense fer res, ssh talla sol i ens torna el terminal.
+
+resum:
+  - Una connexió penjada no respon ni a Control C.
+  - Retorn, titlla i punt la talla des del laptop.
+  - ServerAliveInterval fa que ssh detecti el tall sol.
+practica:
+  text: entra a lab, congela el servidor i surt amb ~.
+  parlat: entra a [[lab]], congela el servidor, i surt amb titlla i punt.

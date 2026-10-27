@@ -1,0 +1,75 @@
+titol: La contrasenya de la clau
+capcalera: [La contrasenya de la clau, Una clau robada no ha de servir de res]
+# Sortides reals d’OpenSSH 9.6 al laboratori. La contrasenya de la clau no es veu mai.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: sense contrasenya},
+                       {nom: id_ed25519.pub, tipus: publica, nota: la pública},
+                       {nom: known_hosts, nota: claus dels servidors}]}
+    server: {servei: 'sshd :22', fitxers: []}
+inici_parlat: La clau privada és un fitxer. Si algú el copia, pot entrar on entrem nosaltres. Una contrasenya a la clau ho evita.
+
+passos:
+  - titol: Posem una contrasenya
+    objectiu: ssh-keygen -p la canvia.
+    parlat: "Pas u: posem una contrasenya a la clau."
+    accions:
+      - ordre: ssh-keygen -p -f ~/.ssh/id_ed25519
+        presenta: La contrasenya d’una clau també es canvia amb ssh-keygen.
+        parts:
+          - [-p, canvia la contrasenya, "-p vol dir canviar la contrasenya, la [[passphrase]]."]
+          - [-f ~/.ssh/id_ed25519, quina clau, "-f diu quina clau. Sempre la privada."]
+        sortida:
+          - Key has comment 'ermessenda@laptop'
+          - 'Enter new passphrase (empty for no passphrase):'
+        resultat: Com que encara no en té, demana directament la nova.
+      - diu: Ha de ser llarga. Unes quantes paraules juntes ja van bé. Tampoc no es veu.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: ['Enter same passphrase again:']
+        diu: La repetim.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: ['Your identification has been saved with the new passphrase.']
+        prompt: true
+        estat:
+          maquines:
+            laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: amb contrasenya, estat: ok},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública},
+                               {nom: known_hosts, nota: claus dels servidors}]}
+            server: {servei: 'sshd :22', fitxers: []}
+        diu: Desada. Ara el fitxer de la clau privada està xifrat.
+
+  - titol: Comprovem que està tancada
+    objectiu: Per fer-la servir, cal la contrasenya.
+    parlat: "Pas dos: comprovem que la clau està tancada."
+    accions:
+      - ordre: ssh-keygen -y -f ~/.ssh/id_ed25519
+        mostra: {terminal: null}
+        presenta: -y treu la clau pública a partir de la privada. Per fer-ho, l’ha d’obrir.
+        sortida: ['Enter passphrase:']
+        resultat: Demana la contrasenya. Sense, la clau privada no serveix.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: [ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIENjrGyBNbSkNpfjOVT/0tPRw88K9p4eosxCCsTOL8nq ermessenda@laptop]
+        prompt: true
+        diu: Amb la contrasenya, l’obre i en surt la mateixa clau pública d’abans.
+
+  - titol: Quan no en posem
+    objectiu: Només per a scripts, i amb la clau limitada.
+    parlat: "Pas tres: quan es pot deixar sense contrasenya."
+    accions:
+      - diu: Aquesta contrasenya no viatja mai. Només obre la clau, aquí al laptop.
+        estat:
+          notes: [{text: la contrasenya de la clau no viatja, color: accent}]
+      - diu: Una clau sense contrasenya només té sentit per a un script que s’executa sol. La lliçó 29 ensenya a limitar-la.
+      - diu: I escriure-la cada vegada també és pesat. A la lliçó 14, l’agent ho resoldrà.
+
+resum:
+  - ssh-keygen -p posa o canvia la contrasenya de la clau.
+  - Amb contrasenya, un fitxer copiat no serveix de res.
+  - La contrasenya de la clau no viatja mai al servidor.
+practica:
+  text: posa una contrasenya a la teva clau i comprova-la amb ssh-keygen -y.
+  parlat: posa una contrasenya a la teva clau, i comprova-la amb ssh-keygen -y.

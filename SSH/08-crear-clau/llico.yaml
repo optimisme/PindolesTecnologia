@@ -1,0 +1,100 @@
+titol: Crear una clau
+capcalera: [Crear una clau, ssh-keygen crea la parella de claus]
+# Sortides reals d’OpenSSH 9.6 al laboratori. La clau es crea sense contrasenya; la lliçó 9
+# n’hi posa una. La clau privada no es mostra mai sencera.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {fitxers: [{nom: known_hosts, nota: claus dels servidors}]}
+    server: {servei: 'sshd :22', fitxers: []}
+inici_parlat: Creem la parella de claus del laptop. Ho fa ssh-keygen.
+
+passos:
+  - titol: Creem la clau
+    objectiu: ssh-keygen, el tipus i un comentari.
+    parlat: "Pas u: creem la clau."
+    accions:
+      - ordre: ssh-keygen -t ed25519 -C "ermessenda@laptop"
+        presenta: L’ordre és ssh-keygen.
+        parts:
+          - [-t ed25519, el tipus, "-t, el tipus de clau. ed25519 és curta, ràpida i segura. És el que es recomana avui."]
+          - ['-C "ermessenda@laptop"', un comentari, "-C, un comentari per saber de qui és la clau i de quin ordinador."]
+        sortida:
+          - Generating public/private ed25519 key pair.
+          - 'Enter file in which to save the key (/home/ermessenda/.ssh/id_ed25519):'
+        resultat: Primer pregunta on la desa. Ens proposa el lloc de sempre.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: ['Enter passphrase (empty for no passphrase):']
+        diu: Acceptem amb Retorn. Ara demana una contrasenya per protegir la clau.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: ['Enter same passphrase again:']
+        diu: De moment la deixem buida. A la lliçó següent n’hi posarem una.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida:
+          - Your identification has been saved in /home/ermessenda/.ssh/id_ed25519
+          - Your public key has been saved in /home/ermessenda/.ssh/id_ed25519.pub
+          - 'The key fingerprint is:'
+          - SHA256:TiQfLellDtO3DcsI+D4hibvZcplTPL8V4b+P965ppWE ermessenda@laptop
+        prompt: true
+        estat:
+          maquines:
+            laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: la privada, estat: nou},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública, estat: nou},
+                               {nom: known_hosts, nota: claus dels servidors}]}
+            server: {servei: 'sshd :22', fitxers: []}
+        diu: Fet. Dos fitxers, la clau privada i la pública, i l’empremta de la clau.
+
+  - titol: Mirem els fitxers
+    objectiu: La privada només la pot llegir l’ermessenda.
+    parlat: "Pas dos: mirem els fitxers."
+    accions:
+      - ordre: ls -l ~/.ssh
+        mostra: {terminal: null}
+        presenta: Mirem la carpeta amb els permisos.
+        sortida:
+          - total 16
+          - -rw------- 1 ermessenda ermessenda 411 Oct 26 18:02 id_ed25519
+          - -rw-r--r-- 1 ermessenda ermessenda  99 Oct 26 18:02 id_ed25519.pub
+          - -rw------- 1 ermessenda ermessenda 978 Oct 26 18:02 known_hosts
+          - -rw------- 1 ermessenda ermessenda 142 Oct 26 18:02 known_hosts.old
+        estat:
+          destaca: {text: -rw------- 1 ermessenda ermessenda 411, nota: només ella}
+        resultat: La privada només la pot llegir i escriure l’ermessenda. ssh-keygen ja li ha posat aquests permisos.
+      - diu: La pública la pot llegir tothom. No passa res, és pública.
+        estat:
+          destaca: {text: -rw-r--r--, nota: tothom la pot llegir}
+
+  - titol: Mirem les claus
+    objectiu: La pública és una sola línia.
+    parlat: "Pas tres: mirem què hi ha a dins."
+    accions:
+      - ordre: cat ~/.ssh/id_ed25519.pub
+        mostra: {terminal: null}
+        presenta: La pública és la que acaba en punt [[pub]].
+        sortida: [ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIENjrGyBNbSkNpfjOVT/0tPRw88K9p4eosxCCsTOL8nq ermessenda@laptop]
+        estat:
+          destaca: {text: ermessenda@laptop, nota: el comentari}
+          maquines:
+            laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: la privada},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública,
+                                linia: 'ssh-ed25519 AAAAC3Nz… ermessenda@laptop'},
+                               {nom: known_hosts, nota: claus dels servidors}]}
+            server: {servei: 'sshd :22', fitxers: []}
+        resultat: Una línia, amb el tipus, la clau i el comentari. És la que donarem als servidors.
+      - ordre: head -1 ~/.ssh/id_ed25519
+        presenta: De la privada, en mirem només la primera línia.
+        sortida: ['-----BEGIN OPENSSH PRIVATE KEY-----']
+        resultat: La resta no s’ensenya mai, ni en un vídeo. Qui la tingui pot entrar on entrem nosaltres.
+        estat:
+          notes: [{text: la privada no surt mai del laptop, color: avis}]
+
+resum:
+  - ssh-keygen -t ed25519 crea la parella de claus.
+  - id_ed25519 és la privada, i id_ed25519.pub, la pública.
+  - La privada no s’ensenya ni es copia mai.
+practica:
+  text: crea la teva clau al laptop i mira ~/.ssh amb ls -l.
+  parlat: crea la teva clau al laptop, i mira’n els permisos amb ls -l.

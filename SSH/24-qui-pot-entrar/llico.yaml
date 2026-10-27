@@ -1,0 +1,154 @@
+titol: Qui pot entrar
+capcalera: [Qui pot entrar, PermitRootLogin i AllowUsers]
+# Sortides reals d’OpenSSH 9.6 al laboratori (SSH/build/captura3). L’agent ja té la clau del
+# laptop (lliçó 14). La captura afegeix les dues línies amb printf; aquí, amb un heredoc, que
+# en dona la mateixa sortida. L’usuari guest rep una còpia de les claus de l’ermessenda per poder provar-ho.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+    server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop},
+                                           {nom: 10-hardening.conf, nota: sense contrasenyes}]}
+inici_parlat: Ja només s’entra amb clau. Ara decidirem qui pot entrar. Primer, l’usuari [[root]], que ho pot fer tot.
+
+passos:
+  - titol: Què hi ha ara
+    objectiu: root pot entrar amb clau.
+    parlat: "Pas u: què hi ha ara."
+    accions:
+      - diu: Com sempre, primer una sessió de seguretat a sota.
+        sessio: 2
+        prompt: true
+        estat:
+          notes: [{text: una sessió oberta de reserva, color: avis}]
+      - ordre: ssh lab
+        presenta: Hi entrem, i la deixem oberta.
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+        estat: {connexio: tub}
+      - diu: Som al servidor.
+        abans: {maquina: server}
+        prompt: true
+      - diu: A dalt, també hi entrem.
+        sessio: 1
+        estat: {notes: null}
+      - ordre: ssh lab
+        presenta: Entrem al servidor.
+      - diu: Som dins.
+        abans: {maquina: server}
+        prompt: true
+      - ordre: [sudo sshd -T | \, 'grep -E "permitrootlogin|allowusers"']
+        presenta: Mirem dues opcions de la configuració que fa servir el servidor.
+        parts:
+          - ['grep -E "permitrootlogin|allowusers"', una o l’altra, "Amb -E, la barra vertical vol dir: una línia o l’altra."]
+        sortida: ['[sudo] password for ermessenda:']
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: [permitrootlogin without-password]
+        estat:
+          destaca: {text: without-password, nota: root amb clau}
+        diu: root pot entrar, sense contrasenya però amb clau. I [[allowusers]] no surt. Vol dir que qualsevol usuari pot entrar.
+
+  - titol: Un altre usuari
+    objectiu: guest entra amb una clau.
+    parlat: "Pas dos: un altre usuari."
+    accions:
+      - ordre: sudo useradd -m -s /bin/bash guest
+        mostra: {destaca: null}
+        presenta: Creem l’usuari [[guest]] al servidor.
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop},
+                                                   {nom: 10-hardening.conf, nota: sense contrasenyes},
+                                                   {nom: guest, nota: un usuari nou, estat: nou}]}
+        resultat: Per provar-ho de pressa, li donarem la nostra clau.
+      - ordre: [sudo install -d -m 700 \, -o guest -g guest /home/guest/.ssh]
+        presenta: install crea la carpeta .ssh per a l’usuari [[guest]], amb el propietari i els permisos bons.
+      - ordre: [sudo install -m 600 -o guest -g guest \, ~/.ssh/authorized_keys \, /home/guest/.ssh/]
+        presenta: I hi copia el nostre fitxer authorized_keys.
+        resultat: Ara la nostra clau també obre la porta de [[guest]].
+      - ordre: exit
+        presenta: Sortim.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop}
+      - ordre: ssh guest@server hostname
+        presenta: Provem d’entrar com a [[guest]].
+        sortida: [server]
+        estat:
+          missatges: [{de: laptop, a: server, text: guest}]
+        resultat: Entra.
+
+  - titol: Només qui diem
+    objectiu: PermitRootLogin no i AllowUsers.
+    parlat: "Pas tres: només qui diem."
+    accions:
+      - ordre: ssh lab
+        mostra: {missatges: null}
+        presenta: Tornem al servidor.
+      - diu: Som dins.
+        abans: {maquina: server}
+        prompt: true
+      - ordre: [sudo tee -a \, /etc/ssh/sshd_config.d/10-hardening.conf << EOF, PermitRootLogin no, AllowUsers ermessenda, EOF]
+        presenta: Afegim dues línies al fitxer, fins a [[EOF]], com a la lliçó 17.
+        parts:
+          - [PermitRootLogin no, root no, "[[PermitRootLogin]] [[no]]: root no pot entrar de cap manera."]
+          - [AllowUsers ermessenda, només aquests, "[[AllowUsers]]: la llista dels únics usuaris que poden entrar."]
+        sortida: ['[sudo] password for ermessenda:']
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: [PermitRootLogin no, AllowUsers ermessenda]
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop},
+                                                   {nom: 10-hardening.conf, nota: AllowUsers ermessenda, estat: nou},
+                                                   {nom: guest, nota: un usuari nou}]}
+        diu: Compte. Si ens deixem el nostre usuari a la llista, ens quedem fora.
+      - ordre: sudo sshd -t
+        presenta: Comprovem.
+        resultat: Cap error.
+      - ordre: sudo service ssh reload
+        presenta: I recarreguem.
+        sortida:
+          - " * Reloading OpenBSD Secure Shell server's configuration sshd"
+          - '   ...done.'
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop},
+                                                   {nom: 10-hardening.conf, nota: AllowUsers ermessenda, estat: ok},
+                                                   {nom: guest, nota: un usuari nou}]}
+      - ordre: exit
+        presenta: Sortim.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop}
+      - ordre: ssh guest@server hostname
+        presenta: Tornem a provar-ho com a [[guest]].
+        sortida: ['guest@server: Permission denied (publickey).']
+        estat:
+          missatges: [{de: laptop, a: server, text: guest, ok: false}]
+        resultat: Amb la mateixa clau, ara no entra. No és a la llista.
+      - ordre: ssh lab hostname
+        mostra: {missatges: null}
+        presenta: I l’ermessenda?
+        sortida: [server]
+        estat:
+          missatges: [{de: laptop, a: server, text: ermessenda}]
+        resultat: Entra. Tot és correcte.
+      - ordre: exit
+        sessio: 2
+        mostra: {missatges: null}
+        presenta: Tanquem la sessió de seguretat.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null}
+      - diu: I tornem a una sola terminal.
+        sessio: 0
+
+resum:
+  - sshd -T diu la configuració que fa servir el servidor.
+  - PermitRootLogin no tanca la porta a root.
+  - AllowUsers diu els únics usuaris que poden entrar.
+practica:
+  text: crea un usuari, comprova que entra, i deixa’l fora amb AllowUsers.
+  parlat: crea un usuari, comprova que entra, i deixa’l fora amb [[AllowUsers]].

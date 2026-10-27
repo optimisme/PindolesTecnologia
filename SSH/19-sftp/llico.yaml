@@ -1,0 +1,71 @@
+titol: Treballar amb sftp
+capcalera: [Treballar amb sftp, Una sessió per moure fitxers]
+# Sortides reals d’OpenSSH 9.6 al laboratori. L’agent ja té la clau del laptop (lliçó 14).
+estat:
+  maquina: laptop
+  carpeta: ~/HelloSSH
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: notes.txt, nota: unes notes}, {nom: site, nota: una web}]}
+    server: {servei: 'sshd :22', fitxers: [{nom: notes.txt, nota: la còpia}, {nom: site, nota: 3 fitxers}]}
+inici_parlat: Fent servir scp, cada còpia és una ordre. En canvi, sftp obre una sessió on mirem i copiem amb calma.
+
+passos:
+  - titol: Obrim la sessió
+    objectiu: sftp lab, i el prompt canvia.
+    parlat: "Pas u: obrim la sessió."
+    accions:
+      - ordre: sftp lab
+        presenta: Fem servir el nom curt de sempre.
+        sortida: [Connected to lab.]
+        estat:
+          connexio: tub
+        resultat: Connectats.
+      - diu: El prompt ara és sftp. Aquí només hi ha ordres per moure fitxers.
+        abans: {prompt: 'sftp>'}
+        prompt: true
+      - ordre: ls
+        presenta: ls mira el servidor.
+        sortida: [notes.txt, site]
+        estat:
+          missatges: [{de: server, a: laptop, text: llista}]
+      - ordre: lls
+        presenta: En canvi, [[lls]], amb una ela davant, mira el laptop. És la ela de [[local]].
+        sortida: ['notes-copy.txt  notes.txt  site']
+        estat: {missatges: null}
+
+  - titol: Ens hi movem i baixem
+    objectiu: cd al servidor, get per baixar.
+    parlat: "Pas dos: ens hi movem i baixem un fitxer."
+    accions:
+      - ordre: cd site
+        presenta: cd entra a una carpeta del servidor.
+      - ordre: get index.html
+        presenta: L’ordre [[get]] baixa un fitxer al laptop.
+        sortida:
+          - Fetching /home/ermessenda/site/index.html to index.html
+          - 'index.html                   100%   19     8.5KB/s   00:00'
+        estat:
+          missatges: [{de: server, a: laptop, text: index.html, fitxer: true, durada: 2}]
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: notes.txt, nota: unes notes}, {nom: site, nota: una web},
+                                                  {nom: index.html, nota: baixat, estat: nou}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: notes.txt, nota: la còpia}, {nom: site, nota: 3 fitxers}]}
+        resultat: Per pujar-ne un, l’ordre és [[put]].
+      - ordre: lls
+        presenta: Ho comprovem al laptop.
+        sortida: ['index.html  notes-copy.txt  notes.txt  site']
+        estat:
+          missatges: null
+          destaca: {text: index.html, nota: el nou}
+      - ordre: bye
+        presenta: Per tancar la sessió, escrivim [[bye]].
+        estat: {prompt: null, connexio: null, destaca: null}
+        resultat: Tornem al terminal del laptop.
+
+resum:
+  - sftp lab obre una sessió per moure fitxers.
+  - ls i cd treballen al servidor; lls, al laptop.
+  - get baixa, put puja i bye surt.
+practica:
+  text: obre sftp, baixa un fitxer amb get i surt amb bye.
+  parlat: obre sftp, baixa un fitxer amb [[get]], i surt amb [[bye]].

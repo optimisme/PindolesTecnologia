@@ -1,0 +1,136 @@
+titol: Adeu a les contrasenyes
+capcalera: [Adeu a les contrasenyes, Només s’hi entra amb clau]
+# Sortides reals d’OpenSSH 9.6 al laboratori (SSH/build/captura3). L’agent ja té la clau del
+# laptop (lliçó 14). La terminal de sota és la sessió de seguretat, com a la lliçó 22.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+    server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop},
+                                           {nom: 10-hardening.conf, nota: MaxAuthTries 3}]}
+inici_parlat: Si el servidor accepta contrasenyes, qualsevol pot provar d’endevinar-les. Si ja entrem amb clau, les podem desactivar.
+
+passos:
+  - titol: Primer, la clau
+    objectiu: Que la clau funcioni, abans de treure la contrasenya.
+    parlat: "Pas u: primer, comprovem la clau."
+    accions:
+      - diu: Com a la lliçó anterior, obrim una sessió de seguretat a sota.
+        sessio: 2
+        prompt: true
+        estat:
+          notes: [{text: una sessió oberta de reserva, color: avis}]
+      - ordre: ssh lab
+        presenta: Hi entrem, i la deixem oberta.
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+        estat: {connexio: tub}
+      - diu: Som al servidor.
+        abans: {maquina: server}
+        prompt: true
+      - diu: A dalt, comprovem que entrem amb la clau.
+        sessio: 1
+        estat: {notes: null}
+      - ordre: ssh -o PasswordAuthentication=no lab hostname
+        presenta: Amb aquesta opció, ssh no pot fer servir la contrasenya. Només li queda la clau.
+        parts:
+          - [-o PasswordAuthentication=no, sense contrasenya, "-o canvia una opció només per a aquesta connexió. Aquí, sense contrasenya."]
+        sortida: [server]
+        estat:
+          missatges: [{de: laptop, a: server, text: signatura}]
+        resultat: Ha entrat amb la clau. Ja podem treure les contrasenyes sense quedar-nos fora.
+
+  - titol: Desactivem les contrasenyes
+    objectiu: PasswordAuthentication no.
+    parlat: "Pas dos: desactivem les contrasenyes."
+    accions:
+      - ordre: ssh lab
+        mostra: {missatges: null}
+        presenta: Entrem al servidor.
+      - diu: Som dins.
+        abans: {maquina: server}
+        prompt: true
+      - ordre: [echo "PasswordAuthentication no" | \, sudo tee -a /etc/ssh/sshd_config.d/10-hardening.conf]
+        presenta: Afegim una línia al fitxer de la lliçó anterior.
+        parts:
+          - [PasswordAuthentication no, no a les contrasenyes, "[[PasswordAuthentication]] [[no]]: el servidor ja no accepta contrasenyes."]
+          - [tee -a, l’afegeix al final, "-a afegeix la línia al final, sense esborrar la que ja hi era."]
+        sortida: ['[sudo] password for ermessenda:']
+        resultat: sudo continua demanant la contrasenya. Aquesta no és la d’SSH, és la de l’usuari al servidor.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: [PasswordAuthentication no]
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop},
+                                                   {nom: 10-hardening.conf, nota: sense contrasenyes, estat: nou}]}
+        diu: La línia ja és al fitxer.
+      - ordre: cat /etc/ssh/sshd_config.d/10-hardening.conf
+        presenta: Mirem el fitxer sencer.
+        sortida: [MaxAuthTries 3, PasswordAuthentication no]
+        resultat: Les dues opcions, una per línia.
+      - ordre: sudo sshd -t
+        presenta: Comprovem la configuració.
+        resultat: Cap error.
+      - ordre: sudo service ssh reload
+        presenta: I recarreguem el servei.
+        sortida:
+          - " * Reloading OpenBSD Secure Shell server's configuration sshd"
+          - '   ...done.'
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop},
+                                                   {nom: 10-hardening.conf, nota: sense contrasenyes, estat: ok}]}
+        resultat: A Ubuntu, l’altra manera d’escriure contrasenyes, [[KbdInteractiveAuthentication]], ja ve desactivada.
+      - ordre: exit
+        presenta: Sortim per provar-ho des del laptop.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop}
+
+  - titol: Ho comprovem
+    objectiu: Sense clau, Permission denied.
+    parlat: "Pas tres: ho comprovem."
+    accions:
+      - ordre: ssh -o PubkeyAuthentication=no lab
+        presenta: Ara fem el contrari. Provem d’entrar sense la clau.
+        parts:
+          - [-o PubkeyAuthentication=no, sense clau, "[[PubkeyAuthentication]] igual a [[no]]: ssh no farà servir la clau."]
+        sortida: ['ermessenda@server: Permission denied (publickey).']
+        estat:
+          destaca: {text: (publickey), nota: només clau}
+          missatges: [{de: laptop, a: server, text: contrasenya, ok: false}]
+        resultat: Ni tan sols demana la contrasenya. Entre parèntesis, el servidor diu l’única manera d’entrar.
+      - ordre: ssh -v lab exit 2>&1 | grep "can continue"
+        mostra: {destaca: null, missatges: null}
+        presenta: Amb -v ho veiem a la conversa de la lliçó 6.
+        parts:
+          - [2>&1, els missatges també, "-v escriu els missatges per la sortida d’errors. 2>&1 els passa a grep."]
+        sortida: ['debug1: Authentications that can continue: publickey']
+        estat:
+          destaca: {text: publickey, nota: l’única opció}
+        resultat: Abans hi deia també [[password]]. Ara només [[publickey]].
+      - ordre: ssh lab hostname
+        mostra: {destaca: null}
+        presenta: I amb la clau, entrem com sempre.
+        sortida: [server]
+        estat:
+          missatges: [{de: laptop, a: server, text: signatura}]
+        resultat: Tot funciona.
+      - ordre: exit
+        sessio: 2
+        mostra: {missatges: null}
+        presenta: Ja podem tancar la sessió de seguretat.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null}
+      - diu: I tornem a una sola terminal.
+        sessio: 0
+
+resum:
+  - Abans de treure les contrasenyes, comprovem que la clau funciona.
+  - PasswordAuthentication no desactiva les contrasenyes.
+  - Sense clau, el servidor respon Permission denied (publickey).
+practica:
+  text: desactiva les contrasenyes i comprova-ho amb ssh -o PubkeyAuthentication=no.
+  parlat: desactiva les contrasenyes, i comprova-ho amb ssh -o [[PubkeyAuthentication]] igual a [[no]].

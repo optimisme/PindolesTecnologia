@@ -11,6 +11,7 @@ que en produeix la veu, les animacions i els subtítols.
 | [Terminal](Terminal/README.md) | 36 lliçons, de la 0 a la 35, produïdes amb veu |
 | [Web](Desenvolupament%20Web/README.md) | 72 lliçons d’HTML, CSS i JavaScript, de la 0 a la 71, produïdes amb veu |
 | [SQL](SQL/README.md) | Pla de 61 lliçons: SQL amb SQLite i blocs de MySQL i PostgreSQL; de la 0 a la 60 produïdes (la 3 amb veu, les altres sense) |
+| [SSH](SSH/README.md) | Pla de 36 lliçons: connexió, claus i protecció del servidor en un laboratori de Docker; 0 a 35 produïdes sense veu, per revisar |
 
 ## Organització
 
@@ -30,6 +31,7 @@ Docker/                Sèrie de Docker: serie.yaml, guia d’estil (README.md) 
   eines/               llico.py (llico.yaml → vídeo), vistes.py (esquema «Què passa»), capcalera.py
   output/              Vídeos finals del tema Docker
 Terminal/              Sèrie de Terminal, amb la mateixa estructura que Docker
+SSH/                   Sèrie d’SSH: pla de lliçons i guia d’estil a README.md
 Desenvolupament Web/   Sèrie de Web (HTML, CSS i JavaScript): pla de lliçons a README.md
 Summary/               Resum d’introducció a Docker (README.md) i les seves imatges (assets/)
 assets/                Imatges de marca

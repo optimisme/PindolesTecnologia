@@ -1,0 +1,104 @@
+titol: Els permisos de .ssh
+capcalera: [Els permisos de .ssh, 'Si tothom hi pot escriure, la clau no serveix']
+# Sortides reals d’OpenSSH 9.6 al laboratori. El missatge de sshd surt del registre del
+# contenidor (docker compose logs server); aquí es mostra com una nota.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: amb contrasenya},
+                       {nom: id_ed25519.pub, tipus: publica, nota: la pública}]}
+    server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: -rw-------}]}
+inici_parlat: Si algú altre pot escriure a authorized_keys, s’hi pot afegir la seva clau. Per això sshd és molt estricte amb els permisos.
+
+passos:
+  - titol: Ho fem malament
+    objectiu: Deixem que tothom pugui escriure a authorized_keys.
+    parlat: "Pas u: ho fem malament, expressament."
+    accions:
+      - ordre: ssh ermessenda@server chmod 666 .ssh/authorized_keys
+        presenta: Si fem [[chmod]] 666, tothom pot llegir i escriure el fitxer.
+        sortida: ["Enter passphrase for key '/home/ermessenda/.ssh/id_ed25519':"]
+      - tecla: Retorn
+        mostra_tecla: true
+        prompt: true
+        estat:
+          maquines:
+            laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: amb contrasenya},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: -rw-rw-rw-, estat: error}]}
+        diu: Fet. Ara qualsevol usuari del servidor el pot canviar.
+
+  - titol: La clau ja no serveix
+    objectiu: sshd ignora un fitxer que altres poden canviar.
+    parlat: "Pas dos: la clau ja no serveix."
+    accions:
+      - ordre: [ssh \, -o PreferredAuthentications=publickey \, -o PasswordAuthentication=no \, ermessenda@server]
+        presenta: Fem la comprovació.
+        sortida:
+          - {text: 'ermessenda@server: Permission denied (publickey,password).', tipus: error}
+        estat:
+          missatges: [{de: laptop, a: server, text: clau pública, ok: false}]
+        resultat: Rebutjada. La clau és la mateixa, però sshd no se’n refia.
+      - diu: El missatge no diu per què. sshd ho escriu al seu registre, al servidor.
+        estat:
+          notes: [{text: 'Authentication refused: bad ownership or modes', color: error}]
+      - diu: Diu que el propietari o els permisos del fitxer no són bons. A la lliçó 25 aprendrem a llegir aquest registre.
+
+  - titol: Ho arreglem
+    objectiu: chmod 600, només per a l’ermessenda.
+    parlat: "Pas tres: ho arreglem."
+    accions:
+      - ordre: ssh ermessenda@server
+        mostra: {terminal: null, missatges: null, notes: null}
+        presenta: Entrem amb la contrasenya del servidor, que encara funciona.
+        sortida: ["ermessenda@server's password:"]
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+        diu: Som dins.
+      - diu: Ara som al servidor.
+        abans: {maquina: server}
+        prompt: true
+        estat: {connexio: tub}
+      - ordre: ls -l ~/.ssh
+        presenta: Mirem els permisos.
+        sortida:
+          - total 4
+          - -rw-rw-rw- 1 ermessenda ermessenda 99 Oct 26 18:03 authorized_keys
+        estat:
+          destaca: {text: -rw-rw-rw-, nota: tothom hi escriu}
+      - ordre: chmod 600 ~/.ssh/authorized_keys
+        presenta: Amb 600, només l’ermessenda el pot llegir i escriure.
+        estat:
+          destaca: null
+          maquines:
+            laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: amb contrasenya},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: -rw-------, estat: nou}]}
+        resultat: No diu res. Ja està.
+      - ordre: exit
+        presenta: Sortim.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null}
+      - ordre: [ssh \, -o PreferredAuthentications=publickey \, -o PasswordAuthentication=no \, ermessenda@server]
+        mostra: {terminal: null}
+        presenta: I tornem a comprovar.
+        sortida: ["Enter passphrase for key '/home/ermessenda/.ssh/id_ed25519':"]
+        resultat: Ara torna a demanar la contrasenya de la clau. La clau torna a servir.
+        estat:
+          maquines:
+            laptop: {fitxers: [{nom: id_ed25519, tipus: privada, nota: amb contrasenya},
+                               {nom: id_ed25519.pub, tipus: publica, nota: la pública}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: -rw-------, estat: ok}]}
+      - diu: El mateix val per a la carpeta .ssh i la carpeta de l’usuari. Si altres hi poden escriure, sshd no se’n refia.
+        estat:
+          notes: [{text: 'carpeta 700, fitxer 600', color: accent}]
+
+resum:
+  - sshd no fa servir un authorized_keys que altres poden canviar.
+  - El missatge de l’error és al registre del servidor.
+  - chmod 600 per al fitxer i chmod 700 per a la carpeta.
+practica:
+  text: canvia els permisos a 666, prova la clau i torna-los a 600.
+  parlat: canvia els permisos a 666, prova la clau, i torna’ls a 600.

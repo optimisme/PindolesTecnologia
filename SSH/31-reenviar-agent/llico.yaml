@@ -1,0 +1,97 @@
+titol: Reenviar l’agent
+capcalera: [Reenviar l’agent, ssh -A i els seus riscos]
+# Sortides reals d’OpenSSH 9.6 al laboratori (SSH/build/captura4). L’agent ja té la clau del
+# laptop (lliçó 14). El servidor és a la xarxa interna, darrere del bastió (lliçó 30).
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: ProxyJump bastion}]}
+    bastion: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+    server: {servei: 'sshd :2222', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+inici_parlat: Si treballem al bastió i d’allà volem saltar al servidor, ens cal la clau. Però la clau és al laptop. ssh -A ens deixa fer servir l’agent des del bastió.
+
+passos:
+  - titol: L’agent viatja
+    objectiu: ssh -A, i ssh-add -l al bastió.
+    parlat: "Pas u: l’agent viatja."
+    accions:
+      - ordre: ssh -A bastion
+        presenta: -A reenvia l’agent cap a la màquina on entrem.
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+        estat:
+          connexio: tub
+          missatges: [{de: laptop, a: bastion, text: agent}]
+      - diu: Som al bastió.
+        abans: {maquina: bastion}
+        prompt: true
+        estat: {missatges: null}
+      - ordre: ssh-add -l
+        presenta: Preguntem a l’agent quines claus té.
+        sortida: ['256 SHA256:TiQfLellDtO3DcsI+D4hibvZcplTPL8V4b+P965ppWE ermessenda@laptop (ED25519)']
+        estat:
+          destaca: {text: ermessenda@laptop, nota: la del laptop}
+        resultat: Al bastió no hi ha cap clau. Aquesta és la del laptop, a través de l’agent reenviat.
+
+  - titol: Del bastió al servidor
+    objectiu: L’agent del laptop signa.
+    parlat: "Pas dos: del bastió al servidor."
+    accions:
+      - ordre: ssh -p 2222 server hostname
+        mostra: {destaca: null}
+        presenta: Des del bastió, entrem al servidor.
+        sortida:
+          - "The authenticity of host '[server]:2222 ([172.23.0.3]:2222)' can't be established."
+          - ED25519 key fingerprint is SHA256:kBoV0y+7PpZeaIzNz6sqbpMICaAUP0utqIfJ072PN+o.
+          - This key is not known by any other names.
+          - 'Are you sure you want to continue connecting (yes/no/[fingerprint])?'
+        estat:
+          missatges: [{de: bastion, a: server, text: hola}, {de: server, a: bastion, text: empremta, retard: 1.6}]
+        resultat: El bastió no coneix el servidor. És la mateixa empremta de la lliçó 28.
+      - escriu: 'yes'
+        resposta: true
+        presenta: Responem que sí.
+      - tecla: Retorn
+        sortida:
+          - "Warning: Permanently added '[server]:2222' (ED25519) to the list of known hosts."
+          - server
+        estat:
+          missatges: [{de: server, a: laptop, text: repte}, {de: laptop, a: server, text: signatura, retard: 1.6}]
+        diu: El repte del servidor ha anat fins al laptop, que l’ha signat i l’ha retornat.
+
+  - titol: El perill
+    objectiu: root al bastió també pot fer servir l’agent.
+    parlat: "Pas tres: el perill."
+    accions:
+      - ordre: echo $SSH_AUTH_SOCK
+        mostra: {missatges: null}
+        presenta: L’agent reenviat és un fitxer especial del bastió.
+        sortida: [/tmp/ssh-nftUKzxr1S/agent.60]
+        resultat: Qualsevol que pugui fer servir aquest fitxer té el nostre agent.
+      - ordre: sudo SSH_AUTH_SOCK=$SSH_AUTH_SOCK ssh-add -l
+        presenta: Ho provem com a [[root]].
+        sortida: ['[sudo] password for ermessenda:']
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: ['256 SHA256:TiQfLellDtO3DcsI+D4hibvZcplTPL8V4b+P965ppWE ermessenda@laptop (ED25519)']
+        estat:
+          destaca: {text: ermessenda@laptop, nota: root la veu}
+          notes: [{text: root pot fer servir l’agent, color: error}]
+        diu: Mentre estem connectats, qui sigui root al bastió pot entrar on entrem nosaltres.
+      - ordre: exit
+        mostra: {destaca: null}
+        presenta: Sortim.
+        sortida: [logout, Connection to bastion closed.]
+        estat: {maquina: laptop, connexio: null}
+      - diu: Per això, és millor [[ProxyJump]], de la lliçó anterior. Amb [[ProxyJump]], l’agent no surt mai del laptop. -A, només en màquines de confiança.
+        estat:
+          notes: [{text: millor ProxyJump, color: accent}]
+
+resum:
+  - ssh -A reenvia l’agent a la màquina on entrem.
+  - Des d’allà, podem saltar amb la clau del laptop.
+  - root d’aquella màquina també pot fer servir l’agent.
+  - ProxyJump és més segur.
+practica:
+  text: entra al bastió amb ssh -A i mira les claus amb ssh-add -l.
+  parlat: entra al bastió amb ssh -A, i mira les claus amb ssh-add -l.

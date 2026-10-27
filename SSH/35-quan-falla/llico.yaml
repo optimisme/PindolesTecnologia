@@ -1,0 +1,72 @@
+titol: Quan alguna cosa falla
+capcalera: [Quan alguna cosa falla, Repàs per capes]
+# Repàs sense ordres noves: els errors són les sortides reals de les lliçons 4, 21, 23, 27 i 30.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: known_hosts, nota: servidors coneguts}]}
+    server: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+inici_parlat: Quan ssh falla, el missatge ens diu a quina capa som. Fem-nos tres preguntes, per ordre.
+
+passos:
+  - titol: Arribem al servidor?
+    objectiu: El nom, la xarxa i el port.
+    parlat: "Pas u: arribem al servidor?"
+    accions:
+      - ordre: ssh lab hostname
+        presenta: Si el nom no es troba, com a la lliçó 30...
+        sortida: [{text: 'ssh: Could not resolve hostname server: Name or service not known', tipus: error}]
+        estat:
+          missatges: [{de: laptop, a: server, text: 'server?', ok: false}]
+          notes: [{text: '1. arribem al servidor?', color: avis}]
+        resultat: ...el problema és el nom, o la xarxa. Mirem el config, i si cal un bastió.
+      - ordre: ssh lab hostname
+        mostra: {missatges: null}
+        presenta: Si arribem a la màquina, però no hi ha ningú al port, com a la lliçó 27...
+        sortida: [{text: 'ssh: connect to host server port 22: Connection refused', tipus: error}]
+        estat:
+          missatges: [{de: laptop, a: server, text: port 22, ok: false}]
+        resultat: ...el servei és aturat, és en un altre port, o un tallafoc com fail2ban ens bloqueja.
+      - diu: I si no contesta res, el missatge és [[Connection timed out]]. Com la connexió penjada de la lliçó 21, la màquina no respon.
+        estat: {missatges: null}
+
+  - titol: L’empremta és bona?
+    objectiu: L’avís de la lliçó 4.
+    parlat: "Pas dos: l’empremta és bona?"
+    accions:
+      - ordre: ssh ermessenda@server
+        presenta: Si arribem, però el servidor no és el que coneixíem...
+        sortida:
+          - {text: '@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @', tipus: error}
+        estat:
+          missatges: [{de: server, a: laptop, text: empremta, ok: false}]
+          notes: [{text: '1. arribem al servidor?', color: accent}, {text: '2. l’empremta és bona?', color: avis}]
+        resultat: ...ssh s’atura. Primer cal saber per què ha canviat. Només llavors, ssh-keygen -R.
+      - diu: Per comparar-la, l’administrador ens n’ha de donar l’empremta per un altre camí, com a la lliçó 28.
+        estat: {missatges: null}
+
+  - titol: L’autenticació funciona?
+    objectiu: Permission denied, i on mirar.
+    parlat: "Pas tres: l’autenticació funciona?"
+    accions:
+      - ordre: ssh lab hostname
+        presenta: Si l’empremta és bona però no ens deixa entrar...
+        sortida: [{text: 'ermessenda@server: Permission denied (publickey).', tipus: error}]
+        estat:
+          missatges: [{de: laptop, a: server, text: clau, ok: false}]
+          notes: [{text: '1. arribem al servidor?', color: accent}, {text: '2. l’empremta és bona?', color: accent},
+                  {text: '3. l’autenticació funciona?', color: avis}]
+        resultat: ...el problema és la clau. Entre parèntesis, el servidor diu què accepta.
+      - diu: Pot ser que la clau no sigui a authorized_keys, que els permisos de .ssh siguin massa oberts, que l’agent sigui buit, o que l’usuari no sigui a [[AllowUsers]].
+        estat: {missatges: null}
+      - diu: Per saber quin és, mirem a banda i banda. Al laptop, ssh -v diu quines claus ofereix. I al servidor, el registre diu el motiu.
+        estat:
+          notes: [{text: 'laptop: ssh -v', color: accent}, {text: 'server: /var/log/auth.log', color: accent}]
+
+resum:
+  - Primer, arribem al servidor? El nom, la xarxa i el port.
+  - Després, l’empremta és bona?
+  - Al final, l’autenticació, amb ssh -v i el registre.
+practica:
+  text: trenca una cosa al laboratori, i troba-la amb aquestes tres preguntes.
+  parlat: trenca una cosa al laboratori, i troba-la amb aquestes tres preguntes.

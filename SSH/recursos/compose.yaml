@@ -1,0 +1,40 @@
+# Laboratori de la sèrie d’SSH: l’ordinador de l’ermessenda (laptop), el servidor que
+# administra (server) i, des de la lliçó 30, el bastió (bastion), la porta d’entrada a la
+# xarxa interna (internal). Tres màquines Ubuntu.
+#
+#   docker compose up -d --build
+#   docker compose exec laptop bash
+#
+# Cada vegada que es crea el server, té unes claus de servidor noves (lliçó 4).
+name: ssh-lab
+
+services:
+  laptop:
+    build: laptop
+    hostname: laptop
+    user: ermessenda
+    working_dir: /home/ermessenda
+    sysctls:               # localhost també en IPv6, com en un ordinador de veritat (túnels, lliçó 32)
+      net.ipv6.conf.lo.disable_ipv6: 0
+    networks: [lan]
+
+  server:
+    build: server
+    hostname: server
+    env_file: test-passwords.txt
+    cap_add: [NET_ADMIN]   # fail2ban bloqueja adreces amb iptables (lliçó 26)
+    networks: [lan]
+
+  # El bastió (lliçons 30 a 33): la mateixa imatge que el servidor, a les dues xarxes. No
+  # s’engega amb la resta (lliçó 1): `docker compose up -d bastion`. A la lliçó 30 el servidor
+  # passa de la xarxa lan a la internal (vegeu README.md).
+  bastion:
+    build: server
+    hostname: bastion
+    profiles: [bastio]
+    env_file: test-passwords.txt
+    networks: [lan, internal]
+
+networks:
+  lan:
+  internal:

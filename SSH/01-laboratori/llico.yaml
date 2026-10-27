@@ -1,0 +1,80 @@
+titol: El laboratori
+capcalera: [El laboratori, Dues màquines Linux dins de Docker]
+# Sortides reals: Docker Compose 2.15 a l’ordinador i OpenSSH 9.6 al laptop (ubuntu:24.04).
+estat:
+  maquina: ordinador
+  prompt: '$'
+  maquines: {}
+inici_parlat: Per practicar SSH ens calen dues màquines. Les crearem amb Docker, al nostre ordinador.
+
+passos:
+  - titol: Engeguem el laboratori
+    objectiu: Docker crea dues màquines Linux.
+    parlat: "Pas u: engeguem el laboratori."
+    accions:
+      - ordre: docker compose up -d --build
+        presenta: Som a la carpeta del laboratori, la que té el fitxer [[compose.yaml]]. L’engeguem.
+        parts:
+          - [up -d, engega en segon pla, "[[up]] engega els serveis, i -d els deixa en segon pla."]
+          - [--build, construeix les imatges, "--build construeix les imatges la primera vegada."]
+        sortida:
+          - {text: '[+] Running 3/3', etiqueta: sortida resumida}
+          - ' ⠿ Network ssh-lab_lan        Created'
+          - ' ⠿ Container ssh-lab-server-1  Started'
+          - ' ⠿ Container ssh-lab-laptop-1  Started'
+        estat:
+          docker: true
+          maquines:
+            laptop: {fitxers: []}
+            server: {servei: 'sshd :22', fitxers: []}
+        resultat: Dues màquines a la mateixa xarxa. El laptop serà el nostre ordinador, i el servidor, la màquina que administrarem.
+      - ordre: docker compose ps
+        presenta: Comprovem que totes dues estan en marxa.
+        sortida:
+          - {text: 'NAME               SERVICE   STATUS', etiqueta: columnes retallades}
+          - 'ssh-lab-laptop-1   laptop    Up 4 seconds'
+          - 'ssh-lab-server-1   server    Up 4 seconds'
+        resultat: Totes dues estan en marxa.
+
+  - titol: Entrem al laptop
+    objectiu: Des d’ara, treballem dins del laptop.
+    parlat: "Pas dos: entrem al laptop."
+    accions:
+      - ordre: docker compose exec laptop bash
+        presenta: Obrim una terminal dins del laptop.
+        parts:
+          - [exec laptop bash, una terminal al laptop, "[[exec]] executa bash dins del servei laptop."]
+        sortida: []
+        estat: {maquina: laptop, prompt: null}
+        resultat: El prompt i la barra han canviat. Ara som al laptop, amb l’usuària ermessenda.
+      - ordre: hostname
+        presenta: Ho comprovem amb hostname, que diu el nom de la màquina.
+        sortida: [laptop]
+      - ordre: whoami
+        presenta: L’ordre whoami diu qui som.
+        sortida: [ermessenda]
+
+  - titol: El client ssh
+    objectiu: El laptop ja porta el client d’SSH.
+    parlat: "Pas tres: mirem el client ssh."
+    accions:
+      - ordre: ssh -V
+        presenta: -V mostra la versió del client.
+        sortida: ['OpenSSH_9.6p1 Ubuntu-3ubuntu13.20, OpenSSL 3.0.13 30 Jan 2024']
+        resultat: És OpenSSH, el client que porten Linux, macOS i Windows.
+        estat:
+          notes: [{text: 'ssh ja ve amb Linux, macOS i Windows', color: accent}]
+      - ordre: ls
+        presenta: Mirem què hi ha a la carpeta personal.
+        sortida: [HelloSSH]
+        resultat: La carpeta HelloSSH té els fitxers que copiarem al servidor més endavant.
+      - diu: Quan acabem, sortim amb exit, i a l’ordinador aturem el laboratori amb [[docker compose down]].
+        estat: {notes: null}
+
+resum:
+  - docker compose up engega el laptop i el servidor.
+  - docker compose exec laptop bash ens porta al laptop.
+  - La barra de la terminal diu on som.
+practica:
+  text: engega el laboratori i entra al laptop.
+  parlat: engega el laboratori i entra al laptop. Comprova-ho amb hostname.

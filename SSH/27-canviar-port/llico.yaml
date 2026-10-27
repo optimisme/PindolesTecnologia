@@ -1,0 +1,123 @@
+titol: Canviar el port
+capcalera: [Canviar el port, Port 2222]
+# Sortides reals d’OpenSSH 9.6 al laboratori (SSH/build/captura4). L’agent ja té la clau del
+# laptop (lliçó 14). La terminal de sota és la sessió de seguretat. Des d’aquí, sshd escolta al 2222.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+    server: {servei: 'sshd :22', fitxers: [{nom: 10-hardening.conf, nota: AllowUsers ermessenda}, {nom: jail.local, nota: fail2ban}]}
+inici_parlat: SSH escolta al port 22, i els robots que proven contrasenyes també hi van. Si el canviem, el registre queda més net.
+
+passos:
+  - titol: Canviem el port
+    objectiu: Port 2222 a sshd_config.d.
+    parlat: "Pas u: canviem el port."
+    accions:
+      - diu: Com sempre, primer una sessió de seguretat a sota.
+        sessio: 2
+        prompt: true
+        estat:
+          notes: [{text: una sessió oberta de reserva, color: avis}]
+      - ordre: ssh lab
+        presenta: Hi entrem, i la deixem oberta.
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+        estat: {connexio: tub}
+      - diu: Som al servidor.
+        abans: {maquina: server}
+        prompt: true
+      - diu: A dalt, també hi entrem.
+        sessio: 1
+        estat: {notes: null}
+      - ordre: ssh lab
+        presenta: Entrem al servidor.
+      - diu: Som dins.
+        abans: {maquina: server}
+        prompt: true
+      - ordre: [echo "Port 2222" | \, sudo tee -a /etc/ssh/sshd_config.d/10-hardening.conf]
+        presenta: L’opció [[Port]] diu on escolta el servidor.
+        sortida: ['[sudo] password for ermessenda:']
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: [Port 2222]
+        diu: Fem servir el 2222. Qualsevol port lliure serveix.
+      - ordre: sudo sshd -t
+        presenta: Comprovem.
+        resultat: Cap error.
+      - ordre: sudo service ssh reload
+        presenta: I recarreguem.
+        sortida:
+          - " * Reloading OpenBSD Secure Shell server's configuration sshd"
+          - '   ...done.'
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+            server: {servei: 'sshd :2222', fitxers: [{nom: 10-hardening.conf, nota: Port 2222, estat: nou}, {nom: jail.local, nota: fail2ban}]}
+        resultat: Ara el servidor escolta al 2222. Les sessions obertes continuen.
+      - ordre: exit
+        presenta: Sortim.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop}
+
+  - titol: El port 22 ja no respon
+    objectiu: ssh -p diu el port.
+    parlat: "Pas dos: el port 22 ja no respon."
+    accions:
+      - ordre: ssh lab hostname
+        presenta: Provem d’entrar com sempre.
+        sortida: ['ssh: connect to host server port 22: Connection refused']
+        estat:
+          destaca: {text: port 22, nota: aquí ja no hi ha ningú}
+          missatges: [{de: laptop, a: server, text: port 22, ok: false}]
+        resultat: ssh encara truca al port 22, i no hi contesta ningú.
+      - ordre: ssh -p 2222 lab hostname
+        mostra: {destaca: null, missatges: null}
+        presenta: -p diu a quin port truquem.
+        sortida: [server]
+        estat:
+          missatges: [{de: laptop, a: server, text: port 2222}]
+        resultat: Hi som.
+
+  - titol: El port al fitxer config
+    objectiu: Port 2222 a Host lab.
+    parlat: "Pas tres: el port al fitxer config."
+    accions:
+      - ordre: echo "  Port 2222" >> ~/.ssh/config
+        mostra: {missatges: null}
+        presenta: Perquè no l’haguem d’escriure cada vegada, l’afegim al bloc [[Host lab]], que és l’últim del fitxer.
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Port 2222, estat: nou}]}
+            server: {servei: 'sshd :2222', fitxers: [{nom: 10-hardening.conf, nota: Port 2222}, {nom: jail.local, nota: fail2ban}]}
+      - ordre: cat ~/.ssh/config
+        presenta: Ho mirem.
+        sortida: [Host lab, '  HostName server', '  User ermessenda', '  ServerAliveInterval 15', '  Port 2222']
+        estat:
+          destaca: {text: Port 2222, nota: la línia nova}
+      - ordre: ssh lab hostname
+        mostra: {destaca: null}
+        presenta: Des d’ara, ssh lab ja va al port bo. scp, sftp i rsync també.
+        sortida: [server]
+        estat:
+          missatges: [{de: laptop, a: server, text: port 2222}]
+        resultat: Funciona. fail2ban també ha de saber el port nou, amb una línia [[port]] al fitxer [[jail.local]].
+      - ordre: hostname
+        sessio: 2
+        mostra: {missatges: null}
+        presenta: La sessió de seguretat continua viva, al port 22.
+        sortida: [server]
+      - ordre: exit
+        presenta: Ja la podem tancar.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null}
+      - diu: Compte. Un port diferent només treu soroll. Un escàner el troba en uns segons. La seguretat de debò són les claus.
+        sessio: 0
+
+resum:
+  - Port 2222 canvia on escolta el servidor.
+  - ssh -p 2222 diu el port, i Port al config ho fa per sempre.
+  - Treu soroll del registre, però no és seguretat de veritat.
+practica:
+  text: canvia el port del servidor i afegeix-lo al fitxer config.
+  parlat: canvia el port del servidor, i afegeix-lo al fitxer config.

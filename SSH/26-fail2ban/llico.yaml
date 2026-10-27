@@ -1,0 +1,148 @@
+titol: Bloquejar qui insisteix
+capcalera: [Bloquejar qui insisteix, fail2ban]
+# Sortides reals de fail2ban 1.0 i OpenSSH 9.6 al laboratori (SSH/build/captura3). L’agent ja té
+# la clau del laptop (lliçó 14). La terminal de sota és l’ordinador, fora del laboratori.
+estat:
+  maquina: laptop
+  divisio: .42
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+    server: {servei: 'sshd :22', fitxers: [{nom: 10-hardening.conf, nota: AllowUsers ermessenda}, {nom: auth.log, nota: el registre}]}
+inici_parlat: Al registre hem vist que algú pot provar d’entrar una vegada i una altra. [[fail2ban]] llegeix el registre, i bloqueja l’adreça que falla massa vegades.
+
+passos:
+  - titol: Configurem fail2ban
+    objectiu: Tres intents, i deu minuts fora.
+    parlat: "Pas u: configurem [[fail2ban]]."
+    accions:
+      - ordre: ssh lab
+        presenta: Entrem al servidor.
+        estat: {connexio: tub}
+      - diu: Som dins.
+        abans: {maquina: server}
+        prompt: true
+      - ordre: [sudo tee /etc/fail2ban/jail.local << EOF, '[sshd]', maxretry = 3, bantime = 10m, EOF]
+        presenta: Escrivim el fitxer [[jail.local]], amb tee i fins a [[EOF]].
+        parts:
+          - ['[sshd]', la vigilància d’SSH, "Cada bloc vigila un servei. sshd és el d’SSH."]
+          - [maxretry = 3, tres intents, "[[maxretry]] és quants intents fallits deixa fer."]
+          - [bantime = 10m, deu minuts fora, "[[bantime]] és quanta estona queda bloquejada l’adreça."]
+        sortida: ['[sudo] password for ermessenda:']
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida: ['[sshd]', maxretry = 3, bantime = 10m]
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: 10-hardening.conf, nota: AllowUsers ermessenda}, {nom: auth.log, nota: el registre},
+                                                   {nom: jail.local, nota: fail2ban, estat: nou}]}
+        diu: Els intents compten si passen en deu minuts. És el valor per defecte.
+      - ordre: sudo service fail2ban start
+        presenta: Engeguem fail2ban.
+        sortida: [' * Starting Authentication failure monitor fail2ban', '   ...done.']
+      - ordre: sudo fail2ban-client status sshd
+        presenta: "[[fail2ban-client]] ens diu com està la vigilància d’SSH."
+        sortida:
+          - 'Status for the jail: sshd'
+          - '|- Filter'
+          - '|  |- Currently failed: 0'
+          - '|  |- Total failed:     0'
+          - '|  `- File list:        /var/log/auth.log'
+          - '`- Actions'
+          - '   |- Currently banned: 0'
+          - '   |- Total banned:     0'
+          - '   `- Banned IP list:'
+        estat:
+          destaca: {text: /var/log/auth.log, nota: el que llegeix}
+        resultat: Llegeix el registre de la lliçó anterior. De moment, cap adreça bloquejada.
+      - ordre: exit
+        mostra: {destaca: null}
+        presenta: Sortim.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null}
+
+  - titol: Massa intents
+    objectiu: Al tercer, l’adreça queda bloquejada.
+    parlat: "Pas dos: massa intents."
+    accions:
+      - ordre: ssh hacker@server
+        presenta: Fem com un robot. Provem un usuari que no existeix.
+        sortida: ['hacker@server: Permission denied (publickey).']
+        estat:
+          missatges: [{de: laptop, a: server, text: hacker, ok: false}]
+          notes: [{text: 1 intent fallit, color: avis}]
+      - ordre: ssh hacker@server
+        mostra: {missatges: null}
+        presenta: Una altra vegada.
+        sortida: ['hacker@server: Permission denied (publickey).']
+        estat:
+          missatges: [{de: laptop, a: server, text: hacker, ok: false}]
+          notes: [{text: 2 intents fallits, color: avis}]
+      - ordre: ssh hacker@server
+        mostra: {missatges: null}
+        presenta: I una tercera.
+        sortida: ['hacker@server: Permission denied (publickey).']
+        estat:
+          missatges: [{de: laptop, a: server, text: hacker, ok: false}]
+          notes: [{text: 3 intents fallits, color: error}]
+      - ordre: ssh lab hostname
+        mostra: {missatges: null}
+        presenta: Ara provem d’entrar bé, amb la nostra clau.
+        sortida: ['ssh: connect to host server port 22: Connection refused']
+        estat:
+          destaca: {text: Connection refused, nota: bloquejats}
+          missatges: [{de: laptop, a: server, text: ermessenda, ok: false}]
+          notes: [{text: 172.22.0.2 bloquejada, color: error}]
+        resultat: Ni tan sols arribem a SSH. fail2ban bloqueja l’adreça, sigui qui sigui.
+      - diu: Compte, doncs. Ens podem bloquejar a nosaltres mateixos, i llavors la sessió de seguretat també queda penjada.
+
+  - titol: Desbloquejar una adreça
+    objectiu: unbanip, des de fora.
+    parlat: "Pas tres: desbloquejar una adreça."
+    accions:
+      - diu: Des del laptop no hi podem entrar. Ho arreglem des de l’ordinador, a la terminal de sota.
+        sessio: 2
+        abans: {maquina: ordinador, prompt: '$'}
+        prompt: true
+        estat: {destaca: null, missatges: null}
+      - ordre: docker compose exec server fail2ban-client status sshd
+        presenta: Amb docker compose exec, demanem l’estat al servidor.
+        sortida:
+          - 'Status for the jail: sshd'
+          - '|- Filter'
+          - '|  |- Currently failed: 0'
+          - '|  |- Total failed:     3'
+          - '|  `- File list:        /var/log/auth.log'
+          - '`- Actions'
+          - '   |- Currently banned: 1'
+          - '   |- Total banned:     1'
+          - '   `- Banned IP list:   172.22.0.2'
+        estat:
+          destaca: {text: 172.22.0.2, nota: el laptop}
+        resultat: Tres intents fallits, i l’adreça del laptop és a la llista.
+      - ordre: [docker compose exec server \, fail2ban-client set sshd unbanip 172.22.0.2]
+        mostra: {destaca: null}
+        presenta: "[[unbanip]] la treu de la llista."
+        sortida: ['1']
+        estat:
+          notes: null
+        resultat: L’u vol dir que n’ha tret una.
+      - ordre: ssh lab hostname
+        sessio: 1
+        presenta: Tornem a provar-ho des del laptop.
+        sortida: [server]
+        estat:
+          missatges: [{de: laptop, a: server, text: ermessenda}]
+        resultat: Ja podem entrar. Als servidors de veritat, la nostra adreça va a [[ignoreip]], perquè no la bloquegi mai.
+      - diu: Tornem a una sola terminal.
+        sessio: 0
+        estat: {missatges: null}
+
+resum:
+  - fail2ban llegeix el registre i bloqueja les adreces que fallen massa.
+  - maxretry diu quants intents, i bantime quanta estona.
+  - fail2ban-client status sshd mostra les adreces bloquejades.
+  - unbanip en treu una de la llista.
+practica:
+  text: activa fail2ban, falla tres vegades i desbloqueja la teva adreça.
+  parlat: activa [[fail2ban]], falla tres vegades, i desbloqueja la teva adreça.

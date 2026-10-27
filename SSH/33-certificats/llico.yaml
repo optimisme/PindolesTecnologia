@@ -1,0 +1,143 @@
+titol: Certificats SSH
+capcalera: [Certificats SSH, Un accés que caduca sol]
+# Sortides reals d’OpenSSH 9.6 al laboratori (SSH/build/captura4). L’agent ja té la clau del
+# laptop (lliçó 14). Per simplificar, l’autoritat es crea al mateix servidor.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: ProxyJump bastion}]}
+    bastion: {servei: 'sshd :22', fitxers: []}
+    server: {servei: 'sshd :2222', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+inici_parlat: Amb moltes persones i molts servidors, copiar claus a cada authorized_keys no s’acaba mai. Amb certificats, el servidor confia en una autoritat, i l’autoritat signa les claus.
+
+passos:
+  - titol: Una autoritat
+    objectiu: Una clau que signa, i el servidor que hi confia.
+    parlat: "Pas u: una autoritat."
+    accions:
+      - ordre: ssh lab
+        presenta: Entrem al servidor.
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+        estat: {connexio: tub}
+      - diu: Som dins.
+        abans: {maquina: server}
+        prompt: true
+      - ordre: ssh-keygen -t ed25519 -f ca -N "" -C "lab CA"
+        presenta: L’autoritat és una parella de claus normal. La diem [[ca]].
+        sortida:
+          - {text: Generating public/private ed25519 key pair., etiqueta: sortida resumida}
+          - Your identification has been saved in ca
+          - SHA256:K23+jgTpqw7TbrO2zpQB+PBnjY6AYpTENJyx3YB8PM0 lab CA
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: ProxyJump bastion}]}
+            bastion: {servei: 'sshd :22', fitxers: []}
+            server: {servei: 'sshd :2222', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop},
+                                                     {nom: ca, tipus: privada, nota: l’autoritat, estat: nou}]}
+        resultat: Aquí la creem al servidor, per anar de pressa. De debò, l’autoritat es guarda en una màquina a part, ben protegida.
+      - ordre: sudo cp ca.pub /etc/ssh/ca.pub
+        presenta: Posem la part pública a la carpeta del servidor.
+        sortida: ['[sudo] password for ermessenda:']
+      - tecla: Retorn
+        mostra_tecla: true
+        diu: Copiada.
+      - ordre: [echo "TrustedUserCAKeys /etc/ssh/ca.pub" | \, sudo tee -a /etc/ssh/sshd_config.d/10-hardening.conf]
+        presenta: I diem al servidor que hi confiï.
+        parts:
+          - [TrustedUserCAKeys, en qui confia, "[[TrustedUserCAKeys]]: les claus signades per aquesta autoritat poden entrar."]
+        sortida: [TrustedUserCAKeys /etc/ssh/ca.pub]
+      - ordre: sudo sshd -t
+        presenta: Comprovem.
+      - ordre: sudo service ssh reload
+        presenta: I recarreguem.
+        sortida:
+          - " * Reloading OpenBSD Secure Shell server's configuration sshd"
+          - '   ...done.'
+      - ordre: exit
+        presenta: Sortim.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null}
+
+  - titol: Signem la clau
+    objectiu: ssh-keygen -s fa un certificat.
+    parlat: "Pas dos: signem la clau."
+    accions:
+      - ordre: 'scp ~/.ssh/id_ed25519.pub lab:'
+        presenta: Enviem la nostra clau pública al servidor, on és l’autoritat.
+        sortida: ['id_ed25519.pub                                100%   99   279.2KB/s   00:00']
+        estat:
+          missatges: [{de: laptop, a: server, text: id_ed25519.pub, fitxer: true, durada: 2}]
+      - ordre: [ssh lab ssh-keygen -s ca -I ermessenda \, -n ermessenda -V +1d id_ed25519.pub]
+        mostra: {missatges: null}
+        presenta: L’autoritat la signa.
+        parts:
+          - [-s ca, signa, "-s diu amb quina autoritat signem."]
+          - [-I ermessenda, el nom, "-I és el nom del certificat. Surt als registres."]
+          - [-n ermessenda, l’usuari, "-n diu amb quin usuari podrà entrar."]
+          - [-V +1d, un dia, "I -V diu quant temps val. Més u de vol dir un dia."]
+        sortida:
+          - 'Signed user key id_ed25519-cert.pub: id "ermessenda" serial 0 for ermessenda valid from 2026-10-26T21:28:00 to 2026-10-27T21:29:26'
+        estat:
+          destaca: {text: id_ed25519-cert.pub, nota: el certificat}
+        resultat: El certificat és un fitxer nou, amb cert al nom.
+      - ordre: scp lab:id_ed25519-cert.pub ~/.ssh/
+        mostra: {destaca: null}
+        presenta: El portem al laptop, al costat de la clau.
+        sortida: ['id_ed25519-cert.pub                           100%  656   862.6KB/s   00:00']
+        estat:
+          missatges: [{de: server, a: laptop, text: id_ed25519-cert.pub, fitxer: true, durada: 2}]
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: ProxyJump bastion},
+                                                  {nom: id_ed25519-cert.pub, tipus: publica, nota: un dia, estat: nou}]}
+            bastion: {servei: 'sshd :22', fitxers: []}
+            server: {servei: 'sshd :2222', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop},
+                                                     {nom: ca, tipus: privada, nota: l’autoritat}]}
+      - ordre: ssh-keygen -L -f ~/.ssh/id_ed25519-cert.pub
+        mostra: {missatges: null}
+        presenta: -L mostra què diu el certificat.
+        sortida:
+          - {text: '        Signing CA: ED25519 SHA256:K23+jgTpqw7TbrO2zpQB+PBnjY6AYpTENJyx3YB8PM0', etiqueta: sortida resumida}
+          - '        Key ID: "ermessenda"'
+          - '        Valid: from 2026-10-26T21:28:00 to 2026-10-27T21:29:26'
+          - '        Principals:'
+          - '                ermessenda'
+        estat:
+          destaca: {text: 'Valid: from 2026-10-26T21:28:00 to 2026-10-27T21:29:26', nota: fins demà}
+        resultat: Qui l’ha signat, per a quin usuari, i fins quan val.
+
+  - titol: Entrem amb el certificat
+    objectiu: Sense la clau a authorized_keys.
+    parlat: "Pas tres: entrem amb el certificat."
+    accions:
+      - ordre: [ssh lab \, "\"sed -i '/ermessenda@laptop/d' .ssh/authorized_keys\""]
+        mostra: {destaca: null}
+        presenta: Per provar-ho, traiem la nostra clau d’authorized_keys, com a la lliçó 16.
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: ProxyJump bastion},
+                                                  {nom: id_ed25519-cert.pub, tipus: publica, nota: un dia}]}
+            bastion: {servei: 'sshd :22', fitxers: []}
+            server: {servei: 'sshd :2222', fitxers: [{nom: authorized_keys, tipus: publica, nota: sense la del laptop, estat: nou},
+                                                     {nom: ca, tipus: privada, nota: l’autoritat}]}
+      - ordre: ssh lab hostname
+        presenta: Tornem a entrar.
+        sortida: [server]
+        estat:
+          missatges: [{de: laptop, a: server, text: certificat}]
+        resultat: Entra. El servidor no coneix la clau, però confia en qui l’ha signada.
+      - ordre: ssh -v lab exit 2>&1 | grep "accepts.*CERT"
+        mostra: {missatges: null}
+        presenta: Amb -v ho veiem.
+        sortida: ['debug1: Server accepts key: /home/ermessenda/.ssh/id_ed25519 ED25519-CERT SHA256:TiQfLellDtO3DcsI+D4hibvZcplTPL8V4b+P965ppWE']
+        estat:
+          destaca: {text: ED25519-CERT, nota: el certificat}
+        resultat: Ha entrat amb el certificat. Demà a aquesta hora caducarà sol, i no caldrà tocar el servidor.
+
+resum:
+  - El servidor confia en una autoritat amb TrustedUserCAKeys.
+  - ssh-keygen -s signa una clau i en fa un certificat.
+  - -V diu fins quan val. Després, caduca sol.
+practica:
+  text: crea una autoritat, signa la teva clau per un dia i entra amb el certificat.
+  parlat: crea una autoritat, signa la teva clau per un dia, i entra amb el certificat.

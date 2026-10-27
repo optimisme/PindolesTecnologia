@@ -1,0 +1,96 @@
+titol: Saltar per un bastió
+capcalera: [Saltar per un bastió, ProxyJump]
+# Sortides reals d’OpenSSH 9.6 al laboratori (SSH/build/captura4). L’agent ja té la clau del
+# laptop (lliçó 14). Fora de càmera, el servidor passa de la xarxa lan a la internal, i la clau
+# pública del laptop es copia al bastió.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+    server: {servei: 'sshd :2222', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+inici_parlat: Sovint, els servidors no es poden veure des de fora. Només hi arriba una màquina, el bastió, que fa de porta d’entrada.
+
+passos:
+  - titol: El servidor s’amaga
+    objectiu: Una xarxa interna, i un bastió.
+    parlat: "Pas u: el servidor s’amaga."
+    accions:
+      - diu: Al laboratori, hem passat el servidor a una xarxa interna. I hi hem afegit una tercera màquina, el [[bastion]].
+        estat:
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: Host lab}]}
+            bastion: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop, estat: nou}]}
+            server: {servei: 'sshd :2222', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+      - diu: El bastió és a les dues xarxes. Té la nostra clau, com el servidor.
+      - ordre: ssh lab hostname
+        presenta: Provem d’entrar al servidor com sempre.
+        sortida: ['ssh: Could not resolve hostname server: Name or service not known']
+        estat:
+          destaca: {text: Could not resolve hostname server, nota: no el troba}
+          missatges: [{de: laptop, a: server, text: 'server?', ok: false}]
+        resultat: Des del laptop, el servidor ja no existeix. Ni tan sols en troba el nom.
+
+  - titol: Saltem pel bastió
+    objectiu: ssh -J passa pel bastió.
+    parlat: "Pas dos: saltem pel bastió."
+    accions:
+      - ordre: ssh -J bastion lab hostname
+        mostra: {destaca: null, missatges: null}
+        presenta: -J diu per on saltem.
+        parts:
+          - [-J bastion, el salt, "-J bastion: primer entra al bastió, i des d’allà va al servidor."]
+        sortida:
+          - "The authenticity of host 'bastion (172.22.0.4)' can't be established."
+          - ED25519 key fingerprint is SHA256:gVCvccODAp8zia1oIXliGgpYrWrpDTSkIrZOMQXdRf8.
+          - This key is not known by any other names.
+          - 'Are you sure you want to continue connecting (yes/no/[fingerprint])?'
+        estat:
+          missatges: [{de: laptop, a: bastion, text: hola}, {de: bastion, a: laptop, text: empremta, retard: 1.6}]
+        resultat: És la primera vegada que parlem amb el bastió. Ens pregunta si en confiem, com a la lliçó 2.
+      - escriu: 'yes'
+        resposta: true
+        presenta: Responem que sí.
+      - tecla: Retorn
+        sortida:
+          - "Warning: Permanently added 'bastion' (ED25519) to the list of known hosts."
+          - server
+        estat:
+          connexio: tub
+          missatges: [{de: laptop, a: server, text: signatura}]
+        diu: I arriba al servidor.
+      - diu: El bastió només passa les dades. La connexió amb el servidor va xifrada de punta a punta, i la clau no surt del laptop.
+        estat:
+          missatges: null
+          notes: [{text: el bastió només passa dades, color: accent}]
+
+  - titol: ProxyJump al config
+    objectiu: ssh lab ja salta sol.
+    parlat: "Pas tres: [[ProxyJump]] al fitxer config."
+    accions:
+      - ordre: [cat >> ~/.ssh/config << EOF, Host lab, '  ProxyJump bastion', EOF]
+        mostra: {notes: null}
+        presenta: Afegim un altre bloc [[Host lab]], amb una sola línia.
+        parts:
+          - [ProxyJump bastion, el salt, "[[ProxyJump]] fa el mateix que -J."]
+        estat:
+          connexio: null
+          maquines:
+            laptop: {servei: ssh-agent, fitxers: [{nom: id_ed25519, tipus: privada, nota: a l’agent}, {nom: config, nota: ProxyJump bastion, estat: nou}]}
+            bastion: {servei: 'sshd :22', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+            server: {servei: 'sshd :2222', fitxers: [{nom: authorized_keys, tipus: publica, nota: la clau del laptop}]}
+        resultat: ssh llegeix tots els blocs que coincideixen amb el nom, i n’ajunta les opcions.
+      - ordre: ssh lab hostname
+        presenta: Des d’ara, ssh lab ja salta sol.
+        sortida: [server]
+        estat:
+          connexio: tub
+          missatges: [{de: laptop, a: server, text: signatura}]
+        resultat: El nom curt, el port i el salt, tot és al config. scp, sftp i rsync també hi saltaran.
+
+resum:
+  - Un bastió és la porta d’entrada a una xarxa interna.
+  - ssh -J bastion salta pel bastió.
+  - ProxyJump al config ho fa sempre.
+practica:
+  text: entra al servidor amb ssh -J, i després posa ProxyJump al config.
+  parlat: entra al servidor amb ssh -J, i després posa [[ProxyJump]] al fitxer config.

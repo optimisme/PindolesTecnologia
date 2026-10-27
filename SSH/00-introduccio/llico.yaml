@@ -1,0 +1,92 @@
+titol: Introducció a SSH
+capcalera: [Introducció a SSH, Treballar en una màquina que no tens al davant]
+# La connexió del pas 3 és real (OpenSSH 9.6 al laboratori), amb la clau ja copiada i l’agent
+# engegat: és com quedarà tot a la lliçó 14.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {fitxers: []}
+    server: {fitxers: []}
+inici_parlat: Els servidors no tenen pantalla ni teclat. Els fem servir des del nostre ordinador, amb SSH.
+
+passos:
+  - titol: Dues màquines
+    objectiu: Un client, on som, i un servidor, on volem treballar.
+    parlat: "Pas u: dues màquines."
+    accions:
+      - diu: Al laboratori tenim dues màquines. La de dalt és el laptop, des d’on treballem.
+        estat:
+          notes: [{text: el client, color: laptop}]
+      - diu: La de sota és el servidor. Té un programa que espera connexions, sshd, al port 22.
+        estat:
+          notes: [{text: el client, color: laptop}, {text: el servidor escolta al port 22, color: server}]
+          maquines:
+            laptop: {fitxers: []}
+            server: {servei: 'sshd :22', fitxers: []}
+      - diu: Des del laptop, el programa ssh s’hi connecta i ens dona la terminal del servidor.
+
+  - titol: Un canal xifrat
+    objectiu: Tot el que viatja entre les màquines va xifrat.
+    parlat: "Pas dos: tot viatja xifrat."
+    accions:
+      - diu: Primer, les dues màquines es saluden i es posen d’acord en una clau secreta per a aquesta connexió.
+        estat:
+          notes: null
+          missatges:
+            - {de: laptop, a: server, text: hola}
+            - {de: server, a: laptop, text: hola, retard: 1.8}
+      - diu: Des d’aquell moment, el camí és un canal xifrat. Qui miri la xarxa només veu soroll.
+        estat:
+          connexio: tub
+          notes: [{text: ningú no pot llegir què hi passa, color: accent}]
+      - diu: Abans es feia servir [[telnet]], que ho enviava tot sense xifrar, també les contrasenyes. Per això SSH el va substituir.
+
+  - titol: Una connexió de veritat
+    objectiu: El prompt diu a quina màquina escrivim.
+    parlat: "Pas tres: mirem com és una connexió."
+    accions:
+      - ordre: ssh ermessenda@server
+        mostra: {notes: null, connexio: null}
+        presenta: Així serà quan acabem la part de claus.
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+        estat:
+          connexio: tub
+          missatges:
+            - {de: laptop, a: server, text: hola}
+            - {de: server, a: laptop, text: hola, retard: 1.6}
+        resultat: ssh es connecta, i el servidor ens dona la benvinguda.
+      - diu: Ara som al servidor. La terminal ho diu a la barra, amb el color del servidor, i també el prompt.
+        abans: {maquina: server}
+        prompt: true
+      - ordre: hostname
+        presenta: L’ordre hostname diu el nom de la màquina.
+        sortida: [server]
+        resultat: Les ordres s’executen al servidor.
+      - ordre: exit
+        presenta: Sortim amb exit i tornem al laptop.
+        sortida: [logout, Connection to server closed.]
+        estat: {maquina: laptop, connexio: null}
+
+  - titol: Què aprendrem
+    objectiu: Connectar-nos, entrar amb claus i protegir el servidor.
+    parlat: "Pas quatre: què aprendrem."
+    accions:
+      - diu: Primer, a connectar-nos i a saber amb qui parlem.
+        estat:
+          notes: [{text: connectar-nos, color: accent}]
+      - diu: Després, a entrar amb claus en lloc de contrasenyes.
+        estat:
+          notes: [{text: connectar-nos, color: accent}, {text: entrar amb claus, color: accent}]
+      - diu: I, al final, a protegir el servidor.
+        estat:
+          notes: [{text: connectar-nos, color: accent}, {text: entrar amb claus, color: accent},
+                  {text: protegir el servidor, color: accent}]
+
+resum:
+  - SSH ens dona la terminal d’una altra màquina.
+  - Tot el que viatja entre les màquines va xifrat.
+  - El prompt i la barra diuen on escrivim.
+practica:
+  text: repassa la sèrie de Docker fins a Compose.
+  parlat: repassa la sèrie de Docker fins a Compose. La necessitarem a la lliçó següent.

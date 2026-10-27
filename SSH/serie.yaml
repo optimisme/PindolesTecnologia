@@ -1,0 +1,141 @@
+# Sèrie «Píndoles d’SSH». L’ordre de `llicons` determina la numeració dels vídeos,
+# la capçalera i la presentació parlada. Estat de la producció i guia d’estil: vegeu README.md.
+nom: Píndoles d’SSH
+etiqueta_curta: SSH
+fps: 30
+veu:
+  nom: en-US-AndrewMultilingualNeural
+  velocitats: {ca-ES: "+5%", en-US: "+0%"}
+  pausa_canvi_idioma_ms: 250
+  endpoint: https://optimisme-6938-resource.cognitiveservices.azure.com/
+videos: output
+web: ""
+# Aspecte «Nit» (provisional): fosc i blavós. Cada màquina té el seu color, el mateix a la
+# terminal i a l’esquema: laptop blau, server taronja, bastion violeta. Vegeu README.md.
+tema:
+  nom: nit
+  resolucio: [1920, 1080]
+  colors:
+    fons: "#0E1420"
+    panell: "#141B2A"
+    vora: "#25304A"
+    ombra: "#00000000"
+    text: "#DCE3EE"
+    secundari: "#8A96AB"
+    accent: "#2DD4BF"        # turquesa: el pas actiu, el subratllat i les bafarades
+    accent_suau: "#103631"
+    sobre_accent: "#04201C"
+    en_marxa: "#86EFAC"      # correcte
+    aturat: "#8A96AB"
+    error: "#F87171"
+    error_suau: "#3A1E24"
+    avis: "#FACC15"          # notes d’atenció
+    avis_suau: "#2E2810"
+    laptop: "#60A5FA"        # l’ordinador de l’ermessenda (local)
+    laptop_suau: "#14233C"
+    server: "#FB923C"        # el servidor (remot)
+    server_suau: "#33200F"
+    ordinador: "#CBD5E1"     # el teu ordinador de veritat, fora del laboratori (lliçó 1)
+    ordinador_suau: "#1E2636"
+    bastion: "#A78BFA"
+    bastion_suau: "#241D3D"
+    terminal_fons: "#090D16"
+    terminal_capcalera: "#121929"
+  fonts: {text: Inter, codi: JetBrains Mono}
+youtube:
+  llista: Píndoles d’SSH
+  etiquetes: [ssh, claus ssh, openssh, linux, servidors, seguretat, català, tutorial]
+
+llicons:
+  # Preparació
+  - introduccio
+  - laboratori
+  # Connectar-se
+  - primera-connexio
+  - empremta
+  - empremta-canvia
+  - ordres-remotes
+  - ssh-v
+  # Claus
+  - per-que-claus
+  - crear-clau
+  - contrasenya-clau
+  - comprovar-clau
+  - ssh-copy-id
+  - copiar-a-ma
+  - permisos-ssh
+  - ssh-agent
+  - diverses-claus
+  - retirar-clau
+  # Treballar còmodament
+  - config
+  - scp
+  - sftp
+  - rsync
+  - connexions-penjades
+  # Protegir el servidor
+  - sshd-config
+  - sense-contrasenyes
+  - qui-pot-entrar
+  - registres
+  - fail2ban
+  - canviar-port
+  - claus-servidor
+  # Més enllà
+  - limitar-clau
+  - bastio
+  - reenviar-agent
+  - tunels
+  - certificats
+  # Tancament
+  - al-teu-ordinador
+  - depurar
+
+# Formes parlades: el que s’escriu a l’esquerra es diu com a la dreta.
+formes_parlades:
+  old.html: "[[old]] punt [[html]]"
+  .ssh: "punt [[S S H]]"
+  .pub: "punt [[pub]]"
+  ssh-copy-id: "[[S S H copy I D]]"
+  ssh-keygen: "[[S S H keygen]]"
+  ssh-agent: "[[S S H agent]]"
+  ssh-add: "[[S S H add]]"
+  sshd_config: "[[S S H D config]]"
+  sshd: "[[S S H D]]"
+  ssh: "[[S S H]]"
+  SSH: "[[S S H]]"
+  scp: "[[S C P]]"
+  sftp: "[[S F T P]]"
+  ed25519: "[[E D 25519]]"
+  id_ed25519.pub: "[[I D E D 25519]] punt [[pub]]"
+  id_ed25519: "[[I D E D 25519]]"
+  ls -l: "[[L S]] guionet ela"
+  ls: "[[L S]]"
+  cat: "[[cat]]"
+
+# Termes que la veu llegeix en anglès. També es poden marcar amb [[...]].
+termes_angles:
+  - work
+  - site
+  - backup
+  - umask
+  - whoami
+  - echo
+  - grep
+  - cd
+  - laptop
+  - server
+  - bastion
+  - authorized_keys
+  - known_hosts
+  - hostname
+  - passphrase
+  - publickey
+  - PreferredAuthentications
+  - PasswordAuthentication
+  - exit
+  - Number of keys added
+  - Permission denied
+  - INFO
+  - WARNING
+opcions_parlades: true

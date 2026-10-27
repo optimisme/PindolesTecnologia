@@ -1,0 +1,106 @@
+titol: Quan l’empremta canvia
+capcalera: [Quan l’empremta canvia, Un atac o un servidor reinstal·lat]
+# Sortides reals: el server es recrea amb Docker (claus de servidor noves) i ssh ho detecta.
+estat:
+  maquina: laptop
+  maquines:
+    laptop: {fitxers: [{nom: known_hosts, nota: claus dels servidors}]}
+    server: {servei: 'sshd :22', fitxers: [{nom: ssh_host_ed25519_key, tipus: privada, nota: QCBK2c8i…}]}
+inici_parlat: Ara farem que el servidor canviï de claus, com si l’haguéssim reinstal·lat, i veurem què diu ssh.
+
+passos:
+  - titol: Recreem el servidor
+    objectiu: Un servidor nou té claus noves.
+    parlat: "Pas u: recreem el servidor."
+    accions:
+      - ordre: docker compose up -d --force-recreate server
+        mostra: {terminal: null, maquina: ordinador, prompt: '$', docker: true}
+        presenta: A l’ordinador, fora del laboratori, tornem a crear el servidor.
+        parts:
+          - [--force-recreate, el crea de nou, "--force-recreate el torna a crear, encara que no hagi canviat res."]
+        sortida:
+          - {text: '[+] Running 1/1', etiqueta: sortida resumida}
+          - ' ⠿ Container ssh-lab-server-1  Started'
+        estat:
+          maquines:
+            laptop: {fitxers: [{nom: known_hosts, nota: claus dels servidors}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: ssh_host_ed25519_key, tipus: privada, nota: kBoV0y+7…, estat: nou}]}
+        resultat: El servidor nou ha creat unes claus noves en arrencar. És el que passa quan es reinstal·la un servidor.
+
+  - titol: Ens connectem
+    objectiu: ssh es nega a continuar.
+    parlat: "Pas dos: ens hi tornem a connectar."
+    accions:
+      - ordre: ssh ermessenda@server
+        mostra: {terminal: null, maquina: laptop, prompt: null, docker: null}
+        presenta: Tornem al laptop i entrem al servidor com sempre.
+        sortida:
+          - {text: '@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@', tipus: error}
+          - {text: '@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @', tipus: error}
+          - {text: '@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@', tipus: error}
+          - IT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!
+          - Someone could be eavesdropping on you right now (man-in-the-middle attack)!
+          - It is also possible that a host key has just been changed.
+          - The fingerprint for the ED25519 key sent by the remote host is
+          - SHA256:kBoV0y+7PpZeaIzNz6sqbpMICaAUP0utqIfJ072PN+o.
+          - Host key verification failed.
+        estat:
+          missatges: [{de: laptop, a: server, text: hola}, {de: server, a: laptop, text: empremta nova, ok: false, retard: 1.6}]
+          maquines:
+            laptop: {fitxers: [{nom: known_hosts, nota: no coincideix, estat: error}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: ssh_host_ed25519_key, tipus: privada, nota: kBoV0y+7…}]}
+        resultat: L’empremta no coincideix amb la de [[known_hosts]]. Per això, ssh no hi entra.
+      - diu: Pot ser algú que es fa passar pel servidor per robar-nos la contrasenya. O pot ser que l’hagin reinstal·lat.
+        estat:
+          destaca: {text: man-in-the-middle, nota: algú entremig}
+      - diu: Abans de fer res, cal saber per què ha canviat. Aquí ho sabem, perquè l’hem recreat nosaltres.
+        estat: {destaca: null}
+
+  - titol: Oblidem la clau vella
+    objectiu: ssh-keygen -R la treu de known_hosts.
+    parlat: "Pas tres: oblidem la clau vella."
+    accions:
+      - ordre: ssh-keygen -R server
+        mostra: {terminal: null}
+        presenta: Traiem el servidor de [[known_hosts]].
+        parts:
+          - [-R server, treu el servidor, "-R treu les claus d’aquest servidor."]
+        sortida:
+          - '# Host server found: line 1'
+          - '# Host server found: line 2'
+          - '# Host server found: line 3'
+          - /home/ermessenda/.ssh/known_hosts updated.
+          - Original contents retained as /home/ermessenda/.ssh/known_hosts.old
+        estat:
+          maquines:
+            laptop: {fitxers: [{nom: known_hosts, nota: sense el servidor}, {nom: known_hosts.old, nota: còpia de l’anterior}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: ssh_host_ed25519_key, tipus: privada, nota: kBoV0y+7…}]}
+        resultat: Ha esborrat tres línies, una per cada tipus de clau del servidor, i ha desat una còpia.
+      - ordre: ssh ermessenda@server
+        presenta: Ens tornem a connectar.
+        sortida:
+          - "The authenticity of host 'server (172.22.0.3)' can't be established."
+          - ED25519 key fingerprint is SHA256:kBoV0y+7PpZeaIzNz6sqbpMICaAUP0utqIfJ072PN+o.
+          - This key is not known by any other names.
+          - 'Are you sure you want to continue connecting (yes/no/[fingerprint])?'
+        resultat: Com la primera vegada, ens pregunta si en confiem. Aquesta és l’empremta nova.
+      - escriu: 'yes'
+        resposta: true
+        presenta: Hi confiem.
+      - tecla: Retorn
+        sortida:
+          - "Warning: Permanently added 'server' (ED25519) to the list of known hosts."
+          - "ermessenda@server's password:"
+        estat:
+          maquines:
+            laptop: {fitxers: [{nom: known_hosts, nota: amb la clau nova, estat: ok}, {nom: known_hosts.old, nota: còpia de l’anterior}]}
+            server: {servei: 'sshd :22', fitxers: [{nom: ssh_host_ed25519_key, tipus: privada, nota: kBoV0y+7…}]}
+        diu: La clau nova queda a [[known_hosts]]. Si escrivim la contrasenya, som dins.
+
+resum:
+  - Si la clau del servidor canvia, ssh no hi entra.
+  - Abans de fer res, cal saber per què ha canviat.
+  - ssh-keygen -R oblida la clau vella.
+practica:
+  text: recrea el server, mira l’avís i torna a entrar amb ssh-keygen -R.
+  parlat: recrea el servidor, mira l’avís, i torna a entrar després de ssh-keygen -R.

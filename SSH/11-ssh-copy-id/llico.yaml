@@ -1,0 +1,255 @@
+titol: ssh-copy-id
+capcalera: [ssh-copy-id, Copiem la clau pública al servidor]
+# Sortides reals d’OpenSSH 9.6 al laboratori (SSH/recursos/compose.yaml): el laptop ja té la
+# clau de la lliçó 8, amb la contrasenya de la lliçó 9, i el server encara no la coneix.
+# La contrasenya del servidor i la de la clau no es veuen mai.
+estat:
+  maquina: laptop
+  maquines:
+    laptop:
+      fitxers:
+        - {nom: id_ed25519, tipus: privada, nota: la clau privada}
+        - {nom: id_ed25519.pub, tipus: publica, nota: la clau pública}
+        - {nom: known_hosts, nota: servidors coneguts}
+    server:
+      servei: 'sshd :22'
+      fitxers: []
+inici_parlat: L’ermessenda ja té una clau al laptop. Ara la copiarem al servidor, per entrar-hi amb la clau i no amb la contrasenya.
+
+passos:
+  - titol: Comprovem que encara no entra
+    objectiu: El servidor encara no coneix la nostra clau.
+    parlat: "Pas u: comprovem que el servidor encara no coneix la clau."
+    accions:
+      - ordre: [ssh \, -o PreferredAuthentications=publickey \, -o PasswordAuthentication=no \, ermessenda@server]
+        presenta: Fem servir la comprovació de la lliçó anterior. Una ordre llarga es pot partir en línies amb una barra inversa.
+        parts:
+          - [PreferredAuthentications=publickey, només amb clau, "La primera opció diu que volem entrar amb una clau."]
+          - [PasswordAuthentication=no, sense contrasenya, "La segona prohibeix la contrasenya. Així, si entrem, és segur que ha estat amb la clau."]
+        sortida:
+          - {text: 'ermessenda@server: Permission denied (publickey,password).', tipus: error}
+        estat:
+          missatges: [{de: laptop, a: server, text: clau pública, ok: false}]
+          maquines:
+            laptop:
+              fitxers:
+                - {nom: id_ed25519, tipus: privada, nota: la clau privada}
+                - {nom: id_ed25519.pub, tipus: publica, nota: la clau pública}
+                - {nom: known_hosts, nota: servidors coneguts}
+            server:
+              servei: 'sshd :22'
+              fitxers:
+                - {nom: authorized_keys, nota: no existeix, estat: error}
+        resultat: Primer, el laptop ofereix la clau, però el servidor no la té a la seva llista de claus autoritzades. Ens diu [[Permission denied]].
+
+  - titol: Copiem la clau
+    objectiu: ssh-copy-id posa la clau pública al servidor.
+    parlat: "Pas dos: copiem la clau pública al servidor amb ssh-copy-id."
+    accions:
+      - ordre: ssh-copy-id ermessenda@server
+        mostra:
+          terminal: null
+          maquines:
+            laptop:
+              fitxers:
+                - {nom: id_ed25519, tipus: privada, nota: la clau privada}
+                - {nom: id_ed25519.pub, tipus: publica, nota: la clau pública}
+                - {nom: known_hosts, nota: servidors coneguts}
+            server: {servei: 'sshd :22', fitxers: []}
+        presenta: L’ordre ssh-copy-id fa tota la feina.
+        parts:
+          - [ssh-copy-id, copia la clau, "ssh-copy-id copia la clau pública al compte del servidor."]
+          - [ermessenda@server, on la copiem, "Després, l’usuari i el servidor, com amb ssh. No cal dir el port: és el 22, el de sempre."]
+          - [-p 2222, si el port és 2222 en lloc de 22, "Si el servidor fes servir un altre port, l’afegiríem amb -p i el número, aquí al mig.",
+             {fantasma: {despres: ssh-copy-id, text: -p 2222}}]
+        sortida:
+          - '/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/ermessenda/.ssh/id_ed25519.pub"'
+          - '/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed'
+          - '/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys'
+          - "ermessenda@server's password:"
+        resultat: Primer diu quina clau copiarà, la que acaba en punt [[pub]]. Després comprova si el servidor ja la té. Com que no la té, ens demana la contrasenya del servidor.
+        estat:
+          destaca: {text: id_ed25519.pub, nota: la clau pública}
+      - diu: És l’última vegada que l’escriurem. La contrasenya no es veu mentre l’escrivim.
+        estat: {destaca: null}
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida:
+          - ''
+          - {text: 'Number of key(s) added: 1', tipus: ok}
+          - ''
+          - "Now try logging into the machine, with:   \"ssh 'ermessenda@server'\""
+          - and check to make sure that only the key(s) you wanted were added.
+          - ''
+        prompt: true
+        estat:
+          missatges:
+            - {de: laptop, a: server, text: contrasenya}
+            - {de: laptop, a: server, text: id_ed25519.pub, fitxer: true, retard: 1.8, durada: 2}
+        diu: Ara el laptop envia la contrasenya i, darrere, una còpia de la clau pública.
+      - diu: Al servidor, la clau queda al fitxer [[authorized_keys]], dins de la carpeta .ssh de l’ermessenda.
+        estat:
+          destaca: {text: 'Number of key(s) added: 1', nota: una clau afegida}
+          maquines:
+            laptop:
+              fitxers:
+                - {nom: id_ed25519, tipus: privada, nota: la clau privada}
+                - {nom: id_ed25519.pub, tipus: publica, nota: la clau pública}
+                - {nom: known_hosts, nota: servidors coneguts}
+            server:
+              servei: 'sshd :22'
+              fitxers:
+                - {nom: authorized_keys, tipus: publica, nota: claus que poden entrar, estat: nou}
+      - diu: La clau privada no s’ha mogut del laptop. Només ha viatjat la pública.
+        estat:
+          notes: [{text: la clau privada no surt mai del laptop, color: avis}]
+
+  - titol: Entrem amb la clau
+    objectiu: La mateixa comprovació, ara funciona.
+    parlat: "Pas tres: tornem a fer la comprovació."
+    accions:
+      - ordre: [ssh \, -o PreferredAuthentications=publickey \, -o PasswordAuthentication=no \, ermessenda@server]
+        mostra:
+          terminal: null
+          notes: null
+        presenta: La mateixa ordre del primer pas.
+        sortida:
+          - "Enter passphrase for key '/home/ermessenda/.ssh/id_ed25519':"
+        resultat: Ara no demana la contrasenya del servidor. Demana la de la clau, la de la lliçó nou.
+        estat:
+          destaca: {text: Enter passphrase for key, nota: la contrasenya de la clau}
+      - diu: Aquesta contrasenya no viatja. Només obre la clau privada aquí, al laptop.
+        estat:
+          destaca: null
+          maquines:
+            laptop:
+              fitxers:
+                - {nom: id_ed25519, tipus: privada, nota: s’obre aquí, estat: nou}
+                - {nom: id_ed25519.pub, tipus: publica, nota: la clau pública}
+                - {nom: known_hosts, nota: servidors coneguts}
+            server:
+              servei: 'sshd :22'
+              fitxers:
+                - {nom: authorized_keys, tipus: publica, nota: claus que poden entrar}
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida:
+          - {text: 'Welcome to Ubuntu 24.04.5 LTS (GNU/Linux 5.15.49-linuxkit aarch64)', etiqueta: sortida resumida}
+        estat:
+          missatges:
+            - {de: server, a: laptop, text: repte}
+            - {de: laptop, a: server, text: signatura, retard: 1.9}
+        diu: El servidor envia un repte. El laptop el signa amb la clau privada i retorna la signatura.
+      - diu: El servidor la comprova amb la clau pública que acabem de copiar. Hi som.
+        abans: {maquina: server}
+        prompt: true
+        estat:
+          connexio: tub
+          maquines:
+            laptop:
+              fitxers:
+                - {nom: id_ed25519, tipus: privada, nota: la clau privada}
+                - {nom: id_ed25519.pub, tipus: publica, nota: la clau pública}
+                - {nom: known_hosts, nota: servidors coneguts}
+            server:
+              servei: 'sshd :22'
+              fitxers:
+                - {nom: authorized_keys, tipus: publica, nota: la signatura és bona, estat: ok}
+      - diu: La terminal ara és remota. Fixeu-vos en la barra i en el prompt, que diuen [[server]].
+        estat:
+          camera: {x: 1356, y: 200, zoom: 1.5}
+      - ordre: hostname
+        mostra: {camera: null}
+        presenta: Ho confirmem amb hostname.
+        sortida: [server]
+
+  - titol: Mirem què s’ha copiat
+    objectiu: authorized_keys té una línia per clau.
+    parlat: "Pas quatre: mirem què hi ha al servidor."
+    accions:
+      - ordre: cat ~/.ssh/authorized_keys
+        presenta: Som al servidor. Mirem el fitxer [[authorized_keys]].
+        sortida:
+          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIENjrGyBNbSkNpfjOVT/0tPRw88K9p4eosxCCsTOL8nq ermessenda@laptop
+        resultat: Una sola línia, amb el tipus de clau, la clau i un comentari.
+        estat:
+          destaca: {text: ermessenda@laptop, nota: el comentari}
+          maquines:
+            laptop:
+              fitxers:
+                - {nom: id_ed25519, tipus: privada, nota: la clau privada}
+                - {nom: id_ed25519.pub, tipus: publica, nota: la clau pública}
+                - {nom: known_hosts, nota: servidors coneguts}
+            server:
+              servei: 'sshd :22'
+              fitxers:
+                - {nom: authorized_keys, tipus: publica, nota: una línia per clau,
+                   linia: 'ssh-ed25519 AAAAC3Nz… ermessenda@laptop'}
+      - diu: El comentari diu de quin ordinador és la clau. Va bé quan n’hi ha moltes.
+      - ordre: exit
+        presenta: Tornem al laptop.
+        sortida: [logout, Connection to server closed.]
+        estat:
+          maquina: laptop
+          connexio: null
+      - ordre: cat ~/.ssh/id_ed25519.pub
+        presenta: Ara mirem la clau pública del laptop.
+        sortida:
+          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIENjrGyBNbSkNpfjOVT/0tPRw88K9p4eosxCCsTOL8nq ermessenda@laptop
+        resultat: És exactament la mateixa línia. ssh-copy-id l’ha afegida al final del fitxer del servidor.
+        estat:
+          maquines:
+            laptop:
+              fitxers:
+                - {nom: id_ed25519, tipus: privada, nota: la clau privada}
+                - {nom: id_ed25519.pub, tipus: publica, nota: la mateixa línia, estat: ok,
+                   linia: 'ssh-ed25519 AAAAC3Nz… ermessenda@laptop'}
+                - {nom: known_hosts, nota: servidors coneguts}
+            server:
+              servei: 'sshd :22'
+              fitxers:
+                - {nom: authorized_keys, tipus: publica, nota: la mateixa línia, estat: ok,
+                   linia: 'ssh-ed25519 AAAAC3Nz… ermessenda@laptop'}
+
+  - titol: Tornem a copiar-la
+    objectiu: ssh-copy-id no afegeix una clau que ja hi és.
+    parlat: "Pas cinc: què passa si tornem a copiar la mateixa clau?"
+    accions:
+      - ordre: ssh-copy-id ermessenda@server
+        mostra:
+          terminal: null
+          maquines:
+            laptop:
+              fitxers:
+                - {nom: id_ed25519, tipus: privada, nota: la clau privada}
+                - {nom: id_ed25519.pub, tipus: publica, nota: la clau pública}
+                - {nom: known_hosts, nota: servidors coneguts}
+            server:
+              servei: 'sshd :22'
+              fitxers:
+                - {nom: authorized_keys, tipus: publica, nota: una línia per clau}
+        presenta: Hi tornem.
+        sortida:
+          - '/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/ermessenda/.ssh/id_ed25519.pub"'
+          - '/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed'
+          - "Enter passphrase for key '/home/ermessenda/.ssh/id_ed25519':"
+        resultat: Ara, per comprovar si la clau ja hi és, ens demana la contrasenya de la clau.
+      - tecla: Retorn
+        mostra_tecla: true
+        sortida:
+          - ''
+          - {text: '/usr/bin/ssh-copy-id: WARNING: All keys were skipped because they already exist on the remote system.', tipus: text}
+          - '        (if you think this is a mistake, you may want to use -f option)'
+          - ''
+        prompt: true
+        estat:
+          destaca: {text: already exist, nota: ja hi és}
+        diu: La clau ja hi és, i no l’afegeix dues vegades. El fitxer continua tenint una sola línia.
+
+resum:
+  - ssh-copy-id afegeix la clau pública a authorized_keys, al servidor.
+  - Només viatja la clau pública. La privada no surt mai del laptop.
+  - La comprovació amb PasswordAuthentication=no diu si entrem amb la clau.
+practica:
+  text: copia la teva clau al server amb ssh-copy-id i comprova-ho.
+  parlat: copia la teva clau al servidor amb ssh-copy-id i comprova que entres sense la contrasenya del servidor.
