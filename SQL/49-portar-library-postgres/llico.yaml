@@ -26,7 +26,7 @@ passos:
       - ordre: \c library
         presenta: Ens hi connectem.
         parts:
-          - [\c, connecta, "Contrabarra [[c]] ens porta a una altra base de dades. És com l’ordre [[USE]] del client de MySQL."]
+          - [\c, connecta, "\\c ens porta a una altra base de dades. És com l’ordre [[USE]] del client de MySQL."]
         sortida:
           - 'You are now connected to database "library" as user "postgres".'
         resultat: El prompt ara diu [[library]].
@@ -37,7 +37,7 @@ passos:
     parlat: "Pas dos: carreguem el fitxer tal com és."
     accions:
       - ordre: \i /HelloSQL/library.sql
-        presenta: Contrabarra [[i]] executa les ordres d’un fitxer.
+        presenta: \i executa les ordres d’un fitxer.
         sortida:
           - 'psql:/HelloSQL/library.sql:2: NOTICE:  table "books" does not exist, skipping'
           - 'DROP TABLE'
@@ -110,7 +110,7 @@ passos:
     parlat: "Pas quatre: mirem les taules."
     accions:
       - ordre: \dt
-        presenta: Contrabarra [[dt]] llista les taules.
+        presenta: \dt llista les taules.
         sortida:
           - '           List of tables'
           - ' Schema |  Name   | Type  |  Owner'
@@ -120,7 +120,7 @@ passos:
           - '(2 rows)'
         resultat: Les dues, a l’esquema [[public]], i el propietari, [[postgres]].
       - ordre: \d members
-        presenta: Contrabarra [[d]] mostra com és una taula.
+        presenta: \d mostra com és una taula.
         sortida:
           - {text: '                         Table "public.members"', ajusta: 72}
           - {text: ' Column |  Type   | Collation | Nullable |           Default', ajusta: 72}

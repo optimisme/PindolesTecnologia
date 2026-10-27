@@ -43,7 +43,7 @@ passos:
             visibles: 3
             actiu: INSERT
       - ordre: \du
-        presenta: Contrabarra [[du]] llista els rols.
+        presenta: \du llista els rols.
         sortida:
           - {text: '                             List of roles', ajusta: 72}
           - {text: ' Role name |                         Attributes', ajusta: 72}
@@ -57,7 +57,7 @@ passos:
     parlat: "Pas dos: canviem de rol."
     accions:
       - ordre: \c library app
-        presenta: Contrabarra [[c]] ens torna a connectar, ara amb el rol [[app]].
+        presenta: \c ens torna a connectar, ara amb el rol [[app]].
         sortida:
           - 'You are now connected to database "library" as user "app".'
         resultat: El símbol del final ha canviat. Un coixinet és l’administrador, i un signe més gran que, un rol normal.
@@ -98,7 +98,7 @@ passos:
           - 'REVOKE'
         estat: {motors: {titol: "PERMISOS D’app A public", files: [[SELECT, sí], [INSERT, '—'], [DELETE, '—']], visibles: 3, actiu: INSERT}}
       - ordre: \dp books
-        presenta: Contrabarra [[dp]] mostra els permisos d’una taula.
+        presenta: \dp mostra els permisos d’una taula.
         sortida:
           - {text: '                                 Access privileges', ajusta: 84}
           - {text: ' Schema | Name  | Type  |     Access privileges      | Column privileges | Policies', ajusta: 84}

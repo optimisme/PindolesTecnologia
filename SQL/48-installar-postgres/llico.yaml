@@ -88,10 +88,10 @@ passos:
           - ' template1'
           - ' template0'
           - '(3 rows)'
-        resultat: Tres, totes del sistema. Ordres com contrabarra [[l]] les mostren amb més detall.
+        resultat: Tres, totes del sistema. Ordres com \l les mostren amb més detall.
         estat: {base: {nom: postgres:18, etiqueta: 3 bases de dades}}
       - ordre: \q
-        presenta: Per sortir, contrabarra [[q]].
+        presenta: Per sortir, \q.
         parts:
           - [\q, surt, "Les ordres de [[psql]] comencen amb contrabarra, com les de SQLite amb punt."]
         sortida: []
