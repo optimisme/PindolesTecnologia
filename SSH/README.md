@@ -30,7 +30,15 @@ les ordres en diverses línies i els missatges entre màquines. Les vistes són 
 .venv/bin/python SSH/eines/llico.py SSH/11-ssh-copy-id          # revisió: subtítols, sense veu
 .venv/bin/python SSH/eines/llico.py SSH/11-ssh-copy-id --fotos  # només el full de contacte
 .venv/bin/python SSH/eines/llico.py SSH/11-ssh-copy-id --veu    # versió final amb la veu d’Azure
+.venv/bin/python SSH/eines/youtube.py SSH                       # fitxes de YouTube i la llista
 ```
+
+[eines/youtube.py](eines/youtube.py) escriu `NN-nom/youtube.md` (títol, descripció amb les
+ordres, les idees clau i els capítols, etiquetes, vídeo i miniatura) i
+[YOUTUBE.md](YOUTUBE.md), l’ordre de la llista. Els capítols són els passos de la lliçó: es
+calculen amb la veu desada a `audio/`, sense demanar res a Azure, i la durada ha de coincidir
+amb la del vídeo. Si una frase ha canviat i no té veu, la fitxa avisa que cal tornar a
+produir el vídeo. Amb `--comprova` falla si alguna fitxa no és al dia.
 
 ## Exemple comú: el laboratori
 

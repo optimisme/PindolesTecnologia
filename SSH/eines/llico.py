@@ -342,13 +342,17 @@ def guio(carpeta, config, tema, veu):
     g.clau()
     g.t += .9
     g.diu(ll['inici_parlat'])
+    # Els capítols de YouTube: cada pas i el resum, des de l’instant en què comencen.
+    g.linia.capitols = [(0.0, 'Capçalera i presentació')]
     for n, pas in enumerate(passos, 1):
+        g.linia.capitols.append((g.t, pas['titol']))
         g.pas({'n': n, 'total': len(passos), 'titol': pas['titol'], 'objectiu': pas['objectiu']}, pas['parlat'],
               pas=(n, len(passos)), fets=n - 1)
         for accio in pas['accions']:
             g.accio(accio)
         g.clau(fets=n, camera=None)
     final = g.t
+    g.linia.capitols.append((g.t, 'Resum i pràctica'))
     # Resum: les tres idees, una per frase, i l’acció de pràctica.
     # La pràctica pot dur un text per a la pantalla diferent del que es diu: {text, parlat}.
     practica = ll['practica'] if isinstance(ll['practica'], dict) else {'text': ll['practica'],
