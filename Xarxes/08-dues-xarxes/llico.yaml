@@ -1,0 +1,161 @@
+titol: Dues xarxes
+capcalera: [Dues xarxes, El router i la ruta de tornada]
+# Sortides reals al laboratori (recursos/captures/08.txt → build/captura/08.out). Estat de
+# partida: el laboratori acabat d’engegar; el server encara no té la ruta cap a la xarxa home.
+estat:
+  maquina: laptop
+  divisio: .48
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: La xarxa [[home]] és la de casa, on hi ha el laptop. El servidor és a internet, i entre totes dues hi ha el router.
+
+passos:
+  - titol: Dues xarxes i un router
+    objectiu: El laptop envia al router el que no és de casa.
+    parlat: "Pas u: dues xarxes i un router."
+    accions:
+      - diu: Són dues xarxes diferents, cadascuna amb les seves adreces.
+        estat:
+          notes: [{text: 'dues xarxes, dues famílies d’adreces', color: accent}]
+      - diu: Aquest router és a totes dues. Té una interfície a cada xarxa, i una adreça a cadascuna.
+        estat:
+          notes: null
+          camera: {x: 444, y: 386, zoom: 1.6}
+          maquines: {laptop: {}, router: {nota: una adreça a cada xarxa}, dns: {}, server: {}}
+      - ordre: ip route
+        mostra: {camera: null}
+        presenta: Mirem la taula de rutes del laptop.
+        sortida:
+          - default via 192.168.10.1 dev eth0
+          - 192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.10
+        estat:
+          taula: {maquina: laptop, files: [[default, via 192.168.10.1 (router)], [192.168.10.0/24, dev eth0 (directe)]], destaca: 0}
+          destaca: {text: default via 192.168.10.1, nota: el router}
+        resultat: El que no és de la xarxa [[home]] va al router. És la ruta per defecte.
+
+  - titol: Ping al servidor
+    objectiu: El paquet arriba, però la resposta no torna.
+    parlat: "Pas dos: [[ping]] al servidor."
+    accions:
+      - diu: Obrim una segona terminal, ara al servidor.
+        sessio: 2
+        abans: {maquina: server, destaca: null}
+        prompt: true
+      - ordre: tcpdump -n icmp
+        presenta: tcpdump ens ensenya els paquets que hi arriben.
+        parts:
+          - [-n, amb números, "-n: les adreces, amb números."]
+          - [icmp, només ping, "I icmp vol dir només els paquets de ping."]
+        sortida:
+          - 'tcpdump: verbose output suppressed, use -v[v]... for full protocol decode'
+          - 'listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes'
+        resultat: Ara escolta, i espera.
+      - ordre: ping -c 2 203.0.113.80
+        sessio: 1
+        presenta: Des del laptop, a dalt, enviem un ping al servidor.
+        sortida:
+          - PING 203.0.113.80 (203.0.113.80) 56(84) bytes of data.
+          - ''
+          - '--- 203.0.113.80 ping statistics ---'
+          - 2 packets transmitted, 0 received, 100% packet loss, time 1065ms
+        estat:
+          taula: null
+          paquets:
+            - {cami: [laptop, router, server], text: echo request, cap: 192.168.10.10 → 203.0.113.80}
+            - {cami: [server, router, laptop], text: echo reply, cap: 203.0.113.80 → 192.168.10.10, ok: false, atura: .1, retard: 2.6}
+          destaca: {text: 100% packet loss, nota: cap resposta}
+        resultat: No torna cap resposta.
+      - sessio: 2
+        tecla: ''
+        sortida:
+          - '17:42:57.081192 IP 192.168.10.10 > 203.0.113.80: ICMP echo request, id 9, seq 1, length 64'
+          - '17:42:58.141663 IP 192.168.10.10 > 203.0.113.80: ICMP echo request, id 9, seq 2, length 64'
+        estat:
+          destaca: {text: IP 192.168.10.10 > 203.0.113.80, nota: ve del laptop}
+        diu: Però al servidor sí que hi han arribat. Els dos paquets venen del laptop.
+      - tecla: Control C
+        sortida: ['^C', 2 packets captured, 2 packets received by filter, 0 packets dropped by kernel]
+        prompt: true
+        estat:
+          maquines: {laptop: {}, router: {}, dns: {}, server: {estat: error, nota: no sap tornar}}
+          notes: [{text: la resposta no sap on anar, color: error}]
+        diu: Control C l’atura. El paquet arriba, però el servidor no sap com tornar a la xarxa [[home]].
+
+  - titol: La ruta de tornada
+    objectiu: El servidor ha de saber on és la xarxa home.
+    parlat: "Pas tres: la ruta de tornada."
+    accions:
+      - ordre: ip route
+        mostra: {destaca: null, notes: null}
+        presenta: Mirem la taula de rutes del servidor.
+        sortida: ['203.0.113.0/24 dev eth0 proto kernel scope link src 203.0.113.80']
+        estat:
+          taula: {maquina: server, files: [[203.0.113.0/24, dev eth0 (directe)]], destaca: 0}
+        resultat: El servidor només coneix la seva xarxa. De la xarxa [[home]], no en sap res.
+      - ordre: ip route add 192.168.10.0/24 via 203.0.113.2
+        presenta: Li diem com arribar-hi.
+        parts:
+          - [192.168.10.0/24, la xarxa home, 'Per anar a la xarxa [[home]],']
+          - [via 203.0.113.2, el router, 'envia els paquets al router, a la seva adreça d’internet.']
+        sortida: []
+        resultat: No diu res. Vol dir que ha anat bé.
+      - ordre: ip route
+        presenta: Tornem a mirar la taula.
+        sortida:
+          - 192.168.10.0/24 via 203.0.113.2 dev eth0
+          - 203.0.113.0/24 dev eth0 proto kernel scope link src 203.0.113.80
+        estat:
+          taula: {maquina: server, files: [[192.168.10.0/24, via 203.0.113.2 (router)], [203.0.113.0/24, dev eth0 (directe)]], nova: 0}
+          destaca: {text: 192.168.10.0/24 via 203.0.113.2, nota: la ruta nova}
+          maquines: {laptop: {}, router: {}, dns: {}, server: {nota: ja sap tornar}}
+        resultat: Ara hi ha una ruta nova, cap a la xarxa [[home]].
+
+  - titol: Ara sí
+    objectiu: El ping va i torna.
+    parlat: "Pas quatre: ara sí."
+    accions:
+      - ordre: tcpdump -n icmp
+        mostra: {destaca: null, taula: null}
+        presenta: Tornem a escoltar al servidor.
+        sortida:
+          - 'tcpdump: verbose output suppressed, use -v[v]... for full protocol decode'
+          - 'listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes'
+      - ordre: ping -c 2 203.0.113.80
+        sessio: 1
+        presenta: I tornem a fer ping des del laptop.
+        sortida:
+          - PING 203.0.113.80 (203.0.113.80) 56(84) bytes of data.
+          - '64 bytes from 203.0.113.80: icmp_seq=1 ttl=63 time=1.32 ms'
+          - '64 bytes from 203.0.113.80: icmp_seq=2 ttl=63 time=0.636 ms'
+          - ''
+          - '--- 203.0.113.80 ping statistics ---'
+          - 2 packets transmitted, 2 received, 0% packet loss, time 1005ms
+          - rtt min/avg/max/mdev = 0.636/0.979/1.323/0.343 ms
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: echo request, cap: 192.168.10.10 → 203.0.113.80}
+            - {cami: [server, router, laptop], text: echo reply, cap: 203.0.113.80 → 192.168.10.10, retard: 2.6}
+          maquines: {laptop: {estat: ok}, router: {}, dns: {}, server: {}}
+          destaca: {text: 2 received, nota: han tornat}
+        resultat: Ara sí. Les dues respostes han tornat.
+      - sessio: 2
+        tecla: ''
+        sortida:
+          - '17:43:12.099535 IP 192.168.10.10 > 203.0.113.80: ICMP echo request, id 10, seq 1, length 64'
+          - '17:43:12.099782 IP 203.0.113.80 > 192.168.10.10: ICMP echo reply, id 10, seq 1, length 64'
+          - '17:43:13.103623 IP 192.168.10.10 > 203.0.113.80: ICMP echo request, id 10, seq 2, length 64'
+          - '17:43:13.103726 IP 203.0.113.80 > 192.168.10.10: ICMP echo reply, id 10, seq 2, length 64'
+        estat:
+          destaca: {text: ICMP echo reply, nota: la resposta}
+        diu: Al servidor es veu cada pregunta, i la seva resposta.
+      - sessio: 1
+        diu: Fixa’t en el ttl de les respostes. Han passat pel router, i cada router hi resta u.
+        estat:
+          destaca: {text: ttl=63, nota: 64 menys un salt}
+          notes: [{text: cada router resta u al ttl, color: accent}]
+
+resum:
+  - Entre dues xarxes hi ha un router, que hi passa els paquets.
+  - Cada màquina ha de saber anar, i també tornar.
+  - ip route add afegeix una ruta a la taula.
+practica: esborra la ruta del servidor amb ip route del, i torna a fer ping.

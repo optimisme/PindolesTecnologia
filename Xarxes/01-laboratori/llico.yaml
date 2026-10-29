@@ -1,0 +1,95 @@
+titol: El laboratori
+capcalera: [El laboratori, Quatre màquines i dues xarxes dins de Docker]
+# Sortides reals (recursos/captures/01.txt): Docker Compose 2.15 a l’ordinador i Ubuntu 24.04.
+estat:
+  maquina: ordinador
+  xarxes: []
+  maquines: {}
+inici_parlat: Per veure una xarxa per dins, ens cal una xarxa on puguem fer de tot. La crearem amb Docker, al nostre ordinador.
+
+passos:
+  - titol: Engeguem el laboratori
+    objectiu: Docker crea quatre màquines i dues xarxes.
+    parlat: "Pas u: engeguem el laboratori."
+    accions:
+      - ordre: docker compose up -d --build
+        presenta: Som a la carpeta del laboratori, la que té el fitxer [[compose.yaml]]. L’engeguem.
+        parts:
+          - [up -d, engega en segon pla, "[[up]] engega les màquines, i -d les deixa en segon pla."]
+          - [--build, construeix la imatge, "--build construeix la imatge la primera vegada."]
+        sortida:
+          - {text: '[+] Running 6/6', etiqueta: sortida resumida}
+          - ' ⠿ Network xarxes-lab_internet    Created'
+          - ' ⠿ Network xarxes-lab_home        Created'
+          - ' ⠿ Container xarxes-lab-server-1  Started'
+          - ' ⠿ Container xarxes-lab-router-1  Started'
+          - ' ⠿ Container xarxes-lab-laptop-1  Started'
+          - ' ⠿ Container xarxes-lab-dns-1     Started'
+        estat:
+          xarxes: [home, internet]
+          maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+        resultat: Dues xarxes, i quatre màquines Linux. És el mapa de l’esquerra.
+      - ordre: docker compose ps
+        presenta: Comprovem que totes quatre estan en marxa.
+        sortida:
+          - {text: 'NAME                  SERVICE   STATUS', etiqueta: columnes retallades}
+          - 'xarxes-lab-dns-1      dns       Up 1 second'
+          - 'xarxes-lab-laptop-1   laptop    Up 1 second'
+          - 'xarxes-lab-router-1   router    Up 1 second'
+          - 'xarxes-lab-server-1   server    Up 1 second'
+        resultat: Totes quatre estan en marxa.
+
+  - titol: Les quatre màquines
+    objectiu: Una xarxa de casa, i un tros d’internet.
+    parlat: "Pas dos: les quatre màquines."
+    accions:
+      - diu: A dalt hi ha la xarxa [[home]], la de casa. Hi ha el laptop, l’ordinador des d’on treballarem.
+        estat:
+          camera: {x: 444, y: 260, zoom: 1.5}
+      - diu: Al mig, el router. Com el de casa, uneix la xarxa [[home]] amb internet.
+        estat:
+          camera: {x: 444, y: 400, zoom: 1.5}
+      - diu: A baix, un tros d’internet, amb un servidor de noms i un servidor web.
+        estat:
+          camera: {x: 444, y: 620, zoom: 1.4}
+      - diu: Les adreces del laboratori són de les que es reserven per a exemples. No xoquen amb cap adreça de veritat.
+        estat:
+          camera: null
+          notes: [{text: adreces reservades per a exemples, color: accent}]
+
+  - titol: Entrem a les màquines
+    objectiu: Una terminal dins de cada màquina.
+    parlat: "Pas tres: entrem a les màquines."
+    accions:
+      - ordre: docker compose exec laptop bash
+        mostra: {notes: null}
+        presenta: Obrim una terminal dins del laptop.
+        parts:
+          - [exec laptop bash, una terminal al laptop, "[[exec]] executa bash dins de la màquina laptop."]
+        sortida: []
+        estat: {maquina: laptop}
+        resultat: La barra i el prompt han canviat. Ara som al laptop, amb l’usuària ermessenda.
+      - ordre: hostname
+        presenta: Ho comprovem amb hostname, que diu el nom de la màquina.
+        sortida: [laptop]
+      - ordre: exit
+        presenta: Amb exit tornem al nostre ordinador.
+        sortida: [exit]
+        estat: {maquina: ordinador}
+      - ordre: docker compose exec server bash
+        presenta: I ara entrem al servidor web.
+        sortida: []
+        estat: {maquina: server}
+        resultat: Al servidor som root, l’administrador. El prompt acaba amb un coixinet.
+      - ordre: hostname
+        presenta: Tornem a mirar el nom.
+        sortida: [server]
+        resultat: Cada màquina té el seu color, al mapa i a la seva terminal.
+
+resum:
+  - docker compose up -d engega el laboratori.
+  - docker compose exec laptop bash ens porta al laptop.
+  - La barra de la terminal diu a quina màquina som.
+practica:
+  text: engega el laboratori i entra al router. Comprova-ho amb hostname.
+  parlat: engega el laboratori i entra al router. Comprova-ho amb [[hostname]].

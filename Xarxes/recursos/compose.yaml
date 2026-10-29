@@ -1,0 +1,58 @@
+# Laboratori de «Píndoles de Xarxes»: quatre màquines Linux en dues xarxes de Docker.
+#
+#   home      192.168.10.0/24   laptop (.10) i router (.1)        la xarxa de casa, privada
+#   internet  203.0.113.0/24    router (.2), dns (.53) i server (.80)   «internet» (adreces de documentació)
+#
+# Docker es queda l’adreça .254 de cada xarxa, perquè el router pugui ser la .1. Les xarxes no
+# són `internal`: Docker hi descartaria els paquets que venen d’una altra xarxa i el router no
+# podria encaminar. En canvi, start.sh esborra la ruta per defecte que hi posa Docker, i el
+# laboratori queda tancat. Totes les màquines fan
+# servir la mateixa imatge; `start.sh` diu què fa cadascuna. Vegeu ../README.md.
+#
+#   docker compose up -d --build
+#   docker compose exec laptop bash
+name: xarxes-lab
+x-maquina: &maquina
+  build: lab
+  image: xarxes-lab
+  cap_add: [NET_ADMIN, NET_RAW]
+  init: true
+
+services:
+  laptop:
+    <<: *maquina
+    hostname: laptop
+    user: ermessenda
+    working_dir: /home/ermessenda
+    command: [/start.sh, laptop]
+    networks:
+      home: {ipv4_address: 192.168.10.10}
+
+  router:
+    <<: *maquina
+    hostname: router
+    command: [/start.sh, router]
+    sysctls: {net.ipv4.ip_forward: 1}
+    networks:
+      home: {ipv4_address: 192.168.10.1}
+      internet: {ipv4_address: 203.0.113.2}
+
+  dns:
+    <<: *maquina
+    hostname: dns
+    command: [/start.sh, dns]
+    networks:
+      internet: {ipv4_address: 203.0.113.53}
+
+  server:
+    <<: *maquina
+    hostname: server
+    command: [/start.sh, server]
+    networks:
+      internet: {ipv4_address: 203.0.113.80}
+
+networks:
+  home:
+    ipam: {config: [{subnet: 192.168.10.0/24, gateway: 192.168.10.254}]}
+  internet:
+    ipam: {config: [{subnet: 203.0.113.0/24, gateway: 203.0.113.254}]}

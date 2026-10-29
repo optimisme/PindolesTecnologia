@@ -1,0 +1,100 @@
+titol: Mirar paquets amb tcpdump
+capcalera: [Mirar paquets amb tcpdump, El que passa per una interfície]
+# Sortides reals (recursos/captures/05.txt): tcpdump al router mentre el laptop fa ping.
+# Laboratori: ./estat.sh 5.
+estat:
+  maquina: laptop
+  divisio: .56
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: Fins ara hem vist què diu el ping. Ara veurem els paquets de veritat, a l’altra banda, amb tcpdump.
+
+passos:
+  - titol: Dues terminals
+    objectiu: Escoltem al router mentre el laptop fa ping.
+    parlat: "Pas u: dues terminals."
+    accions:
+      - diu: A dalt tenim la terminal del laptop. A sota n’obrim una altra, al router.
+        sessio: 2
+        abans: {maquina: router}
+        prompt: true
+      - diu: tcpdump mostra cada paquet que passa per una interfície. Necessita ser root, i al router ho som.
+        estat:
+          notes: [{text: tcpdump mira els paquets, color: router}]
+
+  - titol: Escoltem
+    objectiu: tcpdump -n icmp, només els paquets de ping.
+    parlat: "Pas dos: escoltem."
+    accions:
+      - ordre: tcpdump -n icmp
+        mostra: {notes: null}
+        presenta: Ara engeguem tcpdump, aquí al router.
+        parts:
+          - [-n, amb números, "-n: mostra les adreces amb números, sense buscar-ne el nom."]
+          - [icmp, el filtre, "I icmp és el filtre: només els paquets de ping."]
+        sortida:
+          - 'tcpdump: verbose output suppressed, use -v[v]... for full protocol decode'
+          - 'listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes'
+        estat:
+          destaca: {text: listening on eth0, nota: escolta a eth0}
+        resultat: Escolta a eth0, la interfície de la xarxa [[home]]. I espera.
+
+  - titol: Els paquets
+    objectiu: Cada línia és un paquet, amb l’origen i el destí.
+    parlat: "Pas tres: els paquets."
+    accions:
+      - ordre: ping -c 2 192.168.10.1
+        sessio: 1
+        mostra: {destaca: null}
+        presenta: Des del laptop, a dalt, fem dos pings al router.
+        sortida:
+          - PING 192.168.10.1 (192.168.10.1) 56(84) bytes of data.
+          - '64 bytes from 192.168.10.1: icmp_seq=1 ttl=64 time=0.660 ms'
+          - '64 bytes from 192.168.10.1: icmp_seq=2 ttl=64 time=0.335 ms'
+          - ''
+          - '--- 192.168.10.1 ping statistics ---'
+          - 2 packets transmitted, 2 received, 0% packet loss, time 1003ms
+          - rtt min/avg/max/mdev = 0.335/0.497/0.660/0.162 ms
+        estat:
+          paquets:
+            - {cami: [laptop, router], text: echo request, cap: 192.168.10.10 → 192.168.10.1}
+            - {cami: [router, laptop], text: echo reply, cap: 192.168.10.1 → 192.168.10.10, retard: 1.2}
+        resultat: Dues respostes, com sempre.
+      - sessio: 2
+        tecla: ''
+        sortida:
+          - '18:05:20.815346 IP 192.168.10.10 > 192.168.10.1: ICMP echo request, id 14, seq 1, length 64'
+          - '18:05:20.815644 IP 192.168.10.1 > 192.168.10.10: ICMP echo reply, id 14, seq 1, length 64'
+          - '18:05:21.818522 IP 192.168.10.10 > 192.168.10.1: ICMP echo request, id 14, seq 2, length 64'
+          - '18:05:21.818617 IP 192.168.10.1 > 192.168.10.10: ICMP echo reply, id 14, seq 2, length 64'
+        diu: I a sota, al router, han aparegut quatre línies. Cada una és un paquet.
+      - diu: Primer va l’hora, fins al microsegon.
+        estat:
+          destaca: {text: '18:05:21.818617', nota: l’hora}
+      - diu: Després, l’origen, una fletxa, i el destí. Aquest paquet va des del router fins al laptop.
+        estat:
+          destaca: {text: 192.168.10.1 > 192.168.10.10, nota: origen > destí}
+      - diu: I al final, què és. Una pregunta i una resposta per cada ping.
+        estat:
+          destaca: {text: ICMP echo reply, nota: què és}
+
+  - titol: Aturem tcpdump
+    objectiu: Control C, i el recompte.
+    parlat: "Pas quatre: aturem tcpdump."
+    accions:
+      - tecla: Control C
+        sortida: ['^C', 4 packets captured, 4 packets received by filter, 0 packets dropped by kernel]
+        prompt: true
+        estat:
+          destaca: {text: 4 packets captured, nota: quatre paquets}
+        diu: Control C l’atura, i diu quants paquets ha vist.
+      - diu: Farem servir tcpdump a tota la sèrie, cada vegada que vulguem saber què passa de veritat.
+        estat:
+          destaca: null
+          notes: [{text: tcpdump diu què passa de veritat, color: accent}]
+
+resum:
+  - tcpdump mostra els paquets que passen per una interfície.
+  - Cada línia diu l’hora, l’origen, el destí i què és.
+  - -n mostra números, i icmp filtra els pings.
+practica: escolta amb tcpdump -n icmp al router, i fes ping des del laptop.

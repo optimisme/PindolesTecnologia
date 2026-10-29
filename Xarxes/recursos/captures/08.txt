@@ -1,0 +1,19 @@
+# Lliçó 8, dues xarxes: el server no sap tornar a la xarxa home fins que hi afegim la ruta.
+# Estat de partida: el laboratori acabat d’engegar (sense la ruta de tornada al server).
+$ docker compose exec server ip route del 192.168.10.0/24
+@laptop
+> ip route
+@server
+& tcpdump -n icmp
+@laptop
+> ping -c 2 203.0.113.80
+@server
+= \x03
+> ip route
+> ip route add 192.168.10.0/24 via 203.0.113.2
+> ip route
+& tcpdump -n icmp
+@laptop
+> ping -c 2 203.0.113.80
+@server
+= \x03

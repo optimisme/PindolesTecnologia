@@ -1,0 +1,35 @@
+#!/bin/sh
+# Posa el laboratori com a l’inici de la lliçó NN: el que han deixat fet les lliçons anteriors.
+# Una ruta o una regla posada a mà es perd si es torna a crear el contenidor; aquest script la
+# torna a posar. Serveix per capturar les sortides i perquè l’alumne s’hi pugui posar.
+#
+#   ./estat.sh 9      # el laboratori engegat, amb la ruta de tornada de la lliçó 8
+#
+#   0–8    tal com arrenca: el laptop surt pel router; server i dns no saben tornar a home
+#   9–20   server i dns tenen la ruta de tornada cap a home (lliçó 8)
+#   21–    sense rutes de tornada: el router fa NAT (lliçó 20)
+set -e
+cd "$(dirname "$0")"
+n=${1:?Cal el número de la lliçó: ./estat.sh 9}
+dc() { docker compose exec -T "$@"; }
+
+docker compose up -d --quiet-pull > /dev/null 2>&1 || docker compose up -d
+# Primer, tot com en arrencar.
+for m in server dns; do
+  dc "$m" ip route del 192.168.10.0/24 2> /dev/null || true
+done
+for m in laptop router dns server; do
+  dc -u root "$m" nft flush ruleset
+done
+
+if [ "$n" -ge 9 ] && [ "$n" -le 20 ]; then
+  for m in server dns; do
+    dc "$m" ip route add 192.168.10.0/24 via 203.0.113.2
+  done
+fi
+if [ "$n" -ge 21 ]; then
+  dc router nft add table ip nat
+  dc router nft add chain ip nat postrouting '{ type nat hook postrouting priority srcnat; }'
+  dc router nft add rule ip nat postrouting oifname eth1 masquerade
+fi
+echo "Laboratori a punt per a la lliçó $n."

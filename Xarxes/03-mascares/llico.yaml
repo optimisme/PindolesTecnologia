@@ -1,0 +1,85 @@
+titol: Les màscares
+capcalera: [Les màscares, La part de la xarxa i la part de la màquina]
+# Sortides reals (recursos/captures/03.txt). Laboratori: ./estat.sh 3.
+estat:
+  maquina: laptop
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: L’adreça del laptop acaba amb barra 24. Aquest número diu quina part de l’adreça és la xarxa, i quina és la màquina.
+
+passos:
+  - titol: Dues parts
+    objectiu: El principi diu la xarxa; el final, la màquina.
+    parlat: "Pas u: una adreça té dues parts."
+    accions:
+      - diu: Pensa en una adreça postal. El carrer és el mateix per a tots els veïns, i el número canvia per a cada casa.
+      - diu: Amb les adreces IP passa igual. A casa, els tres primers números són el carrer, i l’últim és la casa.
+        estat:
+          camera: {x: 444, y: 300, zoom: 1.5}
+          notes: [{text: carrer i número, color: accent}]
+      - diu: Per això les adreces del laptop i del router comencen igual, i acaben diferent.
+        estat:
+          maquines: {laptop: {nota: acaba en 10}, router: {nota: a casa, acaba en 1}, dns: {}, server: {}}
+
+  - titol: La màscara
+    objectiu: La barra 24 vol dir 24 bits de xarxa.
+    parlat: "Pas dos: la màscara."
+    accions:
+      - ordre: ipcalc -b 192.168.10.10/24
+        mostra: {camera: null, notes: null}
+        presenta: L’eina ipcalc ens fa els comptes.
+        parts:
+          - [-b, breu, "-b vol dir breu, sense els números en binari."]
+        sortida:
+          - 'Address:   192.168.10.10        '
+          - 'Netmask:   255.255.255.0 = 24   '
+          - 'Wildcard:  0.0.0.255            '
+          - '=>'
+          - 'Network:   192.168.10.0/24      '
+          - 'HostMin:   192.168.10.1         '
+          - 'HostMax:   192.168.10.254       '
+          - 'Broadcast: 192.168.10.255       '
+          - 'Hosts/Net: 254                   Class C, Private Internet'
+          - ''
+        estat:
+          destaca: {text: 255.255.255.0 = 24, nota: la màscara}
+        resultat: Cada número de l’adreça són 8 bits. 24 bits de xarxa són els tres primers números.
+      - diu: La xarxa és la que acaba en zero. És el carrer, sense número.
+        estat:
+          destaca: {text: 192.168.10.0/24, nota: la xarxa}
+      - diu: Hi caben 254 màquines, de l’1 al 254. El 0 i el 255 estan reservats.
+        estat:
+          destaca: {text: 'Hosts/Net: 254', nota: màquines possibles}
+
+  - titol: Qui és a la meva xarxa
+    objectiu: Si la xarxa no és la mateixa, cal el router.
+    parlat: "Pas tres: qui és a la meva xarxa."
+    accions:
+      - ordre: ipcalc -b 203.0.113.80/24
+        mostra: {destaca: null, maquines: {laptop: {}, router: {}, dns: {}, server: {}}}
+        presenta: Fem el mateix amb l’adreça del servidor web.
+        sortida:
+          - 'Address:   203.0.113.80         '
+          - 'Netmask:   255.255.255.0 = 24   '
+          - 'Wildcard:  0.0.0.255            '
+          - '=>'
+          - 'Network:   203.0.113.0/24       '
+          - 'HostMin:   203.0.113.1          '
+          - 'HostMax:   203.0.113.254        '
+          - 'Broadcast: 203.0.113.255        '
+          - 'Hosts/Net: 254                   Class C'
+          - ''
+        estat:
+          destaca: {text: 203.0.113.0/24, nota: una altra xarxa}
+        resultat: És una altra xarxa. Un altre carrer.
+      - diu: Des del laptop, es parla directament amb les màquines de la seva xarxa. Per arribar a una altra, cal passar pel router.
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: paquet, cap: 192.168.10.10 → 203.0.113.80}
+          notes: [{text: 'una altra xarxa, a través del router', color: accent}]
+
+resum:
+  - La màscara diu quina part de l’adreça és la xarxa.
+  - Barra 24 vol dir que els tres primers números són la xarxa.
+  - Per anar a una altra xarxa cal passar pel router.
+practica: mira amb ipcalc -b de quina xarxa és l’adreça del dns.

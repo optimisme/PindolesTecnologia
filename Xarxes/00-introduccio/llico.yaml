@@ -1,0 +1,95 @@
+titol: Què és una xarxa
+capcalera: [Què és una xarxa, "Màquines, enllaços i paquets"]
+# El ping del pas 4 és real: és el de la lliçó 4 (recursos/captures/04.txt).
+estat:
+  maquina: laptop
+  xarxes: []
+  maquines: {}
+inici_parlat: Cada vegada que obres una web o envies un missatge, hi ha màquines que parlen entre elles. Això és una xarxa.
+
+passos:
+  - titol: Màquines i enllaços
+    objectiu: Una xarxa són màquines unides que s’envien paquets.
+    parlat: "Pas u: màquines i enllaços."
+    accions:
+      - diu: Comencem per una xarxa petita, la de casa. Hi ha un ordinador, el laptop.
+        estat:
+          xarxes: [home]
+          maquines: {laptop: {}}
+      - diu: I hi ha el router, la caixa que tens a casa. Tots dos estan units per un enllaç, que pot ser un cable o la Wi-Fi.
+        estat:
+          maquines: {laptop: {}, router: {}}
+      - diu: Les dades no viatgen totes juntes. Es tallen en trossos petits, els paquets, que van d’una màquina a l’altra.
+        estat:
+          paquets:
+            - {cami: [laptop, router], text: paquet}
+            - {cami: [router, laptop], text: paquet, retard: 1.4}
+
+  - titol: Cada màquina té una adreça
+    objectiu: L’adreça diu a qui va cada paquet.
+    parlat: "Pas dos: cada màquina té una adreça."
+    accions:
+      - diu: Perquè un paquet arribi on toca, cada màquina té una adreça, l’adreça IP. És aquest número, a la targeta de cada màquina.
+        estat:
+          camera: {x: 444, y: 300, zoom: 1.6}
+      - diu: Cada paquet porta dues adreces, la de qui l’envia i la de qui l’ha de rebre. Com una carta, amb el remitent i el destinatari.
+        estat:
+          camera: null
+          paquets:
+            - {cami: [laptop, router], text: paquet, cap: 192.168.10.10 → 192.168.10.1}
+      - diu: Les màquines d’una mateixa xarxa tenen adreces de la mateixa família. Totes les de casa comencen igual.
+        estat:
+          notes: [{text: totes les de casa comencen igual, color: home}]
+
+  - titol: Dues xarxes i un router
+    objectiu: El router uneix la xarxa de casa amb internet.
+    parlat: "Pas tres: dues xarxes i un router."
+    accions:
+      - diu: Internet també és una xarxa, molt més gran, amb milions de màquines. Aquí en posem dues, un servidor de noms i un servidor web.
+        estat:
+          notes: null
+          xarxes: [home, internet]
+          maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+      - diu: Aquest router és a totes dues xarxes. Té una adreça a cada costat, i passa els paquets d’una xarxa a l’altra.
+        estat:
+          maquines: {laptop: {}, router: {nota: una adreça a cada xarxa}, dns: {}, server: {}}
+          paquets:
+            - {cami: [laptop, router, server], text: paquet, cap: 192.168.10.10 → 203.0.113.80}
+      - diu: Internet és això, moltes xarxes unides per routers. Un paquet va saltant de xarxa en xarxa fins que arriba.
+        estat:
+          notes: [{text: internet són moltes xarxes unides, color: accent}]
+
+  - titol: Un paquet de veritat
+    objectiu: Ho veurem tot amb ordres reals.
+    parlat: "Pas quatre: un paquet de veritat."
+    accions:
+      - ordre: ping -c 3 192.168.10.1
+        mostra: {notes: null}
+        presenta: A la lliçó 4 farem això. El laptop envia tres paquets al router.
+        sortida:
+          - PING 192.168.10.1 (192.168.10.1) 56(84) bytes of data.
+          - '64 bytes from 192.168.10.1: icmp_seq=1 ttl=64 time=0.692 ms'
+          - '64 bytes from 192.168.10.1: icmp_seq=2 ttl=64 time=0.391 ms'
+          - '64 bytes from 192.168.10.1: icmp_seq=3 ttl=64 time=0.274 ms'
+          - ''
+          - '--- 192.168.10.1 ping statistics ---'
+          - 3 packets transmitted, 3 received, 0% packet loss, time 2027ms
+          - rtt min/avg/max/mdev = 0.274/0.452/0.692/0.176 ms
+        estat:
+          paquets:
+            - {cami: [laptop, router], text: ping}
+            - {cami: [router, laptop], text: resposta, retard: .9}
+            - {cami: [laptop, router], text: ping, retard: 1.8}
+            - {cami: [router, laptop], text: resposta, retard: 2.7}
+          destaca: {text: 3 received, nota: han tornat tots tres}
+        resultat: Han anat i han tornat tots tres. Les ordres i les sortides de la sèrie són de veritat.
+      - diu: Ho farem en un laboratori amb aquestes quatre màquines, dins de Docker. És la lliçó següent.
+        estat:
+          destaca: null
+          notes: [{text: un laboratori de quatre màquines, color: accent}]
+
+resum:
+  - Una xarxa són màquines unides que s’envien paquets.
+  - Cada màquina té una adreça, i cada paquet en porta dues.
+  - Internet són moltes xarxes unides per routers.
+practica: dibuixa la teva xarxa de casa, amb el router i els aparells que s’hi connecten.

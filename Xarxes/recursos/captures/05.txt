@@ -1,0 +1,8 @@
+# Lliçó 5, tcpdump al router mentre el laptop fa ping.
+$ ./estat.sh 5
+@router
+& tcpdump -n icmp
+@laptop
+> ping -c 2 192.168.10.1
+@router
+= \x03

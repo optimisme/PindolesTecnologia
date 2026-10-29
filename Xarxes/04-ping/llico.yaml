@@ -1,0 +1,102 @@
+titol: ping i ICMP
+capcalera: [ping i ICMP, Hi ha algú a l’altra banda]
+presentacio: "[[ping]] i el protocol ICMP"
+# Sortides reals (recursos/captures/04.txt). Laboratori: ./estat.sh 4.
+estat:
+  maquina: laptop
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: La primera pregunta en una xarxa és sempre la mateixa. Arribo a aquesta màquina. L’ordre ping ho comprova.
+
+passos:
+  - titol: Pregunta i resposta
+    objectiu: ping envia un echo request i espera l’echo reply.
+    parlat: "Pas u: pregunta i resposta."
+    accions:
+      - diu: ping envia un paquet especial, un [[echo request]], que vol dir «contesta’m». La màquina que el rep torna un [[echo reply]].
+        estat:
+          paquets:
+            - {cami: [laptop, router], text: echo request, cap: 192.168.10.10 → 192.168.10.1}
+            - {cami: [router, laptop], text: echo reply, cap: 192.168.10.1 → 192.168.10.10, retard: 1.6}
+      - diu: Aquests paquets són del protocol ICMP, el que fan servir les màquines per avisar-se de com va la xarxa.
+        estat:
+          notes: [{text: 'ICMP, missatges de control', color: accent}]
+      - ordre: ping 192.168.10.1
+        mostra: {notes: null}
+        presenta: Ara enviem un ping des del laptop fins al router.
+        sortida:
+          - PING 192.168.10.1 (192.168.10.1) 56(84) bytes of data.
+          - '64 bytes from 192.168.10.1: icmp_seq=1 ttl=64 time=0.880 ms'
+          - '64 bytes from 192.168.10.1: icmp_seq=2 ttl=64 time=0.416 ms'
+          - '64 bytes from 192.168.10.1: icmp_seq=3 ttl=64 time=0.287 ms'
+          - '64 bytes from 192.168.10.1: icmp_seq=4 ttl=64 time=0.420 ms'
+          - '64 bytes from 192.168.10.1: icmp_seq=5 ttl=64 time=0.146 ms'
+        estat:
+          paquets:
+            - {cami: [laptop, router], text: echo request}
+            - {cami: [router, laptop], text: echo reply, retard: .9}
+            - {cami: [laptop, router], text: echo request, retard: 1.8}
+            - {cami: [router, laptop], text: echo reply, retard: 2.7}
+            - {cami: [laptop, router], text: echo request, retard: 3.6}
+            - {cami: [router, laptop], text: echo reply, retard: 4.5}
+        resultat: Cada segon, una pregunta i una resposta. I no s’atura mai.
+      - tecla: Control C
+        sortida:
+          - '^C'
+          - '--- 192.168.10.1 ping statistics ---'
+          - 5 packets transmitted, 5 received, 0% packet loss, time 4097ms
+          - rtt min/avg/max/mdev = 0.146/0.429/0.880/0.246 ms
+        prompt: true
+        estat: {paquets: null}
+        diu: L’aturem amb Control C, i ens fa el resum.
+
+  - titol: Llegim una resposta
+    objectiu: icmp_seq, ttl i time.
+    parlat: "Pas dos: llegim una resposta."
+    accions:
+      - diu: Cada línia és una resposta. icmp_seq és el número de la pregunta. Si en falta un, aquell paquet s’ha perdut.
+        estat:
+          destaca: {text: icmp_seq=4, nota: la pregunta número 4}
+      - diu: Després ve el ttl, un comptador que porta cada paquet. Cada router que travessa li resta u. Aquí és 64, perquè no n’ha travessat cap.
+        estat:
+          destaca: {text: ttl=64, nota: cap router pel mig}
+      - diu: I time és el que ha trigat a anar i tornar, en mil·lisegons. A casa, menys d’un.
+        estat:
+          destaca: {text: time=0.146 ms, nota: anada i tornada}
+
+  - titol: Només uns quants
+    objectiu: -c diu quants paquets envia.
+    parlat: "Pas tres: només uns quants."
+    accions:
+      - ordre: ping -c 3 192.168.10.1
+        mostra: {destaca: null}
+        presenta: Normalment no ens cal un ping infinit.
+        parts:
+          - [-c 3, tres paquets, "-c 3: envia tres paquets, i s’atura sol."]
+        sortida:
+          - PING 192.168.10.1 (192.168.10.1) 56(84) bytes of data.
+          - '64 bytes from 192.168.10.1: icmp_seq=1 ttl=64 time=0.692 ms'
+          - '64 bytes from 192.168.10.1: icmp_seq=2 ttl=64 time=0.391 ms'
+          - '64 bytes from 192.168.10.1: icmp_seq=3 ttl=64 time=0.274 ms'
+          - ''
+          - '--- 192.168.10.1 ping statistics ---'
+          - 3 packets transmitted, 3 received, 0% packet loss, time 2027ms
+          - rtt min/avg/max/mdev = 0.274/0.452/0.692/0.176 ms
+        estat:
+          paquets:
+            - {cami: [laptop, router], text: echo request}
+            - {cami: [router, laptop], text: echo reply, retard: .9}
+            - {cami: [laptop, router], text: echo request, retard: 1.8}
+            - {cami: [router, laptop], text: echo reply, retard: 2.7}
+          destaca: {text: 0% packet loss, nota: no se n’ha perdut cap}
+          maquines: {laptop: {}, router: {estat: ok}, dns: {}, server: {}}
+        resultat: Tres enviats, tres rebuts. Cap paquet perdut. El router hi és.
+      - diu: Si una màquina no contesta, no sempre vol dir que no hi sigui. Hi ha xarxes que bloquegen el ping. Ho veurem a la lliçó 10.
+        estat:
+          notes: [{text: sense resposta no vol dir apagada, color: avis}]
+
+resum:
+  - ping envia un echo request i espera l’echo reply.
+  - Cada resposta diu el número, el ttl i el temps.
+  - -c diu quants paquets envia, i Control C l’atura.
+practica: fes ping -c 4 al router i mira quant triga cada resposta.

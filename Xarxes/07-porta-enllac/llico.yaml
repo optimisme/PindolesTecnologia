@@ -1,0 +1,101 @@
+titol: La porta d’enllaç
+capcalera: [La porta d’enllaç, El router per on surt tot]
+# Sortides reals (recursos/captures/07.txt). Laboratori: ./estat.sh 7. Al final, la ruta per
+# defecte del laptop torna a ser la d’abans.
+estat:
+  maquina: laptop
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: Quan parlem de la ruta per defecte, el router té un altre nom, la porta d’enllaç. És la sortida de la xarxa de casa.
+
+passos:
+  - titol: Quina ruta farà servir
+    objectiu: ip route get diu per on sortirà un paquet.
+    parlat: "Pas u: quina ruta farà servir."
+    accions:
+      - ordre: ip route get 192.168.10.1
+        presenta: ip route get diu quina ruta faria servir un paquet cap a una adreça. Provem amb el router.
+        parts:
+          - [get 192.168.10.1, una adreça, get i l’adreça de destí.]
+        sortida:
+          - '192.168.10.1 dev eth0 src 192.168.10.10 uid 1000 '
+          - '    cache '
+        estat:
+          destaca: {text: dev eth0, nota: directe}
+          taula: {maquina: laptop, files: [[default, via 192.168.10.1 (router)], [192.168.10.0/24, dev eth0 (directe)]], destaca: 1}
+        resultat: Com que és a la xarxa [[home]], hi va directament, per eth0.
+      - ordre: ip route get 203.0.113.80
+        mostra: {destaca: null}
+        presenta: I ara, cap al servidor web.
+        sortida:
+          - '203.0.113.80 via 192.168.10.1 dev eth0 src 192.168.10.10 uid 1000 '
+          - '    cache '
+        estat:
+          destaca: {text: via 192.168.10.1, nota: la porta d’enllaç}
+          taula: {maquina: laptop, files: [[default, via 192.168.10.1 (router)], [192.168.10.0/24, dev eth0 (directe)]], destaca: 0}
+          paquets:
+            - {cami: [laptop, router, server], text: via el router, cap: 192.168.10.10 → 203.0.113.80}
+        resultat: Aquest no és de casa. Va al router, la porta d’enllaç.
+
+  - titol: Sense porta d’enllaç
+    objectiu: Sense ruta per defecte, no se surt de casa.
+    parlat: "Pas dos: sense porta d’enllaç."
+    accions:
+      - ordre: sudo ip route del default
+        mostra: {destaca: null}
+        presenta: Esborrem la ruta per defecte. Cal sudo, perquè canvia la configuració.
+        parts:
+          - [del default, esborra la ruta, "[[del default]] esborra la ruta per defecte."]
+        sortida: []
+        estat:
+          taula: {maquina: laptop, files: [[192.168.10.0/24, dev eth0 (directe)]]}
+        resultat: A la taula només queda la xarxa de casa.
+      - ordre: ping -c 2 203.0.113.80
+        presenta: Provem de fer ping al servidor web.
+        sortida: ['ping: connect: Network is unreachable']
+        tipus: error
+        estat:
+          destaca: {text: Network is unreachable, nota: no hi ha ruta}
+          paquets:
+            - {cami: [laptop, router], text: echo request, ok: false, atura: .2}
+          maquines: {laptop: {estat: error, nota: sense sortida}, router: {}, dns: {}, server: {}}
+        resultat: El paquet ni tan sols surt. El laptop no sap per on enviar-lo.
+      - ordre: ip route get 203.0.113.80
+        presenta: ip route get ho confirma.
+        sortida: ['RTNETLINK answers: Network is unreachable']
+        tipus: error
+        resultat: No hi ha cap ruta que serveixi.
+
+  - titol: La tornem a posar
+    objectiu: ip route add default via, la porta d’enllaç.
+    parlat: "Pas tres: la tornem a posar."
+    accions:
+      - ordre: sudo ip route add default via 192.168.10.1
+        mostra: {destaca: null}
+        presenta: Tornem a posar la ruta per defecte.
+        parts:
+          - [add default, afegeix la ruta, "[[add default]] afegeix la ruta per defecte,"]
+          - [via 192.168.10.1, el router, "després, [[via]] diu la porta d’enllaç, el router."]
+        sortida: []
+      - ordre: ip route
+        presenta: Mirem la taula.
+        sortida:
+          - default via 192.168.10.1 dev eth0
+          - 192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.10
+        estat:
+          taula: {maquina: laptop, files: [[default, via 192.168.10.1 (router)], [192.168.10.0/24, dev eth0 (directe)]], nova: 0}
+          destaca: {text: default via 192.168.10.1, nota: ja hi torna a ser}
+          maquines: {laptop: {estat: ok}, router: {}, dns: {}, server: {}}
+        resultat: La porta d’enllaç hi torna a ser. A casa, aquesta ruta la posa el router sol, per DHCP.
+      - diu: El paquet ja pot sortir. Però si fem ping al servidor, encara no torna. Ho resoldrem a la lliçó següent.
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: echo request}
+            - {cami: [server, router, laptop], text: echo reply, ok: false, atura: .1, retard: 2.2}
+          notes: [{text: 'la resposta, a la lliçó 8', color: avis}]
+
+resum:
+  - La porta d’enllaç és el router de la ruta per defecte.
+  - ip route get diu per on sortirà un paquet.
+  - Sense ruta per defecte, no se surt de la xarxa.
+practica: esborra la ruta per defecte del laptop, mira què diu ping, i torna-la a posar.

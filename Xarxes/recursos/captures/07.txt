@@ -1,0 +1,10 @@
+# Lliçó 7, la porta d’enllaç: quina ruta fa servir cada paquet, i què passa sense ruta per defecte.
+$ ./estat.sh 7
+@laptop
+> ip route get 192.168.10.1
+> ip route get 203.0.113.80
+> sudo ip route del default
+> ping -c 2 203.0.113.80
+> ip route get 203.0.113.80
+> sudo ip route add default via 192.168.10.1
+> ip route

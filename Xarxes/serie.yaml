@@ -1,0 +1,158 @@
+# Sèrie «Píndoles de Xarxes». L’ordre de `llicons` determina la numeració dels vídeos,
+# la capçalera i la presentació parlada. Pla, laboratori i guia d’estil: vegeu README.md.
+nom: Píndoles de Xarxes
+etiqueta_curta: Xarxes
+fps: 30
+veu:
+  nom: en-US-AndrewMultilingualNeural
+  velocitats: {ca-ES: "+5%", en-US: "+0%"}
+  pausa_canvi_idioma_ms: 250
+  endpoint: https://optimisme-6938-resource.cognitiveservices.azure.com/
+videos: output
+web: ""
+# Aspecte «Alba»: clar, la primera sèrie amb fons blanc. Cada màquina té el seu color (el
+# mateix al mapa i a la seva terminal) i cada xarxa el seu (la zona del mapa i les
+# interfícies). L’accent, magenta, és per al que fem ara: el pas, el subratllat i les
+# bafarades. El groc ressalta el tros de la sortida que expliquem. Vegeu README.md.
+tema:
+  nom: alba
+  resolucio: [1920, 1080]
+  colors:
+    fons: "#F3F5F9"
+    panell: "#FFFFFF"
+    vora: "#D8DEE8"
+    vora_forta: "#AEB8C8"
+    ombra: "#1B24331A"
+    text: "#1B2433"
+    secundari: "#5E6A7E"
+    sortida: "#3F4A5C"       # la sortida de les ordres, a la terminal
+    accent: "#DB2777"        # magenta: el pas actiu, el subratllat i les bafarades
+    accent_suau: "#FCE7F1"
+    sobre_accent: "#FFFFFF"
+    en_marxa: "#16A34A"      # correcte
+    en_marxa_suau: "#DCFCE7"
+    aturat: "#5E6A7E"
+    error: "#DC2626"
+    error_suau: "#FEE2E2"
+    avis: "#E5A50A"          # el tros de la sortida que expliquem
+    avis_suau: "#FFF4CC"
+    sobre_avis: "#1B2433"
+    # Màquines
+    laptop: "#2563EB"
+    laptop_suau: "#E6EEFE"
+    router: "#7C3AED"
+    router_suau: "#F0EAFE"
+    dns: "#0E7490"
+    dns_suau: "#E0F2F6"
+    server: "#EA580C"
+    server_suau: "#FDEDE3"
+    ordinador: "#334155"     # el teu ordinador de veritat, fora del laboratori (lliçó 1)
+    ordinador_suau: "#E8ECF2"
+    # Xarxes
+    home: "#15803D"
+    home_suau: "#EAF6EE"
+    internet: "#64748B"
+    internet_suau: "#EDF0F5"
+    terminal_fons: "#FFFFFF"
+    terminal_capcalera: "#EEF1F6"
+  fonts: {text: Inter, codi: JetBrains Mono}
+youtube:
+  llista: Píndoles de Xarxes
+  etiquetes: [xarxes, tcp/ip, adreces ip, dns, linux, ping, tcpdump, català, tutorial]
+
+llicons:
+  # Preparació
+  - introduccio
+  - laboratori
+  # Adreces
+  - adreces-ip
+  - mascares
+  - ping
+  - tcpdump
+  # Encaminament
+  - taula-de-rutes
+  - porta-enllac
+  - dues-xarxes
+  - traceroute
+  - quan-ping-falla
+  # Ports i transport
+  - ports
+  - tcp
+  - udp
+  - tres-passos
+  # Noms
+  - dns
+  - resolv-conf
+  - etc-hosts
+  - registres-dns
+  # Casa i internet
+  - adreces-privades
+  - nat
+  - obrir-un-port
+  - dhcp
+  # Aplicacions
+  - http-curl
+  - capcaleres-http
+  - http-a-la-vista
+  # Tallafocs
+  - nftables
+  - tallafoc-router
+  # IPv6
+  - ipv6
+  - ipv6-xarxa
+  # Tancament
+  - xarxa-de-casa
+  - quan-falla
+
+# Formes parlades: el que s’escriu a l’esquerra es diu com a la dreta.
+formes_parlades:
+  /etc/resolv.conf: "barra [[etc]] barra [[resolv]] punt [[conf]]"
+  /etc/hosts: "barra [[etc]] barra [[hosts]]"
+  resolv.conf: "[[resolv]] punt [[conf]]"
+  ip -br addr: "[[I P]] guionet be erra [[addr]]"
+  ip route add: "[[I P route add]]"
+  ip route: "[[I P route]]"
+  ip addr: "[[I P addr]]"
+  ip: "[[I P]]"
+  IP: "[[I P]]"
+  IPv4: "[[I P]] versió 4"
+  IPv6: "[[I P]] versió 6"
+  ICMP: "[[I C M P]]"
+  TCP: "[[T C P]]"
+  UDP: "[[U D P]]"
+  DNS: "[[D N S]]"
+  DHCP: "[[D H C P]]"
+  HTTP: "[[H T T P]]"
+  NAT: "[[NAT]]"
+  TTL: "[[T T L]]"
+  ttl: "[[T T L]]"
+  nc: "[[N C]]"
+  ss: "[[S S]]"
+  nft: "[[N F T]]"
+  eth0: "[[eth]] zero"
+  eth1: "[[eth]] u"
+  www.example.com: "[[www dot example dot com]]"
+  /24: "barra 24"
+
+# Termes que la veu llegeix en anglès. També es poden marcar amb [[...]].
+termes_angles:
+  - laptop
+  - router
+  - server
+  - dns
+  - home
+  - ping
+  - tcpdump
+  - traceroute
+  - dig
+  - curl
+  - nftables
+  - echo request
+  - echo reply
+  - request
+  - reply
+  - default
+  - via
+  - dev
+  - Control C
+opcions_parlades: true

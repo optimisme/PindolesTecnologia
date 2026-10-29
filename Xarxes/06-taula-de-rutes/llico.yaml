@@ -1,0 +1,80 @@
+titol: La taula de rutes
+capcalera: [La taula de rutes, Per on surt cada paquet]
+# Sortides reals (recursos/captures/06.txt). Laboratori: ./estat.sh 6.
+estat:
+  maquina: laptop
+  divisio: .5
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: Abans d’enviar un paquet, cada màquina decideix per on l’envia. Ho mira a la seva taula de rutes.
+
+passos:
+  - titol: La taula del laptop
+    objectiu: ip route mostra la taula de rutes.
+    parlat: "Pas u: la taula del laptop."
+    accions:
+      - ordre: ip route
+        presenta: L’ordre ip route mostra la taula de rutes.
+        sortida:
+          - default via 192.168.10.1 dev eth0
+          - 192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.10
+        estat:
+          taula: {maquina: laptop, files: [[default, via 192.168.10.1 (router)], [192.168.10.0/24, dev eth0 (directe)]]}
+        resultat: Dues línies. Cada una diu, per anar a un lloc, per on cal enviar-ho.
+
+  - titol: La xarxa on som
+    objectiu: La seva xarxa, el laptop l’envia directament.
+    parlat: "Pas dos: la xarxa on som."
+    accions:
+      - diu: La segona línia és la xarxa [[home]], la del mateix laptop.
+        estat:
+          destaca: {text: 192.168.10.0/24 dev eth0, nota: la xarxa home}
+          taula: {maquina: laptop, files: [[default, via 192.168.10.1 (router)], [192.168.10.0/24, dev eth0 (directe)]], destaca: 1}
+      - diu: dev eth0 vol dir per la interfície eth0, directament. El paquet va a la màquina de destí, sense ningú pel mig.
+        estat:
+          paquets:
+            - {cami: [laptop, router], text: directe, cap: 192.168.10.10 → 192.168.10.1}
+      - diu: Aquesta línia la posa el sistema sol, quan la interfície rep l’adreça. Per això diu [[kernel]].
+        estat:
+          destaca: {text: proto kernel, nota: la posa el sistema}
+
+  - titol: La ruta per defecte
+    objectiu: Tota la resta va al router.
+    parlat: "Pas tres: la ruta per defecte."
+    accions:
+      - diu: La primera línia diu [[default]]. Vol dir per a tota la resta, per a qualsevol altra xarxa.
+        estat:
+          destaca: {text: default via 192.168.10.1, nota: tota la resta}
+          taula: {maquina: laptop, files: [[default, via 192.168.10.1 (router)], [192.168.10.0/24, dev eth0 (directe)]], destaca: 0}
+      - diu: Després, [[via]] diu a qui ho ha de donar. L’adreça és la del router. Tot el que no és de casa, el laptop ho dona al router.
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: via el router, cap: 192.168.10.10 → 203.0.113.80}
+
+  - titol: La taula del router
+    objectiu: El router coneix les dues xarxes.
+    parlat: "Pas quatre: la taula del router."
+    accions:
+      - diu: Ara mirem la taula del router, en una segona terminal.
+        sessio: 2
+        abans: {maquina: router, destaca: null}
+        prompt: true
+        estat: {taula: null}
+      - ordre: ip route
+        presenta: La mateixa ordre.
+        sortida:
+          - 192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.1
+          - 203.0.113.0/24 dev eth1 proto kernel scope link src 203.0.113.2
+        estat:
+          taula: {maquina: router, files: [[192.168.10.0/24, dev eth0 (directe)], [203.0.113.0/24, dev eth1 (directe)]]}
+          destaca: {text: dev eth1, nota: l’altra interfície}
+        resultat: Aquest router té una xarxa directa per cada interfície. Per això pot passar paquets de l’una a l’altra.
+      - diu: Al laboratori, el router no té ruta per defecte. Un router de casa en tindria una, cap al proveïdor d’internet.
+        estat:
+          notes: [{text: 'cada interfície, una xarxa directa', color: accent}]
+
+resum:
+  - Cada màquina té una taula de rutes, i ip route la mostra.
+  - La seva xarxa, l’envia directament per la interfície.
+  - La ruta per defecte porta tota la resta al router.
+practica: mira la taula de rutes del servidor web amb ip route.

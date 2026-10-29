@@ -1,0 +1,102 @@
+titol: Les adreces IP
+capcalera: [Les adreces IP, ip addr i les interfícies]
+# Sortides reals (recursos/captures/02.txt). Laboratori: ./estat.sh 2.
+estat:
+  maquina: laptop
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: Cada màquina d’una xarxa té una adreça IP. Mirem quina té el laptop, i on la té.
+
+passos:
+  - titol: Les interfícies
+    objectiu: ip addr mostra les interfícies i les seves adreces.
+    parlat: "Pas u: les interfícies."
+    accions:
+      - diu: Una màquina es connecta a la xarxa per una interfície, com una targeta de xarxa o la Wi-Fi. Al mapa, són les pastilles de cada targeta.
+        estat:
+          camera: {x: 444, y: 260, zoom: 1.6}
+      - ordre: ip addr
+        mostra: {camera: null}
+        presenta: L’ordre ip addr les mostra totes.
+        sortida:
+          - '1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000'
+          - '    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00'
+          - '    inet 127.0.0.1/8 scope host lo'
+          - '       valid_lft forever preferred_lft forever'
+          - '2: tunl0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN group default qlen 1000'
+          - '    link/ipip 0.0.0.0 brd 0.0.0.0'
+          - '3: ip6tnl0@NONE: <NOARP> mtu 1452 qdisc noop state DOWN group default qlen 1000'
+          - '    link/tunnel6 :: brd :: permaddr 529c:cfb4:b95b::'
+          - '51: eth0@if52: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default '
+          - '    link/ether 02:42:c0:a8:0a:0a brd ff:ff:ff:ff:ff:ff link-netnsid 0'
+          - '    inet 192.168.10.10/24 brd 192.168.10.255 scope global eth0'
+          - '       valid_lft forever preferred_lft forever'
+        estat:
+          destaca: {text: 'eth0@if52', nota: la interfície}
+        resultat: És molta informació. Busquem eth0, la interfície que va a la xarxa [[home]].
+      - diu: La línia que comença per [[inet]] porta l’adreça IP de la màquina. Són quatre números, separats per punts.
+        estat:
+          destaca: {text: inet 192.168.10.10/24, nota: l’adreça IP}
+      - diu: Cada número va de 0 a 255. La barra del final, la màscara, la veurem a la lliçó següent.
+
+  - titol: La versió curta
+    objectiu: ip -br addr, una línia per interfície.
+    parlat: "Pas dos: la versió curta."
+    accions:
+      - ordre: ip -br addr
+        mostra: {destaca: null}
+        presenta: -br vol dir breu. Una línia per interfície.
+        sortida:
+          - 'lo               UNKNOWN        127.0.0.1/8 '
+          - 'tunl0@NONE       DOWN           '
+          - 'ip6tnl0@NONE     DOWN           '
+          - 'eth0@if52        UP             192.168.10.10/24 '
+        estat:
+          destaca: {text: 127.0.0.1/8, nota: la mateixa màquina}
+        resultat: La primera, [[loopback]], és la màquina parlant amb ella mateixa. Totes les màquines la tenen.
+      - diu: Les dues interfícies apagades són de Docker Desktop. No les farem servir.
+        estat:
+          destaca: {text: DOWN, nota: apagades}
+      - ordre: ip -br addr show eth0
+        presenta: Si només ens interessa una interfície, la diem al final.
+        parts:
+          - [show eth0, només eth0, show eth0 mostra només aquesta interfície.]
+        sortida: ['eth0@if52        UP             192.168.10.10/24 ']
+        estat:
+          destaca: {text: UP, nota: encesa}
+          maquines: {laptop: {estat: ok}, router: {}, dns: {}, server: {}}
+        resultat: Encesa, i amb la mateixa adreça que al mapa.
+
+  - titol: El router en té dues
+    objectiu: Una adreça per interfície.
+    parlat: "Pas tres: el router en té dues."
+    accions:
+      - diu: Obrim una segona terminal, al router.
+        sessio: 2
+        abans: {maquina: router, destaca: null}
+        prompt: true
+        estat:
+          maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+      - ordre: ip -br addr show
+        presenta: Hi fem la mateixa ordre.
+        sortida:
+          - 'lo               UNKNOWN        127.0.0.1/8 '
+          - 'tunl0@NONE       DOWN           '
+          - 'ip6tnl0@NONE     DOWN           '
+          - 'eth0@if54        UP             192.168.10.1/24 '
+          - 'eth1@if58        UP             203.0.113.2/24 '
+        estat:
+          destaca: {text: 203.0.113.2/24, nota: la d’internet}
+          camera: {x: 444, y: 386, zoom: 1.5}
+          maquines: {laptop: {}, router: {nota: dues interfícies}, dns: {}, server: {}}
+        resultat: Aquest router té dues interfícies. La primera, eth0, va a la xarxa [[home]]. La segona, eth1, va a internet.
+      - diu: L’adreça no és de la màquina, és de cada interfície. Per això el router en té dues, una a cada xarxa.
+        estat:
+          camera: null
+          notes: [{text: una adreça per interfície, color: accent}]
+
+resum:
+  - Una màquina es connecta a la xarxa per una interfície.
+  - Cada interfície té la seva adreça IP, quatre números de 0 a 255.
+  - ip -br addr les mostra en una línia cadascuna.
+practica: fes ip -br addr al servidor dns, i mira’n les adreces.
