@@ -1,0 +1,97 @@
+titol: Els ports
+capcalera: [Els ports, "L’adreça és la màquina; el port, el programa"]
+# Sortides reals (recursos/captures/11.txt). Laboratori: ./estat.sh 11.
+estat:
+  maquina: ordinador
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: Una màquina pot tenir molts programes que esperen connexions. L’adreça diu a quina màquina va un paquet. El port diu a quin programa.
+
+passos:
+  - titol: Qui escolta
+    objectiu: ss -tln, els ports TCP oberts.
+    parlat: "Pas u: qui escolta."
+    accions:
+      - entra: server
+      - ordre: ss -tln
+        presenta: Al servidor web, ss ens diu quins ports estan oberts.
+        parts:
+          - [-t, TCP, "-t: les connexions TCP."]
+          - [-l, escolten, "-l: només les que escolten, que esperen."]
+          - [-n, números, "I -n: els ports, amb números."]
+        sortida:
+          - State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+          - LISTEN 0      4096      127.0.0.11:38317      0.0.0.0:*
+          - LISTEN 0      511          0.0.0.0:80         0.0.0.0:*
+          - LISTEN 0      511             [::]:80            [::]:*
+        resultat: Cada línia és un port obert.
+      - diu: El port vuitanta. És el del web, i escolta a totes les adreces del servidor.
+        estat:
+          destaca: {text: '0.0.0.0:80', nota: el port 80}
+          maquines: {laptop: {}, router: {}, dns: {}, server: {ports: [{port: 80, estat: nou}]}}
+      - diu: La línia de dalt és de Docker. Només escolta dins del servidor, i no la farem servir.
+        estat:
+          destaca: {text: '127.0.0.11:38317', nota: de Docker}
+
+  - titol: Quin programa
+    objectiu: ss -tlnp, el programa de cada port.
+    parlat: "Pas dos: quin programa."
+    accions:
+      - ordre: ss -tlnp
+        mostra: {destaca: null}
+        presenta: Hi afegim una lletra.
+        parts:
+          - [-p, el programa, "-p: també el programa que escolta."]
+        sortida:
+          - 'State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess'
+          - 'LISTEN 0      4096      127.0.0.11:38317      0.0.0.0:*'
+          - 'LISTEN 0      511          0.0.0.0:80         0.0.0.0:*    users:(("nginx",pid=10,fd=5))'
+          - 'LISTEN 0      511             [::]:80            [::]:*    users:(("nginx",pid=10,fd=6))'
+        estat:
+          destaca: {text: nginx, nota: el servidor web}
+          maquines: {laptop: {}, router: {}, dns: {}, server: {ports: [{port: 80, nom: nginx, estat: nou}]}}
+        resultat: Al port vuitanta hi ha nginx, el programa que serveix les pàgines web.
+      - diu: Cada servei té el seu port conegut. El web, el vuitanta. El DNS, el cinquanta-tres. I l’SSH, el vint-i-dos.
+        estat:
+          destaca: null
+          notes: [{text: 'web 80 · DNS 53 · SSH 22', color: accent}]
+
+  - titol: Trucar a un port
+    objectiu: nc -zv prova si un port respon.
+    parlat: "Pas tres: trucar a un port."
+    accions:
+      - sessio: 0
+        abans: {terminal: [], notes: null, destaca: null}
+        entra: laptop
+        presenta: Obrim una terminal nova, i entrem al laptop. També ho fem amb docker compose exec.
+      - ordre: nc -zv 203.0.113.80 80
+        presenta: nc truca a un port i ens diu si algú respon.
+        parts:
+          - [-z, només prova, "-z: només prova si respon, sense enviar res."]
+          - [-v, explica-ho, "-v: ens diu què ha passat."]
+          - [203.0.113.80 80, adreça i port, "Després van l’adreça del servidor, i el port."]
+        sortida: ['Connection to 203.0.113.80 80 port [tcp/http] succeeded!']
+        tipus: ok
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: al port 80, cap: 192.168.10.10 → 203.0.113.80:80}
+          maquines: {laptop: {}, router: {}, dns: {}, server: {estat: ok, ports: [{port: 80, nom: nginx}]}}
+          destaca: {text: succeeded, nota: respon}
+        resultat: Al port vuitanta, nginx respon.
+      - ordre: nc -zv 203.0.113.80 22
+        presenta: I al vint-i-dos, el d’SSH.
+        sortida: ['nc: connect to 203.0.113.80 port 22 (tcp) failed: Connection refused']
+        tipus: error
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: al port 22, cap: 192.168.10.10 → 203.0.113.80:22}
+            - {cami: [server, router, laptop], text: refused, cap: 203.0.113.80 → 192.168.10.10, color: server, retard: 2.6}
+          maquines: {laptop: {}, router: {}, dns: {}, server: {estat: error, ports: [{port: 80, nom: nginx}, {port: 22, estat: tancat}]}}
+          destaca: {text: Connection refused, nota: ningú no escolta}
+        resultat: Connection refused. La màquina hi és, però en aquest port no hi escolta cap programa.
+
+resum:
+  - L’adreça porta el paquet a la màquina, i el port, al programa.
+  - ss -tln diu quins ports escolten, i -p, quin programa.
+  - Connection refused vol dir que en aquell port no escolta ningú.
+practica: prova amb nc -zv des del laptop el port 443 del servidor, el del web segur.

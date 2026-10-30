@@ -16,6 +16,8 @@ Estat (claus de `estat`):
     xarxes: [home, internet]         les zones que es veuen
     maquines: {laptop: {}, router: {nota: …, estat: ok | error}, ...}
                                      les targetes que es veuen; el lloc és fix (LLOCS)
+    maquines: {server: {ports: [{port: 80, nom: nginx, estat: nou | tancat}]}}
+                                     els ports que escolten, damunt de la targeta
     paquets: [{cami: [laptop, router, server], text: ping, cap: '192.168.10.10 → 203.0.113.80',
                cap2: '203.0.113.2 → 203.0.113.80', ok: false, atura: .2, retard: 0, color: laptop}]
                                      paquets que fan el camí una vegada, salt a salt, i s’aturen
@@ -25,13 +27,22 @@ Estat (claus de `estat`):
     taula: {maquina: server, files: [[desti, per on], ...], destaca: 0, nova: 0}
                                      la taula de rutes d’una màquina, a sota del mapa
     notes: [{text, color}]           pastilles a la part de baix d’internet
+    comu: {home: '192.168.10.'}      ressalta la part comuna de les adreces d’una xarxa
     destaca: {text, nota}            ressalta un tros de l’última sortida que el conté
     premuda: [Retorn, n]             la tecla que premem, al costat del cursor
     camera: {x, y, zoom}             apropament
     altra: {maquina, terminal, …}    la segona terminal, a sota (l’acció `sessio: 2` la crea)
+    prompt: ''                       el que escrivim va a un programa (nc), sense prompt; null el torna
     divisio: .5                      quina part de l’alçada fa la terminal de dalt
+    quadre: {titol, formula, columnes: [...], files: [[...], ...], visibles: [2, 1], destaca: 1}
+                                     una taula a tota la pantalla (les màscares i els seus càlculs);
+                                     `visibles` diu quines files s’hi veuen, i `destaca` quina es ressalta
+    editor: {nom: compose.yaml, carpeta: network-lab, linies: [...], ressalta: [3, 5], nota: …}
+                                     un editor de text al lloc de la terminal; si el fitxer no hi
+                                     cap, es desplaça fins a les línies ressaltades
 """
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -70,8 +81,9 @@ def usuari(maquina):
 
 
 def prompt(e):
-    """Prompt de bash a Ubuntu: «ermessenda@laptop:~$» al laptop, «root@server:~#» a la resta."""
-    if e.get('prompt'):
+    """Prompt de bash a Ubuntu: «ermessenda@laptop:~$» al laptop, «root@server:~#» a la resta.
+    Amb `prompt: ''`, el que escrivim va a un programa que espera text (nc), sense prompt."""
+    if e.get('prompt') is not None:
         return e['prompt']
     maquina = e.get('maquina', 'laptop')
     if maquina == 'ordinador':
@@ -135,7 +147,7 @@ def objectes(e, tema):
     terminal(o, e, tema, text, rect)
     mapa(o, e, tema, text, rect, pastilla)
 
-    if e.get('targeta') or e.get('resum'):
+    if e.get('targeta') or e.get('resum') or e.get('quadre'):
         o[:] = [x for x in o if x['id'].startswith(('subtitol', 'serie', 'llico', 'progres'))]
         estil = dict(corba='rebot', durada=.9, retard=.55, entra={'escala': .92, 'dy': 50})
     if e.get('targeta'):
@@ -167,6 +179,9 @@ def objectes(e, tema):
             text('resum:practica:titol', 300, 686, 'PRACTICA', 20, 'accent', pes='negreta', ancora='lm', z=1,
                  **{**estil, 'retard': .3})
             text('resum:practica:text', 300, 728, r['practica'], 28, ancora='lm', z=1, **{**estil, 'retard': .3})
+
+    if e.get('quadre'):
+        quadre(o, e['quadre'], tema, text, rect, estil)
 
     # Franja dels subtítols: tapa el que hi entri quan la càmera s’apropa.
     rect('subtitol:franja', 0, FRANJA, W, H - FRANJA, 'fons', radi=0, fix=True, z=59)
@@ -215,6 +230,9 @@ def terminal(o, e, tema, text, rect):
     """La terminal, o dues, una sobre l’altra, quan la lliçó en necessita dues alhora (`altra`):
     la sessió 1 sempre a dalt i la 2 a sota. La que no fem servir queda apagada."""
     x, y, w, h = TERMINAL
+    if e.get('editor'):
+        editor(o, e['editor'], tema, text, rect)
+        return
     if 'altra' not in e:
         caixa(o, e, tema, text, rect, 'terminal', TERMINAL, True)
         return
@@ -232,6 +250,110 @@ def mida_sortida(tema, contingut, lloc):
     while mida > SORTIDA_MIN and tema.font(mida, codi=True).getlength(contingut) > lloc:
         mida -= 1
     return mida
+
+
+def quadre(o, q, tema, text, rect, estil):
+    """Una taula a tota la pantalla, amb un títol i una fórmula a dalt. Les files surten a mesura
+    que la lliçó les explica, i la que s’explica ara es ressalta."""
+    W = tema.mida[0]
+    text('quadre:titol', W / 2, 180, q['titol'], 48, pes='negreta', ancora='mm', **estil)
+    if q.get('formula'):
+        fw = tema.font(34, 'mitja').getlength(q['formula']) + 64
+        rect('quadre:formula', W / 2 - fw / 2, 232, fw, 64, 'accent_suau', vora='accent', gruix=2, radi=32,
+             **{**estil, 'retard': .65})
+        text('quadre:formula:text', W / 2, 264, q['formula'], 34, 'accent', pes='mitja', ancora='mm', z=1,
+             **{**estil, 'retard': .65})
+    amples = q.get('amples') or [1] * len(q['columnes'])
+    x0, total = 90, W - 180
+    xs = [x0 + total * sum(amples[:k]) / sum(amples) for k in range(len(amples))]
+    rect('quadre:cap', x0, 340, total, 60, 'terminal_capcalera', radi=14, **{**estil, 'retard': .7})
+    for k, col in enumerate(q['columnes']):
+        text(f'quadre:cap:{k}', xs[k] + 24, 370, col, 24, 'secundari', pes='negreta', ancora='lm', z=1,
+             **{**estil, 'retard': .7})
+    visibles = q.get('visibles', range(len(q['files'])))
+    for i, fila in enumerate(q['files']):
+        if i not in visibles:
+            continue
+        y = 420 + i * 92
+        aparicio = dict(corba='rebot', durada=.6, entra={'dy': 24, 'escala': .97})
+        if q.get('destaca') == i:
+            rect(f'quadre:destaca:{i}', x0, y, total, 80, 'avis_suau', vora='avis', gruix=2, radi=14, z=0,
+                 durada=.45, corba='suau', entra={'escala': .98, 'dy': 0})
+        else:
+            rect(f'quadre:fila:{i}', x0, y, total, 80, 'panell', vora='vora', gruix=1, radi=14, z=0, **aparicio)
+        for k, cel in enumerate(fila):
+            principal = k == 0
+            text(f'quadre:{i}:{k}', xs[k] + 24, y + 40, str(cel), 34 if principal else 29,
+                 'accent' if principal else 'text', codi=k in (0, 1), pes='negreta' if principal else 'mitja',
+                 ancora='lm', z=1, **aparicio)
+
+
+def editor(o, ed, tema, text, rect):
+    """Un editor de text amb el fitxer obert: la pestanya amb el nom, els números de línia i el codi."""
+    c = tema.colors
+    x, y, w, h = TERMINAL
+    nom, linies = ed['nom'], [str(l) for l in ed.get('linies', [])]
+    rect('editor', x, y, w, h, 'terminal_fons', vora='vora', gruix=2, radi=18)
+    rect('editor:cap', x + 2, y + 2, w - 4, 52, 'terminal_capcalera', radi=16)
+    for i, boto in enumerate(('error', 'avis', 'en_marxa')):
+        o.append(obj(f'editor:boto{i}', 'punt', x=x + 30 + i * 24, y=y + 28, r=7, color=c[boto] + 'AA'))
+    ample = tema.font(19, 'negreta', codi=True).getlength(nom) + 40
+    rect(f'editor:pestanya:{nom}', x + 112, y + 10, ample, 44, 'terminal_fons', radi=10, z=1)
+    rect(f'editor:pestanya:{nom}:accent', x + 126, y + 50, ample - 28, 3, 'accent', radi=1, z=2)
+    text(f'editor:pestanya:{nom}:text', x + 132, y + 31, nom, 19, 'text', codi=True, pes='negreta', ancora='lm', z=2)
+    qui = 'editor de text' + (f" · carpeta {ed['carpeta']}" if ed.get('carpeta') else '')
+    text('editor:qui', x + 128 + ample, y + 28, qui, 19, 'secundari', ancora='lm')
+    # La mida baixa una mica si alguna línia no hi cap d’ample.
+    gutter, lh = 64, 34
+    mida = 21
+    while mida > 16 and max((tema.font(mida, codi=True).getlength(l) for l in linies), default=0) > w - gutter - 48:
+        mida -= 1
+    maxim = int((h - 90) // lh)
+    ressalta = ed.get('ressalta') or []
+    if ressalta:
+        a, b = ressalta[0], ressalta[-1]
+        primera = max(0, min(len(linies) - maxim, a - 4))
+    else:
+        primera = 0
+    marca = {'yaml': r'^(\s*-?\s*[\w<.-]+:)', 'conf': r'^([\w-]+=?)', 'Dockerfile': r'^([A-Z]+ )',
+             'sh': r'^(\s*(?:if|then|else|fi|exec)\b)'}
+    tipus_ = 'Dockerfile' if nom == 'Dockerfile' else nom.rsplit('.', 1)[-1]
+    font = tema.font(mida, codi=True)
+    for k, l in enumerate(linies[primera:primera + maxim]):
+        n = primera + k + 1
+        ly = y + 74 + k * lh
+        text(f'editor:{nom}:num:{n}', x + gutter - 14, ly + 12, str(n), 17, 'secundari', codi=True, ancora='rm',
+             z=1, entra={'dy': 0})
+        clau = re.match(marca.get(tipus_, r'(?!)'), l)
+        if l.lstrip().startswith('#') and not l.startswith('#!'):
+            text(f'editor:{nom}:{n}', x + gutter, ly + 2, l, mida, 'secundari', codi=True, z=1, entra={'dy': 0})
+        elif clau:
+            text(f'editor:{nom}:{n}:clau', x + gutter, ly + 2, clau[1], mida, 'accent', codi=True, z=1,
+                 entra={'dy': 0})
+            text(f'editor:{nom}:{n}', x + gutter + font.getlength(clau[1]), ly + 2, l[len(clau[1]):], mida, 'text',
+                 codi=True, z=1, entra={'dy': 0})
+        else:
+            text(f'editor:{nom}:{n}', x + gutter, ly + 2, l, mida, 'text', codi=True, z=1, entra={'dy': 0})
+    if ressalta and primera < b and a <= primera + maxim:
+        # Les línies que expliquem, ressaltades, i la nota a sota, a la dreta.
+        ka, kb = max(a, primera + 1) - primera - 1, min(b, primera + maxim) - primera - 1
+        ry = y + 74 + ka * lh - 6
+        rect(f'editor:ressalta:{nom}:{a}', x + gutter - 8, ry, w - gutter - 16, (kb - ka + 1) * lh, 'avis_suau',
+             vora='avis', gruix=2, radi=8, z=0, entra={'dy': 0, 'escala': .95})
+        if ed.get('nota'):
+            bw = tema.font(22, 'mitja').getlength(ed['nota']) + 36
+            # Sota les línies ressaltades, però més avall si taparia el final d’alguna línia.
+            bx = x + w - 24 - bw
+            kn = kb + 1
+            visibles = linies[primera:primera + maxim]
+            while kn < len(visibles) and x + gutter + font.getlength(visibles[kn]) > bx - 12:
+                kn += 1
+            ny = y + 74 + kn * lh - 4
+            ny = ny if ny + 50 < y + h else ry - 52
+            rect('editor:nota', x + w - 24 - bw, ny, bw, 46, 'avis', radi=12, z=3, durada=.45, corba='suau',
+                 entra={'dy': 12})
+            text(f'editor:nota:{ed["nota"]}', x + w - 24 - bw + 18, ny + 23, ed['nota'], 22, 'sobre_avis',
+                 pes='mitja', ancora='lm', z=4, durada=.45, corba='suau', entra={'dy': 12})
 
 
 def caixa(o, e, tema, text, rect, id, regio, activa):
@@ -344,6 +466,14 @@ def mapa(o, e, tema, text, rect, pastilla):
     maquines = e.get('maquines') or {}
     salt = dict(corba='rebot', durada=.8, entra={'escala': .9, 'dy': 24})
 
+    def comu(id, tx, ty, adreca, mida, xarxa, z):
+        # La part de l’adreça que comparteixen totes les màquines de la xarxa, ressaltada.
+        prefix = (e.get('comu') or {}).get(xarxa)
+        if prefix and adreca.startswith(prefix):
+            ample = tema.font(mida, codi=True).getlength(prefix)
+            rect(id, tx - 4, ty - mida * .75, ample + 5, mida * 1.5, 'avis_suau', vora='avis', gruix=2, radi=6, z=z,
+                 corba='rebot', durada=.5, entra={'escala': .8, 'dy': 0})
+
     # Les xarxes: una zona de color amb el nom i l’adreça de xarxa.
     for nom in e.get('xarxes') or []:
         (zx, zy, zw, zh), adreca, lloc = XARXES[nom]
@@ -353,6 +483,7 @@ def mapa(o, e, tema, text, rect, pastilla):
         text(f'xarxa:{nom}:nom', zx + 22, ty, nom, 20, nom, codi=True, pes='negreta', ancora='lm', z=1, **salt)
         text(f'xarxa:{nom}:adreca', zx + 34 + fn.getlength(nom), ty, adreca, 19, nom, codi=True, ancora='lm', z=1,
              **salt)
+        comu(f'xarxa:{nom}:comu', zx + 34 + fn.getlength(nom), ty, adreca, 19, nom, 0)
 
     # Els enllaços: de cada màquina al «cable» de la seva xarxa, i el cable entre elles.
     for xarxa in e.get('xarxes') or []:
@@ -388,7 +519,21 @@ def mapa(o, e, tema, text, rect, pastilla):
                  ancora='lm', z=4, **salt)
             text(f'maq:{nom}:if:{nom_if}:ip', ix + 14 + fi.getlength(nom_if + ' '), by + 70, ip, 18, 'text',
                  codi=True, ancora='lm', z=4, **salt)
+            comu(f'maq:{nom}:if:{nom_if}:comu', ix + 14 + fi.getlength(nom_if + ' '), by + 70, ip, 18, xarxa, 3)
             ix += ample + 12
+        # Els ports que escolten: pastilles damunt de la vora de dalt, a la dreta («:80 nginx»).
+        px = bx + bw - 34
+        for p in reversed(m.get('ports') or []):
+            fp = tema.font(17, 'negreta', codi=True)
+            etiqueta = f':{p["port"]} {p.get("nom", "")}'.strip()
+            ample = fp.getlength(etiqueta) + 26
+            px -= ample
+            vora_p = {'nou': 'en_marxa', 'tancat': 'error'}.get(p.get('estat'), nom)
+            rect(f'maq:{nom}:port:{p["port"]}', px, by - 15, ample, 30, 'panell', vora=vora_p, gruix=2, radi=15,
+                 z=4, corba='rebot', durada=.6, entra={'escala': .6, 'dy': 0})
+            text(f'maq:{nom}:port:{p["port"]}:text', px + 13, by, etiqueta, 17, vora_p, codi=True, pes='negreta',
+                 ancora='lm', z=5, corba='rebot', durada=.6, entra={'escala': .6, 'dy': 0})
+            px -= 10
         if estat in ('ok', 'error'):
             # Una insígnia a la cantonada: ✔ (ha anat bé) o ✕ (hi ha un problema).
             color = 'en_marxa' if estat == 'ok' else 'error'

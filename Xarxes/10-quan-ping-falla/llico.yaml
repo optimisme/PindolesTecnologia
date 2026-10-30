@@ -1,0 +1,129 @@
+titol: Quan el ping falla
+capcalera: [Quan el ping falla, "Qui avisa, i quan no avisa ningú"]
+presentacio: "Quan el [[ping]] falla"
+# Sortides reals (recursos/captures/10.txt). Laboratori: ./estat.sh 10. Al pas tres esborrem
+# la ruta de tornada del dns i la tornem a posar.
+estat:
+  maquina: ordinador
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: Quan un ping falla, el missatge d’error diu on s’ha encallat el paquet. Mirem-ne tres.
+
+passos:
+  - titol: Ningú a casa
+    objectiu: Destination Host Unreachable, a la meva xarxa.
+    parlat: "Pas u: ningú a casa."
+    accions:
+      - entra: laptop
+      - ordre: ping -c 2 192.168.10.50
+        presenta: Ara fem ping a una adreça de la xarxa de casa on no hi ha cap màquina.
+        sortida:
+          - PING 192.168.10.50 (192.168.10.50) 56(84) bytes of data.
+          - From 192.168.10.10 icmp_seq=1 Destination Host Unreachable
+          - From 192.168.10.10 icmp_seq=2 Destination Host Unreachable
+          - ''
+          - '--- 192.168.10.50 ping statistics ---'
+          - 2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1041ms
+          - pipe 2
+        tipus: error
+        estat:
+          paquets:
+            - {cami: [laptop, router], text: qui és la .50, ok: false, atura: .45}
+          destaca: {text: Destination Host Unreachable, nota: no hi és}
+        resultat: L’error diu que la màquina no hi és.
+      - diu: L’avís el dona el mateix laptop. És a la seva xarxa, l’ha buscada, i no l’ha trobada.
+        estat:
+          destaca: {text: From 192.168.10.10, nota: el mateix laptop}
+          maquines: {laptop: {nota: no la troba}, router: {}, dns: {}, server: {}}
+
+  - titol: El router no sap on anar
+    objectiu: Destination Net Unreachable, del router.
+    parlat: "Pas dos: el router no sap on anar."
+    accions:
+      - ordre: ping -c 2 8.8.8.8
+        mostra: {destaca: null, maquines: {laptop: {}, router: {}, dns: {}, server: {}}}
+        presenta: Ara, una adreça que no és a cap de les dues xarxes.
+        sortida:
+          - PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+          - From 192.168.10.1 icmp_seq=1 Destination Net Unreachable
+          - From 192.168.10.1 icmp_seq=2 Destination Net Unreachable
+          - ''
+          - '--- 8.8.8.8 ping statistics ---'
+          - 2 packets transmitted, 0 received, +2 errors, 100% packet loss, time 1015ms
+        tipus: error
+        estat:
+          paquets:
+            - {cami: [laptop, router], text: echo request, cap: 192.168.10.10 → 8.8.8.8}
+            - {cami: [router, laptop], text: Destination Net Unreachable, cap: 192.168.10.1 → 192.168.10.10, retard: 1.8}
+          destaca: {text: Destination Net Unreachable, nota: no hi ha ruta}
+        resultat: Ara l’error és un altre. No hi ha cap ruta cap a aquella xarxa.
+      - diu: I aquest avís ve del router. Hi ha arribat el paquet, però el router no té cap ruta per enviar-lo.
+        estat:
+          destaca: {text: From 192.168.10.1, nota: avisa el router}
+          maquines: {laptop: {}, router: {estat: error, nota: sense ruta}, dns: {}, server: {}}
+
+  - titol: Silenci
+    objectiu: Sense resposta i sense error, la resposta no torna.
+    parlat: "Pas tres: silenci."
+    accions:
+      - sessio: 2
+        entra: dns
+        presenta: Obrim una segona terminal, per esborrar la ruta de tornada del dns. Hi entrem amb docker compose exec.
+        abans: {destaca: null, maquines: {laptop: {}, router: {}, dns: {}, server: {}}}
+      - ordre: ip route del 192.168.10.0/24
+        presenta: ip route del esborra la ruta cap a la xarxa [[home]].
+        sortida: []
+        estat:
+          taula: {maquina: dns, files: [[203.0.113.0/24, dev eth0 (directe)]]}
+          maquines: {laptop: {}, router: {}, dns: {nota: no sap tornar}, server: {}}
+        resultat: Ara el dns no sap tornar a casa.
+      - ordre: ping -c 2 203.0.113.53
+        sessio: 1
+        presenta: Des del laptop, provem de fer un ping cap al servidor de noms.
+        sortida:
+          - PING 203.0.113.53 (203.0.113.53) 56(84) bytes of data.
+          - ''
+          - '--- 203.0.113.53 ping statistics ---'
+          - 2 packets transmitted, 0 received, 100% packet loss, time 1048ms
+        estat:
+          taula: null
+          paquets:
+            - {cami: [laptop, router, dns], text: echo request, cap: 192.168.10.10 → 203.0.113.53}
+            - {cami: [dns, router, laptop], text: echo reply, cap: 203.0.113.53 → 192.168.10.10, ok: false, atura: .1, retard: 2.6}
+          destaca: {text: 100% packet loss, nota: cap resposta}
+        resultat: Cap resposta, i cap error. Només silenci.
+      - diu: El paquet arriba, però la resposta no sap tornar. Ningú no avisa, perquè ningú no sap que s’ha perdut.
+        estat:
+          maquines: {laptop: {}, router: {}, dns: {estat: error, nota: no sap tornar}, server: {}}
+          notes: [{text: 'sense error: la resposta no torna', color: error}]
+      - ordre: ip route add 192.168.10.0/24 via 203.0.113.2
+        sessio: 2
+        mostra: {notes: null, destaca: null}
+        presenta: Tornem a posar la ruta al dns.
+        sortida: []
+        estat:
+          maquines: {laptop: {}, router: {}, dns: {nota: servidor de noms}, server: {}}
+      - ordre: ping -c 2 203.0.113.53
+        sessio: 1
+        presenta: I tornem a provar.
+        sortida:
+          - PING 203.0.113.53 (203.0.113.53) 56(84) bytes of data.
+          - '64 bytes from 203.0.113.53: icmp_seq=1 ttl=63 time=1.28 ms'
+          - '64 bytes from 203.0.113.53: icmp_seq=2 ttl=63 time=0.813 ms'
+          - ''
+          - '--- 203.0.113.53 ping statistics ---'
+          - 2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+          - rtt min/avg/max/mdev = 0.813/1.048/1.284/0.235 ms
+        estat:
+          paquets:
+            - {cami: [laptop, router, dns], text: echo request, cap: 192.168.10.10 → 203.0.113.53}
+            - {cami: [dns, router, laptop], text: echo reply, cap: 203.0.113.53 → 192.168.10.10, retard: 2.6}
+          maquines: {laptop: {estat: ok}, router: {}, dns: {}, server: {}}
+          destaca: {text: 2 received, nota: han tornat}
+        resultat: Ara sí, les respostes tornen.
+
+resum:
+  - Destination Host Unreachable vol dir que a la xarxa no hi ha aquella màquina.
+  - Destination Net Unreachable vol dir que algú del camí no té cap ruta.
+  - Si no hi ha resposta ni error, sovint és la tornada la que falla.
+practica: fes ping a una adreça de la xarxa d’internet on no hi hagi cap màquina, i mira qui avisa.

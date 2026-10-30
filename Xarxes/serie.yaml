@@ -106,6 +106,7 @@ llicons:
 
 # Formes parlades: el que s’escriu a l’esquerra es diu com a la dreta.
 formes_parlades:
+  Control+C: "[[Control C]]"
   /etc/resolv.conf: "barra [[etc]] barra [[resolv]] punt [[conf]]"
   /etc/hosts: "barra [[etc]] barra [[hosts]]"
   resolv.conf: "[[resolv]] punt [[conf]]"
@@ -120,6 +121,7 @@ formes_parlades:
   ICMP: "[[I C M P]]"
   TCP: "[[T C P]]"
   UDP: "[[U D P]]"
+  SSH: "[[S S H]]"
   DNS: "[[D N S]]"
   DHCP: "[[D H C P]]"
   HTTP: "[[H T T P]]"
@@ -132,7 +134,12 @@ formes_parlades:
   eth0: "[[eth]] zero"
   eth1: "[[eth]] u"
   www.example.com: "[[www dot example dot com]]"
+  dns.example.com: "[[dns dot example dot com]]"
+  example.com: "[[example dot com]]"
   /24: "barra 24"
+  /16: "barra 16"
+  /30: "barra 30"
+  /8: "barra 8"
 
 # Termes que la veu llegeix en anglès. També es poden marcar amb [[...]].
 termes_angles:
@@ -155,4 +162,49 @@ termes_angles:
   - via
   - dev
   - Control C
+  # Docker i el laboratori
+  - docker compose exec
+  - docker compose down
+  - docker compose up
+  - docker compose ps
+  - docker compose
+  - Docker Desktop
+  - Docker
+  - compose
+  - Dockerfile
+  - Ubuntu
+  - Linux
+  - Wi-Fi
+  - bash
+  - sudo
+  - exit
+  - hostname
+  - ipcalc
+  - nginx
+  - dnsmasq
+  # Missatges que es llegeixen tal com surten
+  - Destination Host Unreachable
+  - Destination Net Unreachable
+  - Network is unreachable
+  - Time to live exceeded
+  - Connection refused
+  - succeeded
+  - packet loss
+  - nameserver
+  - localhost
+  # Ports, TCP i DNS
+  - SYN-ACK
+  - SYN
+  - ACK
+  - FIN
+  - getent
+  - shop
+  - status
+  - NOERROR
+  - NXDOMAIN
+  - ANSWER
+  - SERVER
+  - CNAME
+  - MX
+  - short
 opcions_parlades: true

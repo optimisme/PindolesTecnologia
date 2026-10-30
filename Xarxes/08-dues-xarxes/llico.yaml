@@ -3,7 +3,7 @@ capcalera: [Dues xarxes, El router i la ruta de tornada]
 # Sortides reals al laboratori (recursos/captures/08.txt → build/captura/08.out). Estat de
 # partida: el laboratori acabat d’engegar; el server encara no té la ruta cap a la xarxa home.
 estat:
-  maquina: laptop
+  maquina: ordinador
   divisio: .48
   xarxes: [home, internet]
   maquines: {laptop: {}, router: {}, dns: {}, server: {}}
@@ -22,6 +22,7 @@ passos:
           notes: null
           camera: {x: 444, y: 386, zoom: 1.6}
           maquines: {laptop: {}, router: {nota: una adreça a cada xarxa}, dns: {}, server: {}}
+      - entra: laptop
       - ordre: ip route
         mostra: {camera: null}
         presenta: Mirem la taula de rutes del laptop.
@@ -37,10 +38,10 @@ passos:
     objectiu: El paquet arriba, però la resposta no torna.
     parlat: "Pas dos: [[ping]] al servidor."
     accions:
-      - diu: Obrim una segona terminal, ara al servidor.
-        sessio: 2
-        abans: {maquina: server, destaca: null}
-        prompt: true
+      - sessio: 2
+        entra: server
+        presenta: Obrim una segona terminal. Hi entrem al server, també amb docker compose exec.
+        abans: {destaca: null}
       - ordre: tcpdump -n icmp
         presenta: tcpdump ens ensenya els paquets que hi arriben.
         parts:
@@ -73,13 +74,13 @@ passos:
         estat:
           destaca: {text: IP 192.168.10.10 > 203.0.113.80, nota: ve del laptop}
         diu: Però al servidor sí que hi han arribat. Els dos paquets venen del laptop.
-      - tecla: Control C
+      - tecla: Control+C
         sortida: ['^C', 2 packets captured, 2 packets received by filter, 0 packets dropped by kernel]
         prompt: true
         estat:
           maquines: {laptop: {}, router: {}, dns: {}, server: {estat: error, nota: no sap tornar}}
           notes: [{text: la resposta no sap on anar, color: error}]
-        diu: Control C l’atura. El paquet arriba, però el servidor no sap com tornar a la xarxa [[home]].
+        diu: Control+C l’atura. El paquet arriba, però el servidor no sap com tornar a la xarxa [[home]].
 
   - titol: La ruta de tornada
     objectiu: El servidor ha de saber on és la xarxa home.

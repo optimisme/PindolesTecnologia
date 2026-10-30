@@ -1,0 +1,103 @@
+titol: traceroute
+capcalera: [traceroute, Els salts fins al servidor]
+presentacio: "[[traceroute]]"
+# Sortides reals (recursos/captures/09.txt). Laboratori: ./estat.sh 9 (server i dns ja saben
+# tornar a la xarxa home, de la lliçó 8).
+estat:
+  maquina: ordinador
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: Un paquet travessa routers fins que arriba al seu destí. Cada router és un salt. traceroute ens diu quins salts fa.
+
+passos:
+  - titol: Els salts
+    objectiu: traceroute -n, un salt per línia.
+    parlat: "Pas u: els salts."
+    accions:
+      - entra: laptop
+      - ordre: traceroute -n 203.0.113.80
+        presenta: Mirem el camí del laptop fins al servidor web.
+        parts:
+          - [-n, amb números, "-n: les adreces, amb números, sense buscar-ne el nom."]
+          - [203.0.113.80, el destí, "I al final, l’adreça del servidor web."]
+        sortida:
+          - traceroute to 203.0.113.80 (203.0.113.80), 30 hops max, 60 byte packets
+          - ' 1  192.168.10.1  1.176 ms  0.760 ms  0.116 ms'
+          - ' 2  203.0.113.80  0.780 ms  0.130 ms  0.353 ms'
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: un salt rere l’altre, cap: 192.168.10.10 → 203.0.113.80}
+        resultat: Cada línia és un salt.
+      - diu: El primer salt és el router de casa, la porta d’enllaç.
+        estat:
+          destaca: {text: 1  192.168.10.1, nota: el router}
+          maquines: {laptop: {}, router: {nota: salt 1}, dns: {}, server: {}}
+      - diu: El segon ja és el servidor. Hi hem arribat en dos salts.
+        estat:
+          destaca: {text: 2  203.0.113.80, nota: el destí}
+          maquines: {laptop: {}, router: {nota: salt 1}, dns: {}, server: {estat: ok, nota: salt 2}}
+      - diu: Els tres temps de cada línia són tres proves. Cada salt es prova tres vegades.
+        estat:
+          destaca: {text: 0.780 ms  0.130 ms  0.353 ms, nota: tres proves}
+
+  - titol: Un ttl d’u
+    objectiu: El router descarta el paquet i avisa.
+    parlat: "Pas dos: un [[ttl]] que val u."
+    accions:
+      - diu: El truc és el ttl. Cada router hi resta u, i quan arriba a zero, el paquet es descarta.
+        estat:
+          destaca: null
+          maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+          notes: [{text: cada router resta u al ttl, color: accent}]
+      - ordre: ping -c 1 -t 1 203.0.113.80
+        mostra: {notes: null}
+        presenta: Ho provem a mà, amb un ping que només pot fer un salt.
+        parts:
+          - [-t 1, ttl d’u, "Amb -t 1, el ttl comença valent u."]
+        sortida:
+          - PING 203.0.113.80 (203.0.113.80) 56(84) bytes of data.
+          - From 192.168.10.1 icmp_seq=1 Time to live exceeded
+          - ''
+          - '--- 203.0.113.80 ping statistics ---'
+          - 1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: ttl 1, cap: 192.168.10.10 → 203.0.113.80, ok: false, atura: .55}
+            - {cami: [router, laptop], text: Time to live exceeded, cap: 192.168.10.1 → 192.168.10.10, retard: 2.4}
+          maquines: {laptop: {}, router: {nota: el ttl arriba a zero}, dns: {}, server: {}}
+        resultat: Aquest router hi resta u, i ara el ttl queda a zero.
+      - diu: Aquest router descarta el paquet, i avisa el laptop amb un missatge, Time to live exceeded.
+        estat:
+          destaca: {text: From 192.168.10.1, nota: avisa el router}
+
+  - titol: Un ttl de dos
+    objectiu: Amb dos salts, arriba al servidor.
+    parlat: "Pas tres: un [[ttl]] de dos."
+    accions:
+      - ordre: ping -c 1 -t 2 203.0.113.80
+        mostra: {destaca: null}
+        presenta: Ara, amb un ttl de dos.
+        sortida:
+          - PING 203.0.113.80 (203.0.113.80) 56(84) bytes of data.
+          - '64 bytes from 203.0.113.80: icmp_seq=1 ttl=63 time=0.649 ms'
+          - ''
+          - '--- 203.0.113.80 ping statistics ---'
+          - 1 packets transmitted, 1 received, 0% packet loss, time 0ms
+          - rtt min/avg/max/mdev = 0.649/0.649/0.649/0.000 ms
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: ttl 2, cap: 192.168.10.10 → 203.0.113.80}
+            - {cami: [server, router, laptop], text: echo reply, cap: 203.0.113.80 → 192.168.10.10, retard: 2.6}
+          maquines: {laptop: {estat: ok}, router: {nota: salt 1}, dns: {}, server: {nota: salt 2}}
+          destaca: {text: 1 received, nota: hi ha arribat}
+        resultat: Dos salts n’hi ha prou. Ara la resposta torna.
+      - diu: traceroute fa això mateix. Envia paquets amb un ttl d’u, de dos, de tres. Cada router que el descarta s’hi apunta, fins que respon el destí.
+        estat:
+          destaca: null
+          notes: [{text: 'ttl 1, ttl 2, ttl 3... fins al destí', color: accent}]
+
+resum:
+  - traceroute diu els salts fins a una màquina, un per línia.
+  - Cada router resta u al ttl, i quan arriba a zero descarta el paquet.
+  - Qui descarta el paquet avisa amb un Time to live exceeded.
+practica: fes traceroute -n al servidor dns, i compta'n els salts.

@@ -1,65 +1,229 @@
 titol: El laboratori
 capcalera: [El laboratori, Quatre màquines i dues xarxes dins de Docker]
-# Sortides reals (recursos/captures/01.txt): Docker Compose 2.15 a l’ordinador i Ubuntu 24.04.
+# Sortides reals (recursos/captures/01.txt). Els fitxers de l’editor són els de
+# recursos/network-lab. dns.conf i router.conf encara no hi són: s’escriuen a la lliçó 15.
 estat:
   maquina: ordinador
   xarxes: []
   maquines: {}
-inici_parlat: Per veure una xarxa per dins, ens cal una xarxa on puguem fer de tot. La crearem amb Docker, al nostre ordinador.
+inici_parlat: Per veure una xarxa per dins, ens cal una xarxa on puguem fer de tot. Avui la construirem pas a pas amb Docker, al nostre ordinador. Cal tenir instal·lat Docker Desktop.
 
 passos:
-  - titol: Engeguem el laboratori
-    objectiu: Docker crea quatre màquines i dues xarxes.
-    parlat: "Pas u: engeguem el laboratori."
+  - titol: La carpeta i la imatge
+    objectiu: El Dockerfile diu com és cada màquina.
+    parlat: "Pas u: la carpeta i la imatge."
     accions:
+      - ordre: mkdir network-lab
+        presenta: Fem una carpeta per al laboratori.
+        sortida: []
+      - ordre: cd network-lab
+        presenta: I hi entrem.
+        sortida: []
+      - diu: Obrim un editor de text, i creem un fitxer nou a la carpeta, el [[Dockerfile]].
+        estat:
+          editor: {nom: Dockerfile, carpeta: network-lab, linies: []}
+      - diu: Hi escrivim aquestes set línies, i desem el fitxer. Diu com és cada màquina per dins.
+        estat:
+          editor:
+            nom: Dockerfile
+            carpeta: network-lab
+            linies:
+              - 'FROM ubuntu:24.04'
+              - 'RUN apt-get update && apt-get install -y --no-install-recommends \'
+              - '    iproute2 iputils-ping traceroute netcat-openbsd bind9-dnsutils curl \'
+              - '    tcpdump nftables ipcalc dnsmasq nginx isc-dhcp-client sudo'
+              - 'RUN useradd -m -s /bin/bash ermessenda \'
+              - '    && echo ''ermessenda ALL=(ALL) NOPASSWD:ALL'' > /etc/sudoers.d/ermessenda'
+              - 'RUN echo ''<h1>Hello network</h1>'' > /var/www/html/index.html'
+      - diu: Totes quatre màquines seran iguals per dins. Les diferencia el que fan.
+      - diu: Parteixen d’un Ubuntu.
+        estat:
+          editor: {ressalta: [1], nota: la imatge de partida}
+      - diu: Hi instal·lem les eines de xarxa de tota la sèrie. Entre d’altres, traceroute, tcpdump, i també ping.
+        estat:
+          editor: {ressalta: [2, 3], nota: les eines de xarxa}
+      - diu: També hi ha els programes dels servidors. El servidor de noms és dnsmasq, i el servidor web, nginx.
+        estat:
+          editor: {ressalta: [4], nota: els servidors}
+      - diu: Després creem la usuària ermessenda, que podrà fer servir sudo.
+        estat:
+          editor: {ressalta: [5, 6], nota: la usuària}
+      - diu: Per acabar, escrivim la pàgina del servidor web. Desem el fitxer.
+        estat:
+          editor: {ressalta: [7], nota: la pàgina web}
+
+  - titol: Què fa cada màquina
+    objectiu: start.sh s’executa quan arrenca una màquina.
+    parlat: "Pas dos: què fa cada màquina."
+    accions:
+      - diu: Ara creem el segon fitxer amb l’editor, start.sh.
+        estat:
+          editor: {nom: start.sh, carpeta: network-lab, linies: []}
+      - diu: Hi escrivim això, i el desem. Cada màquina l’executa quan arrenca, amb el seu nom.
+        estat:
+          editor:
+            nom: start.sh
+            carpeta: network-lab
+            linies:
+              - '#!/bin/sh'
+              - 'if [ "$1" = laptop ]; then'
+              - '  sudo ip route replace default via 192.168.10.1'
+              - '  echo ''nameserver 192.168.10.1'' | sudo tee /etc/resolv.conf'
+              - 'else'
+              - '  ip route del default'
+              - 'fi'
+              - '[ "$1" = server ] && nginx'
+              - '[ "$1" = router ] && dnsmasq -C /lab/router.conf'
+              - '[ "$1" = dns ] && dnsmasq -C /lab/dns.conf'
+              - 'exec sleep infinity'
+      - diu: Fa una cosa o una altra segons la màquina.
+      - diu: Aquest laptop surt pel router, com un ordinador de casa, i també li pregunta els noms. Ho veurem a les lliçons 7 i 16.
+        estat:
+          editor: {ressalta: [2, 4], nota: surt pel router}
+      - diu: Les altres esborren la sortida que hi posa Docker. Així, el laboratori queda tancat.
+        estat:
+          editor: {ressalta: [5, 6], nota: el laboratori tancat}
+      - diu: Al servidor web, s’engega nginx.
+        estat:
+          editor: {ressalta: [8], nota: el servidor web}
+      - diu: Les dues línies següents engeguen els servidors de noms. Els seus fitxers de configuració, els escriurem a la lliçó 15.
+        estat:
+          editor: {ressalta: [9, 10], nota: a la lliçó 15}
+      - diu: L’última línia fa que la màquina es quedi engegada.
+        estat:
+          editor: {ressalta: [11], nota: es queda engegada}
+
+  - titol: Les màquines i les xarxes
+    objectiu: compose.yaml uneix les peces.
+    parlat: "Pas tres: les màquines i les xarxes."
+    accions:
+      - diu: I amb l’editor creem el tercer fitxer, [[compose.yaml]].
+        estat:
+          editor: {nom: compose.yaml, carpeta: network-lab, linies: []}
+      - diu: És el més llarg. Uneix les peces. Hi escrivim això, i el desem.
+        estat:
+          editor:
+            nom: compose.yaml
+            carpeta: network-lab
+            linies:
+              - 'name: network-lab'
+              - 'x-machine: &machine'
+              - '  build: .'
+              - '  image: network-lab'
+              - '  cap_add: [NET_ADMIN, NET_RAW]'
+              - '  sysctls: {net.ipv4.icmp_ratelimit: 0}'
+              - '  volumes: [.:/lab]'
+              - '  working_dir: /root'
+              - '  init: true'
+              - ''
+              - 'services:'
+              - '  laptop:'
+              - '    <<: *machine'
+              - '    hostname: laptop'
+              - '    user: ermessenda'
+              - '    working_dir: /home/ermessenda'
+              - '    command: [sh, /lab/start.sh, laptop]'
+              - '    networks:'
+              - '      home: {ipv4_address: 192.168.10.10}'
+              - ''
+              - '  router:'
+              - '    <<: *machine'
+              - '    hostname: router'
+              - '    command: [sh, /lab/start.sh, router]'
+              - '    sysctls: {net.ipv4.ip_forward: 1, net.ipv4.icmp_ratelimit: 0}'
+              - '    networks:'
+              - '      home: {ipv4_address: 192.168.10.1}'
+              - '      internet: {ipv4_address: 203.0.113.2}'
+              - ''
+              - '  dns:'
+              - '    <<: *machine'
+              - '    hostname: dns'
+              - '    command: [sh, /lab/start.sh, dns]'
+              - '    networks:'
+              - '      internet: {ipv4_address: 203.0.113.53}'
+              - ''
+              - '  server:'
+              - '    <<: *machine'
+              - '    hostname: server'
+              - '    command: [sh, /lab/start.sh, server]'
+              - '    networks:'
+              - '      internet: {ipv4_address: 203.0.113.80}'
+              - ''
+              - 'networks:'
+              - '  home:'
+              - '    ipam: {config: [{subnet: 192.168.10.0/24, gateway: 192.168.10.254}]}'
+              - '  internet:'
+              - '    ipam: {config: [{subnet: 203.0.113.0/24, gateway: 203.0.113.254}]}'
+      - diu: Primer, el que tenen en comú totes les màquines. Es construeixen amb el [[Dockerfile]] d’aquesta carpeta, i tenen permís per canviar la xarxa.
+        estat:
+          editor: {ressalta: [3, 5], nota: amb el Dockerfile}
+      - diu: També veuen aquesta carpeta a dins. Per això poden executar start.sh.
+        estat:
+          editor: {ressalta: [7], nota: la carpeta a dins}
+      - diu: Cada servei és una màquina. Aquest laptop és a la xarxa [[home]], amb la seva adreça.
+        estat:
+          editor: {ressalta: [12, 19], nota: a la xarxa home}
+          xarxes: [home]
+          maquines: {laptop: {}}
+      - diu: Després ve el router, que és a les dues xarxes, la de casa i internet.
+        estat:
+          editor: {ressalta: [21, 28], nota: a les dues xarxes}
+          xarxes: [home, internet]
+          maquines: {laptop: {}, router: {}}
+      - diu: Els altres dos, el dns i el servidor web, són a internet.
+        estat:
+          editor: {ressalta: [30, 42], nota: a internet}
+          maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+      - diu: I al final, les dues xarxes, cadascuna amb les seves adreces.
+        estat:
+          editor: {ressalta: [44, 48], nota: les dues xarxes}
+      - diu: Ja tenim els tres fitxers, però el laboratori encara no existeix.
+        estat:
+          editor: null
+          xarxes: []
+          maquines: {}
+
+  - titol: Engeguem el laboratori
+    objectiu: Docker construeix la imatge i ho crea tot.
+    parlat: "Pas quatre: engeguem el laboratori."
+    accions:
+      - ordre: ls
+        presenta: Som a la carpeta, amb els tres fitxers.
+        sortida: ['Dockerfile  compose.yaml  start.sh']
       - ordre: docker compose up -d --build
-        presenta: Som a la carpeta del laboratori, la que té el fitxer [[compose.yaml]]. L’engeguem.
+        presenta: Ara és Docker qui llegeix el fitxer [[compose.yaml]] i ho crea tot.
         parts:
           - [up -d, engega en segon pla, "[[up]] engega les màquines, i -d les deixa en segon pla."]
-          - [--build, construeix la imatge, "--build construeix la imatge la primera vegada."]
+          - [--build, construeix la imatge, "--build construeix la imatge amb el Dockerfile. La primera vegada triga uns minuts."]
         sortida:
-          - {text: '[+] Running 6/6', etiqueta: sortida resumida}
-          - ' ⠿ Network xarxes-lab_internet    Created'
-          - ' ⠿ Network xarxes-lab_home        Created'
-          - ' ⠿ Container xarxes-lab-server-1  Started'
-          - ' ⠿ Container xarxes-lab-router-1  Started'
-          - ' ⠿ Container xarxes-lab-laptop-1  Started'
-          - ' ⠿ Container xarxes-lab-dns-1     Started'
+          - {text: ' => => naming to docker.io/library/network-lab', etiqueta: sortida resumida}
+          - '[+] Running 6/6'
+          - ' ⠿ Network network-lab_home        Created 0.0s'
+          - ' ⠿ Network network-lab_internet    Created 0.0s'
+          - ' ⠿ Container network-lab-router-1  Started 0.7s'
+          - ' ⠿ Container network-lab-server-1  Started 0.7s'
+          - ' ⠿ Container network-lab-dns-1     Started 0.8s'
+          - ' ⠿ Container network-lab-laptop-1  Started 0.8s'
         estat:
           xarxes: [home, internet]
           maquines: {laptop: {}, router: {}, dns: {}, server: {}}
-        resultat: Dues xarxes, i quatre màquines Linux. És el mapa de l’esquerra.
+        resultat: Docker ha fet la imatge, i ha creat les dues xarxes i les quatre màquines. És el mapa de l’esquerra.
       - ordre: docker compose ps
         presenta: Comprovem que totes quatre estan en marxa.
         sortida:
-          - {text: 'NAME                  SERVICE   STATUS', etiqueta: columnes retallades}
-          - 'xarxes-lab-dns-1      dns       Up 1 second'
-          - 'xarxes-lab-laptop-1   laptop    Up 1 second'
-          - 'xarxes-lab-router-1   router    Up 1 second'
-          - 'xarxes-lab-server-1   server    Up 1 second'
+          - {text: 'NAME                   SERVICE   STATUS', etiqueta: columnes retallades}
+          - 'network-lab-dns-1      dns       Up 1 second'
+          - 'network-lab-laptop-1   laptop    Up 1 second'
+          - 'network-lab-router-1   router    Up 1 second'
+          - 'network-lab-server-1   server    Up 1 second'
         resultat: Totes quatre estan en marxa.
-
-  - titol: Les quatre màquines
-    objectiu: Una xarxa de casa, i un tros d’internet.
-    parlat: "Pas dos: les quatre màquines."
-    accions:
-      - diu: A dalt hi ha la xarxa [[home]], la de casa. Hi ha el laptop, l’ordinador des d’on treballarem.
-        estat:
-          camera: {x: 444, y: 260, zoom: 1.5}
-      - diu: Al mig, el router. Com el de casa, uneix la xarxa [[home]] amb internet.
-        estat:
-          camera: {x: 444, y: 400, zoom: 1.5}
-      - diu: A baix, un tros d’internet, amb un servidor de noms i un servidor web.
-        estat:
-          camera: {x: 444, y: 620, zoom: 1.4}
       - diu: Les adreces del laboratori són de les que es reserven per a exemples. No xoquen amb cap adreça de veritat.
         estat:
-          camera: null
           notes: [{text: adreces reservades per a exemples, color: accent}]
 
   - titol: Entrem a les màquines
     objectiu: Una terminal dins de cada màquina.
-    parlat: "Pas tres: entrem a les màquines."
+    parlat: "Pas cinc: entrem a les màquines."
     accions:
       - ordre: docker compose exec laptop bash
         mostra: {notes: null}
@@ -73,7 +237,7 @@ passos:
         presenta: Ho comprovem amb hostname, que diu el nom de la màquina.
         sortida: [laptop]
       - ordre: exit
-        presenta: Amb exit tornem al nostre ordinador.
+        presenta: Per tornar al nostre ordinador, escrivim exit.
         sortida: [exit]
         estat: {maquina: ordinador}
       - ordre: docker compose exec server bash
@@ -87,9 +251,9 @@ passos:
         resultat: Cada màquina té el seu color, al mapa i a la seva terminal.
 
 resum:
-  - docker compose up -d engega el laboratori.
-  - docker compose exec laptop bash ens porta al laptop.
-  - La barra de la terminal diu a quina màquina som.
+  - Amb el Dockerfile es fa la imatge, i start.sh diu què fa cada màquina.
+  - compose.yaml uneix les màquines i les xarxes.
+  - docker compose up -d --build ho construeix i ho engega.
 practica:
-  text: engega el laboratori i entra al router. Comprova-ho amb hostname.
-  parlat: engega el laboratori i entra al router. Comprova-ho amb [[hostname]].
+  text: construeix el laboratori a la teva carpeta, i entra al router. Comprova-ho amb hostname.
+  parlat: construeix el laboratori a la teva carpeta, i entra al router. Comprova-ho amb [[hostname]].

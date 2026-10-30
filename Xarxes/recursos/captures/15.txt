@@ -1,0 +1,7 @@
+# Lliçó 15, DNS amb dig: la pregunta, la resposta i qui ha respost.
+$ ../estat.sh 15
+@ordinador
+> docker compose restart router dns
+@laptop
+> dig www.example.com
+> dig shop.example.com

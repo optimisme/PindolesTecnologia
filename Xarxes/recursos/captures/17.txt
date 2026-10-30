@@ -1,0 +1,9 @@
+# Lliçó 17, /etc/hosts: un nom que no passa pel DNS.
+$ ../estat.sh 17
+@laptop
+> cat /etc/hosts
+> getent hosts shop
+> echo '203.0.113.80 shop' | sudo tee -a /etc/hosts
+> getent hosts shop
+> curl -s shop
+> dig +short shop

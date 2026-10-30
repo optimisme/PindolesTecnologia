@@ -27,7 +27,7 @@ import sys
 import time
 
 PROMPTS = r"([$#] |password: |\? |\n> )$"
-RECURSOS = Path(__file__).resolve().parents[1]/'recursos'
+RECURSOS = Path(__file__).resolve().parents[1]/'recursos'/'network-lab'
 COMPOSE = ['docker', 'compose', '-f', str(RECURSOS/'compose.yaml')]
 
 

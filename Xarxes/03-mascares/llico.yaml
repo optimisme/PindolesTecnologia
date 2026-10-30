@@ -2,7 +2,7 @@ titol: Les màscares
 capcalera: [Les màscares, La part de la xarxa i la part de la màquina]
 # Sortides reals (recursos/captures/03.txt). Laboratori: ./estat.sh 3.
 estat:
-  maquina: laptop
+  maquina: ordinador
   xarxes: [home, internet]
   maquines: {laptop: {}, router: {}, dns: {}, server: {}}
 inici_parlat: L’adreça del laptop acaba amb barra 24. Aquest número diu quina part de l’adreça és la xarxa, i quina és la màquina.
@@ -25,6 +25,7 @@ passos:
     objectiu: La barra 24 vol dir 24 bits de xarxa.
     parlat: "Pas dos: la màscara."
     accions:
+      - entra: laptop
       - ordre: ipcalc -b 192.168.10.10/24
         mostra: {camera: null, notes: null}
         presenta: L’eina ipcalc ens fa els comptes.
@@ -51,13 +52,91 @@ passos:
         estat:
           destaca: {text: 'Hosts/Net: 254', nota: màquines possibles}
 
+  - titol: Altres màscares
+    objectiu: Una màscara més gran o més petita canvia la mida de la xarxa.
+    parlat: "Pas tres: altres màscares."
+    accions:
+      - ordre: ipcalc -b 192.168.10.10/16
+        mostra: {destaca: null}
+        presenta: La mateixa adreça, però amb una màscara de 16.
+        sortida:
+          - 'Address:   192.168.10.10        '
+          - 'Netmask:   255.255.0.0 = 16     '
+          - 'Wildcard:  0.0.255.255          '
+          - '=>'
+          - 'Network:   192.168.0.0/16       '
+          - 'HostMin:   192.168.0.1          '
+          - 'HostMax:   192.168.255.254      '
+          - 'Broadcast: 192.168.255.255      '
+          - 'Hosts/Net: 65534                 Class C, Private Internet'
+          - ''
+        estat:
+          destaca: {text: 192.168.0.0/16, nota: la xarxa}
+        resultat: Ara la xarxa només són els dos primers números. El carrer és més llarg.
+      - diu: I hi caben més de seixanta-cinc mil màquines. Va bé per a una empresa gran, o una universitat.
+        estat:
+          destaca: {text: 'Hosts/Net: 65534', nota: moltes màquines}
+          notes: [{text: '/16: més de 65 000 màquines', color: accent}]
+      - ordre: ipcalc -b 192.168.10.10/30
+        mostra: {destaca: null, notes: null}
+        presenta: I ara, amb una màscara de 30.
+        sortida:
+          - 'Address:   192.168.10.10        '
+          - 'Netmask:   255.255.255.252 = 30 '
+          - 'Wildcard:  0.0.0.3              '
+          - '=>'
+          - 'Network:   192.168.10.8/30      '
+          - 'HostMin:   192.168.10.9         '
+          - 'HostMax:   192.168.10.10        '
+          - 'Broadcast: 192.168.10.11        '
+          - 'Hosts/Net: 2                     Class C, Private Internet'
+          - ''
+        estat:
+          destaca: {text: 'Hosts/Net: 2', nota: només dues}
+          notes: [{text: '/30: només 2 màquines', color: accent}]
+        resultat: Només hi caben dues màquines. Va bé per unir dos routers, que no necessiten ningú més.
+      - diu: Mirem d’on surten aquests números. Una adreça té trenta-dos bits. La màscara diu quants són de la xarxa, i els que queden són per a les màquines.
+        estat:
+          destaca: null
+          notes: null
+          quadre: &mascares
+            titol: Com es calcula la mida d’una xarxa
+            formula: 'màquines = 2^(32 − màscara) − 2'
+            columnes: [Màscara, En números, Bits de màquina, Càlcul, Màquines, Per a]
+            amples: [1, 1.9, 1.4, 1.6, 1.4, 2.6]
+            files:
+              - [/8, 255.0.0.0, '32 − 8 = 24', '2²⁴ − 2', '16 777 214', xarxes enormes]
+              - [/16, 255.255.0.0, '32 − 16 = 16', '2¹⁶ − 2', '65 534', 'una empresa gran, una universitat']
+              - [/24, 255.255.255.0, '32 − 24 = 8', '2⁸ − 2', '254', 'casa, una oficina']
+              - [/30, 255.255.255.252, '32 − 30 = 2', '2² − 2', '2', unir dos routers]
+            visibles: []
+      - diu: Amb una màscara de 24, queden vuit bits per a les màquines. Dos elevat a vuit fa 256. Traiem l’adreça de la xarxa i la de difusió, i en queden 254.
+        estat:
+          quadre: {<<: *mascares, visibles: [2], destaca: 2}
+      - diu: A la màscara en números, cada vuit bits de xarxa fan un 255. Per això la de 24 té tres 255, i un zero.
+      - diu: Amb una de 16, en queden setze. Dos elevat a setze, menys dos, són seixanta-cinc mil cinc-centes trenta-quatre.
+        estat:
+          quadre: {<<: *mascares, visibles: [1, 2], destaca: 1}
+      - diu: Amb una de 30, només en queden dos. Dos elevat a dos fa quatre, i menys dos, dues màquines. A l’últim número hi ha sis bits de xarxa, i fan 252.
+        estat:
+          quadre: {<<: *mascares, visibles: [1, 2, 3], destaca: 3}
+      - diu: I amb una de 8, en queden vint-i-quatre. Són més de setze milions de màquines.
+        estat:
+          quadre: {<<: *mascares, visibles: [0, 1, 2, 3], destaca: 0}
+      - diu: Com més gran és el número de la màscara, més petita és la xarxa. A casa o a l’oficina, la de 24 és la més habitual.
+        estat:
+          quadre: {<<: *mascares, visibles: [0, 1, 2, 3], destaca: 2}
+      - diu: Una xarxa massa gran malbarata adreces, i tothom rep els avisos de tothom. Una de massa petita no deixa créixer.
+        estat:
+          quadre: {<<: *mascares, visibles: [0, 1, 2, 3]}
+
   - titol: Qui és a la meva xarxa
     objectiu: Si la xarxa no és la mateixa, cal el router.
-    parlat: "Pas tres: qui és a la meva xarxa."
+    parlat: "Pas quatre: qui és a la meva xarxa."
     accions:
       - ordre: ipcalc -b 203.0.113.80/24
-        mostra: {destaca: null, maquines: {laptop: {}, router: {}, dns: {}, server: {}}}
-        presenta: Fem el mateix amb l’adreça del servidor web.
+        mostra: {destaca: null, notes: null, quadre: null, maquines: {laptop: {}, router: {}, dns: {}, server: {}}}
+        presenta: Tornem a la màscara de 24, amb l’adreça del servidor web.
         sortida:
           - 'Address:   203.0.113.80         '
           - 'Netmask:   255.255.255.0 = 24   '
@@ -80,6 +159,6 @@ passos:
 
 resum:
   - La màscara diu quina part de l’adreça és la xarxa.
-  - Barra 24 vol dir que els tres primers números són la xarxa.
+  - Com més gran és el número de la màscara, més petita és la xarxa.
   - Per anar a una altra xarxa cal passar pel router.
 practica: mira amb ipcalc -b de quina xarxa és l’adreça del dns.

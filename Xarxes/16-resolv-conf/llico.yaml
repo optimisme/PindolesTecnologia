@@ -1,0 +1,121 @@
+titol: Qui respon, resolv.conf
+capcalera: [Qui respon, El DNS de casa i el d’internet]
+presentacio: "Qui respon: [[resolv]] punt [[conf]]"
+# Sortides reals (recursos/captures/16.txt). Laboratori: ./estat.sh 16. tcpdump escolta a
+# totes les interfícies del router (-i any) per veure la pregunta de casa i la que reenvia.
+estat:
+  maquina: ordinador
+  divisio: .4
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: A la lliçó anterior, qui responia era el router. Però els noms del domini example.com els coneix el servidor dns. Mirem com hi arriba la pregunta.
+
+passos:
+  - titol: El DNS de casa
+    objectiu: /etc/resolv.conf diu a qui preguntem.
+    parlat: "Pas u: el DNS de casa."
+    accions:
+      - entra: laptop
+      - ordre: cat /etc/resolv.conf
+        presenta: El fitxer /etc/resolv.conf diu a qui pregunta el laptop.
+        sortida: [nameserver 192.168.10.1]
+        estat:
+          destaca: {text: nameserver 192.168.10.1, nota: el router}
+          maquines: {laptop: {}, router: {nota: el DNS de casa}, dns: {}, server: {}}
+        resultat: Una sola línia. El nameserver és el router.
+      - diu: A casa passa el mateix. Aquest router fa de servidor de noms, i ningú més no ha de saber res.
+
+  - titol: El router reenvia
+    objectiu: El router pregunta al dns, i torna la resposta.
+    parlat: "Pas dos: el router reenvia."
+    accions:
+      - sessio: 2
+        entra: router
+        abans: {destaca: null}
+      - ordre: tcpdump -n -i any udp port 53
+        presenta: Ara escoltem al router les preguntes de noms, que van pel port cinquanta-tres.
+        parts:
+          - [-i any, totes, "-i any: escolta a totes les interfícies, les dues xarxes."]
+          - [udp port 53, el DNS, I només el DNS.]
+        sortida:
+          - 'tcpdump: data link type LINUX_SLL2'
+          - 'tcpdump: verbose output suppressed, use -v[v]... for full protocol decode'
+          - 'listening on any, link-type LINUX_SLL2 (Linux cooked v2), snapshot length 262144 bytes'
+      - ordre: dig +short www.example.com
+        sessio: 1
+        presenta: Des del laptop, preguntem el nom. Amb +short, només surt la resposta.
+        sortida: [203.0.113.80]
+        estat:
+          paquets:
+            - {cami: [laptop, router], text: 'A? www.example.com', cap: 192.168.10.10 → 192.168.10.1:53}
+            - {cami: [router, dns], text: 'A? www.example.com', cap: 203.0.113.2 → 203.0.113.53:53, retard: 1.6}
+            - {cami: [dns, router], text: 203.0.113.80, cap: 203.0.113.53:53 → 203.0.113.2, retard: 3.4}
+            - {cami: [router, laptop], text: 203.0.113.80, cap: 192.168.10.1:53 → 192.168.10.10, retard: 5}
+        resultat: La resposta, i prou.
+      - sessio: 2
+        tecla: ''
+        sortida:
+          - '05:36:22.333698 eth0  In  IP 192.168.10.10.54066 > 192.168.10.1.53: 38091+ [1au] A? www.example.com. (56)'
+          - '05:36:22.334066 eth1  Out IP 203.0.113.2.44271 > 203.0.113.53.53: 6286+ [1au] A? www.example.com. (56)'
+          - '05:36:22.334389 eth1  In  IP 203.0.113.53.53 > 203.0.113.2.44271: 6286* 1/0/1 A 203.0.113.80 (60)'
+          - '05:36:22.334479 eth0  Out IP 192.168.10.1.53 > 192.168.10.10.54066: 38091* 1/0/1 A 203.0.113.80 (60)'
+        estat:
+          destaca: {text: 'IP 192.168.10.10.54066 > 192.168.10.1.53', nota: el laptop pregunta}
+        diu: Ara hi ha quatre paquets al router. Primer, la pregunta que fa el laptop, que entra per eth0.
+      - diu: Aquest router no ho sap, i pregunta al servidor dns. Surt per eth1, cap a internet.
+        estat:
+          destaca: {text: 'IP 203.0.113.2.44271 > 203.0.113.53.53', nota: pregunta al dns}
+          maquines: {laptop: {}, router: {}, dns: {nota: coneix example.com}, server: {}}
+      - diu: Aquest servidor de noms respon al router, que torna la resposta al laptop.
+        estat:
+          destaca: {text: 'IP 192.168.10.1.53 > 192.168.10.10.54066', nota: torna al laptop}
+      - tecla: Control+C
+        sortida: ['^C', 4 packets captured, 4 packets received by filter, 0 packets dropped by kernel]
+        prompt: true
+        estat:
+          destaca: null
+        diu: Control+C l’atura.
+
+  - titol: Directament al dns
+    objectiu: dig @ pregunta a un servidor concret.
+    parlat: "Pas tres: directament al dns."
+    accions:
+      - ordre: dig @203.0.113.53 www.example.com
+        sessio: 0
+        presenta: Amb una arrova, dig pregunta a un servidor concret. Ara, directament al servidor dns.
+        parts:
+          - ['@203.0.113.53', a qui, "L’arrova i l’adreça del servidor que volem."]
+        sortida:
+          - ''
+          - '; <<>> DiG 9.18.39-0ubuntu0.24.04.8-Ubuntu <<>> @203.0.113.53 www.example.com'
+          - '; (1 server found)'
+          - ';; global options: +cmd'
+          - ';; Got answer:'
+          - ';; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 27447'
+          - ';; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1'
+          - ''
+          - ';; OPT PSEUDOSECTION:'
+          - '; EDNS: version: 0, flags:; udp: 1232'
+          - ';; QUESTION SECTION:'
+          - ';www.example.com.		IN	A'
+          - ''
+          - ';; ANSWER SECTION:'
+          - 'www.example.com.	0	IN	A	203.0.113.80'
+          - ''
+          - ';; Query time: 1 msec'
+          - ';; SERVER: 203.0.113.53#53(203.0.113.53) (UDP)'
+          - ';; WHEN: Thu Oct 29 05:36:23 UTC 2026'
+          - ';; MSG SIZE  rcvd: 60'
+        estat:
+          paquets:
+            - {cami: [laptop, router, dns], text: 'A? www.example.com', cap: 192.168.10.10 → 203.0.113.53:53}
+            - {cami: [dns, router, laptop], text: 203.0.113.80, cap: 203.0.113.53:53 → 192.168.10.10, retard: 2.6}
+          destaca: {text: 'SERVER: 203.0.113.53#53(203.0.113.53)', nota: el servidor dns}
+        resultat: La mateixa resposta, però ara qui respon és el servidor dns.
+      - diu: Així es comprova si un servidor de noms respon bé, sense passar pel de casa.
+
+resum:
+  - /etc/resolv.conf diu a quin servidor de noms preguntem.
+  - A casa és el router, que reenvia la pregunta i torna la resposta.
+  - dig amb una arrova pregunta directament a un servidor.
+practica: pregunta amb dig l’adreça de dns.example.com, primer al router i després al servidor dns.

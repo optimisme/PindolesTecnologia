@@ -1,0 +1,12 @@
+# Lliçó 16, resolv.conf: el DNS de casa és el router, que reenvia al dns.
+$ ../estat.sh 16
+@laptop
+> cat /etc/resolv.conf
+@router
+& tcpdump -n -i any udp port 53
+@laptop
+> dig +short www.example.com
+@router
+= \x03
+@laptop
+> dig @203.0.113.53 www.example.com

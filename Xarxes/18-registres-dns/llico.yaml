@@ -1,0 +1,118 @@
+titol: Tipus de registres
+capcalera: [Tipus de registres, "A, CNAME i MX"]
+# Sortides reals (recursos/captures/18.txt). Laboratori: ./estat.sh 18. El dns té un registre A
+# per a www, un CNAME (web → www) i un MX (correu d’example.com).
+estat:
+  maquina: ordinador
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: Un servidor de noms no només guarda adreces. Cada dada és un registre, i cada registre té un tipus.
+
+passos:
+  - titol: El registre A
+    objectiu: dig +short, només la resposta.
+    parlat: "Pas u: el registre A."
+    accions:
+      - diu: A la lliçó 15 vam escriure el fitxer dns.conf. El tornem a obrir amb l’editor de text.
+        estat:
+          editor:
+            nom: dns.conf
+            carpeta: network-lab
+            linies:
+              - 'no-resolv'
+              - 'no-hosts'
+              - 'local=/example.com/'
+              - 'host-record=www.example.com,203.0.113.80'
+              - 'host-record=dns.example.com,203.0.113.53'
+              - 'cname=web.example.com,www.example.com'
+              - 'mx-host=example.com,mail.example.com,10'
+      - diu: Cada línia host-record és un registre A, un nom amb una adreça.
+        estat:
+          editor: {ressalta: [4, 5], nota: registres A}
+      - diu: La línia cname diu que web és un altre nom de www.
+        estat:
+          editor: {ressalta: [6], nota: un àlies}
+      - diu: I mx-host diu qui rep el correu del domini. Ara ho preguntem amb dig.
+        estat:
+          editor: {ressalta: [7], nota: el correu}
+      - entra: laptop
+        abans: {editor: null}
+      - ordre: dig +short www.example.com
+        presenta: L’opció +short fa que dig només escrigui la resposta.
+        parts:
+          - [+short, curt, "+short: només la resposta, sense la resta."]
+        sortida: [203.0.113.80]
+        estat:
+          maquines: {laptop: {}, router: {}, dns: {}, server: {nota: www}}
+          destaca: {text: 203.0.113.80, nota: registre A}
+        resultat: Una adreça. És un registre A, el que hem fet servir fins ara.
+
+  - titol: Un àlies, CNAME
+    objectiu: Un nom que apunta a un altre nom.
+    parlat: "Pas dos: un àlies."
+    accions:
+      - ordre: dig web.example.com
+        mostra: {destaca: null}
+        presenta: Ara preguntem per un altre nom, web.
+        sortida:
+          - ''
+          - '; <<>> DiG 9.18.39-0ubuntu0.24.04.8-Ubuntu <<>> web.example.com'
+          - ';; global options: +cmd'
+          - ';; Got answer:'
+          - ';; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 48522'
+          - ';; flags: qr aa rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1'
+          - ''
+          - ';; OPT PSEUDOSECTION:'
+          - '; EDNS: version: 0, flags:; udp: 1232'
+          - ';; QUESTION SECTION:'
+          - ';web.example.com.		IN	A'
+          - ''
+          - ';; ANSWER SECTION:'
+          - 'web.example.com.	0	IN	CNAME	www.example.com.'
+          - 'www.example.com.	0	IN	A	203.0.113.80'
+          - ''
+          - ';; Query time: 1 msec'
+          - ';; SERVER: 192.168.10.1#53(192.168.10.1) (UDP)'
+          - ';; WHEN: Thu Oct 29 05:34:34 UTC 2026'
+          - ';; MSG SIZE  rcvd: 89'
+        estat:
+          destaca: {text: 'ANSWER: 2', nota: dues respostes}
+        resultat: Aquesta vegada hi ha dues respostes.
+      - diu: La primera és un CNAME. Diu que web és un altre nom de www.
+        estat:
+          destaca: {text: "web.example.com.\t0\tIN\tCNAME\twww.example.com.", nota: l’àlies}
+      - diu: I la segona, el registre A de www, amb l’adreça. El DNS segueix l’àlies fins a l’adreça.
+        estat:
+          destaca: {text: "www.example.com.\t0\tIN\tA\t203.0.113.80", nota: l’adreça}
+          maquines: {laptop: {}, router: {}, dns: {}, server: {nota: www i web}}
+      - ordre: dig +short web.example.com
+        mostra: {destaca: null}
+        presenta: Ara, amb l’opció +short, es veu el camí sencer.
+        sortida: [www.example.com., 203.0.113.80]
+        estat:
+          notes: [{text: 'web → www → 203.0.113.80', color: accent}]
+        resultat: Primer l’àlies, i després l’adreça.
+
+  - titol: El correu, MX
+    objectiu: Quin servidor rep el correu d’un domini.
+    parlat: "Pas tres: el correu."
+    accions:
+      - ordre: dig +short MX example.com
+        mostra: {notes: null}
+        presenta: Un registre MX diu quin servidor rep el correu d’un domini. Ara el tipus va davant del nom.
+        parts:
+          - [MX, el tipus, "MX és el tipus de registre que volem."]
+        sortida: [10 mail.example.com.]
+        estat:
+          destaca: {text: mail.example.com., nota: el servidor de correu}
+        resultat: El correu del domini va al servidor de correu, mail.
+      - diu: El deu és la prioritat. Si n’hi ha més d’un, primer es prova el número més baix.
+        estat:
+          destaca: {text: '10', nota: la prioritat}
+          notes: [{text: 'A adreça · CNAME àlies · MX correu', color: accent}]
+
+resum:
+  - Cada dada del DNS és un registre amb un tipus.
+  - A és una adreça, CNAME un altre nom, i MX el servidor de correu.
+  - dig +short dona només la resposta.
+practica: pregunta amb dig +short el registre A de dns.example.com.

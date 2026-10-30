@@ -1,0 +1,6 @@
+# Lliçó 9, traceroute: els salts fins al server, i com fa servir el ttl.
+$ ../estat.sh 9
+@laptop
+> traceroute -n 203.0.113.80
+> ping -c 1 -t 1 203.0.113.80
+> ping -c 1 -t 2 203.0.113.80

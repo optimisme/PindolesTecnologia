@@ -11,6 +11,9 @@ diferències:
   salt (vegeu vistes.py). L’esquema és el mapa de la xarxa, amb zones, interfícies i la taula
   de rutes.
 - La barra de progrés va per passos: el tros de cada pas s’omple quan s’acaba.
+- `entra: server` comença a la terminal de l’ordinador i hi escriu «docker compose exec server
+  bash»; després la terminal passa a ser la del server, amb el seu color. Cada terminal que
+  s’obre comença així.
 
     python Xarxes/eines/llico.py Xarxes/08-dues-xarxes          # vídeo sense veu
     python Xarxes/eines/llico.py Xarxes/08-dues-xarxes --veu    # amb la veu d’Azure
@@ -40,7 +43,7 @@ import vistes  # noqa: E402
 CPS = 16          # caràcters per segon en escriure una ordre
 LECTURA = 15      # caràcters per segon estimats quan no hi ha veu
 PAUSA = .8        # silenci després de cada frase
-MARQUES = ('destaca', 'premuda', 'paquets')
+MARQUES = ('destaca', 'premuda', 'paquets', 'quadre')
 SESSIO = ('terminal', 'maquina', 'prompt', 'carpeta')   # el que té cada terminal quan n’hi ha dues
 
 
@@ -80,6 +83,9 @@ def aplica(e, canvis, t=0):
             # Els paquets nous surten en aquest instant.
             if clau == 'paquets':
                 valor = [m if 'des_de' in m else {**m, 'des_de': t} for m in valor]
+            # L’editor es pot canviar a trossos: sense `linies`, només canvia el que s’hi diu.
+            if clau == 'editor' and 'linies' not in valor and e.get('editor'):
+                valor = {k: v for k, v in {**e['editor'], **valor}.items() if v is not None}
             e[clau] = valor
 
 
@@ -274,10 +280,31 @@ class Guio:
         self.e.update(altra)
         self.e['sessio'] = n
 
+    def entra(self, maquina, text=None):
+        """De la terminal de l’ordinador a una màquina del laboratori, amb docker compose exec. La
+        terminal canvia de color i d’etiqueta; les línies d’abans s’hi queden, amb el seu color."""
+        # Si el mapa estava apropat, primer s’allunya: l’ordre s’ha de veure sencera.
+        if self.e.pop('camera', None):
+            self.clau(nota=None)
+            self.t += 1
+        self.e['maquina'] = 'ordinador'
+        self.e.pop('prompt', None)
+        self.escriu(f'docker compose exec {maquina} bash', text or
+                    f'Entrem al {maquina}. Des del nostre ordinador, ho fem amb docker compose exec.')
+        self.clau(nota=None)
+        self.t += 1.2
+        self.e['maquina'] = maquina
+        self._linia(tipus='ordre', text='', inici=self.t, cps=CPS, simbol=self.simbol(), buida=True)
+        self.clau(nota=None)
+        self.t += 1.8
+
     def accio(self, a):
         if 'sessio' in a:
             self.sessio(a['sessio'])
-        if 'ordre' in a:
+        if 'entra' in a:
+            aplica(self.e, a.get('abans'), self.t)
+            self.entra(a['entra'], a.get('presenta'))
+        elif 'ordre' in a:
             self.escriu(a['ordre'], a.get('presenta'), a.get('mostra'))
             for part in a.get('parts', []):
                 if len(part) not in (3, 4):

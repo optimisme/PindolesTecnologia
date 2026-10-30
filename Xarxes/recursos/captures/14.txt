@@ -1,0 +1,13 @@
+# Lliçó 14, els tres passos de TCP: SYN, SYN-ACK i ACK (-c 3), i després tota la connexió fins al FIN.
+$ ../estat.sh 14
+@server
+& tcpdump -n -c 3 tcp port 80
+@laptop
+> curl -s 203.0.113.80
+@server
+? [#$] $
+& tcpdump -n tcp port 80
+@laptop
+> curl -s 203.0.113.80
+@server
+= \x03

@@ -1,0 +1,93 @@
+titol: /etc/hosts
+capcalera: [/etc/hosts, Un nom sense DNS]
+presentacio: "barra [[etc]] barra [[hosts]]"
+# Sortides reals (recursos/captures/17.txt). Laboratori: ./estat.sh 17, que treu la línia de
+# «shop» si una captura anterior l’hi havia deixat.
+estat:
+  maquina: ordinador
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: Abans de preguntar al servidor de noms, aquest laptop mira un fitxer, /etc/hosts. Si el nom hi és, no pregunta a ningú.
+
+passos:
+  - titol: El fitxer
+    objectiu: Noms i adreces, un per línia.
+    parlat: "Pas u: el fitxer."
+    accions:
+      - entra: laptop
+      - ordre: cat /etc/hosts
+        presenta: Mirem què hi ha.
+        sortida:
+          - "127.0.0.1\tlocalhost"
+          - "::1\tlocalhost ip6-localhost ip6-loopback"
+          - "fe00::0\tip6-localnet"
+          - "ff00::0\tip6-mcastprefix"
+          - "ff02::1\tip6-allnodes"
+          - "ff02::2\tip6-allrouters"
+          - "192.168.10.10\tlaptop"
+        resultat: Cada línia és una adreça, i el seu nom.
+      - diu: El nom localhost és la mateixa màquina.
+        estat:
+          destaca: {text: "127.0.0.1\tlocalhost", nota: la mateixa màquina}
+      - diu: I aquí, el nom del laptop, amb la seva adreça.
+        estat:
+          destaca: {text: "192.168.10.10\tlaptop", nota: el laptop}
+
+  - titol: Un nom nou
+    objectiu: Afegim shop a /etc/hosts.
+    parlat: "Pas dos: un nom nou."
+    accions:
+      - ordre: getent hosts shop
+        mostra: {destaca: null}
+        presenta: getent busca un nom tal com ho fan els programes, primer a /etc/hosts i després al DNS.
+        sortida: []
+        resultat: No surt res. El nom shop no existeix.
+      - ordre: echo '203.0.113.80 shop' | sudo tee -a /etc/hosts
+        presenta: Afegim una línia al fitxer. Cal sudo, perquè és un fitxer del sistema.
+        parts:
+          - ["'203.0.113.80 shop'", la línia, "L’adreça del servidor web, i el nom que li volem posar."]
+          - [sudo tee -a, l’afegeix, "tee afegeix la línia al final del fitxer. -a vol dir afegir."]
+        sortida: [203.0.113.80 shop]
+        estat:
+          maquines: {laptop: {nota: shop és el server}, router: {}, dns: {}, server: {}}
+        resultat: tee escriu la línia al fitxer, i també a la pantalla.
+      - ordre: getent hosts shop
+        presenta: Tornem a buscar el nom.
+        sortida: [203.0.113.80    shop]
+        estat:
+          destaca: {text: 203.0.113.80    shop, nota: ara sí}
+          maquines: {laptop: {}, router: {}, dns: {}, server: {nota: shop}}
+        resultat: Ara sí. shop és l’adreça del servidor web.
+
+  - titol: Només en aquest laptop
+    objectiu: Els programes el fan servir; el DNS no en sap res.
+    parlat: "Pas tres: només en aquest laptop."
+    accions:
+      - ordre: curl -s shop
+        mostra: {destaca: null}
+        presenta: curl ja pot fer servir el nom.
+        sortida: ['<h1>Hello network</h1>']
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: GET /, cap: 192.168.10.10 → 203.0.113.80:80}
+            - {cami: [server, router, laptop], text: la pàgina, cap: 203.0.113.80:80 → 192.168.10.10, retard: 2.6}
+          maquines: {laptop: {estat: ok}, router: {}, dns: {}, server: {nota: shop}}
+        resultat: I arriba la pàgina del servidor web.
+      - ordre: dig +short shop
+        presenta: dig, en canvi, pregunta sempre al DNS.
+        sortida: []
+        estat:
+          paquets:
+            - {cami: [laptop, router], text: 'A? shop', cap: 192.168.10.10 → 192.168.10.1:53}
+            - {cami: [router, laptop], text: NXDOMAIN, cap: 192.168.10.1:53 → 192.168.10.10, retard: 1.8}
+          maquines: {laptop: {}, router: {nota: no el coneix}, dns: {}, server: {nota: shop}}
+        resultat: No surt res. El DNS no coneix el nom shop. Només és en aquest laptop.
+      - diu: Va bé per provar un nom abans de posar-lo al DNS. Però cada màquina té el seu fitxer.
+        estat:
+          notes: [{text: /etc/hosts només val per a aquesta màquina, color: accent}]
+
+resum:
+  - /etc/hosts té noms i adreces, i es mira abans del DNS.
+  - getent busca un nom com ho fan els programes.
+  - Un nom de /etc/hosts només val per a la seva màquina.
+practica: afegeix el nom web al fitxer /etc/hosts que té el router, i prova'l amb ping des del router.

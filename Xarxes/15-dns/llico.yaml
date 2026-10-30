@@ -1,0 +1,161 @@
+titol: DNS amb dig
+capcalera: [DNS amb dig, De noms a adreces]
+presentacio: "[[D N S]] amb l’ordre [[dig]]"
+# Sortides reals (recursos/captures/15.txt). Laboratori: ./estat.sh 15. Aquí s’escriuen dns.conf i
+# router.conf, els fitxers que start.sh fa servir des de la lliçó 1.
+estat:
+  maquina: ordinador
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: Les persones fem servir noms, com www.example.com. Els paquets necessiten adreces. El DNS és qui tradueix un nom a una adreça.
+
+passos:
+  - titol: El servidor de noms
+    objectiu: Dos fitxers de configuració, i reiniciem.
+    parlat: "Pas u: el servidor de noms."
+    accions:
+      - diu: Primer, afegim el servidor de noms al laboratori. A la seva carpeta, creem amb l’editor el fitxer dns.conf.
+        estat:
+          editor: {nom: dns.conf, carpeta: network-lab, linies: []}
+      - diu: Hi escrivim aquestes línies, i el desem.
+        estat:
+          editor:
+            nom: dns.conf
+            carpeta: network-lab
+            linies:
+              - 'no-resolv'
+              - 'no-hosts'
+              - 'local=/example.com/'
+              - 'host-record=www.example.com,203.0.113.80'
+              - 'host-record=dns.example.com,203.0.113.53'
+              - 'cname=web.example.com,www.example.com'
+              - 'mx-host=example.com,mail.example.com,10'
+          maquines: {laptop: {}, router: {}, dns: {nota: coneix example.com}, server: {}}
+      - diu: Cada línia host-record és un nom, amb la seva adreça. Aquí, www és el servidor web.
+        estat:
+          editor: {ressalta: [4, 5], nota: un nom i la seva adreça}
+      - diu: Les primeres línies diuen que només respon pel domini example.com. Les dues últimes, les veurem a la lliçó 18.
+        estat:
+          editor: {ressalta: [3], nota: el domini}
+      - diu: A més, el router també fa de servidor de noms, per a la xarxa de casa. Creem un altre fitxer, router.conf.
+        estat:
+          editor: {nom: router.conf, carpeta: network-lab, linies: []}
+      - diu: Hi escrivim aquestes quatre línies, i el desem.
+        estat:
+          editor:
+            nom: router.conf
+            carpeta: network-lab
+            linies:
+              - 'no-resolv'
+              - 'server=203.0.113.53'
+              - 'listen-address=192.168.10.1'
+              - 'bind-interfaces'
+          maquines: {laptop: {}, router: {nota: passa les preguntes}, dns: {nota: coneix example.com}, server: {}}
+      - diu: Aquest router no coneix cap nom. Passa les preguntes al dns.
+        estat:
+          editor: {ressalta: [2], nota: pregunta al dns}
+      - ordre: docker compose restart router dns
+        mostra: {editor: null}
+        presenta: Ara reiniciem les dues màquines, el router i també el dns. Així start.sh engega els servidors de noms.
+        parts:
+          - [restart router dns, les reinicia, "restart torna a arrencar aquestes dues màquines."]
+        sortida:
+          - '[+] Running 2/2'
+          - ' ⠿ Container network-lab-router-1  Started 0.7s'
+          - ' ⠿ Container network-lab-dns-1     Started 0.7s'
+        resultat: Els dos servidors de noms ja funcionen.
+
+  - titol: La pregunta
+    objectiu: dig fa una pregunta al DNS.
+    parlat: "Pas dos: la pregunta."
+    accions:
+      - entra: laptop
+        abans: {maquines: {laptop: {}, router: {}, dns: {}, server: {}}}
+      - ordre: dig www.example.com
+        presenta: dig pregunta l’adreça d’un nom.
+        parts:
+          - [www.example.com, el nom, "Després de dig, el nom que volem traduir."]
+        sortida:
+          - ''
+          - '; <<>> DiG 9.18.39-0ubuntu0.24.04.8-Ubuntu <<>> www.example.com'
+          - ';; global options: +cmd'
+          - ';; Got answer:'
+          - ';; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 20297'
+          - ';; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1'
+          - ''
+          - ';; OPT PSEUDOSECTION:'
+          - '; EDNS: version: 0, flags:; udp: 1232'
+          - ';; QUESTION SECTION:'
+          - ';www.example.com.		IN	A'
+          - ''
+          - ';; ANSWER SECTION:'
+          - 'www.example.com.	0	IN	A	203.0.113.80'
+          - ''
+          - ';; Query time: 5 msec'
+          - ';; SERVER: 192.168.10.1#53(192.168.10.1) (UDP)'
+          - ';; WHEN: Thu Oct 29 05:34:16 UTC 2026'
+          - ';; MSG SIZE  rcvd: 60'
+        estat:
+          paquets:
+            - {cami: [laptop, router], text: 'A? www.example.com', cap: 192.168.10.10 → 192.168.10.1:53}
+            - {cami: [router, laptop], text: 203.0.113.80, cap: 192.168.10.1:53 → 192.168.10.10, retard: 1.8}
+        resultat: És una sortida llarga, però només ens calen tres trossos.
+      - diu: La pregunta. Volem el registre A de www.example.com. A vol dir adreça.
+        estat:
+          destaca: {text: ';www.example.com.		IN	A', nota: la pregunta}
+
+  - titol: La resposta
+    objectiu: El registre A, l’adreça del nom.
+    parlat: "Pas tres: la resposta."
+    accions:
+      - diu: I aquí, la resposta. www.example.com és l’adreça del servidor web.
+        estat:
+          destaca: {text: 'www.example.com.	0	IN	A	203.0.113.80', nota: la resposta}
+          maquines: {laptop: {}, router: {}, dns: {}, server: {nota: www.example.com}}
+      - diu: Qui ha respost és el router de casa, pel port cinquanta-tres, amb UDP. És a ell a qui pregunta el laptop.
+        estat:
+          destaca: {text: 'SERVER: 192.168.10.1#53(192.168.10.1) (UDP)', nota: el router}
+          maquines: {laptop: {}, router: {nota: el DNS de casa}, dns: {}, server: {nota: www.example.com}}
+      - diu: I tot ha anat bé. NOERROR vol dir que el nom existeix.
+        estat:
+          destaca: {text: 'status: NOERROR', nota: sense error}
+
+  - titol: Un nom que no existeix
+    objectiu: NXDOMAIN, el nom no existeix.
+    parlat: "Pas quatre: un nom que no existeix."
+    accions:
+      - ordre: dig shop.example.com
+        mostra: {destaca: null, maquines: {laptop: {}, router: {}, dns: {}, server: {}}}
+        presenta: Ara preguntem per un nom que ningú no ha definit.
+        sortida:
+          - ''
+          - '; <<>> DiG 9.18.39-0ubuntu0.24.04.8-Ubuntu <<>> shop.example.com'
+          - ';; global options: +cmd'
+          - ';; Got answer:'
+          - ';; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 33857'
+          - ';; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1'
+          - ''
+          - ';; OPT PSEUDOSECTION:'
+          - '; EDNS: version: 0, flags:; udp: 1232'
+          - ';; QUESTION SECTION:'
+          - ';shop.example.com.		IN	A'
+          - ''
+          - ';; Query time: 2 msec'
+          - ';; SERVER: 192.168.10.1#53(192.168.10.1) (UDP)'
+          - ';; WHEN: Thu Oct 29 05:34:17 UTC 2026'
+          - ';; MSG SIZE  rcvd: 45'
+        estat:
+          paquets:
+            - {cami: [laptop, router], text: 'A? shop.example.com', cap: 192.168.10.10 → 192.168.10.1:53}
+            - {cami: [router, laptop], text: NXDOMAIN, cap: 192.168.10.1:53 → 192.168.10.10, retard: 1.8}
+          destaca: {text: 'status: NXDOMAIN', nota: no existeix}
+        resultat: Ara diu NXDOMAIN. Vol dir que aquest nom no existeix.
+      - diu: I no hi ha cap resposta. Zero respostes.
+        estat:
+          destaca: {text: 'ANSWER: 0', nota: cap resposta}
+
+resum:
+  - Qui tradueix noms a adreces és el DNS.
+  - dig mostra la pregunta, la resposta, i qui ha respost.
+  - NOERROR vol dir que el nom existeix, i NXDOMAIN, que no.
+practica: pregunta amb dig l’adreça de dns.example.com.

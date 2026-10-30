@@ -1,0 +1,119 @@
+titol: UDP
+capcalera: [UDP, S’envia i prou]
+presentacio: "[[U D P]]"
+# Sortides reals (recursos/captures/13.txt). Laboratori: ./estat.sh 13.
+estat:
+  maquina: ordinador
+  divisio: .5
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: UDP és l’altra manera d’enviar dades. No fa cap connexió. Cada missatge surt sol, i ningú no comprova que arribi.
+
+passos:
+  - titol: Un missatge
+    objectiu: nc -u, sense connexió.
+    parlat: "Pas u: un missatge."
+    accions:
+      - entra: server
+      - ordre: nc -u -l 5000
+        presenta: Al servidor, nc escolta el port cinc mil, ara amb UDP.
+        parts:
+          - [-u, UDP, "-u: UDP, en lloc de TCP."]
+          - [-l 5000, escolta, "-l: escolta el port cinc mil."]
+        sortida: []
+        estat:
+          maquines: {laptop: {}, router: {}, dns: {}, server: {ports: [{port: 5000, nom: nc, estat: nou}]}}
+        resultat: Espera missatges.
+      - sessio: 2
+        entra: laptop
+        presenta: Obrim una segona terminal. Hi entrem al laptop, també amb docker compose exec.
+      - ordre: nc -u 203.0.113.80 5000
+        presenta: Ara anem al laptop, també amb -u.
+        sortida: []
+        resultat: Aquesta vegada no surt res. No hi ha cap connexió que es pugui fer o no.
+      - ordre: hello
+        sortida: []
+        mostra: {prompt: ''}
+        presenta: Escrivim un missatge.
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: hello, cap: 192.168.10.10 → 203.0.113.80:5000}
+      - sessio: 1
+        tecla: ''
+        sortida: [hello]
+        estat:
+          destaca: {text: hello, nota: ha arribat}
+        diu: I arriba al servidor. Un sol paquet, sense res abans.
+
+  - titol: Sense connexió
+    objectiu: TCP demana permís abans; UDP, no.
+    parlat: "Pas dos: sense connexió."
+    accions:
+      - diu: Quan fan servir TCP, abans de les dades, les dues màquines fan una connexió. En canvi, si fan servir UDP, les dades surten directament.
+        estat:
+          destaca: null
+          notes: [{text: 'UDP: sense connexió, sense comprovar', color: accent}]
+      - diu: Per això UDP és més ràpid, i el fa servir el DNS. Una pregunta i una resposta, cada una en un sol paquet.
+        estat:
+          maquines: {laptop: {}, router: {}, dns: {ports: [{port: 53, nom: dns}]}, server: {ports: [{port: 5000, nom: nc}]}}
+      - tecla: Control+C
+        sessio: 2
+        sortida: ['^C']
+        abans: {notes: null, prompt: null}
+        prompt: true
+        diu: Control+C atura aquest nc, que hi ha al laptop.
+      - tecla: Control+C
+        sessio: 1
+        sortida: ['^C']
+        abans: {destaca: null, prompt: null}
+        prompt: true
+        estat:
+          maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+        diu: Al servidor, nc no s’atura sol, perquè no hi havia cap connexió per tancar. També Control+C.
+
+  - titol: Ningú no escolta
+    objectiu: El paquet arriba igualment, i no hi ha cap error.
+    parlat: "Pas tres: ningú no escolta."
+    accions:
+      - ordre: tcpdump -n udp port 5001
+        presenta: Al servidor, escoltem els paquets UDP del port cinc mil u, on no hi ha cap programa.
+        parts:
+          - [udp port 5001, el filtre, Només els paquets UDP d’aquest port.]
+        sortida:
+          - 'tcpdump: verbose output suppressed, use -v[v]... for full protocol decode'
+          - 'listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes'
+      - ordre: nc -u 203.0.113.80 5001
+        sessio: 2
+        presenta: Des del laptop, enviem un missatge a aquest port.
+        sortida: []
+      - ordre: hello
+        sortida: []
+        mostra: {prompt: ''}
+        presenta: El mateix missatge.
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: hello, cap: 192.168.10.10 → 203.0.113.80:5001}
+      - diu: nc s’acaba sense dir res. No surt cap error.
+        abans: {prompt: null}
+        prompt: true
+        estat:
+          destaca: null
+      - sessio: 1
+        tecla: ''
+        sortida: ['05:36:14.717756 IP 192.168.10.10.37620 > 203.0.113.80.5001: UDP, length 6']
+        estat:
+          destaca: {text: 'UDP, length 6', nota: ha arribat}
+          maquines: {laptop: {}, router: {}, dns: {}, server: {nota: ningú no l’espera}}
+        diu: Però el paquet ha arribat al servidor. Com que no l’espera cap programa, es perd, i el laptop no en sap res.
+      - tecla: Control+C
+        sortida: ['^C', 1 packet captured, 1 packet received by filter, 0 packets dropped by kernel]
+        prompt: true
+        estat:
+          notes: [{text: 'amb TCP: Connection refused · amb UDP: res', color: accent}]
+        diu: Si fos TCP, hi hauria un Connection refused. Però com que és UDP, no surt cap avís.
+
+resum:
+  - UDP envia cada missatge sol, sense fer cap connexió.
+  - És més lleuger que TCP, i el fa servir el DNS.
+  - Ningú no comprova que el missatge arribi, ni que algú l’esperi.
+practica: obre nc -u -l 6000 al dns, i envia-li missatges des del laptop.

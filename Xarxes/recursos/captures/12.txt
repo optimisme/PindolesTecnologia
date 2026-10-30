@@ -1,0 +1,17 @@
+# Lliçó 12, TCP amb nc: una connexió en totes dues direccions, i ningú escoltant.
+$ ../estat.sh 12
+@server
+& nc -l 5000
+@laptop
+& nc -v 203.0.113.80 5000
+= hello server\r
+@server
+? hello server
+= hello laptop\r
+@laptop
+? hello laptop
+= \x03
+@server
+? [#$] $
+@laptop
+> nc -v 203.0.113.80 5000

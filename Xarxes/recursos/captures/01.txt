@@ -1,7 +1,11 @@
-# Lliçó 1, el laboratori: engegar-lo des de l’ordinador i entrar a les màquines.
-$ docker compose down
+# Lliçó 1, el laboratori: els tres fitxers, i engegar-lo des de l’ordinador. Els fitxers del
+# DNS (dns.conf i router.conf) arriben a la lliçó 15: aquí s’aparten, com si no hi fossin.
+$ docker compose down --rmi local
+$ mkdir -p /tmp/xarxes-01 && mv dns.conf router.conf /tmp/xarxes-01/
 @ordinador
+> ls
 > docker compose up -d --build
+? \$ $
 ? \$ $
 > docker compose ps
 > docker compose exec laptop bash
@@ -10,3 +14,4 @@ $ docker compose down
 > docker compose exec server bash
 > hostname
 > exit
+$ mv /tmp/xarxes-01/dns.conf /tmp/xarxes-01/router.conf . && docker compose up -d --force-recreate router dns

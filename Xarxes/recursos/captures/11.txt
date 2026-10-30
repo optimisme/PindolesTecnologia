@@ -1,0 +1,8 @@
+# Lliçó 11, els ports: qui escolta al server, i trucar a un port.
+$ ../estat.sh 11
+@server
+> ss -tln
+> ss -tlnp
+@laptop
+> nc -zv 203.0.113.80 80
+> nc -zv 203.0.113.80 22

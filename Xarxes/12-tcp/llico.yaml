@@ -1,0 +1,106 @@
+titol: TCP amb nc
+capcalera: [TCP amb nc, Una connexió en totes dues direccions]
+presentacio: "Connexions [[T C P]], amb l’ordre [[N C]]"
+# Sortides reals (recursos/captures/12.txt). Laboratori: ./estat.sh 12. El port 5000 no té
+# cap servei conegut, i nc hi pot escoltar sense que tcpdump el confongui amb un altre protocol.
+estat:
+  maquina: ordinador
+  divisio: .5
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: TCP fa una connexió entre dos programes. Mentre dura, tots dos s’hi poden escriure. Ho provem amb nc, a dues terminals.
+
+passos:
+  - titol: El servidor escolta
+    objectiu: nc -l 5000 obre un port i espera.
+    parlat: "Pas u: el servidor escolta."
+    accions:
+      - entra: server
+      - ordre: nc -l 5000
+        presenta: Al servidor, nc obre el port cinc mil i espera que algú s’hi connecti.
+        parts:
+          - [-l, escolta, "-l: escolta, com un servidor."]
+          - ['5000', el port, I cinc mil és el port.]
+        sortida: []
+        estat:
+          maquines: {laptop: {}, router: {}, dns: {}, server: {ports: [{port: 5000, nom: nc, estat: nou}]}}
+        resultat: No torna el prompt. nc es queda esperant.
+
+  - titol: El laptop es connecta
+    objectiu: nc -v, i es parla en totes dues direccions.
+    parlat: "Pas dos: el laptop es connecta."
+    accions:
+      - sessio: 2
+        entra: laptop
+        presenta: Obrim una segona terminal. Hi entrem al laptop, també amb docker compose exec.
+      - ordre: nc -v 203.0.113.80 5000
+        presenta: nc es connecta a l’adreça del servidor, al port cinc mil.
+        parts:
+          - [-v, explica-ho, "-v: ens diu si s’ha connectat."]
+        sortida: ['Connection to 203.0.113.80 5000 port [tcp/*] succeeded!']
+        tipus: ok
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: connecta’m, cap: 192.168.10.10 → 203.0.113.80:5000}
+          destaca: {text: succeeded, nota: connectats}
+        resultat: Ja hi estan connectats.
+      - ordre: hello server
+        sortida: []
+        mostra: {destaca: null, prompt: ''}
+        presenta: El que escrivim al laptop va pel cable, cap al servidor.
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: hello server, cap: 192.168.10.10 → 203.0.113.80:5000}
+      - sessio: 1
+        tecla: ''
+        sortida: [hello server]
+        estat:
+          destaca: {text: hello server, nota: ha arribat}
+        diu: I surt a la terminal del servidor.
+      - ordre: hello laptop
+        sortida: []
+        mostra: {destaca: null, prompt: ''}
+        presenta: Ara escrivim al servidor.
+        estat:
+          paquets:
+            - {cami: [server, router, laptop], text: hello laptop, cap: 203.0.113.80:5000 → 192.168.10.10}
+      - sessio: 2
+        tecla: ''
+        sortida: [hello laptop]
+        estat:
+          destaca: {text: hello laptop, nota: també torna}
+        diu: I arriba al laptop. La connexió va en totes dues direccions.
+
+  - titol: Ningú no escolta
+    objectiu: Connection refused quan ningú no escolta.
+    parlat: "Pas tres: ningú no escolta."
+    accions:
+      - tecla: Control+C
+        sortida: ['^C']
+        abans: {destaca: null, prompt: null}
+        prompt: true
+        diu: Control+C tanca aquest nc, que hi ha al laptop.
+      - sessio: 1
+        abans: {prompt: null}
+        prompt: true
+        estat:
+          maquines: {laptop: {}, router: {}, dns: {}, server: {ports: [{port: 5000, nom: nc, estat: tancat}]}}
+        diu: I el del servidor també s’acaba. La connexió s’ha tancat, i el port cinc mil ja no escolta.
+      - ordre: nc -v 203.0.113.80 5000
+        sessio: 2
+        presenta: Hi tornem a trucar.
+        sortida: ['nc: connect to 203.0.113.80 port 5000 (tcp) failed: Connection refused']
+        tipus: error
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: connecta’m, cap: 192.168.10.10 → 203.0.113.80:5000}
+            - {cami: [server, router, laptop], text: refused, cap: 203.0.113.80 → 192.168.10.10, color: server, retard: 2.6}
+          maquines: {laptop: {}, router: {}, dns: {}, server: {estat: error, ports: [{port: 5000, estat: tancat}]}}
+          destaca: {text: Connection refused, nota: ningú no escolta}
+        resultat: Connection refused. El servidor respon de seguida que en aquest port no hi ha ningú.
+
+resum:
+  - Abans de parlar, dos programes fan una connexió TCP.
+  - Mentre dura, tots dos s’hi poden escriure.
+  - Si ningú no escolta el port, la resposta és Connection refused.
+practica: obre nc -l 6000 al dns, connecta-t’hi des del laptop i escriviu-vos.

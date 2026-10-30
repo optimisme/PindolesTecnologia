@@ -1,0 +1,20 @@
+# Lliçó 13, UDP: s’envia i prou. Sense ningú escoltant, el paquet arriba igualment i no hi ha error.
+$ ../estat.sh 13
+@server
+& nc -u -l 5000
+@laptop
+& nc -u 203.0.113.80 5000
+= hello\r
+@server
+? hello
+@laptop
+= \x03
+@server
+= \x03
+& tcpdump -n udp port 5001
+@laptop
+& nc -u 203.0.113.80 5001
+= hello\r
+? [#$] $
+@server
+= \x03

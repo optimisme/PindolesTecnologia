@@ -9,7 +9,7 @@
 #   9–20   server i dns tenen la ruta de tornada cap a home (lliçó 8)
 #   21–    sense rutes de tornada: el router fa NAT (lliçó 20)
 set -e
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/network-lab"
 n=${1:?Cal el número de la lliçó: ./estat.sh 9}
 dc() { docker compose exec -T "$@"; }
 
@@ -21,6 +21,9 @@ done
 for m in laptop router dns server; do
   dc -u root "$m" nft flush ruleset
 done
+# El nom que la lliçó 17 afegeix a /etc/hosts. Docker hi té el fitxer muntat: no es pot
+# reemplaçar (sed -i), només reescriure.
+dc -u root laptop sh -c "grep -v ' shop\$' /etc/hosts > /tmp/hosts; cat /tmp/hosts > /etc/hosts"
 
 if [ "$n" -ge 9 ] && [ "$n" -le 20 ]; then
   for m in server dns; do

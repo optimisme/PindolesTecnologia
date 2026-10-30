@@ -1,0 +1,131 @@
+titol: Els tres passos de TCP
+capcalera: [Els tres passos de TCP, "SYN, SYN-ACK i ACK"]
+presentacio: "Els tres passos de [[T C P]]"
+# Sortides reals (recursos/captures/14.txt). Laboratori: ./estat.sh 14. La terminal de dalt (el
+# server) és més alta: les línies de tcpdump són llargues i ocupen dues files.
+estat:
+  maquina: ordinador
+  divisio: .66
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {ports: [{port: 80, nom: nginx}]}}
+inici_parlat: Abans d’enviar res, TCP fa una connexió. Avui la veurem de veritat, paquet a paquet, quan el laptop demana una pàgina web al servidor.
+
+passos:
+  - titol: Escoltem el port 80
+    objectiu: tcpdump -c 3, només els tres primers paquets.
+    parlat: "Pas u: escoltem el port vuitanta."
+    accions:
+      - entra: server
+      - ordre: tcpdump -n -c 3 tcp port 80
+        presenta: Al servidor, tcpdump escolta les connexions al port del web.
+        parts:
+          - [-c 3, tres paquets, "-c 3: s’atura després de tres paquets, com el ping."]
+          - [tcp port 80, el filtre, Només els paquets TCP del port vuitanta.]
+        sortida:
+          - 'tcpdump: verbose output suppressed, use -v[v]... for full protocol decode'
+          - 'listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes'
+        resultat: Espera.
+      - sessio: 2
+        entra: laptop
+      - ordre: curl -s 203.0.113.80
+        presenta: Des del laptop, curl demana la pàgina del servidor.
+        parts:
+          - [-s, en silenci, "-s: sense la barra de progrés."]
+        sortida: ['<h1>Hello network</h1>']
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: SYN, cap: 192.168.10.10 → 203.0.113.80:80}
+            - {cami: [server, router, laptop], text: SYN-ACK, cap: 203.0.113.80:80 → 192.168.10.10, retard: 2.6}
+            - {cami: [laptop, router, server], text: ACK, cap: 192.168.10.10 → 203.0.113.80:80, retard: 5.2}
+        resultat: Ha arribat la pàgina. Però abans, hi ha hagut tres paquets.
+
+  - titol: Els tres passos
+    objectiu: SYN, SYN-ACK i ACK.
+    parlat: "Pas dos: els tres passos."
+    accions:
+      - sessio: 1
+        tecla: ''
+        sortida:
+          - '05:46:06.150544 IP 192.168.10.10.52980 > 203.0.113.80.80: Flags [S], seq 2172317981, win 64240, options [mss 1460,sackOK,TS val 2078310993 ecr 0,nop,wscale 7], length 0'
+          - '05:46:06.151414 IP 203.0.113.80.80 > 192.168.10.10.52980: Flags [S.], seq 982095962, ack 2172317982, win 65160, options [mss 1460,sackOK,TS val 2344840057 ecr 2078310993,nop,wscale 7], length 0'
+          - '05:46:06.152198 IP 192.168.10.10.52980 > 203.0.113.80.80: Flags [.], ack 1, win 502, options [nop,nop,TS val 2078310996 ecr 2344840057], length 0'
+          - 3 packets captured
+          - 10 packets received by filter
+          - 0 packets dropped by kernel
+        prompt: true
+        diu: Al servidor, tcpdump n’ha vist tres, i s’ha aturat.
+      - diu: Primer, el laptop envia un SYN. Vol dir «vull connectar-me».
+        estat:
+          destaca: {text: 'Flags [S],', nota: SYN}
+          paquets:
+            - {cami: [laptop, router, server], text: SYN, cap: 192.168.10.10 → 203.0.113.80:80}
+      - diu: Segon, el servidor respon amb un SYN-ACK. Diu «d’acord, i jo també».
+        estat:
+          destaca: {text: 'Flags [S.]', nota: SYN-ACK}
+          paquets:
+            - {cami: [server, router, laptop], text: SYN-ACK, cap: 203.0.113.80:80 → 192.168.10.10}
+      - diu: I tercer, el laptop envia un ACK, que vol dir «rebut». Ara la connexió ja està feta.
+        estat:
+          destaca: {text: 'Flags [.], ack 1,', nota: ACK}
+          paquets:
+            - {cami: [laptop, router, server], text: ACK, cap: 192.168.10.10 → 203.0.113.80:80}
+          maquines: {laptop: {estat: ok}, router: {}, dns: {}, server: {ports: [{port: 80, nom: nginx}]}}
+      - diu: Cada vegada que un programa fa servir TCP, comença així. Són els tres passos.
+        estat:
+          destaca: null
+          notes: [{text: 'SYN → SYN-ACK → ACK', color: accent}]
+
+  - titol: Fins al tancament
+    objectiu: Les dades, i el FIN que tanca.
+    parlat: "Pas tres: fins al tancament."
+    accions:
+      - ordre: tcpdump -n tcp port 80
+        mostra: {notes: null, maquines: {laptop: {}, router: {}, dns: {}, server: {ports: [{port: 80, nom: nginx}]}}}
+        presenta: Ara l’escoltem sense límit, per veure tota la connexió.
+        sortida:
+          - 'tcpdump: verbose output suppressed, use -v[v]... for full protocol decode'
+          - 'listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes'
+      - ordre: curl -s 203.0.113.80
+        sessio: 2
+        presenta: I tornem a demanar la pàgina.
+        sortida: ['<h1>Hello network</h1>']
+      - sessio: 1
+        tecla: ''
+        sortida:
+          - '05:46:08.462556 IP 192.168.10.10.52986 > 203.0.113.80.80: Flags [S], seq 3975287667, win 64240, options [mss 1460,sackOK,TS val 2078313307 ecr 0,nop,wscale 7], length 0'
+          - '05:46:08.463476 IP 203.0.113.80.80 > 192.168.10.10.52986: Flags [S.], seq 3025543077, ack 3975287668, win 65160, options [mss 1460,sackOK,TS val 2344842369 ecr 2078313307,nop,wscale 7], length 0'
+          - '05:46:08.463932 IP 192.168.10.10.52986 > 203.0.113.80.80: Flags [.], ack 1, win 502, options [nop,nop,TS val 2078313308 ecr 2344842369], length 0'
+          - '05:46:08.464064 IP 192.168.10.10.52986 > 203.0.113.80.80: Flags [P.], seq 1:76, ack 1, win 502, options [nop,nop,TS val 2078313308 ecr 2344842369], length 75: HTTP: GET / HTTP/1.1'
+          - '05:46:08.464070 IP 203.0.113.80.80 > 192.168.10.10.52986: Flags [.], ack 76, win 509, options [nop,nop,TS val 2344842369 ecr 2078313308], length 0'
+          - '05:46:08.467657 IP 203.0.113.80.80 > 192.168.10.10.52986: Flags [P.], seq 1:269, ack 76, win 509, options [nop,nop,TS val 2344842373 ecr 2078313308], length 268: HTTP: HTTP/1.1 200 OK'
+        estat:
+          destaca: {text: 'HTTP: HTTP/1.1 200 OK', nota: la pàgina}
+          paquets:
+            - {cami: [laptop, router, server], text: GET /, cap: 192.168.10.10 → 203.0.113.80:80}
+            - {cami: [server, router, laptop], text: la pàgina, cap: 203.0.113.80:80 → 192.168.10.10, retard: 2.6}
+        diu: Després dels tres passos vénen les dades. El laptop demana la pàgina, i el servidor l’envia.
+      - tecla: ''
+        sortida:
+          - '05:46:08.467734 IP 192.168.10.10.52986 > 203.0.113.80.80: Flags [.], ack 269, win 501, options [nop,nop,TS val 2078313312 ecr 2344842373], length 0'
+          - '05:46:08.467854 IP 192.168.10.10.52986 > 203.0.113.80.80: Flags [F.], seq 76, ack 269, win 501, options [nop,nop,TS val 2078313312 ecr 2344842373], length 0'
+          - '05:46:08.468033 IP 203.0.113.80.80 > 192.168.10.10.52986: Flags [F.], seq 269, ack 77, win 509, options [nop,nop,TS val 2344842373 ecr 2078313312], length 0'
+          - '05:46:08.468089 IP 192.168.10.10.52986 > 203.0.113.80.80: Flags [.], ack 270, win 501, options [nop,nop,TS val 2078313312 ecr 2344842373], length 0'
+        estat:
+          destaca: {text: 'Flags [F.], seq 76', nota: FIN}
+          paquets:
+            - {cami: [laptop, router, server], text: FIN, cap: 192.168.10.10 → 203.0.113.80:80}
+            - {cami: [server, router, laptop], text: FIN, cap: 203.0.113.80:80 → 192.168.10.10, retard: 2.6}
+        diu: Al final, cadascú envia un FIN, que vol dir «he acabat», i l’altre diu «rebut». La connexió es tanca.
+      - tecla: Control+C
+        sortida: ['^C', 10 packets captured, 10 packets received by filter, 0 packets dropped by kernel]
+        prompt: true
+        estat:
+          destaca: {text: 10 packets captured, nota: deu paquets}
+          notes: [{text: 'tres per connectar, dades, i FIN per tancar', color: accent}]
+        diu: Deu paquets per una pàgina petita. Tres per connectar, les dades, i els de tancar.
+
+resum:
+  - TCP connecta amb tres passos. Primer SYN, després SYN-ACK, i finalment ACK.
+  - Després van les dades, i cada paquet rebut es confirma amb un ACK.
+  - Per tancar, cadascú envia un FIN.
+practica: escolta amb tcpdump -n tcp port 80 al servidor, i fes curl des del router.

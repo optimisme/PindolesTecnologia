@@ -28,6 +28,8 @@ def frases(ll):
     for pas in ll['passos']:
         yield pas['parlat']
         for a in pas['accions']:
+            if a.get('entra') and not a.get('presenta'):
+                yield f'Entrem al {a["entra"]}. Des del nostre ordinador, ho fem amb docker compose exec.'
             for clau in ('diu', 'presenta', 'resultat'):
                 if a.get(clau):
                     yield a[clau]
@@ -62,6 +64,13 @@ def main():
         for d in talls(ll):
             errors += 1
             print(f'{fitxer.parent.name}: text tallat per una coma (cal posar-lo entre cometes)\n    {d}')
+        # Llistes [a, b, c] amb una coma sense cometes: la capçalera o una part amb un element de més.
+        trossos = [ll['capcalera']] if len(ll['capcalera']) != 2 else []
+        trossos += [p for pas in ll['passos'] for a in pas['accions'] for p in a.get('parts', [])
+                    if len(p) > 4 or (len(p) == 4 and not isinstance(p[3], dict))]
+        for t in trossos:
+            errors += 1
+            print(f'{fitxer.parent.name}: llista partida per una coma (cal posar-ne el text entre cometes)\n    {t}')
         for text in frases(ll):
             avisos = []
             if curts := idioma.trossos_curts(text):

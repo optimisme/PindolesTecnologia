@@ -3,7 +3,7 @@ capcalera: [La porta d’enllaç, El router per on surt tot]
 # Sortides reals (recursos/captures/07.txt). Laboratori: ./estat.sh 7. Al final, la ruta per
 # defecte del laptop torna a ser la d’abans.
 estat:
-  maquina: laptop
+  maquina: ordinador
   xarxes: [home, internet]
   maquines: {laptop: {}, router: {}, dns: {}, server: {}}
 inici_parlat: Quan parlem de la ruta per defecte, el router té un altre nom, la porta d’enllaç. És la sortida de la xarxa de casa.
@@ -13,6 +13,7 @@ passos:
     objectiu: ip route get diu per on sortirà un paquet.
     parlat: "Pas u: quina ruta farà servir."
     accions:
+      - entra: laptop
       - ordre: ip route get 192.168.10.1
         presenta: ip route get diu quina ruta faria servir un paquet cap a una adreça. Provem amb el router.
         parts:

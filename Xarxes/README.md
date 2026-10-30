@@ -8,14 +8,26 @@ la mateixa veu i la mateixa estructura de **guia pas a pas** que les sèries de
 ## Estat
 
 - **Pla de 32 lliçons**, numerades del 0 al 31. L’ordre és a [serie.yaml](serie.yaml).
-- **Lliçons 0 a 8 produïdes amb veu**, amb el seu full de contacte. Sortides reals del
-  laboratori (`recursos/captures/01.txt` a `08.txt`; la 0 fa servir el `ping` de la 4).
-  La 8 ([08-dues-xarxes](08-dues-xarxes/llico.yaml)) va ser el prototip que fixa l’aspecte,
-  **aprovat**, i també la primera amb veu, aprovada abans de fer les altres.
+- **Lliçons 0 a 18 produïdes amb veu**, amb el seu full de contacte. Sortides reals del
+  laboratori (`recursos/captures/01.txt` a `18.txt`; la 0 fa servir el `ping` de la 4). La 8
+  ([08-dues-xarxes](08-dues-xarxes/llico.yaml)) va ser el prototip que fixa l’aspecte.
+- **Com són les lliçons:** cada una entra a la màquina amb `docker compose exec` abans de la
+  primera ordre (acció `entra`; la terminal gris de l’ordinador passa a la del color de la màquina).
+  La 0 ensenya paquets de dades diferents i la part comuna de les adreces (`comu`); la 1 construeix
+  el laboratori pas a pas, amb cada fitxer creat i escrit en un editor de text (`editor`); la 3
+  calcula la mida de les xarxes en una taula a tota la pantalla (`quadre`). TCP i UDP fan servir els
+  ports 5000 i 5001 (`tcpdump` llegeix el 7000 com a AFS).
+- **El laboratori creix amb les lliçons:** la 1 escriu els tres fitxers bàsics; la 15 hi afegeix
+  `dns.conf` i `router.conf` i reinicia aquestes dues màquines (`start.sh` ja els fa servir des de
+  la 1); la 18 hi torna a mirar els registres; la 22 afegirà el DHCP a `router.conf`. La 11 ja no
+  mira el port 53 del `dns`, perquè a l’alumne encara no hi escolta res.
+- **Per escriure:** les lliçons 19 a 31.
 - **Vista del NAT feta** (per a les lliçons 20 i 21), provada amb el NAT de veritat del
   laboratori: el `server` veu arribar els paquets del router (`203.0.113.2`).
 - **El laboratori funciona** (Ubuntu 24.04, Docker 20.10): encaminament, DNS a través del router,
-  `traceroute` i `curl`. Encara cal provar-hi el DHCP (lliçó 22) i l’IPv6 (28 i 29).
+  `traceroute` i `curl`. Encara cal provar-hi el DHCP (lliçó 22) i l’IPv6 (28 i 29). Sense
+  límit d’ICMP (`icmp_ratelimit: 0`), perquè `traceroute` no perdi salts; `www` és un
+  `host-record` perquè el CNAME `web` el pugui seguir; `estat.sh` treu el `shop` de la lliçó 17.
 - **Per decidir:** el tema («Alba», el primer clar), la sintonia, i si les lliçons 25 (HTTP a la
   vista) i 29 (IPv6 a la xarxa) entren o s’ajunten amb l’anterior.
 
@@ -49,16 +61,20 @@ a la bash de cada màquina amb una PTY, i pot fer servir dues màquines alhora (
 .venv/bin/python Xarxes/eines/captura.py Xarxes/recursos/captures/08.txt > Xarxes/build/captura/08.out
 ```
 
-Cada guió comença posant el laboratori com a l’inici de la lliçó (`$ ./estat.sh NN`). `@ordinador`
-és una bash a l’ordinador, a la carpeta del laboratori (lliçó 1). Els guions de captura
+Cada guió comença posant el laboratori com a l’inici de la lliçó (`$ ../estat.sh NN`: les
+ordres `$` s’executen a `network-lab`). `@ordinador` és una bash a l’ordinador, a la carpeta del
+laboratori (lliçó 1). Els guions de captura
 (`recursos/captures/NN.txt`) van a Git; les sortides (`build/`), no. El que no es pugui
 capturar (la lliçó 30, fora del laboratori) porta `etiqueta: exemple`.
 
 ## Exemple comú: el laboratori
 
 Tot passa en un **laboratori de quatre màquines Linux dins de Docker**, el mateix a macOS,
-Windows i Linux. Cal haver fet la sèrie de Docker fins a Compose. El laboratori és a
-[recursos/compose.yaml](recursos/compose.yaml) i s’engega amb una sola ordre:
+Windows i Linux. Cal haver fet la sèrie de Docker fins a Compose. L’alumne el construeix a
+la lliçó 1, i és a [recursos/network-lab](recursos/network-lab): `Dockerfile`, `start.sh`,
+`compose.yaml` i, des de la 15, `dns.conf` i `router.conf`. La carpeta es munta a `/lab` de
+cada màquina, i per això un fitxer nou només demana reiniciar la màquina, no refer la imatge.
+S’engega amb una sola ordre:
 
 ```bash
 docker compose up -d --build
@@ -80,14 +96,14 @@ docker compose exec laptop bash
 | Màquina | Què és | Interfícies | Hi escrivim com a |
 | --- | --- | --- | --- |
 | `laptop` | L’ordinador de l’`ermessenda`, a casa | `eth0` 192.168.10.10 | `ermessenda` (amb `sudo`) |
-| `router` | El router de casa: uneix les dues xarxes, fa de DNS i de DHCP de casa (`dnsmasq`) | `eth0` 192.168.10.1, `eth1` 203.0.113.2 | `root` |
-| `dns` | Un servidor de noms d’internet: respon per `example.com` (`dnsmasq`) | `eth0` 203.0.113.53 | `root` |
+| `router` | El router de casa: uneix les dues xarxes, fa de DNS de casa (`dnsmasq`, des de la lliçó 15) i farà de DHCP (22) | `eth0` 192.168.10.1, `eth1` 203.0.113.2 | `root` |
+| `dns` | Un servidor de noms d’internet: respon per `example.com` (`dnsmasq`, des de la lliçó 15) | `eth0` 203.0.113.53 | `root` |
 | `server` | Un servidor web d’internet (`nginx`, «Hello network») | `eth0` 203.0.113.80 | `root` |
 
-- **Una sola imatge** per a totes quatre ([recursos/lab/Dockerfile](recursos/lab/Dockerfile)),
-  amb `iproute2`, `ping`, `traceroute`, `nc`, `dig`, `curl`, `tcpdump`, `nftables`, `dnsmasq`,
-  `nginx`, `ipcalc` i `dhclient` (221 MB). [recursos/lab/start.sh](recursos/lab/start.sh) diu
-  què fa cadascuna.
+- **Una sola imatge** per a totes quatre ([Dockerfile](recursos/network-lab/Dockerfile), set
+  línies), amb `iproute2`, `ping`, `traceroute`, `nc`, `dig`, `curl`, `tcpdump`, `nftables`,
+  `dnsmasq`, `nginx`, `ipcalc` i `dhclient`, i la pàgina «Hello network».
+  [start.sh](recursos/network-lab/start.sh) diu què fa cadascuna en arrencar.
 - **Les adreces són de documentació i privades:** `192.168.10.0/24` per a casa i
   `203.0.113.0/24` (TEST-NET-3) per a internet, que no xoquen amb cap adreça de veritat. Docker
   es queda la `.254` de cada xarxa perquè el router pugui ser la `.1`.
@@ -147,8 +163,8 @@ Cada lliçó parteix de `./estat.sh NN`.
 | | 9 | `traceroute` | Els salts fins al `server`; com fa servir el `ttl` | `traceroute -n 203.0.113.80` |
 | | 10 | Quan el `ping` falla | *Destination Host Unreachable* (no hi és, a la meva xarxa), *Network is unreachable* (cap ruta) i silenci (no torna) | `ping`, `ip route` |
 | Ports i transport | 11 | Els ports | Una adreça és la màquina; el port, el programa; qui escolta al `server` | `ss -tln`, `ss -tlnp` |
-| | 12 | TCP amb `nc` | Una connexió: es parla en totes dues direccions; *Connection refused* quan ningú escolta | `nc -l 7000`, `nc 203.0.113.80 7000` |
-| | 13 | UDP | Sense connexió: s’envia i prou; no hi ha *refused* | `nc -u -l 7000`, `nc -u` |
+| | 12 | TCP amb `nc` | Una connexió: es parla en totes dues direccions; *Connection refused* quan ningú escolta | `nc -l 5000`, `nc -v 203.0.113.80 5000` |
+| | 13 | UDP | Sense connexió: s’envia i prou; no hi ha *refused* | `nc -u -l 5000`, `nc -u` |
 | | 14 | Els tres passos de TCP | SYN, SYN-ACK i ACK a `tcpdump`; i el tancament, amb FIN | `tcpdump -n tcp port 80`, `curl` |
 | Noms | 15 | DNS amb `dig` | La pregunta i la resposta; el registre A; qui ha respost | `dig www.example.com` |
 | | 16 | Qui respon: `resolv.conf` | El DNS de casa és el router; preguntar directament al `dns` | `cat /etc/resolv.conf`, `dig @203.0.113.53` |
@@ -298,9 +314,13 @@ d’idioma, **sense trossos catalans curts** («a», «i», «o», «el») entre
 | Terminal de cada màquina (nom i adreces a la barra), partida en dues | totes | fet |
 | Sortida que s’encongeix abans de partir-se (`tcpdump`) | 5, 8, 14, 20, 25 | fet |
 | El paquet canvia l’origen en passar pel router (NAT): s’hi atura més, un anell groc i «NAT», i l’etiqueta es reescriu (`cap2`) | 20, 21 | fet |
-| Ports a la targeta (`:80 nginx`, `:53`) i un paquet que hi entra o rebota (*refused*) | 11–14, 26 | per fer |
+| Ports a la targeta (`:80 nginx`, `:53`) i un paquet que hi entra o rebota (*refused*) | 11–14, 26 | fet |
+| Entrada a la màquina (`entra`): `docker compose exec` des de la terminal de l’ordinador | totes | fet |
+| Part comuna de les adreces d’una xarxa ressaltada (`comu`) | 0 | fet |
+| Editor de text al lloc de la terminal (`editor`): pestanya amb el nom, números de línia, línies ressaltades i nota; es desplaça si el fitxer no hi cap | 1, 15, 18 | fet |
 | Capçaleres del paquet obertes en capes (Ethernet, IP, TCP/UDP, dades) | 5, 14, 25 | per fer |
 | Seqüència de tres passos de TCP (SYN, SYN-ACK, ACK) | 14 | per fer |
+| Taula a tota la pantalla (`quadre`): les màscares /8, /16, /24 i /30 amb el càlcul 2^(32 − màscara) − 2, fila a fila | 3 | fet |
 | Màscara en binari: 32 bits partits en xarxa i màquina | 3, 19 | per fer |
 | Comptador de `ttl` al paquet, que mor al router | 9 | per fer |
 | Difusió (DHCP): un paquet que arriba a totes les màquines de la zona | 22 | per fer |

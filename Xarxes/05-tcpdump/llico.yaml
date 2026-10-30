@@ -3,7 +3,7 @@ capcalera: [Mirar paquets amb tcpdump, El que passa per una interfície]
 # Sortides reals (recursos/captures/05.txt): tcpdump al router mentre el laptop fa ping.
 # Laboratori: ./estat.sh 5.
 estat:
-  maquina: laptop
+  maquina: ordinador
   divisio: .56
   xarxes: [home, internet]
   maquines: {laptop: {}, router: {}, dns: {}, server: {}}
@@ -14,10 +14,10 @@ passos:
     objectiu: Escoltem al router mentre el laptop fa ping.
     parlat: "Pas u: dues terminals."
     accions:
-      - diu: A dalt tenim la terminal del laptop. A sota n’obrim una altra, al router.
-        sessio: 2
-        abans: {maquina: router}
-        prompt: true
+      - entra: laptop
+      - sessio: 2
+        entra: router
+        presenta: A dalt tenim el laptop. A sota obrim una altra terminal, i entrem al router. També ho fem amb docker compose exec.
       - diu: tcpdump mostra cada paquet que passa per una interfície. Necessita ser root, i al router ho som.
         estat:
           notes: [{text: tcpdump mira els paquets, color: router}]
@@ -79,15 +79,15 @@ passos:
           destaca: {text: ICMP echo reply, nota: què és}
 
   - titol: Aturem tcpdump
-    objectiu: Control C, i el recompte.
+    objectiu: Control+C, i el recompte.
     parlat: "Pas quatre: aturem tcpdump."
     accions:
-      - tecla: Control C
+      - tecla: Control+C
         sortida: ['^C', 4 packets captured, 4 packets received by filter, 0 packets dropped by kernel]
         prompt: true
         estat:
           destaca: {text: 4 packets captured, nota: quatre paquets}
-        diu: Control C l’atura, i diu quants paquets ha vist.
+        diu: Control+C l’atura, i diu quants paquets ha vist.
       - diu: Farem servir tcpdump a tota la sèrie, cada vegada que vulguem saber què passa de veritat.
         estat:
           destaca: null

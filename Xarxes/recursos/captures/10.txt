@@ -1,0 +1,13 @@
+# Lliçó 10, quan el ping falla: qui contesta l’error, i quan no contesta ningú.
+$ ../estat.sh 10
+@laptop
+> ping -c 2 192.168.10.50
+> ping -c 2 8.8.8.8
+@dns
+> ip route del 192.168.10.0/24
+@laptop
+> ping -c 2 203.0.113.53
+@dns
+> ip route add 192.168.10.0/24 via 203.0.113.2
+@laptop
+> ping -c 2 203.0.113.53

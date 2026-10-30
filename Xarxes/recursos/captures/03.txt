@@ -1,5 +1,7 @@
-# Lliçó 3, les màscares.
-$ ./estat.sh 3
+# Lliçó 3, les màscares: /24 al laptop, la mateixa adreça amb /16 i /30, i una altra xarxa.
+$ ../estat.sh 3
 @laptop
 > ipcalc -b 192.168.10.10/24
+> ipcalc -b 192.168.10.10/16
+> ipcalc -b 192.168.10.10/30
 > ipcalc -b 203.0.113.80/24

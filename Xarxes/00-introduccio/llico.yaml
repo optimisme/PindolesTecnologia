@@ -19,11 +19,23 @@ passos:
       - diu: I hi ha el router, la caixa que tens a casa. Tots dos estan units per un enllaç, que pot ser un cable o la Wi-Fi.
         estat:
           maquines: {laptop: {}, router: {}}
-      - diu: Les dades no viatgen totes juntes. Es tallen en trossos petits, els paquets, que van d’una màquina a l’altra.
+      - diu: Les dades no viatgen totes juntes. Una foto, per exemple, es talla en trossos petits, que són els paquets de dades.
         estat:
           paquets:
-            - {cami: [laptop, router], text: paquet}
-            - {cami: [router, laptop], text: paquet, retard: 1.4}
+            - {cami: [laptop, router], text: foto 1/3}
+            - {cami: [laptop, router], text: foto 2/3, retard: 1.2}
+            - {cami: [laptop, router], text: foto 3/3, retard: 2.4}
+      - diu: Cada paquet viatja pel seu compte, i a l’altra banda es tornen a ajuntar en ordre.
+        estat:
+          notes: [{text: una foto · tres paquets, color: accent}]
+      - diu: I per l’enllaç hi passen paquets de tota mena. Un missatge, una pàgina web, un tros de vídeo. Uns van i d’altres tornen.
+        estat:
+          notes: null
+          paquets:
+            - {cami: [laptop, router], text: missatge}
+            - {cami: [router, laptop], text: pàgina web, retard: 1}
+            - {cami: [router, laptop], text: vídeo, retard: 2}
+            - {cami: [laptop, router], text: missatge, retard: 3}
 
   - titol: Cada màquina té una adreça
     objectiu: L’adreça diu a qui va cada paquet.
@@ -36,10 +48,22 @@ passos:
         estat:
           camera: null
           paquets:
-            - {cami: [laptop, router], text: paquet, cap: 192.168.10.10 → 192.168.10.1}
-      - diu: Les màquines d’una mateixa xarxa tenen adreces de la mateixa família. Totes les de casa comencen igual.
+            - {cami: [laptop, router], text: missatge, cap: 192.168.10.10 → 192.168.10.1}
+            - {cami: [router, laptop], text: resposta, cap: 192.168.10.1 → 192.168.10.10, retard: 2.4}
+      - diu: Mirem les dues adreces. Els tres primers números són iguals. És la part de la xarxa, la mateixa per a totes les màquines de casa.
         estat:
-          notes: [{text: totes les de casa comencen igual, color: home}]
+          comu: {home: 192.168.10.}
+          camera: {x: 444, y: 300, zoom: 1.6}
+          notes: [{text: '192.168.10 · la part de la xarxa', color: home}]
+      - diu: L’últim número és diferent per a cada màquina. És el que diu quina màquina és, dins de la xarxa.
+        estat:
+          notes:
+            - {text: '192.168.10 · la part de la xarxa', color: home}
+            - {text: '.10 el laptop · .1 el router', color: home}
+      - diu: I la xarxa sencera també té una adreça. Té la part comuna, i acaba en zero. És la que surt al costat del nom de la xarxa.
+        estat:
+          camera: {x: 300, y: 200, zoom: 1.7}
+          notes: [{text: '192.168.10.0 · l’adreça de la xarxa', color: home}]
 
   - titol: Dues xarxes i un router
     objectiu: El router uneix la xarxa de casa amb internet.
@@ -47,16 +71,23 @@ passos:
     accions:
       - diu: Internet també és una xarxa, molt més gran, amb milions de màquines. Aquí en posem dues, un servidor de noms i un servidor web.
         estat:
+          camera: null
           notes: null
+          comu: null
           xarxes: [home, internet]
           maquines: {laptop: {}, router: {}, dns: {}, server: {}}
       - diu: Aquest router és a totes dues xarxes. Té una adreça a cada costat, i passa els paquets d’una xarxa a l’altra.
         estat:
           maquines: {laptop: {}, router: {nota: una adreça a cada xarxa}, dns: {}, server: {}}
           paquets:
-            - {cami: [laptop, router, server], text: paquet, cap: 192.168.10.10 → 203.0.113.80}
+            - {cami: [laptop, router, server], text: pàgina web, cap: 192.168.10.10 → 203.0.113.80}
+      - diu: Aquí les adreces també comencen igual entre elles, però diferent de les de casa. Cada xarxa té la seva part comuna.
+        estat:
+          maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+          comu: {home: 192.168.10., internet: 203.0.113.}
       - diu: Internet és això, moltes xarxes unides per routers. Un paquet va saltant de xarxa en xarxa fins que arriba.
         estat:
+          comu: null
           notes: [{text: internet són moltes xarxes unides, color: accent}]
 
   - titol: Un paquet de veritat
@@ -89,7 +120,7 @@ passos:
           notes: [{text: un laboratori de quatre màquines, color: accent}]
 
 resum:
-  - Una xarxa són màquines unides que s’envien paquets.
-  - Cada màquina té una adreça, i cada paquet en porta dues.
+  - Una xarxa són màquines unides que s’envien paquets de dades.
+  - Les adreces d’una xarxa tenen una part comuna.
   - Internet són moltes xarxes unides per routers.
 practica: dibuixa la teva xarxa de casa, amb el router i els aparells que s’hi connecten.

@@ -3,7 +3,7 @@ capcalera: [ping i ICMP, Hi ha algú a l’altra banda]
 presentacio: "[[ping]] i el protocol ICMP"
 # Sortides reals (recursos/captures/04.txt). Laboratori: ./estat.sh 4.
 estat:
-  maquina: laptop
+  maquina: ordinador
   xarxes: [home, internet]
   maquines: {laptop: {}, router: {}, dns: {}, server: {}}
 inici_parlat: La primera pregunta en una xarxa és sempre la mateixa. Arribo a aquesta màquina. L’ordre ping ho comprova.
@@ -21,6 +21,7 @@ passos:
       - diu: Aquests paquets són del protocol ICMP, el que fan servir les màquines per avisar-se de com va la xarxa.
         estat:
           notes: [{text: 'ICMP, missatges de control', color: accent}]
+      - entra: laptop
       - ordre: ping 192.168.10.1
         mostra: {notes: null}
         presenta: Ara enviem un ping des del laptop fins al router.
@@ -40,7 +41,7 @@ passos:
             - {cami: [laptop, router], text: echo request, retard: 3.6}
             - {cami: [router, laptop], text: echo reply, retard: 4.5}
         resultat: Cada segon, una pregunta i una resposta. I no s’atura mai.
-      - tecla: Control C
+      - tecla: Control+C
         sortida:
           - '^C'
           - '--- 192.168.10.1 ping statistics ---'
@@ -48,7 +49,7 @@ passos:
           - rtt min/avg/max/mdev = 0.146/0.429/0.880/0.246 ms
         prompt: true
         estat: {paquets: null}
-        diu: L’aturem amb Control C, i ens fa el resum.
+        diu: L’aturem amb Control+C, i ens fa el resum.
 
   - titol: Llegim una resposta
     objectiu: icmp_seq, ttl i time.
@@ -98,5 +99,5 @@ passos:
 resum:
   - ping envia un echo request i espera l’echo reply.
   - Cada resposta diu el número, el ttl i el temps.
-  - -c diu quants paquets envia, i Control C l’atura.
+  - -c diu quants paquets envia, i Control+C l’atura.
 practica: fes ping -c 4 al router i mira quant triga cada resposta.

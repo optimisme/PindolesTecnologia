@@ -2,7 +2,7 @@ titol: La taula de rutes
 capcalera: [La taula de rutes, Per on surt cada paquet]
 # Sortides reals (recursos/captures/06.txt). Laboratori: ./estat.sh 6.
 estat:
-  maquina: laptop
+  maquina: ordinador
   divisio: .5
   xarxes: [home, internet]
   maquines: {laptop: {}, router: {}, dns: {}, server: {}}
@@ -13,6 +13,7 @@ passos:
     objectiu: ip route mostra la taula de rutes.
     parlat: "Pas u: la taula del laptop."
     accions:
+      - entra: laptop
       - ordre: ip route
         presenta: L’ordre ip route mostra la taula de rutes.
         sortida:
@@ -55,10 +56,10 @@ passos:
     objectiu: El router coneix les dues xarxes.
     parlat: "Pas quatre: la taula del router."
     accions:
-      - diu: Ara mirem la taula del router, en una segona terminal.
-        sessio: 2
-        abans: {maquina: router, destaca: null}
-        prompt: true
+      - sessio: 2
+        entra: router
+        presenta: Obrim una segona terminal. Hi entrem al router, també amb docker compose exec.
+        abans: {destaca: null}
         estat: {taula: null}
       - ordre: ip route
         presenta: La mateixa ordre.

@@ -2,7 +2,7 @@ titol: Les adreces IP
 capcalera: [Les adreces IP, ip addr i les interfícies]
 # Sortides reals (recursos/captures/02.txt). Laboratori: ./estat.sh 2.
 estat:
-  maquina: laptop
+  maquina: ordinador
   xarxes: [home, internet]
   maquines: {laptop: {}, router: {}, dns: {}, server: {}}
 inici_parlat: Cada màquina d’una xarxa té una adreça IP. Mirem quina té el laptop, i on la té.
@@ -15,6 +15,7 @@ passos:
       - diu: Una màquina es connecta a la xarxa per una interfície, com una targeta de xarxa o la Wi-Fi. Al mapa, són les pastilles de cada targeta.
         estat:
           camera: {x: 444, y: 260, zoom: 1.6}
+      - entra: laptop
       - ordre: ip addr
         mostra: {camera: null}
         presenta: L’ordre ip addr les mostra totes.
@@ -71,10 +72,10 @@ passos:
     objectiu: Una adreça per interfície.
     parlat: "Pas tres: el router en té dues."
     accions:
-      - diu: Obrim una segona terminal, al router.
-        sessio: 2
-        abans: {maquina: router, destaca: null}
-        prompt: true
+      - sessio: 2
+        entra: router
+        presenta: Obrim una segona terminal. Hi entrem al router, també amb docker compose exec.
+        abans: {destaca: null}
         estat:
           maquines: {laptop: {}, router: {}, dns: {}, server: {}}
       - ordre: ip -br addr show
