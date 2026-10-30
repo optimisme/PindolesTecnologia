@@ -1,7 +1,9 @@
 titol: El laboratori
 capcalera: [El laboratori, Quatre màquines i dues xarxes dins de Docker]
 # Sortides reals (recursos/captures/01.txt). Els fitxers de l’editor són els de
-# recursos/network-lab. dns.conf i router.conf encara no hi són: s’escriuen a la lliçó 15.
+# recursos/network-lab. dns.conf i router.conf encara no hi són: s’escriuen a la lliçó 15. La sortida
+# de docker compose build és la d’una imatge feta per primera vegada (--no-cache, per capturar-la):
+# la d’aquesta ordre repetida surt de la memòria cau de Docker i no instal·la res.
 estat:
   maquina: ordinador
   xarxes: []
@@ -39,9 +41,18 @@ passos:
       - diu: Parteixen d’un Ubuntu.
         estat:
           editor: {ressalta: [1], nota: la imatge de partida}
-      - diu: Hi instal·lem les eines de xarxa de tota la sèrie. Entre d’altres, traceroute, tcpdump, i també ping.
+      - diu: La línia següent és la més important. A Ubuntu, els programes vénen en paquets, i apt-get és l’eina que els instal·la.
         estat:
-          editor: {ressalta: [2, 3], nota: les eines de xarxa}
+          editor: {ressalta: [2], nota: instal·la paquets}
+      - diu: Primer, update baixa la llista de paquets que hi ha. Després, install instal·la els que escrivim a continuació.
+        estat:
+          editor: {ressalta: [2], nota: la llista, i la instal·lació}
+      - diu: "-y respon que sí a tot, perquè ningú no hi serà per contestar. L’opció del final evita instal·lar extres que no ens calen."
+        estat:
+          editor: {ressalta: [2], nota: sense preguntes ni extres}
+      - diu: Aquí hi ha les eines de xarxa de tota la sèrie, com ping, traceroute, tcpdump, i moltes més.
+        estat:
+          editor: {ressalta: [3, 4], nota: les eines de xarxa}
       - diu: També hi ha els programes dels servidors. El servidor de noms és dnsmasq, i el servidor web, nginx.
         estat:
           editor: {ressalta: [4], nota: els servidors}
@@ -51,10 +62,97 @@ passos:
       - diu: Per acabar, escrivim la pàgina del servidor web. Desem el fitxer.
         estat:
           editor: {ressalta: [7], nota: la pàgina web}
+      - diu: Fixa’t que encara no s’ha instal·lat res. Només hem escrit com s’ha de fer. Docker ho farà quan construeixi la imatge.
+        estat:
+          editor: {ressalta: [2, 4], nota: encara no s’ha instal·lat}
+
+  - titol: Els paquets
+    objectiu: Tretze paquets, i per a què serveix cada un.
+    parlat: "Pas dos: els paquets."
+    accions:
+      - diu: Abans de continuar, mirem què són aquests paquets. N’hi ha tretze, i els farem servir tots al llarg de la sèrie.
+        estat:
+          quadre: &mirar
+            titol: Per mirar la xarxa
+            formula: paquets · 1 de 3
+            columnes: [Paquet, Ordres, Per a què serveix]
+            amples: [1.25, .8, 1.9]
+            files:
+              - [iproute2, 'ip, ss', 'adreces, rutes i ports']
+              - [iputils-ping, ping, saber si una màquina respon]
+              - [traceroute, traceroute, veure el camí fins a una màquina]
+              - [ipcalc, ipcalc, calcular xarxes i màscares]
+              - [tcpdump, tcpdump, mirar els paquets que passen]
+            visibles: []
+      - diu: El primer, iproute2, porta dues ordres. La primera mostra les adreces i les rutes, i la segona, els ports.
+        estat:
+          quadre: {<<: *mirar, visibles: [0], destaca: 0}
+      - diu: El segon porta ping, que diu si una màquina respon.
+        estat:
+          quadre: {<<: *mirar, visibles: [0, 1], destaca: 1}
+      - diu: Després ve traceroute, que ensenya per on passa un paquet.
+        estat:
+          quadre: {<<: *mirar, visibles: [0, 1, 2], destaca: 2}
+      - diu: L’ordre ipcalc calcula la mida d’una xarxa.
+        estat:
+          quadre: {<<: *mirar, visibles: [0, 1, 2, 3], destaca: 3}
+      - diu: Finalment, tcpdump ens deixa veure els paquets de dades que passen per una màquina.
+        estat:
+          quadre: {<<: *mirar, visibles: [0, 1, 2, 3, 4], destaca: 4}
+      - diu: El segon grup serveix per parlar amb altres màquines.
+        estat:
+          quadre: &parlar
+            titol: Per parlar amb altres màquines
+            formula: paquets · 2 de 3
+            columnes: [Paquet, Ordres, Per a què serveix]
+            amples: [1.25, .8, 1.9]
+            files:
+              - [netcat-openbsd, nc, obrir connexions i provar ports]
+              - [curl, curl, demanar pàgines web]
+              - [bind9-dnsutils, dig, preguntar al DNS]
+              - [isc-dhcp-client, dhclient, demanar una adreça]
+            visibles: []
+      - diu: El paquet netcat-openbsd porta nc, que obre connexions i prova ports.
+        estat:
+          quadre: {<<: *parlar, visibles: [0], destaca: 0}
+      - diu: L’ordre curl demana pàgines web, des de la terminal.
+        estat:
+          quadre: {<<: *parlar, visibles: [0, 1], destaca: 1}
+      - diu: El paquet bind9-dnsutils porta dig, que fa preguntes al DNS.
+        estat:
+          quadre: {<<: *parlar, visibles: [0, 1, 2], destaca: 2}
+      - diu: Finalment, isc-dhcp-client porta dhclient, que demana una adreça a la xarxa.
+        estat:
+          quadre: {<<: *parlar, visibles: [0, 1, 2, 3], destaca: 3}
+      - diu: L’últim grup són els servidors i les eines del sistema.
+        estat:
+          quadre: &sistema
+            titol: Servidors i sistema
+            formula: paquets · 3 de 3
+            columnes: [Paquet, Ordres, Per a què serveix]
+            amples: [1.25, .8, 1.9]
+            files:
+              - [dnsmasq, dnsmasq, servidor de noms i d’adreces]
+              - [nginx, nginx, servidor web]
+              - [nftables, nft, regles de NAT i tallafoc]
+              - [sudo, sudo, ordres d’administrador]
+            visibles: []
+      - diu: Aquest dnsmasq és el servidor de noms, i també dona adreces a les màquines de casa.
+        estat:
+          quadre: {<<: *sistema, visibles: [0], destaca: 0}
+      - diu: Després ve nginx, el servidor web.
+        estat:
+          quadre: {<<: *sistema, visibles: [0, 1], destaca: 1}
+      - diu: Després, nftables posa regles als paquets. El farem servir per al NAT i per al tallafoc.
+        estat:
+          quadre: {<<: *sistema, visibles: [0, 1, 2], destaca: 2}
+      - diu: Finalment, sudo deixa fer ordres d’administrador a una usuària normal.
+        estat:
+          quadre: {<<: *sistema, visibles: [0, 1, 2, 3], destaca: 3}
 
   - titol: Què fa cada màquina
     objectiu: start.sh s’executa quan arrenca una màquina.
-    parlat: "Pas dos: què fa cada màquina."
+    parlat: "Pas tres: què fa cada màquina."
     accions:
       - diu: Ara creem el segon fitxer amb l’editor, start.sh.
         estat:
@@ -95,7 +193,7 @@ passos:
 
   - titol: Les màquines i les xarxes
     objectiu: compose.yaml uneix les peces.
-    parlat: "Pas tres: les màquines i les xarxes."
+    parlat: "Pas quatre: les màquines i les xarxes."
     accions:
       - diu: I amb l’editor creem el tercer fitxer, [[compose.yaml]].
         estat:
@@ -151,8 +249,10 @@ passos:
               - ''
               - 'networks:'
               - '  home:'
+              - '    driver_opts: {com.docker.network.bridge.enable_ip_masquerade: "false"}'
               - '    ipam: {config: [{subnet: 192.168.10.0/24, gateway: 192.168.10.254}]}'
               - '  internet:'
+              - '    driver_opts: {com.docker.network.bridge.enable_ip_masquerade: "false"}'
               - '    ipam: {config: [{subnet: 203.0.113.0/24, gateway: 203.0.113.254}]}'
       - diu: Primer, el que tenen en comú totes les màquines. Es construeixen amb el [[Dockerfile]] d’aquesta carpeta, i tenen permís per canviar la xarxa.
         estat:
@@ -176,7 +276,10 @@ passos:
           maquines: {laptop: {}, router: {}, dns: {}, server: {}}
       - diu: I al final, les dues xarxes, cadascuna amb les seves adreces.
         estat:
-          editor: {ressalta: [44, 48], nota: les dues xarxes}
+          editor: {ressalta: [44, 50], nota: les dues xarxes}
+      - diu: La línia driver_opts diu que no volem que ningú canviï les adreces dels paquets. Els canvis els farà el router, a la lliçó 20.
+        estat:
+          editor: {ressalta: [46], nota: Docker no toca les adreces}
       - diu: Ja tenim els tres fitxers, però el laboratori encara no existeix.
         estat:
           editor: null
@@ -184,30 +287,59 @@ passos:
           maquines: {}
 
   - titol: Engeguem el laboratori
-    objectiu: Docker construeix la imatge i ho crea tot.
-    parlat: "Pas quatre: engeguem el laboratori."
+    objectiu: Primer la imatge, amb els paquets. Després, les màquines.
+    parlat: "Pas cinc: engeguem el laboratori."
     accions:
       - ordre: ls
         presenta: Som a la carpeta, amb els tres fitxers.
         sortida: ['Dockerfile  compose.yaml  start.sh']
-      - ordre: docker compose up -d --build
-        presenta: Ara és Docker qui llegeix el fitxer [[compose.yaml]] i ho crea tot.
+      - ordre: docker compose build --progress=plain
+        presenta: Ara sí. Aquesta ordre construeix la imatge. Docker segueix el Dockerfile, línia a línia.
+        parts:
+          - [build, construeix la imatge, "[[build]] fa la imatge. Aquí és quan s’instal·len els paquets."]
+          - [--progress=plain, ensenya-ho tot, "Aquesta opció fa que ho escrigui tot. La primera vegada triga uns minuts."]
+        sortida:
+          - {text: '#4 [1/4] FROM docker.io/library/ubuntu:24.04', etiqueta: sortida resumida}
+          - '#5 [2/4] RUN apt-get update && apt-get install -y --no-install-recommends     iproute2 iputils-ping traceroute netcat-openbsd bind9-dnsutils curl     tcpdump nftables ipcalc dnsmasq nginx isc-dhcp-client sudo'
+          - '#5 13.11 0 upgraded, 62 newly installed, 0 to remove and 4 not upgraded.'
+          - '#5 13.11 Need to get 29.4 MB of archives.'
+          - '#5 22.57 Setting up iproute2 (6.1.0-1ubuntu6.4) ...'
+          - '#5 23.10 Setting up nginx (1.24.0-2ubuntu7.19) ...'
+          - '#5 23.36 Setting up tcpdump (4.99.4-3ubuntu4.24.04.1) ...'
+          - '#5 DONE 24.2s'
+          - '#8 naming to docker.io/library/network-lab done'
+        estat:
+          destaca: {text: 'RUN apt-get update', nota: la línia del Dockerfile}
+        resultat: Aquí és la línia que hem escrit. Ara sí que s’executa.
+      - diu: S’instal·len seixanta-dos paquets. Tretze són els nostres, i la resta són els que aquests necessiten per funcionar.
+        estat:
+          destaca: {text: 62 newly installed, nota: 13 nostres i els que necessiten}
+      - diu: Primer es baixen d’internet, uns trenta megues.
+        estat:
+          destaca: {text: Need to get 29.4 MB, nota: es baixen}
+      - diu: I després s’instal·len, un a un. Aquí en veiem alguns.
+        estat:
+          destaca: {text: Setting up tcpdump, nota: un a un}
+      - diu: Tot això queda dins de la imatge, no al nostre ordinador. Les quatre màquines surten d’aquesta imatge, i per això totes tenen els mateixos programes.
+        estat:
+          destaca: {text: naming to docker.io/library/network-lab, nota: la imatge acabada}
+      - ordre: docker compose up -d
+        mostra: {destaca: null}
+        presenta: Amb la imatge feta, ara és Docker qui llegeix el fitxer [[compose.yaml]], i crea les xarxes i les màquines.
         parts:
           - [up -d, engega en segon pla, "[[up]] engega les màquines, i -d les deixa en segon pla."]
-          - [--build, construeix la imatge, "--build construeix la imatge amb el Dockerfile. La primera vegada triga uns minuts."]
         sortida:
-          - {text: ' => => naming to docker.io/library/network-lab', etiqueta: sortida resumida}
           - '[+] Running 6/6'
-          - ' ⠿ Network network-lab_home        Created 0.0s'
-          - ' ⠿ Network network-lab_internet    Created 0.0s'
-          - ' ⠿ Container network-lab-router-1  Started 0.7s'
-          - ' ⠿ Container network-lab-server-1  Started 0.7s'
-          - ' ⠿ Container network-lab-dns-1     Started 0.8s'
-          - ' ⠿ Container network-lab-laptop-1  Started 0.8s'
+          - ' ⠿ Network network-lab_home        Created 0.1s'
+          - ' ⠿ Network network-lab_internet    Created 0.1s'
+          - ' ⠿ Container network-lab-dns-1     Started 1.3s'
+          - ' ⠿ Container network-lab-laptop-1  Started 1.2s'
+          - ' ⠿ Container network-lab-server-1  Started 1.2s'
+          - ' ⠿ Container network-lab-router-1  Started 1.3s'
         estat:
           xarxes: [home, internet]
           maquines: {laptop: {}, router: {}, dns: {}, server: {}}
-        resultat: Docker ha fet la imatge, i ha creat les dues xarxes i les quatre màquines. És el mapa de l’esquerra.
+        resultat: Docker ha creat les dues xarxes i les quatre màquines. És el mapa de l’esquerra.
       - ordre: docker compose ps
         presenta: Comprovem que totes quatre estan en marxa.
         sortida:
@@ -223,7 +355,7 @@ passos:
 
   - titol: Entrem a les màquines
     objectiu: Una terminal dins de cada màquina.
-    parlat: "Pas cinc: entrem a les màquines."
+    parlat: "Pas sis: entrem a les màquines."
     accions:
       - ordre: docker compose exec laptop bash
         mostra: {notes: null}
@@ -236,7 +368,17 @@ passos:
       - ordre: hostname
         presenta: Ho comprovem amb hostname, que diu el nom de la màquina.
         sortida: [laptop]
+      - ordre: tcpdump --version
+        presenta: I comprovem que els paquets hi són. Li demanem la versió a tcpdump, que hem instal·lat a la imatge.
+        sortida:
+          - tcpdump version 4.99.4
+          - libpcap version 1.10.4 (with TPACKET_V3)
+          - OpenSSL 3.0.13 30 Jan 2024
+        estat:
+          destaca: {text: tcpdump version 4.99.4, nota: instal·lat}
+        resultat: Respon amb la seva versió. Ja el tenim dins del laptop.
       - ordre: exit
+        mostra: {destaca: null}
         presenta: Per tornar al nostre ordinador, escrivim exit.
         sortida: [exit]
         estat: {maquina: ordinador}
@@ -251,9 +393,9 @@ passos:
         resultat: Cada màquina té el seu color, al mapa i a la seva terminal.
 
 resum:
-  - Amb el Dockerfile es fa la imatge, i start.sh diu què fa cada màquina.
-  - compose.yaml uneix les màquines i les xarxes.
-  - docker compose up -d --build ho construeix i ho engega.
+  - Els paquets que s’instal·len a la imatge s’escriuen al Dockerfile.
+  - docker compose build fa la imatge, i instal·la els paquets.
+  - docker compose up -d crea les xarxes i les màquines.
 practica:
   text: construeix el laboratori a la teva carpeta, i entra al router. Comprova-ho amb hostname.
   parlat: construeix el laboratori a la teva carpeta, i entra al router. Comprova-ho amb [[hostname]].

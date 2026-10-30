@@ -92,7 +92,7 @@ passos:
         estat:
           paquets:
             - {cami: [laptop, router, server], text: echo request}
-            - {cami: [server, router, laptop], text: echo reply, ok: false, atura: .1, retard: 2.2}
+            - {cami: [server, router, laptop], text: echo reply, ok: false, atura: .05, retard: 2.2}
           notes: [{text: 'la resposta, a la lliçó 8', color: avis}]
 
 resum:

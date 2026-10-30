@@ -63,7 +63,7 @@ passos:
           taula: null
           paquets:
             - {cami: [laptop, router, server], text: echo request, cap: 192.168.10.10 → 203.0.113.80}
-            - {cami: [server, router, laptop], text: echo reply, cap: 203.0.113.80 → 192.168.10.10, ok: false, atura: .1, retard: 2.6}
+            - {cami: [server, router, laptop], text: echo reply, cap: 203.0.113.80 → 192.168.10.10, ok: false, atura: .05, retard: 2.6}
           destaca: {text: 100% packet loss, nota: cap resposta}
         resultat: No torna cap resposta.
       - sessio: 2

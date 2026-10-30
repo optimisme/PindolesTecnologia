@@ -1,0 +1,29 @@
+# Lliçó 29, IPv6 a la xarxa: fora la ruta de Docker; la ruta pel router; sense NAT.
+$ ../estat.sh 29
+@laptop
+> ip -6 route
+> sudo ip -6 route del default
+> ping -6 -c 1 2001:db8:113::80
+> sudo ip -6 route add default via 2001:db8:10::1
+> ip -6 route
+> traceroute -6 -n 2001:db8:113::80
+@server
+> ip -6 route del default
+> ip -6 route add default via 2001:db8:113::2
+& tcpdump -n ip6 and icmp6
+@laptop
+> ping -6 -c 1 2001:db8:113::80
+@server
+= \x03
+? [#$] $
+@laptop
+> curl -s http://[2001:db8:113::80]/
+@server
+> exit
+@laptop
+> exit
+@ordinador
+> docker compose down
+? \$ $
+> docker compose up -d
+? \$ $

@@ -1,0 +1,177 @@
+titol: Adreces privades
+capcalera: [Adreces privades, Les de casa no surten a internet]
+# Sortides reals (recursos/captures/19.txt). Laboratori: ./estat.sh 19. El quadre dels rangs surt
+# de les tres sortides d’ipcalc; el de les tres cases és un exemple, amb adreces de documentació.
+estat:
+  maquina: ordinador
+  divisio: .3
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: Hi ha dues menes d’adreces. Les públiques són úniques a tot internet. Les privades es repeteixen a milions de cases.
+
+passos:
+  - titol: Casa i internet
+    objectiu: El router té una adreça de cada mena.
+    parlat: "Pas u: casa i internet."
+    accions:
+      - entra: laptop
+      - ordre: ip -br addr show eth0
+        presenta: Mirem l’adreça que té el laptop.
+        sortida: ['eth0@if170       UP             192.168.10.10/24']
+        estat:
+          destaca: {text: 192.168.10.10/24, nota: privada}
+          maquines: {laptop: {nota: adreça privada}, router: {}, dns: {}, server: {}}
+        resultat: Aquesta adreça és privada. Només té sentit dins de casa.
+      - sessio: 2
+        entra: router
+        presenta: Obrim una segona terminal, i entrem al router.
+      - ordre: ip -br addr show eth0
+        presenta: Primer, la interfície que dona a casa.
+        sortida: ['eth0@if166       UP             192.168.10.1/24']
+        estat:
+          destaca: {text: 192.168.10.1/24, nota: privada}
+        resultat: Cap a casa, el router també té una adreça privada.
+      - ordre: ip -br addr show eth1
+        mostra: {destaca: null}
+        presenta: I ara, la interfície que dona a internet.
+        sortida: ['eth1@if168       UP             203.0.113.2/24']
+        estat:
+          destaca: {text: 203.0.113.2/24, nota: pública}
+          maquines: {laptop: {nota: adreça privada}, router: {nota: privada i pública}, dns: {}, server: {}}
+        resultat: Aquesta és pública. És l’única adreça de casa que es veu des de fora.
+
+  - titol: Els tres rangs
+    objectiu: 10, 172.16 i 192.168.
+    parlat: "Pas dos: els tres rangs."
+    accions:
+      - ordre: ipcalc -b 10.0.0.5/8
+        mostra: {destaca: null}
+        presenta: Ja coneixem ipcalc. També ens diu si una adreça és privada.
+        sortida: &ipcalc10
+          - 'Address:   10.0.0.5'
+          - 'Netmask:   255.0.0.0 = 8'
+          - 'Wildcard:  0.255.255.255'
+          - '=>'
+          - 'Network:   10.0.0.0/8'
+          - 'HostMin:   10.0.0.1'
+          - 'HostMax:   10.255.255.254'
+          - 'Broadcast: 10.255.255.255'
+          - 'Hosts/Net: 16777214              Class A, Private Internet'
+        estat:
+          destaca: {text: Private Internet, nota: privada}
+        resultat: L’eina diu Private Internet. Totes les adreces que comencen per deu són privades.
+      - ordre: ipcalc -b 172.16.0.5/12
+        presenta: El segon rang comença per cent setanta-dos.
+        sortida:
+          - 'Address:   172.16.0.5'
+          - 'Netmask:   255.240.0.0 = 12'
+          - 'Wildcard:  0.15.255.255'
+          - '=>'
+          - 'Network:   172.16.0.0/12'
+          - 'HostMin:   172.16.0.1'
+          - 'HostMax:   172.31.255.254'
+          - 'Broadcast: 172.31.255.255'
+          - 'Hosts/Net: 1048574               Class B, Private Internet'
+        estat:
+          destaca: {text: 172.31.255.254, nota: fins a 172.31}
+        resultat: També és privat, però no sencer. El segon número només va de setze a trenta-u.
+      - ordre: ipcalc -b 192.168.10.10/16
+        presenta: El tercer és el de casa.
+        sortida:
+          - 'Address:   192.168.10.10'
+          - 'Netmask:   255.255.0.0 = 16'
+          - 'Wildcard:  0.0.255.255'
+          - '=>'
+          - 'Network:   192.168.0.0/16'
+          - 'HostMin:   192.168.0.1'
+          - 'HostMax:   192.168.255.254'
+          - 'Broadcast: 192.168.255.255'
+          - 'Hosts/Net: 65534                 Class C, Private Internet'
+        estat:
+          destaca: {text: Private Internet, nota: privada}
+        resultat: Private Internet, un altre cop.
+      - ordre: ipcalc -b 8.8.8.8/24
+        presenta: Ara, una adreça d’internet.
+        sortida:
+          - 'Address:   8.8.8.8'
+          - 'Netmask:   255.255.255.0 = 24'
+          - 'Wildcard:  0.0.0.255'
+          - '=>'
+          - 'Network:   8.8.8.0/24'
+          - 'HostMin:   8.8.8.1'
+          - 'HostMax:   8.8.8.254'
+          - 'Broadcast: 8.8.8.255'
+          - 'Hosts/Net: 254                   Class A'
+        estat:
+          destaca: {text: Class A, nota: sense Private}
+        resultat: Aquí no ho diu. És una adreça pública.
+      - diu: Aquests són els tres rangs privats. Qualsevol xarxa del món els pot fer servir, sense demanar permís a ningú.
+        estat:
+          quadre: &rangs
+            titol: Els tres rangs d’adreces privades
+            formula: no surten mai a internet
+            columnes: [Rang, Des de, Fins a, Màquines]
+            amples: [1.3, 1, 1.2, .9]
+            files:
+              - [10.0.0.0/8, 10.0.0.1, 10.255.255.254, 16.777.214]
+              - [172.16.0.0/12, 172.16.0.1, 172.31.255.254, 1.048.574]
+              - [192.168.0.0/16, 192.168.0.1, 192.168.255.254, 65.534]
+            visibles: [0, 1, 2]
+      - diu: El primer dona per a xarxes enormes, com les d’una empresa gran.
+        estat:
+          quadre: {<<: *rangs, destaca: 0}
+      - diu: El segon, per a xarxes mitjanes.
+        estat:
+          quadre: {<<: *rangs, destaca: 1}
+      - diu: I el tercer és el que fan servir gairebé totes les cases.
+        estat:
+          quadre: {<<: *rangs, destaca: 2}
+
+  - titol: No surten a internet
+    objectiu: La mateixa adreça, a milions de cases.
+    parlat: "Pas tres: no surten a internet."
+    accions:
+      - diu: Com que tothom fa servir aquests rangs, moltes cases tenen un ordinador amb la mateixa adreça.
+        estat:
+          quadre: &cases
+            titol: Tres cases, per exemple
+            formula: la privada es repeteix, la pública no
+            columnes: ['', Adreça privada, Adreça pública]
+            amples: [.7, 1, 1]
+            files:
+              - [Casa 1, 192.168.1.10, 203.0.113.2]
+              - [Casa 2, 192.168.1.10, 198.51.100.7]
+              - [Casa 3, 192.168.1.10, 192.0.2.44]
+            visibles: [0, 1, 2]
+      - diu: Per això cap router d’internet no sabria on enviar una resposta per a aquesta adreça. Els routers d’internet les descarten.
+      - diu: A cada casa, només l’adreça pública és única al món. Aquesta sí que arriba a tot arreu.
+        estat:
+          quadre: {<<: *cases, destaca: 1}
+      - ordre: exit
+        sessio: 1
+        mostra: {quadre: null}
+        sortida: [exit]
+        estat: {maquina: ordinador}
+      - entra: server
+        presenta: Ara anem al servidor, que és a internet.
+      - ordre: ip route
+        presenta: Mirem la seva taula de rutes.
+        sortida:
+          - 192.168.10.0/24 via 203.0.113.2 dev eth0
+          - 203.0.113.0/24 dev eth0 proto kernel scope link src 203.0.113.80
+        estat:
+          destaca: {text: 192.168.10.0/24 via 203.0.113.2, nota: la ruta de la lliçó 8}
+        resultat: Aquesta ruta la vam posar a mà, a la lliçó vuit. Diu com tornar a casa.
+      - diu: A internet de veritat, ningú no pot posar aquesta ruta. Hi ha milions de cases amb aquestes adreces.
+        estat:
+          destaca: {text: 192.168.10.0/24 via 203.0.113.2, nota: a internet no existeix}
+          notes: [{text: 'una adreça privada no pot rebre respostes d’internet', color: accent}]
+      - diu: Per sortir de casa cal alguna cosa més. Es diu NAT, i és la lliçó següent.
+
+resum:
+  - Les adreces privades es poden repetir, i les públiques són úniques.
+  - Els rangs privats comencen per 10, 172.16 fins a 172.31, i 192.168.
+  - Les privades no surten a internet. El router hi té una adreça pública.
+practica:
+  text: comprova amb ipcalc -b si 172.32.0.5/12 és privada.
+  parlat: comprova amb ipcalc si l’adreça de la pantalla és privada.

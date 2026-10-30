@@ -8,25 +8,28 @@ la mateixa veu i la mateixa estructura de **guia pas a pas** que les sèries de
 ## Estat
 
 - **Pla de 32 lliçons**, numerades del 0 al 31. L’ordre és a [serie.yaml](serie.yaml).
-- **Lliçons 0 a 18 produïdes amb veu**, amb el seu full de contacte. Sortides reals del
-  laboratori (`recursos/captures/01.txt` a `18.txt`; la 0 fa servir el `ping` de la 4). La 8
-  ([08-dues-xarxes](08-dues-xarxes/llico.yaml)) va ser el prototip que fixa l’aspecte.
+- **Lliçons 0 a 31 produïdes amb veu**, amb el seu full de contacte i el mapa nou, amb un port
+  per interfície. Sortides reals del laboratori (`recursos/captures/01.txt` a `31.txt`; la 0 fa
+  servir el `ping` de la 4). La 8 ([08-dues-xarxes](08-dues-xarxes/llico.yaml)) va ser el prototip
+  que fixa l’aspecte; la 30 és l’única fora del laboratori, amb sortides `etiqueta: exemple`.
 - **Com són les lliçons:** cada una entra a la màquina amb `docker compose exec` abans de la
   primera ordre (acció `entra`; la terminal gris de l’ordinador passa a la del color de la màquina).
   La 0 ensenya paquets de dades diferents i la part comuna de les adreces (`comu`); la 1 construeix
-  el laboratori pas a pas, amb cada fitxer creat i escrit en un editor de text (`editor`); la 3
+  el laboratori pas a pas, amb cada fitxer creat i escrit en un editor de text (`editor`), explica
+  els tretze paquets en tres taules i separa `docker compose build` (s’instal·len a la imatge) de
+  `docker compose up -d` (es creen les màquines); per això té sis passos, un més que el màxim; la 3
   calcula la mida de les xarxes en una taula a tota la pantalla (`quadre`). TCP i UDP fan servir els
   ports 5000 i 5001 (`tcpdump` llegeix el 7000 com a AFS).
 - **El laboratori creix amb les lliçons:** la 1 escriu els tres fitxers bàsics; la 15 hi afegeix
   `dns.conf` i `router.conf` i reinicia aquestes dues màquines (`start.sh` ja els fa servir des de
-  la 1); la 18 hi torna a mirar els registres; la 22 afegirà el DHCP a `router.conf`. La 11 ja no
-  mira el port 53 del `dns`, perquè a l’alumne encara no hi escolta res.
-- **Per escriure:** les lliçons 19 a 31.
-- **Vista del NAT feta** (per a les lliçons 20 i 21), provada amb el NAT de veritat del
-  laboratori: el `server` veu arribar els paquets del router (`203.0.113.2`).
+  la 1); la 18 hi torna a mirar els registres; la 22 afegeix el DHCP a `router.conf` i només torna
+  a engegar `dnsmasq`, perquè reiniciar el router esborraria la regla del NAT. La 11 ja no mira el
+  port 53 del `dns`, perquè a l’alumne encara no hi escolta res.
 - **El laboratori funciona** (Ubuntu 24.04, Docker 20.10): encaminament, DNS a través del router,
-  `traceroute` i `curl`. Encara cal provar-hi el DHCP (lliçó 22) i l’IPv6 (28 i 29). Sense
-  límit d’ICMP (`icmp_ratelimit: 0`), perquè `traceroute` no perdi salts; `www` és un
+  `traceroute`, `curl`, NAT, `dnat`, DHCP, tallafocs i IPv6 (`compose.ipv6.yaml`, que la lliçó 28
+  escriu a l’editor; el prefix `2001:db8::` és el reservat per a exemples). Docker no pot
+  fer el seu propi NAT a les xarxes del laboratori (`enable_ip_masquerade: "false"`): reescriuria
+  l’origen a la `.254` i la lliçó 21 no veuria l’adreça de veritat. Sense límit d’ICMP (`icmp_ratelimit: 0`), perquè `traceroute` no perdi salts; `www` és un
   `host-record` perquè el CNAME `web` el pugui seguir; `estat.sh` treu el `shop` de la lliçó 17.
 - **Per decidir:** el tema («Alba», el primer clar), la sintonia, i si les lliçons 25 (HTTP a la
   vista) i 29 (IPv6 a la xarxa) entren o s’ajunten amb l’anterior.
@@ -40,6 +43,7 @@ la sintonia, a [eines/capcalera.py](eines/capcalera.py).
 ```bash
 .venv/bin/python Xarxes/eines/llico.py Xarxes/08-dues-xarxes          # revisió: subtítols, sense veu
 .venv/bin/python Xarxes/eines/llico.py Xarxes/08-dues-xarxes --fotos  # només el full de contacte
+.venv/bin/python Xarxes/eines/llico.py Xarxes/08-dues-xarxes --revisio  # sense veu, a output/revisio
 .venv/bin/python Xarxes/eines/llico.py Xarxes/08-dues-xarxes --veu    # versió final, quan s’aprovi
 ```
 
@@ -130,20 +134,23 @@ que hi han deixat les anteriors. Serveix per capturar i perquè l’alumne s’h
 ./estat.sh 9      # el laboratori engegat, amb la ruta de tornada de la lliçó 8
 ```
 
-Ara mateix sap posar els estats de les lliçons 0 a 8, 9 a 20 i 21 en endavant. Les
-regles que es posen i es treuen dins d’una mateixa lliçó (21, 22, 26 i 27) no passen a la
-següent. La 28 hi afegirà el perfil d’IPv6.
+Sap posar els estats de les lliçons 0 a 8, 9 a 20 i 21 en endavant, i torna el `laptop` a
+l’adreça fixa si el DHCP li ha canviat, oblidant-ne la concessió. Les regles que es posen i es
+treuen dins d’una mateixa lliçó (21, 22, 26 i 27) no passen a la següent. `./estat.sh 29` refà
+les xarxes amb IPv6; qualsevol altre número, sense. També esborra la carpeta `docs` de la 24 i
+torna a engegar el que la 31 atura.
 
 | Lliçó | Canvi | On |
 | ---: | --- | --- |
 | 0 | El laboratori acabat d’engegar: `laptop` → router per defecte; `server` i `dns` sense ruta cap a `home` | tots |
 | 8 | `ip route add 192.168.10.0/24 via 203.0.113.2` (al `dns`, fora de càmera) | `server`, `dns` |
 | 20 | Sense la ruta de tornada; `masquerade` a `nftables` (queda per a les següents) | `server`, `dns`, `router` |
-| 21 | `dnat` del port 8080 del router cap al `laptop` (`nc -l 8000`); es treu en acabar | `router`, `laptop` |
-| 22 | El `laptop` demana l’adreça per DHCP (`.100`) i després torna a la `.10` | `laptop` |
+| 21 | `dnat` del port 8080 del router cap al `laptop` (`nc -lvn 8080`); es treu en acabar | `router`, `laptop` |
+| 22 | El `laptop` demana l’adreça per DHCP (`.192`) i després torna a la `.10` reiniciant-lo | `laptop` |
 | 26 | Taula `inet filter` amb el port 80 tancat i després obert; es treu en acabar | `server` |
 | 27 | Cadena `forward` amb `ct state established,related accept`; es treu en acabar | `router` |
-| 28 | Xarxes amb IPv6 (`fd00:10::/64`, `fd00:113::/64`), en un perfil `ipv6` de Compose | tots |
+| 24 | Carpeta `docs` a la web; es queda fins que `estat.sh` l’esborra | `server` |
+| 28 | Xarxes amb IPv6 (`2001:db8:10::/64`, `2001:db8:113::/64`), amb `compose.ipv6.yaml`; la 29 torna a `compose.yaml` en acabar | tots |
 
 ## Lliçons
 
@@ -152,7 +159,7 @@ Cada lliçó parteix de `./estat.sh NN`.
 | Bloc | NN | Títol | Objectiu | Ordres |
 | --- | ---: | --- | --- | --- |
 | Preparació | 0 | Què és una xarxa | Màquines, enllaços i paquets; cada màquina té una adreça; una xarxa petita (casa) i una de gran (internet), unides per un router. Sense ordres | — |
-| | 1 | El laboratori | Engegar-lo i entrar al `laptop`; les quatre màquines i les dues xarxes; `hostname` per saber on som | `docker compose up -d`, `docker compose exec`, `hostname` |
+| | 1 | El laboratori | Escriure els fitxers; què són els paquets i els tretze que fem servir; construir la imatge (aquí s’instal·len), engegar-lo i entrar al `laptop`; `hostname` per saber on som | `docker compose build --progress=plain`, `docker compose up -d`, `docker compose exec`, `hostname` |
 | Adreces | 2 | Les adreces IP | Quatre números de 0 a 255; `lo` i `eth0`; cada interfície té la seva adreça | `ip addr`, `ip -br addr` |
 | | 3 | Les màscares | `/24`: quina part és la xarxa i quina la màquina; qui és a la meva xarxa i qui no | `ipcalc -b 192.168.10.10/24` |
 | | 4 | `ping` i ICMP | *echo request* i *echo reply*; `icmp_seq`, `ttl` i `time`; Control C i `-c` | `ping 192.168.10.1`, `ping -c 3` |
@@ -231,12 +238,14 @@ propi de Xarxes:
   (`home 192.168.10.0/24` a dalt, `internet 203.0.113.0/24` a baix). La zona d’internet és
   grisa; la de casa, verda.
 - **Màquines:** una targeta per màquina, en un lloc fix (el `laptop` a casa, el router entre les
-  dues zones, el `dns` i el `server` a internet). Porta el nom, el color, què és, i **una
-  pastilla per interfície** amb el nom i l’adreça, del color de la seva xarxa: el router en té
-  dues, una de cada color. La màquina on escrivim té la vora més gruixuda. Una insígnia a la
-  cantonada diu ✔ (ha anat bé) o ✕ (hi ha un problema), i la frase curta del costat del nom
-  pot canviar («no sap tornar»).
-- **Enllaços:** cada màquina es connecta al «cable» de la seva xarxa, del color de la xarxa.
+  dues zones, el `dns` i el `server` a internet). Porta el nom, el color, què és, i **un port
+  per interfície**: una pastilla a la vora de la targeta amb el nom i l’adreça, del color de la
+  seva xarxa. El router en té dos, `eth0` a dalt i `eth1` a baix. La màquina on escrivim té la
+  vora més gruixuda. Una insígnia a la cantonada diu ✔ (ha anat bé) o ✕ (hi ha un problema), i
+  la frase curta del costat del nom pot canviar («no sap tornar»). Els ports que escolten
+  (`:80 nginx`) són a la vora de baix.
+- **Enllaços:** el cable surt del port de cada màquina i va al «cable» de la seva xarxa, del
+  color de la xarxa.
 - **Paquets:** un punt del color de la màquina que l’envia, amb una etiqueta («echo request»)
   i, a sota, l’origen i el destí (`192.168.10.10 → 203.0.113.80`). Fa el camí salt a salt i
   s’atura un moment a cada router. La resposta surt quan toca (`retard`). Un paquet que es
@@ -244,7 +253,7 @@ propi de Xarxes:
 - **Taula de rutes:** quan es mira `ip route`, la taula de la màquina apareix a sota del mapa,
   en dues columnes («per anar a», «envia-ho»), amb la fila que es fa servir en groc i la que és
   nova en verd.
-- **Notes** en forma de pastilla, a la part de baix d’internet («la resposta no sap on anar»),
+- **Notes** en forma de pastilla, a sota de la zona d’internet («la resposta no sap on anar»),
   i un **apropament de càmera** quan la idea és en un sol lloc (les dues interfícies del router).
 
 ### 4. Terminals
@@ -306,8 +315,8 @@ d’idioma, **sense trossos catalans curts** («a», «i», «o», «el») entre
 | Vista | Lliçons | Estat |
 | --- | --- | --- |
 | Zones de xarxa amb nom i adreça de xarxa | totes | fet |
-| Targetes de màquina amb pastilles d’interfície (color de la xarxa) i insígnia ✔/✕ | totes | fet |
-| Enllaços al «cable» de cada xarxa | totes | fet |
+| Targetes de màquina amb un port per interfície a la vora (color de la xarxa) i insígnia ✔/✕ | totes | fet |
+| Enllaços que surten del port de cada màquina cap al «cable» de la xarxa | totes | fet |
 | Paquet que salta de màquina en màquina, amb etiqueta i origen → destí; ✕ si es perd | 4–10, 12–25 | fet |
 | Taula de rutes amb fila ressaltada i fila nova | 6–10, 20 | fet |
 | Barra de progrés per passos | totes | fet |
@@ -318,23 +327,28 @@ d’idioma, **sense trossos catalans curts** («a», «i», «o», «el») entre
 | Entrada a la màquina (`entra`): `docker compose exec` des de la terminal de l’ordinador | totes | fet |
 | Part comuna de les adreces d’una xarxa ressaltada (`comu`) | 0 | fet |
 | Editor de text al lloc de la terminal (`editor`): pestanya amb el nom, números de línia, línies ressaltades i nota; es desplaça si el fitxer no hi cap | 1, 15, 18 | fet |
-| Capçaleres del paquet obertes en capes (Ethernet, IP, TCP/UDP, dades) | 5, 14, 25 | per fer |
-| Seqüència de tres passos de TCP (SYN, SYN-ACK, ACK) | 14 | per fer |
-| Taula a tota la pantalla (`quadre`): les màscares /8, /16, /24 i /30 amb el càlcul 2^(32 − màscara) − 2, fila a fila | 3 | fet |
+| Capçaleres del paquet obertes en capes (Ethernet, IP, TCP/UDP, dades) | 5, 25 | per fer |
+| Diagrama de seqüència a tota la pantalla (`sequencia`): una línia per màquina i fletxes que surten amb la narració; una o dues parts | 13, 14, 16, 22 | fet |
+| Taula a tota la pantalla (`quadre`): les màscares, amb el càlcul; també els rangs privats, el paquet abans i després del NAT, i els tipus de registre | 3, 18–21 | fet |
 | Màscara en binari: 32 bits partits en xarxa i màquina | 3, 19 | per fer |
 | Comptador de `ttl` al paquet, que mor al router | 9 | per fer |
-| Difusió (DHCP): un paquet que arriba a totes les màquines de la zona | 22 | per fer |
-| Mur del tallafoc sobre una interfície, amb la regla al costat | 26, 27 | per fer |
-| Adreces IPv6 llargues a les pastilles | 28, 29 | per fer |
-| La caixa del router de casa amb les seves funcions; escala de capes per al repàs | 30, 31 | per fer |
+| Difusió (`difusio`, a `paquets`): ones que omplen la zona de la xarxa | 22 | fet |
+| Adreça d’una màquina que canvia (`ip`, al mapa i a la barra de la terminal) | 22 | fet |
+| Taula del NAT a sota del mapa (`taula` amb `titol` i `cap`) | 20 | fet |
+| Mur del tallafoc que talla el cable de la màquina (`mur`), amb la regla al costat | 26, 27 | fet |
+| Adreces IPv6 llargues a les pastilles (`ipv6`), al mapa i a la barra de la terminal | 28, 29 | fet |
+| La caixa del router de casa amb les seves funcions (`rajoles`) | 30 | fet |
+| Escala de cinc preguntes per al repàs (`quadre`) | 31 | fet |
 
 ## Reptes de producció
 
 1. ~~**Estat del laboratori per lliçó**~~ (fet: [recursos/estat.sh](recursos/estat.sh)).
-2. **DHCP dins de Docker** (lliçó 22): Docker dona les adreces ell mateix. El pla és buidar
-   `eth0` del `laptop` i demanar-ne una al `dnsmasq` del router amb `dhclient`; per provar.
-3. **IPv6** (28 i 29): Docker 20.10 necessita `enable_ipv6` a les xarxes; cal provar-ho en un
-   perfil a part perquè les sortides d’`ip addr` de la resta de lliçons no canviïn.
+2. ~~**DHCP dins de Docker**~~ (fet, lliçó 22): es buida `eth0` del `laptop` i se’n demana una
+   al `dnsmasq` del router amb `dhclient`. Amb una concessió guardada, `dhclient` només fa
+   REQUEST i ACK: per això `estat.sh` l’esborra.
+3. ~~**IPv6**~~ (fet, lliçons 28 i 29): Docker 20.10 necessita `enable_ipv6` a les xarxes, i
+   apaga IPv6 dins dels contenidors; `compose.ipv6.yaml` ho activa només per a aquestes dues
+   lliçons, perquè les sortides d’`ip addr` de la resta no canviïn.
 4. **Font de codi:** JetBrains Mono no és instal·lada en aquest ordinador i el tema fa servir
    SF Mono, com a SSH.
 

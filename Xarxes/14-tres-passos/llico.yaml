@@ -73,14 +73,23 @@ passos:
       - diu: Cada vegada que un programa fa servir TCP, comença així. Són els tres passos.
         estat:
           destaca: null
-          notes: [{text: 'SYN → SYN-ACK → ACK', color: accent}]
+          sequencia:
+            titol: Els tres passos de TCP
+            parts:
+              - actors: [laptop, server]
+                missatges:
+                  - {de: laptop, a: server, text: SYN, nota: vull connectar-me}
+                  - {de: server, a: laptop, text: SYN-ACK, nota: 'd’acord, i jo també'}
+                  - {de: laptop, a: server, text: ACK, nota: rebut}
+                peu: la connexió ja està feta
+            visibles: 3
 
   - titol: Fins al tancament
     objectiu: Les dades, i el FIN que tanca.
     parlat: "Pas tres: fins al tancament."
     accions:
       - ordre: tcpdump -n tcp port 80
-        mostra: {notes: null, maquines: {laptop: {}, router: {}, dns: {}, server: {ports: [{port: 80, nom: nginx}]}}}
+        mostra: {maquines: {laptop: {}, router: {}, dns: {}, server: {ports: [{port: 80, nom: nginx}]}}}
         presenta: Ara l’escoltem sense límit, per veure tota la connexió.
         sortida:
           - 'tcpdump: verbose output suppressed, use -v[v]... for full protocol decode'
@@ -123,6 +132,26 @@ passos:
           destaca: {text: 10 packets captured, nota: deu paquets}
           notes: [{text: 'tres per connectar, dades, i FIN per tancar', color: accent}]
         diu: Deu paquets per una pàgina petita. Tres per connectar, les dades, i els de tancar.
+      - diu: Aquí els tens tots deu, en l’ordre en què han passat.
+        estat:
+          sequencia:
+            titol: Tota la connexió, paquet a paquet
+            parts:
+              - actors: [laptop, server]
+                missatges:
+                  - {de: laptop, a: server, text: SYN, nota: connectar}
+                  - {de: server, a: laptop, text: SYN-ACK}
+                  - {de: laptop, a: server, text: ACK}
+                  - {de: laptop, a: server, text: GET /, nota: les dades}
+                  - {de: server, a: laptop, text: ACK}
+                  - {de: server, a: laptop, text: la pàgina}
+                  - {de: laptop, a: server, text: ACK}
+                  - {de: laptop, a: server, text: FIN, nota: tancar}
+                  - {de: server, a: laptop, text: FIN}
+                  - {de: laptop, a: server, text: ACK}
+            visibles: 10
+            ritme: .5
+      - espera: 6
 
 resum:
   - TCP connecta amb tres passos. Primer SYN, després SYN-ACK, i finalment ACK.

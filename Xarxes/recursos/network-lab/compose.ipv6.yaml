@@ -1,0 +1,37 @@
+services:
+  laptop:
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: 0
+    networks:
+      home: {ipv6_address: "2001:db8:10::10"}
+  router:
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: 0
+      net.ipv6.conf.all.forwarding: 1
+    networks:
+      home: {ipv6_address: "2001:db8:10::1"}
+      internet: {ipv6_address: "2001:db8:113::2"}
+  dns:
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: 0
+    networks:
+      internet: {ipv6_address: "2001:db8:113::53"}
+  server:
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: 0
+    networks:
+      internet: {ipv6_address: "2001:db8:113::80"}
+
+networks:
+  home:
+    enable_ipv6: true
+    ipam:
+      config:
+        - {subnet: 192.168.10.0/24, gateway: 192.168.10.254}
+        - {subnet: "2001:db8:10::/64", gateway: "2001:db8:10::ffff"}
+  internet:
+    enable_ipv6: true
+    ipam:
+      config:
+        - {subnet: 203.0.113.0/24, gateway: 203.0.113.254}
+        - {subnet: "2001:db8:113::/64", gateway: "2001:db8:113::ffff"}

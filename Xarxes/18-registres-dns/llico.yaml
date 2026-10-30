@@ -109,7 +109,18 @@ passos:
       - diu: El deu és la prioritat. Si n’hi ha més d’un, primer es prova el número més baix.
         estat:
           destaca: {text: '10', nota: la prioritat}
-          notes: [{text: 'A adreça · CNAME àlies · MX correu', color: accent}]
+      - diu: Aquests són els tres tipus que hem vist.
+        estat:
+          quadre:
+            titol: Tipus de registres
+            columnes: [Tipus, Què diu, Exemple]
+            amples: [.6, 1, 1.4]
+            files:
+              - [A, una adreça, www → 203.0.113.80]
+              - [CNAME, un altre nom, web → www]
+              - [MX, qui rep el correu, example.com → mail]
+            visibles: [0, 1, 2]
+      - espera: 2.5
 
 resum:
   - Cada dada del DNS és un registre amb un tipus.

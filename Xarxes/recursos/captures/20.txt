@@ -1,0 +1,24 @@
+# Lliçó 20, NAT: sense la ruta de tornada no torna res; masquerade al router; el server veu el router.
+$ ../estat.sh 20
+@server
+> ip route del 192.168.10.0/24
+> ip route
+@laptop
+> ping -c 2 203.0.113.80
+@router
+> nft add table ip nat
+> nft add chain ip nat postrouting '{ type nat hook postrouting priority srcnat; }'
+> nft add rule ip nat postrouting oifname eth1 masquerade
+> nft list ruleset
+@laptop
+> ping -c 2 203.0.113.80
+@server
+& tcpdump -n icmp
+@laptop
+> ping -c 1 203.0.113.80
+@server
+= \x03
+@laptop
+> curl -s 203.0.113.80
+@router
+> grep tcp /proc/net/nf_conntrack

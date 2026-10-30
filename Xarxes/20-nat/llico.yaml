@@ -1,0 +1,215 @@
+titol: NAT
+capcalera: [NAT, Moltes màquines i una sola adreça]
+presentacio: "[[NAT]]"
+# Sortides reals (recursos/captures/20.txt). Laboratori: ./estat.sh 20. Al dns també se li treu la
+# ruta de tornada, però fora de càmera, a estat.sh 21: aquí només fa falta la del server.
+estat:
+  maquina: ordinador
+  divisio: .54
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {}, dns: {}, server: {}}
+inici_parlat: Les adreces de casa no surten a internet. I tanmateix, des de casa arribem a tot arreu. El truc és dins del router, i es diu NAT.
+
+passos:
+  - titol: Com a internet
+    objectiu: Sense la ruta de tornada, no torna res.
+    parlat: "Pas u: com a internet."
+    accions:
+      - entra: server
+      - ordre: ip route del 192.168.10.0/24
+        presenta: Primer deixem el laboratori com a internet de veritat. Al servidor, esborrem la ruta de tornada de la lliçó vuit.
+        parts:
+          - [del, esborra, "del esborra una ruta de la taula."]
+        sortida: []
+      - ordre: ip route
+        presenta: Mirem la taula.
+        sortida: ['203.0.113.0/24 dev eth0 proto kernel scope link src 203.0.113.80']
+        estat:
+          taula: {maquina: server, files: [[203.0.113.0/24, dev eth0 (directe)]], destaca: 0}
+        resultat: Ara el servidor només coneix la seva xarxa. Com passaria a internet.
+      - sessio: 2
+        entra: laptop
+        presenta: Obrim una segona terminal, i entrem al laptop.
+      - ordre: ping -c 2 203.0.113.80
+        mostra: {taula: null}
+        presenta: Des del laptop, provem amb ping el servidor.
+        sortida:
+          - PING 203.0.113.80 (203.0.113.80) 56(84) bytes of data.
+          - ''
+          - '--- 203.0.113.80 ping statistics ---'
+          - 2 packets transmitted, 0 received, 100% packet loss, time 1060ms
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: echo request, cap: 192.168.10.10 → 203.0.113.80}
+            - {cami: [server, router, laptop], text: echo reply, cap: 203.0.113.80 → 192.168.10.10, ok: false, atura: .05, retard: 2.6}
+          destaca: {text: 100% packet loss, nota: no torna res}
+          maquines: {laptop: {}, router: {}, dns: {}, server: {estat: error}}
+        resultat: El paquet arriba al servidor, però la resposta no torna. El servidor no sap on és aquesta adreça privada.
+
+  - titol: La regla
+    objectiu: masquerade, el router hi posa la seva adreça.
+    parlat: "Pas dos: la regla."
+    accions:
+      - ordre: exit
+        sessio: 1
+        mostra: {destaca: null, maquines: {laptop: {}, router: {}, dns: {}, server: {}}}
+        sortida: [exit]
+        estat: {maquina: ordinador}
+      - entra: router
+        presenta: Tornem a la primera terminal, i entrem al router.
+      - ordre: nft add table ip nat
+        presenta: Fem servir nftables, l’eina de Linux per posar regles als paquets. Primer, una taula.
+        parts:
+          - [table ip nat, la taula, "Una taula que es diu nat, on guardarem les regles."]
+        sortida: []
+      - ordre:
+          - nft add chain ip nat postrouting \
+          - "'{ type nat hook postrouting priority srcnat; }'"
+        presenta: Després, una cadena, que diu quan s’aplica la regla.
+        parts:
+          - [postrouting, en sortir, "postrouting vol dir just abans de sortir del router."]
+          - [srcnat, l’origen, "srcnat vol dir que canviarem l’adreça d’origen."]
+        sortida: []
+      - ordre: nft add rule ip nat postrouting oifname eth1 masquerade
+        presenta: I ara, la regla.
+        parts:
+          - [oifname eth1, surt a internet, "Per als paquets que surten per eth1, cap a internet."]
+          - [masquerade, posa la seva, "masquerade vol dir que el router hi posa la seva adreça, com si el paquet fos seu."]
+        sortida: []
+      - ordre: nft list ruleset
+        presenta: Mirem què ha quedat.
+        sortida:
+          - 'table ip nat {'
+          - '        chain postrouting {'
+          - '                type nat hook postrouting priority srcnat; policy accept;'
+          - '                oifname "eth1" masquerade'
+          - '        }'
+          - '}'
+        estat:
+          destaca: {text: oifname "eth1" masquerade, nota: la regla}
+          maquines: {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {}}
+        resultat: La taula, la cadena i la regla.
+      - ordre: ping -c 2 203.0.113.80
+        sessio: 2
+        mostra: {destaca: null}
+        presenta: Tornem a fer ping des del laptop.
+        sortida:
+          - PING 203.0.113.80 (203.0.113.80) 56(84) bytes of data.
+          - '64 bytes from 203.0.113.80: icmp_seq=1 ttl=63 time=3.09 ms'
+          - '64 bytes from 203.0.113.80: icmp_seq=2 ttl=63 time=0.816 ms'
+          - ''
+          - '--- 203.0.113.80 ping statistics ---'
+          - 2 packets transmitted, 2 received, 0% packet loss, time 1004ms
+          - rtt min/avg/max/mdev = 0.816/1.951/3.087/1.135 ms
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: echo request, cap: 192.168.10.10 → 203.0.113.80, cap2: 203.0.113.2 → 203.0.113.80}
+            - {cami: [server, router, laptop], text: echo reply, cap: 203.0.113.80 → 203.0.113.2, cap2: 203.0.113.80 → 192.168.10.10, retard: 3.4}
+          destaca: {text: 0% packet loss, nota: ara sí}
+          maquines: {laptop: {estat: ok}, router: {nota: fa NAT}, dns: {}, server: {}}
+        resultat: Ara funciona, i el servidor no ha canviat res. Tot ho fa el router.
+
+  - titol: El que veu el servidor
+    objectiu: tcpdump al server, els paquets venen del router.
+    parlat: "Pas tres: el que veu el servidor."
+    accions:
+      - ordre: exit
+        sessio: 1
+        mostra: {destaca: null, maquines: {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {}}}
+        sortida: [exit]
+        estat: {maquina: ordinador}
+      - entra: server
+      - ordre: tcpdump -n icmp
+        presenta: Mirem d’on creu el servidor que ve el ping.
+        sortida:
+          - 'tcpdump: verbose output suppressed, use -v[v]... for full protocol decode'
+          - 'listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes'
+      - ordre: ping -c 1 203.0.113.80
+        sessio: 2
+        presenta: Des del laptop, un sol ping.
+        sortida:
+          - PING 203.0.113.80 (203.0.113.80) 56(84) bytes of data.
+          - '64 bytes from 203.0.113.80: icmp_seq=1 ttl=63 time=0.553 ms'
+          - ''
+          - '--- 203.0.113.80 ping statistics ---'
+          - 1 packets transmitted, 1 received, 0% packet loss, time 0ms
+          - rtt min/avg/max/mdev = 0.553/0.553/0.553/0.000 ms
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: echo request, cap: 192.168.10.10 → 203.0.113.80, cap2: 203.0.113.2 → 203.0.113.80}
+      - sessio: 1
+        tecla: ''
+        sortida:
+          - '14:23:43.895040 IP 203.0.113.2 > 203.0.113.80: ICMP echo request, id 55, seq 1, length 64'
+          - '14:23:43.895118 IP 203.0.113.80 > 203.0.113.2: ICMP echo reply, id 55, seq 1, length 64'
+        estat:
+          destaca: {text: 'IP 203.0.113.2 > 203.0.113.80', nota: ve del router}
+        diu: Aquest ping ve de l’adreça del router. El servidor creu que parla amb ell, i no sap res del laptop.
+      - tecla: Control+C
+        sortida: ['^C', 2 packets captured, 2 packets received by filter, 0 packets dropped by kernel]
+        prompt: true
+        abans: {destaca: null}
+        espera: 1
+      - diu: En passar, el router ha canviat l’origen del paquet. Aquesta és la feina del NAT.
+        estat:
+          quadre: &paquet
+            titol: El mateix paquet, abans i després del router
+            formula: NAT canvia l’adreça d’origen
+            columnes: ['', Origen, Destí]
+            amples: [.8, 1, 1]
+            files:
+              - [A casa, 192.168.10.10, 203.0.113.80]
+              - [A internet, 203.0.113.2, 203.0.113.80]
+            visibles: [0, 1]
+            destaca: 1
+      - diu: La resposta fa el camí al revés. Arriba al router, que hi torna a posar l’adreça del laptop.
+        estat:
+          quadre:
+            <<: *paquet
+            titol: La resposta, abans i després del router
+            formula: en tornar, canvia el destí
+            files:
+              - [A internet, 203.0.113.80, 203.0.113.2]
+              - [A casa, 203.0.113.80, 192.168.10.10]
+
+  - titol: La memòria del router
+    objectiu: Cada connexió queda apuntada.
+    parlat: "Pas quatre: la memòria del router."
+    accions:
+      - ordre: curl -s 203.0.113.80
+        sessio: 2
+        presenta: Queda un detall. El router ha de saber de qui és cada resposta. Ho mirem amb una connexió web, des del laptop.
+        sortida: ['<h1>Hello network</h1>']
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: GET /, cap: '192.168.10.10:35584 → 203.0.113.80:80', cap2: '203.0.113.2:35584 → 203.0.113.80:80'}
+            - {cami: [server, router, laptop], text: la pàgina, cap: '203.0.113.80:80 → 203.0.113.2:35584', cap2: '203.0.113.80:80 → 192.168.10.10:35584', retard: 3.4}
+      - ordre: exit
+        sessio: 1
+        sortida: [exit]
+        estat: {maquina: ordinador}
+      - entra: router
+        presenta: Tornem a entrar al router.
+      - ordre: grep tcp /proc/net/nf_conntrack
+        presenta: Linux guarda totes les connexions en aquest fitxer. Només en mirem les de TCP.
+        sortida:
+          - 'ipv4     2 tcp      6 119 TIME_WAIT src=192.168.10.10 dst=203.0.113.80 sport=35584 dport=80 src=203.0.113.80 dst=203.0.113.2 sport=80 dport=35584 [ASSURED] mark=0 zone=0 use=2'
+        estat:
+          destaca: {text: src=192.168.10.10 dst=203.0.113.80, nota: l’anada}
+        resultat: Primer hi ha l’anada, tal com va sortir del laptop.
+      - diu: Després, com ha de tornar. Ve del servidor, cap a l’adreça pública del router.
+        estat:
+          destaca: {text: src=203.0.113.80 dst=203.0.113.2, nota: la tornada}
+      - diu: Quan arriba una resposta, el router busca aquest port a la seva taula, i sap que és del laptop.
+        estat:
+          taula: {maquina: router, titol: TAULA DEL NAT, cap: [a casa, a internet], files: [['192.168.10.10:35584', '203.0.113.2:35584']], destaca: 0}
+          maquines: {laptop: {}, router: {nota: recorda les connexions}, dns: {}, server: {}}
+      - diu: Com que cada connexió té el seu port, moltes màquines de casa poden sortir amb una sola adreça pública.
+        estat:
+          notes: [{text: 'moltes màquines, una adreça pública', color: accent}]
+
+resum:
+  - Una adreça privada no pot rebre respostes d’internet.
+  - Per fer NAT, aquest router hi posa la seva adreça, i els paquets surten.
+  - Recorda cada connexió, per tornar cada resposta a la seva màquina.
+practica: des del laptop, demana amb curl la pàgina del servidor, i mira amb tcpdump -n tcp port 80 quina adreça hi arriba.

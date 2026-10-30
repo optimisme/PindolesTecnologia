@@ -1,0 +1,11 @@
+# Lliçó 23, HTTP amb curl: la pàgina, la conversa amb -v, i HTTP escrit a mà amb nc.
+$ ../estat.sh 23
+@laptop
+> curl www.example.com
+> curl -v www.example.com
+& nc www.example.com 80
+= GET / HTTP/1.1\r
+= Host: www.example.com\r
+= \r
+? Hello network
+= \x03

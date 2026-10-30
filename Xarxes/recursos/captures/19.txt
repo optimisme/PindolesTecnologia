@@ -1,0 +1,13 @@
+# Lliçó 19, adreces privades: la de casa i la del router; els tres rangs amb ipcalc; la ruta de tornada.
+$ ../estat.sh 19
+@laptop
+> ip -br addr show eth0
+@router
+> ip -br addr show eth0
+> ip -br addr show eth1
+> ipcalc -b 10.0.0.5/8
+> ipcalc -b 172.16.0.5/12
+> ipcalc -b 192.168.10.10/16
+> ipcalc -b 8.8.8.8/24
+@server
+> ip route

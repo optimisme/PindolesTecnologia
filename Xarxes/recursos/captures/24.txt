@@ -1,0 +1,11 @@
+# Lliçó 24, codis i capçaleres: 200, 404 i 301, -I, -i i -L.
+$ ../estat.sh 24
+@laptop
+> curl -I www.example.com
+> curl -I www.example.com/nope
+@server
+> mkdir /var/www/html/docs
+> echo '<h1>Docs</h1>' > /var/www/html/docs/index.html
+@laptop
+> curl -I www.example.com/docs
+> curl -i -L www.example.com/docs

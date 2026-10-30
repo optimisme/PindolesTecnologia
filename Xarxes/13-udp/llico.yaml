@@ -52,9 +52,27 @@ passos:
       - diu: Quan fan servir TCP, abans de les dades, les dues màquines fan una connexió. En canvi, si fan servir UDP, les dades surten directament.
         estat:
           destaca: null
-          notes: [{text: 'UDP: sense connexió, sense comprovar', color: accent}]
+          sequencia:
+            titol: Les mateixes dades, amb TCP i amb UDP
+            parts:
+              - titol: TCP
+                actors: [laptop, server]
+                missatges:
+                  - {de: laptop, a: server, text: SYN}
+                  - {de: server, a: laptop, text: SYN-ACK}
+                  - {de: laptop, a: server, text: ACK}
+                  - {de: laptop, a: server, text: dades}
+                peu: primer, la connexió
+              - titol: UDP
+                actors: [laptop, server]
+                missatges:
+                  - {de: laptop, a: server, text: dades}
+                peu: les dades, directament
+            visibles: 5
       - diu: Per això UDP és més ràpid, i el fa servir el DNS. Una pregunta i una resposta, cada una en un sol paquet.
         estat:
+          sequencia: null
+          notes: [{text: 'UDP: sense connexió, sense comprovar', color: accent}]
           maquines: {laptop: {}, router: {}, dns: {ports: [{port: 53, nom: dns}]}, server: {ports: [{port: 5000, nom: nc}]}}
       - tecla: Control+C
         sessio: 2

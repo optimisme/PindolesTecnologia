@@ -1,0 +1,283 @@
+titol: Quan alguna cosa falla
+capcalera: [Quan alguna cosa falla, Una escala per trobar-ho]
+presentacio: Quan alguna cosa falla
+# Sortides reals (recursos/captures/31.txt). Laboratori: ./estat.sh 31. Cada avaria es repara abans de
+# la següent.
+estat:
+  maquina: ordinador
+  divisio: .62
+  xarxes: [home, internet]
+  maquines: &inici {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {ports: [{port: 80, nom: nginx}]}}
+inici_parlat: Aquesta és l’última lliçó, i ajunta tot el curs. Quan una web no carrega, l’error rarament diu la causa. Però hi ha un camí per trobar-la, sempre el mateix.
+
+passos:
+  - titol: L’escala
+    objectiu: Cinc preguntes, de baix a dalt.
+    parlat: "Pas u: l’escala."
+    accions:
+      - diu: Fem cinc preguntes, de baix a dalt. Quan una falla, ja hem trobat on és el problema.
+        estat:
+          quadre: &escala
+            titol: Cinc preguntes, de baix a dalt
+            columnes: [Pregunta, Ordre, Si falla]
+            amples: [1.1, 1.1, 1]
+            files:
+              - ['Tinc adreça?', ip -br addr, Mira el DHCP]
+              - ['Arribo al router?', ping 192.168.10.1, Mira el cable o la Wi-Fi]
+              - ['Surto de la xarxa?', ping 203.0.113.80, Mira les rutes]
+              - ['Es resol el nom?', dig +short, Mira el DNS]
+              - ['El port respon?', nc -zv, Mira el servei o el tallafoc]
+            visibles: [0]
+            destaca: 0
+      - diu: Primer, si tinc adreça. Sense adreça, no surt res.
+        estat:
+          quadre: {<<: *escala, visibles: [0], destaca: 0}
+      - diu: Segon, si arribo al router, que és el primer salt.
+        estat:
+          quadre: {<<: *escala, visibles: [0, 1], destaca: 1}
+      - diu: Tercer, si surto de la meva xarxa. Ho provem amb una adreça de fora, sense noms.
+        estat:
+          quadre: {<<: *escala, visibles: [0, 1, 2], destaca: 2}
+      - diu: Quart, si el nom es resol.
+        estat:
+          quadre: {<<: *escala, visibles: [0, 1, 2, 3], destaca: 3}
+      - diu: I cinquè, si el port del servidor respon.
+        estat:
+          quadre: {<<: *escala, visibles: [0, 1, 2, 3, 4], destaca: 4}
+
+  - titol: L’escala, quan tot va bé
+    objectiu: Primer cal saber com es veu una xarxa sana.
+    parlat: "Pas dos: l’escala, quan tot va bé."
+    accions:
+      - entra: laptop
+      - ordre: ip -br addr show eth0
+        presenta: Pugem l’escala amb tot funcionant. Primer esglaó, l’adreça.
+        sortida: ['eth0@if250       UP             192.168.10.10/24 ']
+        estat:
+          destaca: {text: UP, nota: tinc adreça}
+      - ordre: ping -c 1 192.168.10.1
+        mostra: {destaca: null}
+        presenta: Segon, el router.
+        sortida:
+          - PING 192.168.10.1 (192.168.10.1) 56(84) bytes of data.
+          - '64 bytes from 192.168.10.1: icmp_seq=1 ttl=64 time=2.18 ms'
+          - ''
+          - '--- 192.168.10.1 ping statistics ---'
+          - 1 packets transmitted, 1 received, 0% packet loss, time 0ms
+          - rtt min/avg/max/mdev = 2.183/2.183/2.183/0.000 ms
+        estat:
+          paquets:
+            - {cami: [laptop, router], text: echo request, cap: primer salt}
+      - ordre: ip route
+        presenta: Tercer, mirem la ruta.
+        sortida:
+          - 'default via 192.168.10.1 dev eth0 '
+          - '192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.10 '
+        estat:
+          destaca: {text: default via 192.168.10.1, nota: hi ha sortida}
+      - ordre: ping -c 1 203.0.113.80
+        mostra: {destaca: null}
+        presenta: I sortim de la xarxa, amb una adreça.
+        sortida:
+          - PING 203.0.113.80 (203.0.113.80) 56(84) bytes of data.
+          - '64 bytes from 203.0.113.80: icmp_seq=1 ttl=63 time=1.33 ms'
+          - ''
+          - '--- 203.0.113.80 ping statistics ---'
+          - 1 packets transmitted, 1 received, 0% packet loss, time 0ms
+          - rtt min/avg/max/mdev = 1.327/1.327/1.327/0.000 ms
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: echo request, cap: sense noms}
+      - ordre: dig +short www.example.com
+        presenta: Quart, el nom.
+        sortida: [203.0.113.80]
+        estat:
+          destaca: {text: 203.0.113.80, nota: el nom es resol}
+      - ordre: nc -zv -w 2 www.example.com 80
+        mostra: {destaca: null}
+        presenta: Cinquè, el port.
+        sortida: ['Connection to www.example.com (203.0.113.80) 80 port [tcp/http] succeeded!']
+        estat:
+          destaca: {text: succeeded, nota: el port respon}
+      - ordre: curl -s www.example.com
+        mostra: {destaca: null}
+        presenta: I la pàgina.
+        sortida: ['<h1>Hello network</h1>']
+        estat:
+          maquines: {laptop: {estat: ok}, router: {nota: fa NAT}, dns: {}, server: {ports: [{port: 80, nom: nginx}]}}
+        resultat: Tota l’escala funciona. Ara trencarem coses.
+
+  - titol: Falla la web
+    objectiu: El ping va bé, però el port no respon.
+    parlat: "Pas tres: falla la web."
+    accions:
+      - sessio: 2
+        entra: server
+        abans: {maquines: *inici}
+        presenta: Obrim una segona terminal, i entrem al servidor.
+      - ordre: nginx -s stop
+        presenta: Primera avaria. Aturem el servidor web.
+        sortida: ['2026/10/30 15:21:47 [notice] 46#46: signal process started']
+        estat:
+          maquines: {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {ports: [{port: 80, nom: nginx, estat: tancat}]}}
+      - ordre: curl -sS www.example.com
+        sessio: 1
+        presenta: Des del laptop, demanem la pàgina. L’opció -S ensenya l’error.
+        sortida:
+          - "curl: (7) Failed to connect to www.example.com port 80 after 1 ms: Couldn't connect to server"
+        estat:
+          destaca: {text: "Couldn't connect to server", nota: no diu per què}
+        resultat: L’error diu que no es pot connectar, però no diu per què. Pugem l’escala.
+      - ordre: nc -zv -w 2 203.0.113.80 80
+        mostra: {destaca: null}
+        presenta: Ara provem amb nc el port, directament amb l’adreça.
+        sortida:
+          - 'nc: connect to 203.0.113.80 port 80 (tcp) failed: Connection refused'
+        estat:
+          destaca: {text: Connection refused}
+          paquets:
+            - {cami: [laptop, router, server], text: SYN, cap: al port 80}
+            - {cami: [server, router, laptop], text: refused, retard: 2.8}
+        resultat: Connection refused és una pista molt bona. Vol dir que hi arribem, però ningú no escolta.
+      - ordre: ping -c 1 203.0.113.80
+        mostra: {destaca: null}
+        presenta: Comprovem que la màquina hi és.
+        sortida:
+          - PING 203.0.113.80 (203.0.113.80) 56(84) bytes of data.
+          - '64 bytes from 203.0.113.80: icmp_seq=1 ttl=63 time=0.634 ms'
+          - ''
+          - '--- 203.0.113.80 ping statistics ---'
+          - 1 packets transmitted, 1 received, 0% packet loss, time 0ms
+          - rtt min/avg/max/mdev = 0.634/0.634/0.634/0.000 ms
+        resultat: La màquina respon. El problema és l’últim esglaó, el servei.
+      - diu: La xarxa està bé, i falla l’últim esglaó. Això és cosa del programa, no pas de la xarxa.
+        estat:
+          quadre: {<<: *escala, visibles: [0, 1, 2, 3, 4], destaca: 4}
+      - ordre: nginx
+        sessio: 2
+        presenta: Ho reparem al servidor, tornant a engegar nginx.
+        sortida: []
+        estat:
+          maquines: *inici
+
+  - titol: Falla el nom
+    objectiu: Amb l’adreça funciona, i amb el nom no.
+    parlat: "Pas quatre: falla el nom."
+    accions:
+      - ordre: exit
+        sortida: [exit]
+        estat: {maquina: ordinador}
+      - entra: router
+        presenta: Segona avaria. Entrem al router.
+      - ordre: pkill dnsmasq
+        presenta: Aturem el servidor de noms que fa servir el laptop.
+        sortida: []
+      - ordre: curl -sS -m 3 www.example.com
+        sessio: 1
+        presenta: Tornem a demanar la pàgina, amb -m tres, per esperar només tres segons.
+        sortida:
+          - 'curl: (6) Could not resolve host: www.example.com'
+        estat:
+          destaca: {text: Could not resolve host, nota: el nom}
+        resultat: Aquí l’error ja apunta cap al nom.
+      - ordre: ping -c 1 203.0.113.80
+        mostra: {destaca: null}
+        presenta: Comprovem l’esglaó de sota, amb l’adreça.
+        sortida:
+          - PING 203.0.113.80 (203.0.113.80) 56(84) bytes of data.
+          - '64 bytes from 203.0.113.80: icmp_seq=1 ttl=63 time=0.478 ms'
+          - ''
+          - '--- 203.0.113.80 ping statistics ---'
+          - 1 packets transmitted, 1 received, 0% packet loss, time 0ms
+          - rtt min/avg/max/mdev = 0.478/0.478/0.478/0.000 ms
+        resultat: La xarxa funciona. Sortim sense problemes.
+      - ordre: dig +short +time=1 +tries=1 www.example.com
+        presenta: Preguntem el nom, amb poca paciència.
+        sortida:
+          - ';; communications error to 192.168.10.1#53: connection refused'
+          - ';; no servers could be reached'
+        estat:
+          destaca: {text: 'communications error to 192.168.10.1#53', nota: el router no respon}
+        resultat: dig diu que el servidor de noms del router no respon.
+      - ordre: dig +short @203.0.113.53 www.example.com
+        mostra: {destaca: null}
+        presenta: Preguntem directament al servidor dns.
+        sortida: [203.0.113.80]
+        estat:
+          destaca: {text: 203.0.113.80, nota: el dns funciona}
+        resultat: Aquest sí que respon. Ara ja sabem que només falla el del router.
+      - diu: L’adreça funciona, i el nom no. El problema és al quart esglaó.
+        estat:
+          destaca: null
+          quadre: {<<: *escala, visibles: [0, 1, 2, 3, 4], destaca: 3}
+      - ordre: dnsmasq -C /lab/router.conf
+        sessio: 2
+        presenta: Ho reparem al router, tornant a engegar dnsmasq.
+        sortida: []
+
+  - titol: Falla la ruta
+    objectiu: El router respon, però no sortim de casa.
+    parlat: "Pas cinc: falla la ruta."
+    accions:
+      - sessio: 0
+      - ordre: sudo ip route del default
+        presenta: Última avaria. Al laptop, esborrem la ruta per defecte.
+        sortida: []
+      - ordre: curl -sS www.example.com
+        presenta: Demanem la pàgina.
+        sortida:
+          - "curl: (7) Failed to connect to www.example.com port 80 after 2 ms: Couldn't connect to server"
+        estat:
+          destaca: {text: "Couldn't connect to server", nota: el mateix error}
+        resultat: És el mateix error de la primera avaria, però amb una causa ben diferent. Per això cal l’escala.
+      - ordre: ping -c 1 192.168.10.1
+        mostra: {destaca: null}
+        presenta: Comencem pel router.
+        sortida:
+          - PING 192.168.10.1 (192.168.10.1) 56(84) bytes of data.
+          - '64 bytes from 192.168.10.1: icmp_seq=1 ttl=64 time=0.490 ms'
+          - ''
+          - '--- 192.168.10.1 ping statistics ---'
+          - 1 packets transmitted, 1 received, 0% packet loss, time 0ms
+          - rtt min/avg/max/mdev = 0.490/0.490/0.490/0.000 ms
+        estat:
+          destaca: {text: 0% packet loss, nota: el router hi és}
+        resultat: El segon esglaó funciona.
+      - ordre: ping -c 1 203.0.113.80
+        mostra: {destaca: null}
+        presenta: Provem de sortir de la xarxa.
+        sortida: ['ping: connect: Network is unreachable']
+        tipus: error
+        estat:
+          destaca: {text: Network is unreachable, nota: no hi ha ruta}
+        resultat: Aquí s’atura. El tercer esglaó falla, i el missatge diu que no hi ha cap ruta.
+      - ordre: ip route
+        mostra: {destaca: null}
+        presenta: Mirem la taula.
+        sortida:
+          - '192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.10 '
+        estat:
+          taula: {maquina: laptop, files: [[192.168.10.0/24, dev eth0 (directe)]], destaca: 0}
+        resultat: Falta la ruta per defecte.
+      - ordre: sudo ip route add default via 192.168.10.1
+        mostra: {destaca: null}
+        presenta: La tornem a posar.
+        sortida: []
+        estat:
+          taula: {maquina: laptop, files: [[192.168.10.0/24, dev eth0 (directe)], [default, via 192.168.10.1]], nova: 1}
+      - ordre: curl -s www.example.com
+        presenta: I tornem a demanar la pàgina.
+        sortida: ['<h1>Hello network</h1>']
+        estat:
+          taula: null
+          paquets:
+            - {cami: [laptop, router, server], text: GET /, cap: tot torna a funcionar}
+            - {cami: [server, router, laptop], text: 200 OK, retard: 3}
+          maquines: {laptop: {estat: ok}, router: {nota: fa NAT}, dns: {}, server: {ports: [{port: 80, nom: nginx}]}}
+        resultat: Tot torna a funcionar. Tres avaries, el mateix camí per trobar-les. Ja saps com funciona una xarxa per dins.
+
+resum:
+  - Un mateix error pot tenir causes molt diferents.
+  - Les preguntes es fan de baix a dalt, una per una.
+  - On falla l’escala, allà és el problema.
+practica: atura alhora nginx, i també dnsmasq, i troba les dues avaries pujant per l’escala.

@@ -1,0 +1,25 @@
+# Lliçó 27, el tallafoc del router: la cadena forward, de casa cap a fora, i només respostes de tornada.
+$ ../estat.sh 27
+@router
+> nft add table inet filter
+> nft add chain inet filter forward '{ type filter hook forward priority 0; policy drop; }'
+@laptop
+> ping -c 1 -W 2 203.0.113.80
+@router
+> nft add rule inet filter forward iifname eth0 accept
+@laptop
+> ping -c 1 -W 2 203.0.113.80
+@router
+> nft add rule inet filter forward ct state established,related accept
+> nft list table inet filter
+@laptop
+> ping -c 1 -W 2 203.0.113.80
+& nc -l 8080
+@router
+> nft add chain ip nat prerouting '{ type nat hook prerouting priority dstnat; }'
+> nft add rule ip nat prerouting iifname eth1 tcp dport 8080 dnat to 192.168.10.10
+@server
+> nc -zv -w 2 203.0.113.2 8080
+@router
+> nft delete table inet filter
+> nft flush chain ip nat prerouting

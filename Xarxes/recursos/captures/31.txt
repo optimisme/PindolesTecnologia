@@ -1,0 +1,35 @@
+# Lliçó 31, quan alguna cosa falla: l’escala, primer sana, i després tres avaries.
+$ ../estat.sh 31
+@laptop
+> ip -br addr show eth0
+> ping -c 1 192.168.10.1
+> ip route
+> ping -c 1 203.0.113.80
+> dig +short www.example.com
+> nc -zv -w 2 www.example.com 80
+> curl -s www.example.com
+@server
+> nginx -s stop
+@laptop
+> curl -sS www.example.com
+> nc -zv -w 2 203.0.113.80 80
+> ping -c 1 203.0.113.80
+@server
+> nginx
+@router
+> pkill dnsmasq
+@laptop
+> curl -sS -m 3 www.example.com
+> ping -c 1 203.0.113.80
+> dig +short +time=1 +tries=1 www.example.com
+> dig +short @203.0.113.53 www.example.com
+@router
+> dnsmasq -C /lab/router.conf
+@laptop
+> sudo ip route del default
+> curl -sS www.example.com
+> ping -c 1 192.168.10.1
+> ping -c 1 203.0.113.80
+> ip route
+> sudo ip route add default via 192.168.10.1
+> curl -s www.example.com

@@ -26,7 +26,7 @@ Estat (claus de `estat`):
                                      (NAT) reescriu les adreces quan hi passa
     taula: {maquina: server, files: [[desti, per on], ...], destaca: 0, nova: 0}
                                      la taula de rutes d’una màquina, a sota del mapa
-    notes: [{text, color}]           pastilles a la part de baix d’internet
+    notes: [{text, color}]           pastilles a sota de la zona d’internet
     comu: {home: '192.168.10.'}      ressalta la part comuna de les adreces d’una xarxa
     destaca: {text, nota}            ressalta un tros de l’última sortida que el conté
     premuda: [Retorn, n]             la tecla que premem, al costat del cursor
@@ -37,6 +37,11 @@ Estat (claus de `estat`):
     quadre: {titol, formula, columnes: [...], files: [[...], ...], visibles: [2, 1], destaca: 1}
                                      una taula a tota la pantalla (les màscares i els seus càlculs);
                                      `visibles` diu quines files s’hi veuen, i `destaca` quina es ressalta
+    maquines: {server: {mur: {regla: tcp dport 80 drop}}}
+                                     el tallafoc: un mur davant de la màquina, amb la regla al costat
+    ipv6: true                       les adreces IPv6 al mapa i a les terminals
+    rajoles: {titol, peu, files: [[nom, què fa, lliçons], ...], visibles: 3, destaca: 2}
+                                     les funcions d’una caixa, en rajoles a tota la pantalla
     editor: {nom: compose.yaml, carpeta: network-lab, linies: [...], ressalta: [3, 5], nota: …}
                                      un editor de text al lloc de la terminal; si el fitxer no hi
                                      cap, es desplaça fins a les línies ressaltades
@@ -46,7 +51,7 @@ import re
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from motor.animacio import clamp, obj, suau  # noqa: E402
@@ -60,20 +65,32 @@ FRANJA = 944
 # El laboratori: on és cada màquina, què és, i les seves interfícies.
 ROLS = {'laptop': 'l’ordinador', 'router': 'uneix les dues xarxes', 'dns': 'servidor de noms',
         'server': 'servidor web'}
-LLOCS = {'laptop': (294, 196, 300, 100), 'router': (234, 336, 420, 100),
-         'dns': (112, 572, 290, 100), 'server': (486, 572, 290, 100)}
+LLOCS = {'laptop': (294, 204, 300, 70), 'router': (224, 332, 440, 112),
+         'dns': (112, 568, 290, 84), 'server': (486, 568, 290, 84)}
 INTERFICIES = {'laptop': [('eth0', '192.168.10.10', 'home')],
                'router': [('eth0', '192.168.10.1', 'home'), ('eth1', '203.0.113.2', 'internet')],
                'dns': [('eth0', '203.0.113.53', 'internet')],
                'server': [('eth0', '203.0.113.80', 'internet')]}
-XARXES = {'home': ((96, 150, 696, 226), '192.168.10.0/24', 'dalt'),
-          'internet': ((96, 400, 696, 370), '203.0.113.0/24', 'baix')}
-# On s’enganxa cada màquina a cada xarxa, i a quina alçada passa el «cable» de la xarxa.
-ENGANXA = {('laptop', 'home'): (444, 296), ('router', 'home'): (444, 336),
-           ('router', 'internet'): (444, 436), ('dns', 'internet'): (257, 572),
-           ('server', 'internet'): (631, 572)}
-BUS = {'home': 316, 'internet': 520}
+XARXES = {'home': ((96, 144, 696, 232), '192.168.10.0/24', 'dalt'),
+          'internet': ((96, 400, 696, 327), '203.0.113.0/24', 'baix')}
+# On s’enganxa cada màquina a cada xarxa: l’extrem del port, una pastilla a la vora de la targeta
+# d’on surt el cable. A quina alçada passa el «cable» de la xarxa.
+ENGANXA = {('laptop', 'home'): (444, 290), ('router', 'home'): (444, 316),
+           ('router', 'internet'): (444, 460), ('dns', 'internet'): (257, 552),
+           ('server', 'internet'): (631, 552)}
+BUS = {'home': 303, 'internet': 520}
+PORT_H = 32
+# On és el nom, dins de la targeta: al mig si els ports són a dalt i a baix.
+NOM_Y = {'laptop': 27, 'router': 56, 'dns': 50, 'server': 50}
 TAULA = (96, 790, 696, 124)
+# Amb IPv6, cada interfície té una adreça més llarga.
+INTERFICIES6 = {'laptop': [('eth0', '2001:db8:10::10', 'home')],
+                'router': [('eth0', '2001:db8:10::1', 'home'), ('eth1', '2001:db8:113::2', 'internet')],
+                'dns': [('eth0', '2001:db8:113::53', 'internet')],
+                'server': [('eth0', '2001:db8:113::80', 'internet')]}
+XARXES6 = {'home': '2001:db8:10::/64', 'internet': '2001:db8:113::/64'}
+# El mur del tallafoc talla el cable de la màquina: on és, i on va la regla (x de la dreta, y).
+MURS = {'server': (631, 524, 776, 462), 'router': (444, 470, 776, 468)}
 
 
 def usuari(maquina):
@@ -147,7 +164,7 @@ def objectes(e, tema):
     terminal(o, e, tema, text, rect)
     mapa(o, e, tema, text, rect, pastilla)
 
-    if e.get('targeta') or e.get('resum') or e.get('quadre'):
+    if e.get('targeta') or e.get('resum') or e.get('quadre') or e.get('sequencia') or e.get('rajoles'):
         o[:] = [x for x in o if x['id'].startswith(('subtitol', 'serie', 'llico', 'progres'))]
         estil = dict(corba='rebot', durada=.9, retard=.55, entra={'escala': .92, 'dy': 50})
     if e.get('targeta'):
@@ -182,6 +199,10 @@ def objectes(e, tema):
 
     if e.get('quadre'):
         quadre(o, e['quadre'], tema, text, rect, estil)
+    if e.get('sequencia'):
+        sequencia(o, e['sequencia'], tema, text, rect, estil)
+    if e.get('rajoles'):
+        rajoles(o, e['rajoles'], tema, text, rect, estil)
 
     # Franja dels subtítols: tapa el que hi entri quan la càmera s’apropa.
     rect('subtitol:franja', 0, FRANJA, W, H - FRANJA, 'fons', radi=0, fix=True, z=59)
@@ -230,18 +251,19 @@ def terminal(o, e, tema, text, rect):
     """La terminal, o dues, una sobre l’altra, quan la lliçó en necessita dues alhora (`altra`):
     la sessió 1 sempre a dalt i la 2 a sota. La que no fem servir queda apagada."""
     x, y, w, h = TERMINAL
+    ips, ipv6 = e.get('maquines') or {}, e.get('ipv6')
     if e.get('editor'):
         editor(o, e['editor'], tema, text, rect)
         return
     if 'altra' not in e:
-        caixa(o, e, tema, text, rect, 'terminal', TERMINAL, True)
+        caixa(o, e, tema, text, rect, 'terminal', TERMINAL, True, ips, ipv6)
         return
     dalt = round(h * e.get('divisio', .5))
     regions = {1: (x, y, w, dalt), 2: (x, y + dalt + 16, w, h - dalt - 16)}
     activa = e.get('sessio', 1)
     altra = 2 if activa == 1 else 1
-    caixa(o, e, tema, text, rect, 'terminal' if activa == 1 else 'terminal2', regions[activa], True)
-    caixa(o, e['altra'], tema, text, rect, 'terminal' if altra == 1 else 'terminal2', regions[altra], False)
+    caixa(o, e, tema, text, rect, 'terminal' if activa == 1 else 'terminal2', regions[activa], True, ips, ipv6)
+    caixa(o, e['altra'], tema, text, rect, 'terminal' if altra == 1 else 'terminal2', regions[altra], False, ips, ipv6)
 
 
 def mida_sortida(tema, contingut, lloc):
@@ -286,6 +308,72 @@ def quadre(o, q, tema, text, rect, estil):
             text(f'quadre:{i}:{k}', xs[k] + 24, y + 40, str(cel), 34 if principal else 29,
                  'accent' if principal else 'text', codi=k in (0, 1), pes='negreta' if principal else 'mitja',
                  ancora='lm', z=1, **aparicio)
+
+
+def sequencia(o, s, tema, text, rect, estil):
+    """Un diagrama de seqüència a tota la pantalla: cada màquina és una línia vertical, el temps va
+    cap avall i cada missatge és una fletxa que surt quan la lliçó l’explica. Amb dues `parts`, una
+    al costat de l’altra (TCP i UDP), que comparteixen el ritme de les files."""
+    W, c = tema.mida[0], tema.colors
+    text('seq:titol', W / 2, 160, s['titol'], 46, pes='negreta', ancora='mm', **estil)
+    parts = s['parts']
+    ample = (W - 180 - 60 * (len(parts) - 1)) / len(parts)
+    files = max(len(p['missatges']) for p in parts)
+    y0, pas = 345, min(92, 520 / max(files - 1, 1))
+    mida = 22 if pas > 66 else 19
+    n = 0
+    for k, part in enumerate(parts):
+        x0 = 90 + k * (ample + 60)
+        notes = any(m.get('nota') for m in part['missatges'])
+        dreta = x0 + ample * .62 if notes else x0 + ample - 90
+        actors = part['actors']
+        xs = {a: x0 + 90 + (dreta - x0 - 90) * i / (len(actors) - 1) for i, a in enumerate(actors)}
+        if part.get('titol'):
+            text(f'seq:{k}:titol', x0 + ample / 2, 222, part['titol'], 32, 'secundari', pes='negreta', ancora='mm',
+                 **{**estil, 'retard': .65})
+        for a, x in xs.items():
+            aw = tema.font(22, 'negreta', codi=True).getlength(a) + 44
+            rect(f'seq:{k}:{a}', x - aw / 2, 256, aw, 46, a, radi=23, **{**estil, 'retard': .7})
+            text(f'seq:{k}:{a}:text', x, 279, a, 22, 'sobre_accent', codi=True, pes='negreta', ancora='mm', z=1,
+                 **{**estil, 'retard': .7})
+            o.append(obj(f'seq:{k}:{a}:vida', 'linia', x1=x, y1=302, x2=x, y2=y0 + pas * files - pas / 2, color=c[a],
+                         gruix=3, discontinua=True, **{**estil, 'retard': .75}))
+        for i, m in enumerate(part['missatges']):
+            if n < s.get('visibles', 0):
+                y = y0 + i * pas
+                o.append(obj(f'seq:{k}:{i}:{m["text"]}', 'missatge', x1=xs[m['de']], x2=xs[m['a']], y=y, text=m['text'],
+                             color=c[m['de']], mida=mida, des_de=s['surten'][n], z=3, entra={'dy': 0}, durada=0))
+                if m.get('nota'):
+                    text(f'seq:{k}:{i}:nota', dreta + 70, y, m['nota'], 27, ancora='lm', corba='suau', durada=.5,
+                         retard=.4, entra={'dy': 0})
+            n += 1
+        if part.get('peu') and n <= s.get('visibles', 0):
+            text(f'seq:{k}:peu', x0 + ample / 2, y0 + files * pas, part['peu'], 28, 'accent', pes='mitja', ancora='mm',
+                 corba='suau', durada=.5, retard=.5, entra={'dy': 10})
+
+
+def rajoles(o, r, tema, text, rect, estil):
+    """Una caixa amb les seves funcions: cada rajola surt quan la lliçó l’explica."""
+    W = tema.mida[0]
+    text('rajoles:titol', W / 2, 170, r['titol'], 48, pes='negreta', ancora='mm', **estil)
+    rect('rajoles:caixa', 110, 240, W - 220, 590, 'router_suau', vora='router', gruix=3, radi=30, **{**estil, 'retard': .65})
+    ample, alt, sep = 380, 250, 26
+    files = r['files']
+    for i, (nom, fa, llicons) in enumerate(files[:r.get('visibles', len(files))]):
+        fila = 0 if i < 4 else 1
+        n = 4 if fila == 0 else len(files) - 4
+        x = (W - n * ample - (n - 1) * sep) / 2 + (i - fila * 4) * (ample + sep)
+        y = 280 + fila * (alt + sep)
+        aparicio = dict(corba='rebot', durada=.6, entra={'dy': 24, 'escala': .95})
+        destaca = r.get('destaca') == i
+        rect(f'rajola:{i}', x, y, ample, alt, 'avis_suau' if destaca else 'panell', vora='avis' if destaca else 'vora',
+             gruix=3 if destaca else 2, radi=20, z=1, **aparicio)
+        text(f'rajola:{i}:nom', x + ample / 2, y + 74, nom, 42, 'router', pes='negreta', ancora='mm', z=2, **aparicio)
+        text(f'rajola:{i}:fa', x + ample / 2, y + 138, fa, 26, ancora='mm', z=2, **aparicio)
+        text(f'rajola:{i}:llicons', x + ample / 2, y + 196, llicons, 22, 'secundari', ancora='mm', z=2, **aparicio)
+    if r.get('peu') and r.get('visibles', len(files)) >= len(files):
+        text('rajoles:peu', W / 2, 882, r['peu'], 30, 'accent', pes='mitja', ancora='mm', corba='suau', durada=.5,
+             retard=.4, entra={'dy': 10})
 
 
 def editor(o, ed, tema, text, rect):
@@ -356,8 +444,9 @@ def editor(o, ed, tema, text, rect):
                  pes='mitja', ancora='lm', z=4, durada=.45, corba='suau', entra={'dy': 12})
 
 
-def caixa(o, e, tema, text, rect, id, regio, activa):
-    """Una terminal: la barra porta el nom i el color de la màquina, i les seves adreces."""
+def caixa(o, e, tema, text, rect, id, regio, activa, ips, ipv6=False):
+    """Una terminal: la barra porta el nom i el color de la màquina, i les seves adreces (`ips`: les
+    màquines del mapa, per si una ha canviat d’adreça)."""
     c = tema.colors
     x, y, w, h = regio
     maquina = e.get('maquina', 'laptop')
@@ -370,7 +459,8 @@ def caixa(o, e, tema, text, rect, id, regio, activa):
     rect(f'{id}:lloc', x + 112, y + 12, ample, 32, maquina, radi=16)
     text(f'{id}:lloc:text', x + 112 + ample / 2, y + 28, maquina, 18, 'sobre_accent', codi=True, pes='negreta',
          ancora='mm', z=1)
-    adreces = '  ·  '.join(ip for _, ip, _ in INTERFICIES.get(maquina, []))
+    adreces = '  ·  '.join(ips.get(maquina, {}).get('ip', ip)
+                           for _, ip, _ in (INTERFICIES6 if ipv6 else INTERFICIES).get(maquina, []))
     text(f'{id}:qui', x + 128 + ample, y + 28, adreces or 'fora del laboratori', 19, 'secundari', codi=bool(adreces),
          ancora='lm')
     if not activa:
@@ -449,11 +539,13 @@ def caixa(o, e, tema, text, rect, id, regio, activa):
             fn = tema.font(24, 'mitja')
             bw = fn.getlength(nota) + 40
             bx = max(x + 24, min(inici, x + w - 24 - bw))
-            rect('nota', bx, ly + 58, bw, 54, 'accent', radi=14, z=3, durada=.45, corba='suau', entra={'dy': 14})
+            # A sota de la línia; si no hi cap (l’última de la terminal), a sobre.
+            by = ly + 58 if ly + 112 < y + h - 8 else ly - 64
+            rect('nota', bx, by, bw, 54, 'accent', radi=14, z=3, durada=.45, corba='suau', entra={'dy': 14})
             px = min(max(inici + ample / 2, bx + 22), bx + bw - 22)
-            rect('nota:punta', px - 9, ly + 50, 18, 18, 'accent', radi=3, z=3, durada=.45, corba='suau',
-                 entra={'dy': 14})
-            text(f'nota:text:{nota}', bx + 20, ly + 85, nota, 24, 'sobre_accent', pes='mitja', ancora='lm', z=4,
+            rect('nota:punta', px - 9, by - 8 if by > ly else by + 44, 18, 18, 'accent', radi=3, z=3, durada=.45,
+                 corba='suau', entra={'dy': 14})
+            text(f'nota:text:{nota}', bx + 20, by + 27, nota, 24, 'sobre_accent', pes='mitja', ancora='lm', z=4,
                  durada=.45, corba='suau', entra={'dy': 14})
 
 
@@ -465,6 +557,7 @@ def mapa(o, e, tema, text, rect, pastilla):
     text('diagrama:titol', x + 32, y + 30, 'LA XARXA', 18, 'secundari', pes='negreta', ancora='lm')
     maquines = e.get('maquines') or {}
     salt = dict(corba='rebot', durada=.8, entra={'escala': .9, 'dy': 24})
+    ipv6 = e.get('ipv6')
 
     def comu(id, tx, ty, adreca, mida, xarxa, z):
         # La part de l’adreça que comparteixen totes les màquines de la xarxa, ressaltada.
@@ -477,6 +570,7 @@ def mapa(o, e, tema, text, rect, pastilla):
     # Les xarxes: una zona de color amb el nom i l’adreça de xarxa.
     for nom in e.get('xarxes') or []:
         (zx, zy, zw, zh), adreca, lloc = XARXES[nom]
+        adreca = XARXES6[nom] if ipv6 else adreca
         rect(f'xarxa:{nom}', zx, zy, zw, zh, f'{nom}_suau', vora=nom, gruix=2, radi=22, z=0, **salt)
         ty = zy + 24 if lloc == 'dalt' else zy + zh - 24
         fn = tema.font(20, 'negreta', codi=True)
@@ -503,35 +597,47 @@ def mapa(o, e, tema, text, rect, pastilla):
         vora = {'ok': 'en_marxa', 'error': 'error'}.get(estat, nom)
         rect(f'maq:{nom}', bx, by, bw, bh, 'panell', vora=vora, gruix=4 if activa or estat else 2, radi=18, z=2,
              ombra=True, **salt)
-        o.append(obj(f'maq:{nom}:punt', 'punt', x=bx + 28, y=by + 30, r=9, color=c[nom], z=3, **salt))
-        text(f'maq:{nom}:nom', bx + 46, by + 30, nom, 26, nom, codi=True, pes='negreta', ancora='lm', z=3, **salt)
-        fn = tema.font(26, 'negreta', codi=True)
-        text(f'maq:{nom}:rol', bx + 46 + fn.getlength(nom) + 16, by + 31, m.get('nota', ROLS[nom]), 18,
-             'secundari', ancora='lm', z=3, **salt)
-        # Les interfícies: una pastilla amb el nom i l’adreça, del color de la seva xarxa.
-        ix = bx + 18
-        for nom_if, ip, xarxa in INTERFICIES[nom]:
+        # El nom i el rol, centrats entre els ports (a l’esquerra, a les targetes de sota).
+        fn, ny = tema.font(26, 'negreta', codi=True), by + NOM_Y[nom]
+        rol, mida_rol = m.get('nota', ROLS[nom]), 18
+        while mida_rol > 14 and tema.font(mida_rol).getlength(rol) > bw - 76 - fn.getlength(nom):
+            mida_rol -= 1           # una frase llarga es fa més petita, per no sortir de la targeta
+        nx = bx + 46
+        if nom == 'laptop' or (nom == 'router' and not m.get('ports')):
+            nx = bx + (bw - fn.getlength(nom) - 16 - tema.font(mida_rol).getlength(rol)) / 2 + 9
+        o.append(obj(f'maq:{nom}:punt', 'punt', x=nx - 18, y=ny, r=9, color=c[nom], z=3, **salt))
+        text(f'maq:{nom}:nom', nx, ny, nom, 26, nom, codi=True, pes='negreta', ancora='lm', z=3, **salt)
+        text(f'maq:{nom}:rol', nx + fn.getlength(nom) + 16, ny + 1, rol, mida_rol, 'secundari', ancora='lm', z=3, **salt)
+        # Les interfícies: un port a la vora de la targeta, amb el nom i l’adreça, del color de la seva
+        # xarxa, i el cable en surt.
+        for nom_if, ip, xarxa in (INTERFICIES6 if ipv6 else INTERFICIES)[nom]:
+            ip = m.get('ip', ip)        # el DHCP (lliçó 22) li canvia l’adreça
             fi = tema.font(18, codi=True)
-            ample = fi.getlength(f'{nom_if} {ip}') + 30
-            rect(f'maq:{nom}:if:{nom_if}', ix, by + 54, ample, 32, f'{xarxa}_suau', vora=xarxa, gruix=2, radi=10, z=3,
+            ample = fi.getlength(f'{nom_if} {ip}') + 28
+            ex, ey = ENGANXA[nom, xarxa]
+            ix, iy = ex - ample / 2, ey if ey < by + bh / 2 else ey - PORT_H
+            rect(f'maq:{nom}:if:{nom_if}', ix, iy, ample, PORT_H, f'{xarxa}_suau', vora=xarxa, gruix=2, radi=10, z=4,
                  **salt)
-            text(f'maq:{nom}:if:{nom_if}:text', ix + 14, by + 70, nom_if, 18, xarxa, codi=True, pes='negreta',
-                 ancora='lm', z=4, **salt)
-            text(f'maq:{nom}:if:{nom_if}:ip', ix + 14 + fi.getlength(nom_if + ' '), by + 70, ip, 18, 'text',
-                 codi=True, ancora='lm', z=4, **salt)
-            comu(f'maq:{nom}:if:{nom_if}:comu', ix + 14 + fi.getlength(nom_if + ' '), by + 70, ip, 18, xarxa, 3)
-            ix += ample + 12
-        # Els ports que escolten: pastilles damunt de la vora de dalt, a la dreta («:80 nginx»).
+            text(f'maq:{nom}:if:{nom_if}:text', ix + 14, iy + PORT_H / 2, nom_if, 18, xarxa, codi=True, pes='negreta',
+                 ancora='lm', z=5, **salt)
+            text(f'maq:{nom}:if:{nom_if}:ip', ix + 14 + fi.getlength(nom_if + ' '), iy + PORT_H / 2, ip, 18, 'text',
+                 codi=True, ancora='lm', z=5, **salt)
+            comu(f'maq:{nom}:if:{nom_if}:comu', ix + 14 + fi.getlength(nom_if + ' '), iy + PORT_H / 2, ip, 18, xarxa, 4)
+        if m.get('mur'):
+            mur(o, nom, m['mur'], tema, text, rect)
+        # Els ports que escolten: pastilles a la dreta («:80 nginx»).
         px = bx + bw - 34
+        # Al router, la vora de baix ja té eth1: van a dins, a la línia del nom.
+        py = by + bh / 2 - 15 if nom == 'router' else by + bh - 15
         for p in reversed(m.get('ports') or []):
             fp = tema.font(17, 'negreta', codi=True)
             etiqueta = f':{p["port"]} {p.get("nom", "")}'.strip()
             ample = fp.getlength(etiqueta) + 26
             px -= ample
             vora_p = {'nou': 'en_marxa', 'tancat': 'error'}.get(p.get('estat'), nom)
-            rect(f'maq:{nom}:port:{p["port"]}', px, by - 15, ample, 30, 'panell', vora=vora_p, gruix=2, radi=15,
+            rect(f'maq:{nom}:port:{p["port"]}', px, py, ample, 30, 'panell', vora=vora_p, gruix=2, radi=15,
                  z=4, corba='rebot', durada=.6, entra={'escala': .6, 'dy': 0})
-            text(f'maq:{nom}:port:{p["port"]}:text', px + 13, by, etiqueta, 17, vora_p, codi=True, pes='negreta',
+            text(f'maq:{nom}:port:{p["port"]}:text', px + 13, py + 15, etiqueta, 17, vora_p, codi=True, pes='negreta',
                  ancora='lm', z=5, corba='rebot', durada=.6, entra={'escala': .6, 'dy': 0})
             px -= 10
         if estat in ('ok', 'error'):
@@ -545,8 +651,15 @@ def mapa(o, e, tema, text, rect, pastilla):
 
     # Paquets: un punt amb una etiqueta (i les adreces) que salta de màquina en màquina.
     for k, p in enumerate(e.get('paquets') or []):
-        punts, parades = cami(p['cami'])
         color = p.get('color', p['cami'][0])
+        if p.get('difusio'):
+            # Difusió: el paquet no fa un camí, arriba a tota la zona de la xarxa alhora.
+            bx, by, bw, bh = LLOCS[p['cami'][0]]
+            o.append(obj(f'difusio:{k}:{p["text"]}:{p.get("des_de", 0)}', 'difusio', x=bx + bw / 2, y=by + bh / 2,
+                         zona=XARXES[p['difusio']][0], des_de=p.get('des_de', 0) + p.get('retard', 0), text=p['text'],
+                         cap=p.get('cap'), color=c[color], z=8, entra={'dy': 0}, durada=0))
+            continue
+        punts, parades = cami(p['cami'])
         o.append(obj(f'paquet:{k}:{p["text"]}:{p.get("des_de", 0)}', 'paquet', punts=punts, parades=parades,
                      des_de=p.get('des_de', 0) + p.get('retard', 0), text=p['text'], cap=p.get('cap'),
                      cap2=p.get('cap2'), canvia=p.get('canvia', 0),
@@ -558,9 +671,9 @@ def mapa(o, e, tema, text, rect, pastilla):
     if e.get('taula'):
         taula(o, e['taula'], tema, text, rect)
 
-    # Notes: a la part de baix de la zona d’internet.
+    # Notes: a sota de la zona d’internet, damunt de la taula.
     for k, nota in enumerate(e.get('notes') or []):
-        ny = 692 - k * 56
+        ny = 735 + k * 56
         fn = tema.font(22, 'mitja')
         ample = fn.getlength(nota['text']) + 40
         color = nota.get('color', 'accent')
@@ -570,18 +683,37 @@ def mapa(o, e, tema, text, rect, pastilla):
              corba='rebot', entra={'escala': .8, 'dy': 10})
 
 
+def mur(o, nom, m, tema, text, rect):
+    """El tallafoc: dues fileres de maons que tallen el cable de la màquina, i la regla al costat."""
+    mx, my, dreta, ry = MURS[nom]
+    aparicio = dict(corba='rebot', durada=.6, entra={'escala': .5, 'dy': -14})
+    maons, ample, alt = 6, 40, 12
+    for fila in range(2):
+        for k in range(maons + (fila == 1)):
+            x = mx - maons * ample / 2 + k * ample - (ample / 2 if fila else 0)
+            rect(f'mur:{nom}:{fila}:{k}', x + 1, my + fila * (alt + 2), ample - 2, alt, 'mur', radi=2, z=7, **aparicio)
+    fn = tema.font(20, 'negreta', codi=True)
+    ample = fn.getlength(m['regla']) + 36
+    rect(f'mur:{nom}:regla:{m["regla"]}', dreta - ample, ry, ample, 44, 'panell', vora='mur', gruix=2, radi=12, z=7,
+         durada=.45, corba='suau', entra={'dy': 8})
+    text(f'mur:{nom}:regla:{m["regla"]}:text', dreta - ample + 18, ry + 22, m['regla'], 20, 'mur', codi=True,
+         pes='negreta', ancora='lm', z=8, durada=.45, corba='suau', entra={'dy': 8})
+
+
 def taula(o, t, tema, text, rect):
-    """Taula de rutes: cada fila diu «per anar a aquesta xarxa, envia-ho per aquí»."""
+    """Taula de rutes: cada fila diu «per anar a aquesta xarxa, envia-ho per aquí». Amb `titol` i
+    `cap`, una altra taula de la màquina (la del NAT)."""
     x, y, w, h = TAULA
-    nom = t['maquina']
+    nom, titol = t['maquina'], t.get('titol', 'TAULA DE RUTES')
+    cap = t.get('cap', ('per anar a', 'envia-ho'))
     estil = dict(corba='suau', durada=.6, entra={'dy': 20})
     rect('taula', x, y, w, h, 'panell', vora=nom, gruix=2, radi=16, z=2, **estil)
-    text('taula:titol', x + 22, y + 22, 'TAULA DE RUTES', 16, 'secundari', pes='negreta', ancora='lm', z=3, **estil)
+    text(f'taula:titol:{titol}', x + 22, y + 22, titol, 16, 'secundari', pes='negreta', ancora='lm', z=3, **estil)
     fn = tema.font(16, 'negreta')
-    text(f'taula:maquina:{nom}', x + 34 + fn.getlength('TAULA DE RUTES'), y + 22, nom, 18, nom, codi=True,
+    text(f'taula:maquina:{nom}', x + 34 + fn.getlength(titol), y + 22, nom, 18, nom, codi=True,
          pes='negreta', ancora='lm', z=3, **estil)
-    text('taula:cap:desti', x + 22, y + 48, 'per anar a', 15, 'secundari', ancora='lm', z=3, **estil)
-    text('taula:cap:via', x + 300, y + 48, 'envia-ho', 15, 'secundari', ancora='lm', z=3, **estil)
+    text(f'taula:cap:desti:{cap[0]}', x + 22, y + 48, cap[0], 15, 'secundari', ancora='lm', z=3, **estil)
+    text(f'taula:cap:via:{cap[1]}', x + 300, y + 48, cap[1], 15, 'secundari', ancora='lm', z=3, **estil)
     for k, (desti, via) in enumerate(t['files']):
         fy = y + 76 + k * 30
         clau = f'taula:{nom}:{desti}'
@@ -684,6 +816,49 @@ def tipus(pintor):
             capa.putalpha(capa.getchannel('A').point(lambda val: round(val * alfa)))
         im.paste(capa, (0, 0), capa)
 
+    def difusio(im, o, t):
+        """Un paquet per a tothom: ones que surten de la màquina i omplen la zona de la xarxa."""
+        local = t - o['des_de']
+        if not 0 <= local < 3:
+            return
+        zx, zy, zw, zh = o['zona']
+        capa = Image.new('RGBA', im.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(capa)
+        for k in range(3):
+            q = clamp((local - k * .4) / 1.5)
+            if 0 < q < 1:
+                r = 40 + 520 * q
+                color = o['color'][:7] + f'{round(200 * (1 - q)):02X}'
+                d.ellipse((o['x'] - r, o['y'] - r, o['x'] + r, o['y'] + r), outline=color, width=8)
+        mascara = Image.new('L', im.size, 0)
+        ImageDraw.Draw(mascara).rounded_rectangle((zx, zy, zx + zw, zy + zh), radius=22, fill=255)
+        capa.putalpha(ImageChops.multiply(capa.getchannel('A'), mascara))
+        d = ImageDraw.Draw(capa)
+        font, fc = pintor.tema.font(18, 'negreta'), pintor.tema.font(15, codi=True)
+        ample = max(font.getlength(o['text']), fc.getlength(o.get('cap') or '')) + 28
+        bx, by = zx + zw - ample - 12, zy + 6
+        pintor.rect(capa, {'x': bx, 'y': by, 'w': ample, 'h': 54, 'radi': 12, 'fons': o['color']}, t)
+        d.text((bx + 14, by + 14), o['text'], font=font, fill='#FFFFFF', anchor='lm')
+        d.text((bx + 14, by + 39), o.get('cap') or '', font=fc, fill='#FFFFFFDD', anchor='lm')
+        alfa = min(1, local / .2) * (1 - clamp((local - 2.6) / .4))
+        if alfa < 1:
+            capa.putalpha(capa.getchannel('A').point(lambda val: round(val * alfa)))
+        im.paste(capa, (0, 0), capa)
+
+    def missatge(im, o, t):
+        """Una fletxa d’una seqüència: creix d’una màquina a l’altra, i l’etiqueta hi viatja fins al mig."""
+        if t < o['des_de']:
+            return
+        q = suau(clamp((t - o['des_de']) / .7))
+        x1, x2, y, color = o['x1'], o['x2'], o['y'], o['color']
+        pintor.linia(im, {'x1': x1, 'y1': y, 'x2': x1 + (x2 - x1) * q, 'y2': y, 'color': color, 'gruix': 4,
+                          'fletxa': True}, t)
+        font = pintor.tema.font(o['mida'], 'negreta')
+        ample, alt = font.getlength(o['text']) + 30, o['mida'] + 18
+        cx = x1 + (x2 - x1) * min(q, .5)
+        pintor.rect(im, {'x': cx - ample / 2, 'y': y - alt / 2, 'w': ample, 'h': alt, 'radi': alt / 2, 'fons': color}, t)
+        ImageDraw.Draw(im).text((cx, y), o['text'], font=font, fill='#FFFFFF', anchor='mm')
+
     def tecleja(im, o, t):
         """Text que s’escriu lletra a lletra, amb un cursor de bloc que parpelleja al final."""
         font = pintor.font(o)
@@ -697,4 +872,4 @@ def tipus(pintor):
             d.rectangle((cx, o['y'] + mida * .18, cx + mida * .48, o['y'] + mida * 1.02),
                         fill=pintor.color(o.get('cursor', 'accent')))
 
-    return {'paquet': paquet, 'tecleja': tecleja}
+    return {'paquet': paquet, 'difusio': difusio, 'missatge': missatge, 'tecleja': tecleja}

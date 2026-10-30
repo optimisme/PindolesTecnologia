@@ -69,7 +69,20 @@ passos:
       - diu: Aquest servidor de noms respon al router, que torna la resposta al laptop.
         estat:
           destaca: {text: 'IP 192.168.10.1.53 > 192.168.10.10.54066', nota: torna al laptop}
+      - diu: Són quatre paquets per a una sola pregunta, i aquest laptop només parla amb el router.
+        estat:
+          sequencia:
+            titol: Una pregunta, quatre paquets
+            parts:
+              - actors: [laptop, router, dns]
+                missatges:
+                  - {de: laptop, a: router, text: 'A? www', nota: pregunta al router}
+                  - {de: router, a: dns, text: 'A? www', nota: el router pregunta al dns}
+                  - {de: dns, a: router, text: 203.0.113.80, nota: el dns respon}
+                  - {de: router, a: laptop, text: 203.0.113.80, nota: la resposta arriba al laptop}
+            visibles: 4
       - tecla: Control+C
+        abans: {sequencia: null}
         sortida: ['^C', 4 packets captured, 4 packets received by filter, 0 packets dropped by kernel]
         prompt: true
         estat:

@@ -48,6 +48,7 @@ tema:
     server_suau: "#FDEDE3"
     ordinador: "#334155"     # el teu ordinador de veritat, fora del laboratori (lliçó 1)
     ordinador_suau: "#E8ECF2"
+    mur: "#B4532A"           # el mur del tallafoc (lliçons 26 i 27)
     # Xarxes
     home: "#15803D"
     home_suau: "#EAF6EE"
@@ -124,6 +125,7 @@ formes_parlades:
   SSH: "[[S S H]]"
   DNS: "[[D N S]]"
   DHCP: "[[D H C P]]"
+  HTTPS: "[[H T T P S]]"
   HTTP: "[[H T T P]]"
   NAT: "[[NAT]]"
   TTL: "[[T T L]]"
@@ -131,6 +133,13 @@ formes_parlades:
   nc: "[[N C]]"
   ss: "[[S S]]"
   nft: "[[N F T]]"
+  dhclient: "[[D H client]]"
+  driver_opts: "[[driver opts]]"
+  iproute2: "[[I P route]] dos"
+  iputils-ping: "[[I P utils ping]]"
+  netcat-openbsd: "[[netcat open B S D]]"
+  bind9-dnsutils: "[[bind nine D N S utils]]"
+  isc-dhcp-client: "[[I S C D H C P client]]"
   eth0: "[[eth]] zero"
   eth1: "[[eth]] u"
   www.example.com: "[[www dot example dot com]]"
@@ -207,4 +216,48 @@ termes_angles:
   - CNAME
   - MX
   - short
+  # NAT i DHCP
+  - masquerade
+  - apt-get
+  - update
+  - install
+  - build
+  - postrouting
+  - prerouting
+  - srcnat
+  - dstnat
+  - dnat
+  - flush
+  - Private Internet
+  - DISCOVER
+  - OFFER
+  - pkill
+  - grep
+  # HTTP
+  - GET
+  - POST
+  - OK
+  - Not Found
+  - Moved Permanently
+  - Host
+  - User-Agent
+  - Content-Type
+  - Content-Length
+  - Server
+  - Location
+  - password
+  # Tallafocs
+  - drop
+  - reject
+  - accept
+  - input
+  - forward
+  - policy
+  - filter
+  - inet
+  - hook
+  - ct state
+  - established
+  - related
+  - timed out
 opcions_parlades: true

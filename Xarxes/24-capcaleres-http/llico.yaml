@@ -1,0 +1,168 @@
+titol: Codis i capçaleres
+capcalera: [Codis i capçaleres, Què respon el servidor]
+presentacio: Codis i capçaleres
+# Sortides reals (recursos/captures/24.txt). Laboratori: ./estat.sh 24. La carpeta docs es queda al
+# server fins que estat.sh l’esborra.
+estat:
+  maquina: ordinador
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {ports: [{port: 80, nom: nginx}]}}
+inici_parlat: Cada resposta del servidor comença amb un codi de tres xifres, i porta unes capçaleres. Avui aprendrem a llegir-los, perquè diuen què ha passat.
+
+passos:
+  - titol: Només les capçaleres
+    objectiu: curl -I demana la resposta sense el cos.
+    parlat: "Pas u: només les capçaleres."
+    accions:
+      - entra: laptop
+      - ordre: curl -I www.example.com
+        presenta: Sovint no ens cal la pàgina, només saber què passa.
+        parts:
+          - [-I, sense el cos, "-I demana només les capçaleres, sense el cos."]
+        sortida:
+          - HTTP/1.1 200 OK
+          - 'Server: nginx/1.24.0 (Ubuntu)'
+          - 'Date: Fri, 30 Oct 2026 15:20:17 GMT'
+          - 'Content-Type: text/html'
+          - 'Content-Length: 23'
+          - 'Last-Modified: Fri, 30 Oct 2026 14:47:58 GMT'
+          - 'Connection: keep-alive'
+          - 'ETag: "6ae4ae1e-17"'
+          - 'Accept-Ranges: bytes'
+          - ''
+        estat:
+          destaca: {text: 200 OK, nota: el codi}
+        resultat: La primera línia porta el codi. Ja el coneixem, dos-cents vol dir que tot ha anat bé.
+      - diu: La capçalera Server diu quin programa ha respost. Aquí és nginx.
+        estat:
+          destaca: {text: 'Server: nginx/1.24.0 (Ubuntu)', nota: qui respon}
+      - diu: Content-Type diu què és el que envia. En aquest cas, una pàgina web.
+        estat:
+          destaca: {text: 'Content-Type: text/html', nota: què és}
+      - diu: Content-Length diu quants bytes ocupa el cos. La nostra pàgina en fa vint-i-tres.
+        estat:
+          destaca: {text: 'Content-Length: 23', nota: quant ocupa}
+
+  - titol: Els codis
+    objectiu: La primera xifra diu de qui és el problema.
+    parlat: "Pas dos: els codis."
+    accions:
+      - ordre: curl -I www.example.com/nope
+        presenta: Ara demanem una pàgina que no existeix.
+        sortida:
+          - HTTP/1.1 404 Not Found
+          - 'Server: nginx/1.24.0 (Ubuntu)'
+          - 'Date: Fri, 30 Oct 2026 15:20:17 GMT'
+          - 'Content-Type: text/html'
+          - 'Content-Length: 162'
+          - 'Connection: keep-alive'
+          - ''
+        estat:
+          destaca: {text: 404 Not Found, nota: no hi és}
+          paquets:
+            - {cami: [laptop, router, server], text: GET /nope, cap: cap al port 80}
+            - {cami: [server, router, laptop], text: 404 Not Found, retard: 3}
+        resultat: El servidor funciona, però aquesta ruta no hi és. Aquest és el famós quatre-cents quatre.
+      - diu: No cal aprendre tots els codis. La primera xifra ja ho diu gairebé tot.
+        estat:
+          quadre: &codis
+            titol: La primera xifra del codi
+            columnes: [Codi, Exemple, Què vol dir]
+            amples: [.6, 1.2, 1.4]
+            files:
+              - [2xx, 200 OK, Tot ha anat bé]
+              - [3xx, 301 Moved Permanently, Ves a un altre lloc]
+              - [4xx, 404 Not Found, Has demanat alguna cosa malament]
+              - [5xx, 500 Internal Server Error, El servidor ha fallat]
+            visibles: [0]
+      - diu: Si comença per dos, tot correcte.
+        estat:
+          quadre: {<<: *codis, visibles: [0], destaca: 0}
+      - diu: Si comença per tres, el que busques és en un altre lloc.
+        estat:
+          quadre: {<<: *codis, visibles: [0, 1], destaca: 1}
+      - diu: Si comença per quatre, el problema és de la petició.
+        estat:
+          quadre: {<<: *codis, visibles: [0, 1, 2], destaca: 2}
+      - diu: Si comença per cinc, el problema és del servidor.
+        estat:
+          quadre: {<<: *codis, visibles: [0, 1, 2, 3], destaca: 3}
+
+  - titol: La redirecció
+    objectiu: Un 301 diu on anar, i curl -L hi va.
+    parlat: "Pas tres: la redirecció."
+    accions:
+      - sessio: 2
+        entra: server
+        presenta: Veiem un codi tres-cents de veritat. Obrim una segona terminal, i entrem al servidor.
+      - ordre: mkdir /var/www/html/docs
+        presenta: Creem una carpeta nova al web.
+        sortida: []
+      - ordre: echo '<h1>Docs</h1>' > /var/www/html/docs/index.html
+        presenta: I hi posem una pàgina.
+        sortida: []
+      - sessio: 0
+      - ordre: curl -I www.example.com/docs
+        presenta: Tornem al laptop, i demanem la carpeta sense la barra del final.
+        sortida:
+          - HTTP/1.1 301 Moved Permanently
+          - 'Server: nginx/1.24.0 (Ubuntu)'
+          - 'Date: Fri, 30 Oct 2026 15:20:19 GMT'
+          - 'Content-Type: text/html'
+          - 'Content-Length: 178'
+          - 'Location: http://www.example.com/docs/'
+          - 'Connection: keep-alive'
+          - ''
+        estat:
+          destaca: {text: 301 Moved Permanently, nota: ves a un altre lloc}
+        resultat: Codi tres-cents u. Vol dir que aquesta adreça s’ha mogut.
+      - diu: La capçalera Location diu cap a on, amb la barra del final. El servidor no envia la pàgina, envia on és.
+        estat:
+          destaca: {text: 'Location: http://www.example.com/docs/', nota: on és ara}
+      - ordre: curl -i -L www.example.com/docs
+        presenta: Un navegador segueix les redireccions tot sol. Amb curl, ho hem de demanar.
+        parts:
+          - [-i, amb capçaleres, "-i ensenya les capçaleres, i també el cos."]
+          - [-L, segueix-la, "-L segueix les redireccions."]
+        sortida:
+          - HTTP/1.1 301 Moved Permanently
+          - 'Server: nginx/1.24.0 (Ubuntu)'
+          - 'Date: Fri, 30 Oct 2026 15:20:20 GMT'
+          - 'Content-Type: text/html'
+          - 'Content-Length: 178'
+          - 'Location: http://www.example.com/docs/'
+          - 'Connection: keep-alive'
+          - ''
+          - HTTP/1.1 200 OK
+          - 'Server: nginx/1.24.0 (Ubuntu)'
+          - 'Date: Fri, 30 Oct 2026 15:20:20 GMT'
+          - 'Content-Type: text/html'
+          - 'Content-Length: 14'
+          - 'Last-Modified: Fri, 30 Oct 2026 15:20:19 GMT'
+          - 'Connection: keep-alive'
+          - 'ETag: "6ae4b5b3-e"'
+          - 'Accept-Ranges: bytes'
+          - ''
+          - '<h1>Docs</h1>'
+        estat:
+          destaca: {text: 200 OK, nota: la segona resposta}
+        resultat: Hi ha dues respostes, perquè curl ha fet dues peticions.
+      - diu: La primera rep la redirecció. La segona va a la nova adreça, i rep la pàgina.
+        estat:
+          destaca: null
+          sequencia:
+            titol: Una redirecció són dues peticions
+            parts:
+              - actors: [laptop, server]
+                missatges:
+                  - {de: laptop, a: server, text: GET /docs, nota: la primera petició}
+                  - {de: server, a: laptop, text: '301', nota: 'Location: /docs/'}
+                  - {de: laptop, a: server, text: GET /docs/, nota: la segona petició}
+                  - {de: server, a: laptop, text: 200 OK, nota: la pàgina}
+            visibles: 4
+
+resum:
+  - Fent servir curl -I veiem el codi i les capçaleres, sense el cos.
+  - La primera xifra del codi diu què ha passat.
+  - Un 301 diu on anar, i curl -L hi va.
+practica: demana amb curl -I la ruta /docs/, amb la barra final, i mira quin codi torna ara.

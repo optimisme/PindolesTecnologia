@@ -1,0 +1,184 @@
+titol: HTTP a la vista
+capcalera: [HTTP a la vista, Tot es llegeix pel camí]
+presentacio: "[[H T T P]] a la vista"
+# Sortides reals (recursos/captures/25.txt). Laboratori: ./estat.sh 25. El laboratori no té HTTPS: fa
+# falta un certificat, i la lliçó només vol ensenyar què es veu sense xifrar.
+estat:
+  maquina: ordinador
+  divisio: .7
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {ports: [{port: 80, nom: nginx}]}}
+inici_parlat: HTTP és text. Va bé per aprendre, però també vol dir que qualsevol màquina del camí el pot llegir. Avui ens posarem al router a llegir-lo.
+
+passos:
+  - titol: Llegir els paquets
+    objectiu: tcpdump -A ensenya el que hi ha a dins.
+    parlat: "Pas u: llegir els paquets."
+    accions:
+      - entra: router
+        presenta: Ens posem al mig del camí. Entrem al router.
+      - ordre: tcpdump -n -A -i eth1 tcp port 80
+        presenta: Fins ara, tcpdump ens deia d’on venien els paquets. Ara volem el que porten.
+        parts:
+          - [-A, com a text, "-A escriu el contingut del paquet com a text."]
+          - [-i eth1, cap a internet, "-i eth1 mira la interfície que dona a internet."]
+        sortida:
+          - 'tcpdump: verbose output suppressed, use -v[v]... for full protocol decode'
+          - 'listening on eth1, link-type EN10MB (Ethernet), snapshot length 262144 bytes'
+      - sessio: 2
+        entra: laptop
+        presenta: Obrim una segona terminal, i entrem al laptop.
+      - ordre: curl -s www.example.com
+        presenta: Demanem la pàgina, com sempre.
+        sortida: ['<h1>Hello network</h1>']
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: GET /, cap: tothom ho pot llegir}
+            - {cami: [server, router, laptop], text: 200 OK, cap: tothom ho pot llegir, retard: 3}
+      - sessio: 1
+        tecla: ''
+        sortida:
+          - '15:20:26.460110 IP 203.0.113.2.47940 > 203.0.113.80.80: Flags [S], seq 3200164423, win 64240, options [mss 1460,sackOK,TS val 2177110856 ecr 0,nop,wscale 7], length 0'
+          - 'E..<.:@.?..-..q...qP.D.P...G........x..........'
+          - '...H........'
+          - '15:20:26.460267 IP 203.0.113.80.80 > 203.0.113.2.47940: Flags [S.], seq 2817689892, ack 3200164424, win 65160, options [mss 1460,sackOK,TS val 3474087807 ecr 2177110856,nop,wscale 7], length 0'
+          - 'E..<..@.@..h..qP..q..P.D...$...H....x..........'
+          - '.._....H....'
+        diu: Primer surten els tres passos de TCP. No porten dades. Aquests punts són bytes que no són text, les capçaleres del paquet.
+      - tecla: ''
+        sortida:
+          - '15:20:26.460335 IP 203.0.113.2.47940 > 203.0.113.80.80: Flags [.], ack 1, win 502, options [nop,nop,TS val 2177110857 ecr 3474087807], length 0'
+          - 'E..4.;@.?..4..q...qP.D.P...H...%....xz.....'
+          - '...I.._.'
+          - '15:20:26.460542 IP 203.0.113.2.47940 > 203.0.113.80.80: Flags [P.], seq 1:79, ack 1, win 502, options [nop,nop,TS val 2177110857 ecr 3474087807], length 78: HTTP: GET / HTTP/1.1'
+          - 'E....<@.?.....q...qP.D.P...H...%....x......'
+          - '...I.._.GET / HTTP/1.1'
+          - 'Host: www.example.com'
+          - 'User-Agent: curl/8.5.0'
+          - 'Accept: */*'
+          - ''
+          - ''
+        estat:
+          destaca: {text: 'Host: www.example.com', nota: es llegeix tot}
+        diu: Aquí tenim la petició sencera, en text pla. Es veu què demanem, i a quina web.
+      - tecla: ''
+        abans: {destaca: null}
+        sortida:
+          - '15:20:26.460558 IP 203.0.113.80.80 > 203.0.113.2.47940: Flags [.], ack 79, win 509, options [nop,nop,TS val 3474087807 ecr 2177110857], length 0'
+          - 'E..4..@.@.....qP..q..P.D...%........xz.....'
+          - '.._....I'
+          - '15:20:26.461422 IP 203.0.113.80.80 > 203.0.113.2.47940: Flags [P.], seq 1:269, ack 79, win 509, options [nop,nop,TS val 3474087808 ecr 2177110857], length 268: HTTP: HTTP/1.1 200 OK'
+          - 'E..@..@.@.....qP..q..P.D...%........y......'
+          - '.._....IHTTP/1.1 200 OK'
+          - 'Server: nginx/1.24.0 (Ubuntu)'
+          - 'Date: Fri, 30 Oct 2026 15:20:26 GMT'
+          - 'Content-Type: text/html'
+          - 'Content-Length: 23'
+          - 'Last-Modified: Fri, 30 Oct 2026 14:47:58 GMT'
+          - 'Connection: keep-alive'
+          - 'ETag: "6ae4ae1e-17"'
+          - 'Accept-Ranges: bytes'
+          - ''
+          - '<h1>Hello network</h1>'
+          - ''
+        estat:
+          destaca: {text: '<h1>Hello network</h1>', nota: la pàgina sencera}
+        diu: I aquí, la resposta, amb la pàgina a dins. El router l’ha vista passar sencera.
+      - tecla: ''
+        abans: {destaca: null}
+        sortida:
+          - '15:20:26.461466 IP 203.0.113.2.47940 > 203.0.113.80.80: Flags [.], ack 269, win 501, options [nop,nop,TS val 2177110858 ecr 3474087808], length 0'
+          - 'E..4.=@.?..2..q...qP.D.P.......1....xz.....'
+          - '...J.._.'
+          - '15:20:26.461649 IP 203.0.113.2.47940 > 203.0.113.80.80: Flags [F.], seq 79, ack 269, win 501, options [nop,nop,TS val 2177110858 ecr 3474087808], length 0'
+          - 'E..4.>@.?..1..q...qP.D.P.......1....xz.....'
+          - '...J.._.'
+          - '15:20:26.461758 IP 203.0.113.80.80 > 203.0.113.2.47940: Flags [F.], seq 269, ack 80, win 509, options [nop,nop,TS val 3474087808 ecr 2177110858], length 0'
+          - 'E..4..@.@.....qP..q..P.D...1........xz.....'
+          - '.._....J'
+          - '15:20:26.461843 IP 203.0.113.2.47940 > 203.0.113.80.80: Flags [.], ack 270, win 501, options [nop,nop,TS val 2177110858 ecr 3474087808], length 0'
+          - 'E..4.?@.?..0..q...qP.D.P.......2....xz.....'
+          - '...J.._.'
+        diu: Els últims paquets tanquen la connexió.
+      - tecla: Control+C
+        sortida: ['^C', 10 packets captured, 10 packets received by filter, 0 packets dropped by kernel]
+        prompt: true
+        diu: Control+C atura la captura.
+
+  - titol: Una contrasenya
+    objectiu: El que enviem també es llegeix.
+    parlat: "Pas dos: una contrasenya."
+    accions:
+      - ordre: tcpdump -l -n -A -i eth1 tcp port 80 | grep -a password
+        mostra: {divisio: .46}
+        presenta: Ara ens imaginem que el router és d’algú que no és de fiar. Busquem només la paraula password.
+        parts:
+          - [-l, línia a línia, "-l escriu cada línia de seguida, perquè grep la rebi."]
+          - [grep -a password, només aquesta paraula, "grep -a llegeix els bytes com a text, i ensenya les línies que tenen la paraula."]
+        sortida:
+          - 'tcpdump: verbose output suppressed, use -v[v]... for full protocol decode'
+          - 'listening on eth1, link-type EN10MB (Ethernet), snapshot length 262144 bytes'
+      - ordre: curl -s -d 'user=ermessenda&password=secret' www.example.com
+        sessio: 2
+        presenta: Des del laptop, enviem un formulari d’inici de sessió.
+        parts:
+          - [-d, envia dades, "-d envia dades al cos de la petició, com un formulari."]
+        sortida:
+          - <html>
+          - <head><title>405 Not Allowed</title></head>
+          - <body>
+          - <center><h1>405 Not Allowed</h1></center>
+          - <hr><center>nginx/1.24.0 (Ubuntu)</center>
+          - </body>
+          - </html>
+        estat:
+          destaca: {text: 405 Not Allowed, nota: no vol formularis}
+          paquets:
+            - {cami: [laptop, router, server], text: POST /, cap: password=secret}
+        resultat: El nostre servidor només té pàgines, i rebutja el formulari. No hi fa res, perquè la contrasenya ja ha viatjat.
+      - sessio: 1
+        tecla: ''
+        abans: {destaca: null}
+        sortida: ['user=ermessenda&password=secret']
+        estat:
+          destaca: {text: 'user=ermessenda&password=secret'}
+        diu: I aquí la tenim. El router ha llegit la usuària i la contrasenya, sense fer res especial.
+      - tecla: Control+C
+        sortida: ['^C10 packets captured', 10 packets received by filter, 0 packets dropped by kernel, '']
+        abans: {destaca: null}
+        prompt: true
+        diu: Qualsevol màquina del camí pot fer el mateix. Una Wi-Fi pública, per exemple.
+
+  - titol: Per això HTTPS
+    objectiu: El mateix HTTP, però xifrat.
+    parlat: "Pas tres: per això HTTPS."
+    accions:
+      - diu: La solució és HTTPS. És el mateix HTTP, però dins d’una connexió xifrada, normalment pel port quatre-cents quaranta-tres.
+        estat:
+          quadre: &https
+            titol: Què es veu des del camí
+            columnes: ['', HTTP, HTTPS]
+            amples: [1.3, 1, 1]
+            files:
+              - [Adreces i ports, es veuen, es veuen]
+              - [Ruta i capçaleres, es llegeixen, xifrades]
+              - [Contrasenyes i pàgines, es llegeixen, xifrades]
+            visibles: [0]
+      - diu: Si fem servir HTTPS, tothom encara veu d’on surt un paquet i on va, perquè si no, no arribaria.
+        estat:
+          quadre: {<<: *https, visibles: [0], destaca: 0}
+      - diu: Però ja no es veu què demanem.
+        estat:
+          quadre: {<<: *https, visibles: [0, 1], destaca: 1}
+      - diu: Ni el que enviem. Aquest router només veuria bytes sense sentit.
+        estat:
+          quadre: {<<: *https, visibles: [0, 1, 2], destaca: 2}
+      - diu: El laboratori no té HTTPS, perquè cal un certificat, i és una altra història. La idea és que, a internet, no cal enviar mai cap contrasenya sense xifrar.
+        estat:
+          notes: [{text: 'contrasenyes, només amb HTTPS', color: accent}]
+
+resum:
+  - Sense xifrar, qualsevol màquina del camí llegeix HTTP.
+  - Fent servir tcpdump -A, això inclou les contrasenyes.
+  - HTTPS xifra el contingut, però no les adreces.
+practica: mira amb tcpdump -A una petició de curl, i busca-hi la capçalera User-Agent.

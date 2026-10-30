@@ -1,0 +1,191 @@
+titol: IPv6 a la xarxa
+capcalera: [IPv6 a la xarxa, 'Rutes noves, i sense NAT']
+presentacio: "[[I P]] versió 6 a la xarxa"
+# Sortides reals (recursos/captures/29.txt). Laboratori: ./estat.sh 29: el de la lliçó 28, amb les
+# xarxes IPv6. Docker hi posa una ruta per defecte IPv6 a través d’ell mateix, que aquí es treu, com
+# fa start.sh amb la IPv4. En acabar, el laboratori torna a ser el de sempre.
+estat:
+  maquina: ordinador
+  divisio: .56
+  ipv6: true
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {}}
+inici_parlat: A la lliçó anterior hem encès IPv6, i el laptop ja parla amb el router. Avui anirem fins a l’altra xarxa, i veurem la gran diferència, que no fa falta NAT.
+
+passos:
+  - titol: Les rutes
+    objectiu: La mateixa idea que amb IPv4.
+    parlat: "Pas u: les rutes."
+    accions:
+      - entra: laptop
+      - ordre: ip -6 route
+        presenta: Les rutes d’IPv6 es miren igual, afegint l’opció -6.
+        sortida:
+          - '2001:db8:10::/64 dev eth0 proto kernel metric 256 pref medium'
+          - 'fe80::/64 dev eth0 proto kernel metric 256 pref medium'
+          - 'default via 2001:db8:10::ffff dev eth0 metric 1024 pref medium'
+        estat:
+          destaca: {text: 'default via 2001:db8:10::ffff', nota: és Docker}
+          taula: {maquina: laptop, files: [['2001:db8:10::/64', dev eth0 (directe)], [default, via Docker]], destaca: 1}
+        resultat: La taula es llegeix igual. Però la ruta per defecte va cap a Docker, no pas cap al nostre router.
+      - ordre: sudo ip -6 route del default
+        mostra: {destaca: null}
+        presenta: Esborrem aquesta ruta.
+        sortida: []
+      - ordre: ping -6 -c 1 2001:db8:113::80
+        presenta: Provem de fer ping al servidor.
+        sortida: ['ping: connect: Network is unreachable']
+        tipus: error
+        estat:
+          taula: {maquina: laptop, files: [['2001:db8:10::/64', dev eth0 (directe)]], destaca: 0}
+          destaca: {text: Network is unreachable, nota: sense ruta}
+        resultat: El mateix error que amb IPv4. No hi ha cap ruta cap allà.
+      - ordre: sudo ip -6 route add default via 2001:db8:10::1
+        mostra: {destaca: null}
+        presenta: Hi posem el router com a porta d’enllaç.
+        sortida: []
+      - ordre: ip -6 route
+        presenta: Tornem a mirar la taula.
+        sortida:
+          - '2001:db8:10::/64 dev eth0 proto kernel metric 256 pref medium'
+          - 'fe80::/64 dev eth0 proto kernel metric 256 pref medium'
+          - 'default via 2001:db8:10::1 dev eth0 metric 1024 pref medium'
+        estat:
+          destaca: {text: 'default via 2001:db8:10::1', nota: el nostre router}
+          taula: {maquina: laptop, files: [['2001:db8:10::/64', dev eth0 (directe)], [default, 'via 2001:db8:10::1']], nova: 1}
+
+  - titol: El camí
+    objectiu: traceroute -6 passa pel router.
+    parlat: "Pas dos: el camí."
+    accions:
+      - ordre: traceroute -6 -n 2001:db8:113::80
+        mostra: {destaca: null, taula: null}
+        presenta: Mirem per on passem.
+        sortida:
+          - 'traceroute to 2001:db8:113::80 (2001:db8:113::80), 30 hops max, 80 byte packets'
+          - ' 1  2001:db8:10::1  0.874 ms  0.025 ms  0.015 ms'
+          - ' 2  2001:db8:113::80  1.102 ms  0.032 ms  0.025 ms'
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: traceroute, cap: '2001:db8:10::10 → 2001:db8:113::80'}
+          destaca: {text: ' 1  2001:db8:10::1'}
+        resultat: Primer salt, el router. Segon salt, el servidor. Com a la lliçó nou.
+
+  - titol: Sense NAT
+    objectiu: El servidor veu l’adreça de veritat del laptop.
+    parlat: "Pas tres: sense NAT."
+    accions:
+      - sessio: 2
+        entra: server
+        presenta: Obrim una segona terminal, i entrem al servidor.
+      - ordre: ip -6 route del default
+        presenta: El servidor també tenia Docker com a sortida. La traiem.
+        sortida: []
+      - ordre: ip -6 route add default via 2001:db8:113::2
+        presenta: Hi posem el router.
+        sortida: []
+      - ordre: tcpdump -n ip6 and icmp6
+        presenta: I mirem què hi arriba.
+        parts:
+          - [ip6 and icmp6, ping de la versió 6, "ip6 and icmp6 vol dir paquets de la versió 6 del protocol de ping."]
+        sortida:
+          - 'tcpdump: verbose output suppressed, use -v[v]... for full protocol decode'
+          - 'listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes'
+      - ordre: ping -6 -c 1 2001:db8:113::80
+        sessio: 1
+        presenta: Tornem al laptop, i fem un ping.
+        sortida:
+          - 'PING 2001:db8:113::80 (2001:db8:113::80) 56 data bytes'
+          - '64 bytes from 2001:db8:113::80: icmp_seq=1 ttl=63 time=1.36 ms'
+          - ''
+          - '--- 2001:db8:113::80 ping statistics ---'
+          - 1 packets transmitted, 1 received, 0% packet loss, time 0ms
+          - rtt min/avg/max/mdev = 1.360/1.360/1.360/0.000 ms
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: echo request, cap: '2001:db8:10::10 → 2001:db8:113::80'}
+            - {cami: [server, router, laptop], text: echo reply, cap: '2001:db8:113::80 → 2001:db8:10::10', retard: 3}
+      - sessio: 2
+        tecla: ''
+        sortida:
+          - '15:21:35.531096 IP6 2001:db8:10::10 > 2001:db8:113::80: ICMP6, echo request, id 69, seq 1, length 64'
+          - '15:21:35.531341 IP6 2001:db8:113::80 > ff02::1:ff00:2: ICMP6, neighbor solicitation, who has 2001:db8:113::2, length 32'
+          - '15:21:35.531411 IP6 2001:db8:113::80 > ff02::1:ff00:2: ICMP6, neighbor solicitation, who has 2001:db8:113::2, length 32'
+          - '15:21:35.531910 IP6 2001:db8:113::2 > 2001:db8:113::80: ICMP6, neighbor advertisement, tgt is 2001:db8:113::2, length 32'
+          - '15:21:35.531923 IP6 2001:db8:113::80 > 2001:db8:10::10: ICMP6, echo reply, id 69, seq 1, length 64'
+        estat:
+          destaca: {text: 'IP6 2001:db8:10::10 >', nota: és el laptop}
+        diu: Mirem la primera línia. L’origen és l’adreça del mateix laptop, i no pas la del router. Aquí no hi ha cap NAT.
+      - diu: Enmig, el servidor pregunta qui té l’adreça del router. A la versió 6, això ho fan aquests paquets de veïns.
+        estat:
+          destaca: {text: 'who has 2001:db8:113::2', nota: busca el router}
+      - tecla: Control+C
+        sortida: ['^C', 5 packets captured, 5 packets received by filter, 0 packets dropped by kernel]
+        abans: {destaca: null}
+        prompt: true
+        espera: 1
+      - diu: Amb tantes adreces, cada màquina en pot tenir una de pública.
+        estat:
+          quadre:
+            titol: El que veu el servidor
+            columnes: ['', Origen del paquet, Qui és]
+            amples: [.7, 1.2, 1]
+            files:
+              - [IPv4, 203.0.113.2, El router (NAT)]
+              - ['IPv6', '2001:db8:10::10', El mateix laptop]
+            destaca: 1
+      - ordre: curl -s http://[2001:db8:113::80]/
+        sessio: 1
+        presenta: Tot el que hem après continua funcionant, com HTTP. En una adreça web, la versió 6 va entre claudàtors.
+        sortida: ['<h1>Hello network</h1>']
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: GET /, cap: '2001:db8:10::10 → 2001:db8:113::80'}
+            - {cami: [server, router, laptop], text: 200 OK, cap: '2001:db8:113::80 → 2001:db8:10::10', retard: 3}
+        resultat: La mateixa pàgina, per la versió 6.
+      - diu: Compte, però. Sense NAT, les màquines de casa tenen adreces que s’arriben a veure des de fora. Per això, aquí, el tallafoc del router encara és més important.
+        estat:
+          notes: [{text: 'sense NAT, el tallafoc és imprescindible', color: accent}]
+
+  - titol: Tornar al laboratori
+    objectiu: Sense el fitxer nou, tot torna a ser com abans.
+    parlat: "Pas quatre: tornar al laboratori."
+    accions:
+      - ordre: exit
+        sessio: 2
+        mostra: {notes: null}
+        sortida: [exit]
+        estat: {maquina: ordinador}
+      - sessio: 0
+      - ordre: exit
+        sortida: [exit]
+        estat: {maquina: ordinador}
+      - ordre: docker compose down
+        presenta: Les altres lliçons no fan servir IPv6. Per tornar al laboratori de sempre, l’aturem.
+        sortida:
+          - '[+] Running 6/6'
+          - ' ⠿ Container network-lab-dns-1     Removed 0.2s'
+          - ' ⠿ Container network-lab-laptop-1  Removed 0.2s'
+          - ' ⠿ Container network-lab-router-1  Removed 0.3s'
+          - ' ⠿ Container network-lab-server-1  Removed 0.3s'
+          - ' ⠿ Network network-lab_home        Removed 0.1s'
+          - ' ⠿ Network network-lab_internet    Removed 0.1s'
+      - ordre: docker compose up -d
+        presenta: I l’engeguem només amb compose.yaml. El fitxer nou es queda a la carpeta, per si el tornem a voler.
+        sortida:
+          - '[+] Running 6/6'
+          - ' ⠿ Network network-lab_home        Created 0.0s'
+          - ' ⠿ Network network-lab_internet    Created 0.0s'
+          - ' ⠿ Container network-lab-dns-1     Started 0.8s'
+          - ' ⠿ Container network-lab-laptop-1  Started 0.9s'
+          - ' ⠿ Container network-lab-server-1  Started 0.7s'
+          - ' ⠿ Container network-lab-router-1  Started 1.6s'
+        estat:
+          ipv6: null
+        resultat: Ja tornem a tenir les adreces de sempre.
+
+resum:
+  - Les rutes de la versió 6 funcionen com les de la 4.
+  - Sense NAT, el servidor veu l’adreça de veritat de cada màquina.
+  - Per això, amb IPv6, el tallafoc del router és imprescindible.
+practica: abans de tornar al laboratori, fes traceroute -6 -n cap a l’adreça IPv6 del dns.

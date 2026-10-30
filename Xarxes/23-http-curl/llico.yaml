@@ -1,0 +1,147 @@
+titol: HTTP amb curl
+capcalera: [HTTP amb curl, Una petició i una resposta]
+presentacio: "[[H T T P]] fent servir [[curl]]"
+# Sortides reals (recursos/captures/23.txt). Laboratori: ./estat.sh 23.
+estat:
+  maquina: ordinador
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {ports: [{port: 80, nom: nginx}]}}
+inici_parlat: Ja sabem arribar al servidor web. Avui mirarem què es diuen el navegador i el servidor quan hi arriben. Parlen HTTP, un idioma fet de línies de text.
+
+passos:
+  - titol: Demanar una pàgina
+    objectiu: curl fa el mateix que el navegador.
+    parlat: "Pas u: demanar una pàgina."
+    accions:
+      - entra: laptop
+      - ordre: curl www.example.com
+        presenta: L’eina curl demana una pàgina web, i n’escriu el que rep.
+        sortida: ['<h1>Hello network</h1>']
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: GET /, cap: cap al port 80}
+            - {cami: [server, router, laptop], text: 200 OK, cap: i la pàgina, retard: 3}
+        resultat: Aquesta és la pàgina del servidor. Un navegador demana el mateix, però després la dibuixa.
+      - diu: "HTTP sempre funciona igual. El client demana una cosa."
+        estat:
+          sequencia:
+            titol: Petició i resposta
+            parts:
+              - actors: [laptop, server]
+                missatges:
+                  - {de: laptop, a: server, text: GET /, nota: la petició}
+                  - {de: server, a: laptop, text: 200 OK, nota: la resposta}
+            visibles: 1
+      - diu: Després el servidor respon, i s’ha acabat. Per a cada cosa que vulguem, una altra petició.
+        estat:
+          sequencia: {visibles: 2}
+
+  - titol: La conversa
+    objectiu: curl -v ensenya tot el que s’hi diu.
+    parlat: "Pas dos: la conversa."
+    accions:
+      - ordre: curl -v www.example.com
+        presenta: Tornem a demanar la pàgina, però ara volem veure la conversa.
+        parts:
+          - [-v, explica-ho tot, "-v vol dir que curl ens explica tot el que fa."]
+        sortida:
+          - '* Host www.example.com:80 was resolved.'
+          - '* IPv6: (none)'
+          - '* IPv4: 203.0.113.80'
+          - '*   Trying 203.0.113.80:80...'
+          - '* Connected to www.example.com (203.0.113.80) port 80'
+          - '> GET / HTTP/1.1'
+          - '> Host: www.example.com'
+          - '> User-Agent: curl/8.5.0'
+          - '> Accept: */*'
+          - '> '
+        estat:
+          destaca: {text: 'port 80', nota: DNS i TCP}
+        resultat: Les línies amb estrella són notes de curl. Primer resol el nom, i després es connecta al port vuitanta.
+      - diu: "Les línies amb el signe més gran són el que enviem. La primera diu què volem: el mètode GET, la ruta i la versió."
+        estat:
+          destaca: {text: GET / HTTP/1.1, nota: 'mètode, ruta i versió'}
+      - diu: Les altres són capçaleres. Cadascuna és un nom i un valor. La capçalera Host diu quina web volem.
+        estat:
+          destaca: {text: 'Host: www.example.com', nota: quina web volem}
+      - tecla: ''
+        abans: {destaca: null}
+        sortida:
+          - '< HTTP/1.1 200 OK'
+          - '< Server: nginx/1.24.0 (Ubuntu)'
+          - '< Date: Fri, 30 Oct 2026 15:19:24 GMT'
+          - '< Content-Type: text/html'
+          - '< Content-Length: 23'
+          - '< Last-Modified: Fri, 30 Oct 2026 14:47:58 GMT'
+          - '< Connection: keep-alive'
+          - '< ETag: "6ae4ae1e-17"'
+          - '< Accept-Ranges: bytes'
+          - '< '
+          - '<h1>Hello network</h1>'
+          - '* Connection #0 to host www.example.com left intact'
+        estat:
+          destaca: {text: HTTP/1.1 200 OK, nota: tot ha anat bé}
+        diu: Les línies amb el signe més petit són el que rebem. Primer, la versió i un codi. El codi dos-cents vol dir que tot ha anat bé.
+      - diu: Després venen les capçaleres de la resposta, i una línia en blanc. El que hi ha a sota és el cos, la pàgina.
+        estat:
+          destaca: {text: '<h1>Hello network</h1>', nota: el cos}
+      - diu: Les dues parts tenen la mateixa forma.
+        estat:
+          quadre:
+            titol: La mateixa forma, cap i cua
+            columnes: ['', La petició, La resposta]
+            amples: [.8, 1, 1]
+            files:
+              - [Primera línia, GET / HTTP/1.1, HTTP/1.1 200 OK]
+              - [Capçaleres, 'Host: www.example.com', 'Content-Type: text/html']
+              - [Línia en blanc, (buida), (buida)]
+              - [Cos, (no n’hi ha), '<h1>Hello network</h1>']
+            visibles: [0, 1, 2, 3]
+
+  - titol: Escrit a mà
+    objectiu: Amb nc, parlem HTTP nosaltres mateixos.
+    parlat: "Pas tres: escrit a mà."
+    accions:
+      - ordre: nc www.example.com 80
+        presenta: Com que només és text, ho podem escriure nosaltres. Ens connectem al port vuitanta amb nc.
+        sortida: []
+      - ordre: GET / HTTP/1.1
+        mostra: {prompt: ''}
+        presenta: Escrivim la primera línia.
+        sortida: []
+      - ordre: 'Host: www.example.com'
+        presenta: Després, la capçalera Host.
+        sortida: []
+      - tecla: Retorn
+        mostra_tecla: true
+        diu: I una línia en blanc, que vol dir que la petició s’ha acabat.
+      - tecla: ''
+        sortida:
+          - HTTP/1.1 200 OK
+          - 'Server: nginx/1.24.0 (Ubuntu)'
+          - 'Date: Fri, 30 Oct 2026 15:19:56 GMT'
+          - 'Content-Type: text/html'
+          - 'Content-Length: 23'
+          - 'Last-Modified: Fri, 30 Oct 2026 14:47:58 GMT'
+          - 'Connection: keep-alive'
+          - 'ETag: "6ae4ae1e-17"'
+          - 'Accept-Ranges: bytes'
+          - ''
+          - '<h1>Hello network</h1>'
+        estat:
+          destaca: {text: HTTP/1.1 200 OK, nota: la mateixa resposta}
+          paquets:
+            - {cami: [laptop, router, server], text: GET /, cap: escrit a mà}
+            - {cami: [server, router, laptop], text: 200 OK, cap: i la pàgina, retard: 3}
+        diu: El servidor respon igual que abans. No sap si ha escrit una persona, curl o un navegador.
+      - tecla: Control+C
+        sortida: ['^C']
+        abans: {prompt: null, destaca: null}
+        prompt: true
+        diu: Control+C tanca la connexió.
+
+resum:
+  - HTTP són línies de text, sobre una connexió TCP.
+  - Es demana amb un mètode, una ruta i unes capçaleres.
+  - Es respon amb un codi, unes capçaleres i el cos.
+practica: demana la pàgina amb curl -v i l’adreça en lloc del nom, i mira quin Host s’envia.

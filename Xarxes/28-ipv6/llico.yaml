@@ -1,0 +1,296 @@
+titol: IPv6
+capcalera: [IPv6, Adreces de 128 bits]
+presentacio: "[[I P]] versió 6"
+# Sortides reals (recursos/captures/28.txt). Laboratori: ./estat.sh 28. El fitxer de l’editor és
+# recursos/network-lab/compose.ipv6.yaml. El prefix 2001:db8::/32 és el reservat per a exemples
+# (RFC 3849), com 203.0.113.0/24 a IPv4. Les sortides de docker compose són la pantalla final.
+estat:
+  maquina: ordinador
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {}}
+inici_parlat: Les adreces de la versió 4 s’han acabat, i per això existeix el NAT. La solució de veritat és una versió nova, IPv6, amb adreces molt més llargues. Avui l’activarem al laboratori.
+
+passos:
+  - titol: Una adreça més llarga
+    objectiu: 128 bits, escrits en hexadecimal.
+    parlat: "Pas u: una adreça més llarga."
+    accions:
+      - diu: Una adreça de la versió 4 té trenta-dos bits, i n’hi ha uns quatre mil milions. No arriben ni per a una per persona.
+        estat:
+          quadre: &versions
+            titol: Les dues versions
+            columnes: ['', IPv4, IPv6]
+            amples: [.9, 1, 1.4]
+            files:
+              - [Bits, '32', '128']
+              - [Adreces, unes 4.300 milions, unes 340 sextilions de bilions]
+              - [Escriptura, '4 números, de 0 a 255', 8 blocs en hexadecimal]
+              - [Exemple, 192.168.10.1, '2001:db8:10::1']
+            visibles: [0, 1]
+            destaca: 0
+      - diu: Una adreça de la versió 6 en té cent vint-i-vuit. Això dona adreces per a tot el que vulguem, durant molt de temps.
+        estat:
+          quadre: {<<: *versions, visibles: [0, 1], destaca: 1}
+      - diu: Tants bits no es poden escriure com abans. S’escriuen en hexadecimal, en vuit blocs separats per dos punts.
+        estat:
+          quadre: {<<: *versions, visibles: [0, 1, 2, 3], destaca: 2}
+      - diu: Escrita sencera, l’adreça del nostre router és molt llarga. Però hi ha dues regles per escurçar-la.
+        estat:
+          quadre: &curta
+            titol: Com s’escurça una adreça
+            columnes: [Pas, Adreça]
+            amples: [.75, 1.9]
+            files:
+              - [Sencera, '2001:0db8:0010:0000:0000:0000:0000:0001']
+              - [Sense zeros, '2001:db8:10:0:0:0:0:1']
+              - ['Amb ::', '2001:db8:10::1']
+            visibles: [0]
+      - diu: Primer, es treuen els zeros de l’esquerra de cada bloc.
+        estat:
+          quadre: {<<: *curta, visibles: [0, 1], destaca: 1}
+      - diu: "Després, una tira de blocs de zeros es canvia per dos punts dobles. Això només es pot fer una vegada a cada adreça."
+        estat:
+          quadre: {<<: *curta, visibles: [0, 1, 2], destaca: 2}
+
+  - titol: El fitxer nou
+    objectiu: compose.ipv6.yaml afegeix IPv6 al laboratori.
+    parlat: "Pas dos: el fitxer nou."
+    accions:
+      - diu: Docker només activa la versió 6 si l’hi demanem. No canviarem el laboratori. Escriurem un fitxer nou, que s’hi afegeix.
+      - diu: Obrim un editor de text, i creem el fitxer compose.ipv6.yaml, a la mateixa carpeta que compose.yaml.
+        estat:
+          editor: {nom: compose.ipv6.yaml, carpeta: network-lab, linies: []}
+      - diu: Comencem per les màquines, amb la paraula services, com a l’altre fitxer. Aquí només escrivim el que canvia. Primer, el laptop.
+        estat:
+          editor:
+            nom: compose.ipv6.yaml
+            carpeta: network-lab
+            linies: &laptop
+              - 'services:'
+              - '  laptop:'
+              - '    sysctls:'
+              - '      net.ipv6.conf.all.disable_ipv6: 0'
+              - '    networks:'
+              - '      home: {ipv6_address: "2001:db8:10::10"}'
+            ressalta: [2]
+            nota: el laptop
+      - diu: "Dins dels contenidors, Docker apaga la versió 6. Aquesta línia la torna a encendre: disable, a zero, vol dir no apagada."
+        estat:
+          editor: {ressalta: [3, 4], nota: encén IPv6}
+      - diu: Aquí li donem la seva adreça a la xarxa de casa. Els nombres s’assemblen als de sempre, per reconèixer-los.
+        estat:
+          editor: {ressalta: [5, 6], nota: la seva adreça}
+      - diu: Aquest router té una línia més. Amb forwarding a u, deixa passar paquets d’una xarxa a l’altra.
+        estat:
+          editor:
+            nom: compose.ipv6.yaml
+            carpeta: network-lab
+            linies: &router
+              - 'services:'
+              - '  laptop:'
+              - '    sysctls:'
+              - '      net.ipv6.conf.all.disable_ipv6: 0'
+              - '    networks:'
+              - '      home: {ipv6_address: "2001:db8:10::10"}'
+              - '  router:'
+              - '    sysctls:'
+              - '      net.ipv6.conf.all.disable_ipv6: 0'
+              - '      net.ipv6.conf.all.forwarding: 1'
+              - '    networks:'
+              - '      home: {ipv6_address: "2001:db8:10::1"}'
+              - '      internet: {ipv6_address: "2001:db8:113::2"}'
+            ressalta: [10]
+            nota: fa de router
+      - diu: Com que és a les dues xarxes, té dues adreces.
+        estat:
+          editor: {ressalta: [12, 13], nota: una a cada xarxa}
+      - diu: Les màquines dns, i també server, són com el laptop, però a la xarxa internet.
+        estat:
+          editor:
+            nom: compose.ipv6.yaml
+            carpeta: network-lab
+            linies: &maquines
+              - 'services:'
+              - '  laptop:'
+              - '    sysctls:'
+              - '      net.ipv6.conf.all.disable_ipv6: 0'
+              - '    networks:'
+              - '      home: {ipv6_address: "2001:db8:10::10"}'
+              - '  router:'
+              - '    sysctls:'
+              - '      net.ipv6.conf.all.disable_ipv6: 0'
+              - '      net.ipv6.conf.all.forwarding: 1'
+              - '    networks:'
+              - '      home: {ipv6_address: "2001:db8:10::1"}'
+              - '      internet: {ipv6_address: "2001:db8:113::2"}'
+              - '  dns:'
+              - '    sysctls:'
+              - '      net.ipv6.conf.all.disable_ipv6: 0'
+              - '    networks:'
+              - '      internet: {ipv6_address: "2001:db8:113::53"}'
+              - '  server:'
+              - '    sysctls:'
+              - '      net.ipv6.conf.all.disable_ipv6: 0'
+              - '    networks:'
+              - '      internet: {ipv6_address: "2001:db8:113::80"}'
+            ressalta: [14, 23]
+            nota: igual que el laptop
+      - diu: A sota venen les xarxes. Hem d’activar la versió 6 a cadascuna.
+        estat:
+          editor:
+            nom: compose.ipv6.yaml
+            carpeta: network-lab
+            linies:
+              - 'services:'
+              - '  laptop:'
+              - '    sysctls:'
+              - '      net.ipv6.conf.all.disable_ipv6: 0'
+              - '    networks:'
+              - '      home: {ipv6_address: "2001:db8:10::10"}'
+              - '  router:'
+              - '    sysctls:'
+              - '      net.ipv6.conf.all.disable_ipv6: 0'
+              - '      net.ipv6.conf.all.forwarding: 1'
+              - '    networks:'
+              - '      home: {ipv6_address: "2001:db8:10::1"}'
+              - '      internet: {ipv6_address: "2001:db8:113::2"}'
+              - '  dns:'
+              - '    sysctls:'
+              - '      net.ipv6.conf.all.disable_ipv6: 0'
+              - '    networks:'
+              - '      internet: {ipv6_address: "2001:db8:113::53"}'
+              - '  server:'
+              - '    sysctls:'
+              - '      net.ipv6.conf.all.disable_ipv6: 0'
+              - '    networks:'
+              - '      internet: {ipv6_address: "2001:db8:113::80"}'
+              - ''
+              - 'networks:'
+              - '  home:'
+              - '    enable_ipv6: true'
+              - '    ipam:'
+              - '      config:'
+              - '        - {subnet: 192.168.10.0/24, gateway: 192.168.10.254}'
+              - '        - {subnet: "2001:db8:10::/64", gateway: "2001:db8:10::ffff"}'
+              - '  internet:'
+              - '    enable_ipv6: true'
+              - '    ipam:'
+              - '      config:'
+              - '        - {subnet: 203.0.113.0/24, gateway: 203.0.113.254}'
+              - '        - {subnet: "2001:db8:113::/64", gateway: "2001:db8:113::ffff"}'
+            ressalta: [27]
+            nota: activa IPv6
+      - diu: La llista d’adreces de xarxa substitueix la de compose.yaml. Per això hi repetim la de la versió 4, i afegim la nova.
+        estat:
+          editor: {ressalta: [30, 31], nota: les dues versions}
+      - diu: La barra seixanta-quatre és la màscara. En IPv6, una xarxa normal sempre té seixanta-quatre bits de xarxa.
+        estat:
+          editor: {ressalta: [31], nota: la xarxa nova}
+      - diu: La xarxa internet es fa igual. Desem el fitxer.
+        estat:
+          editor: {ressalta: [32, 37], nota: i l’altra xarxa}
+
+  - titol: Engegar-ho
+    objectiu: Docker refà les xarxes amb els dos fitxers.
+    parlat: "Pas tres: engegar-ho."
+    accions:
+      - ordre: docker compose down
+        mostra: {editor: null}
+        presenta: A la terminal del nostre ordinador, a la mateixa carpeta, aturem el laboratori. Les xarxes es creen en engegar, i ara les volem diferents.
+        sortida:
+          - '[+] Running 6/6'
+          - ' ⠿ Container network-lab-laptop-1  Removed 0.3s'
+          - ' ⠿ Container network-lab-dns-1     Removed 0.2s'
+          - ' ⠿ Container network-lab-router-1  Removed 0.3s'
+          - ' ⠿ Container network-lab-server-1  Removed 0.3s'
+          - ' ⠿ Network network-lab_internet    Removed 0.1s'
+          - ' ⠿ Network network-lab_home        Removed 0.1s'
+        estat:
+          destaca: {text: Network network-lab_home, nota: fora les xarxes}
+        resultat: Les màquines i les xarxes han desaparegut. Les imatges es queden, i no cal instal·lar res de nou.
+      - ordre: docker compose -f compose.yaml -f compose.ipv6.yaml up -d
+        mostra: {destaca: null}
+        presenta: Tornem a engegar, ara amb els dos fitxers.
+        parts:
+          - [-f compose.yaml, el laboratori, "Amb -f diem quin fitxer fem servir. El primer és el laboratori."]
+          - [-f compose.ipv6.yaml, i el que hi afegim, "El segon s’hi suma, amb el que hem escrit avui."]
+        sortida:
+          - '[+] Running 6/6'
+          - ' ⠿ Network network-lab_internet    Created 0.0s'
+          - ' ⠿ Network network-lab_home        Created 0.0s'
+          - ' ⠿ Container network-lab-dns-1     Started 0.9s'
+          - ' ⠿ Container network-lab-router-1  Started 0.9s'
+          - ' ⠿ Container network-lab-laptop-1  Started 0.8s'
+          - ' ⠿ Container network-lab-server-1  Started 0.8s'
+        estat:
+          ipv6: true
+        resultat: Ara el mapa ensenya les adreces noves. Fixa’t que les xarxes també tenen una adreça nova.
+
+  - titol: Les adreces noves
+    objectiu: Cada interfície en té dues, més la d’enllaç local.
+    parlat: "Pas quatre: les adreces noves."
+    accions:
+      - entra: laptop
+      - ordre: ip -br addr show eth0
+        presenta: Mirem les adreces del laptop.
+        sortida:
+          - 'eth0@if280       UP             192.168.10.10/24 2001:db8:10::10/64 fe80::42:c0ff:fea8:a0a/64 '
+        estat:
+          destaca: {text: 192.168.10.10/24, nota: la de sempre}
+        resultat: Primer, l’adreça de sempre. La versió 4 continua aquí.
+      - diu: Després, la nova, la que hem escrit al fitxer.
+        estat:
+          destaca: {text: '2001:db8:10::10/64', nota: la nova}
+      - ordre: ip -6 addr show eth0
+        presenta: L’opció -6 ensenya només les adreces de la versió 6.
+        sortida:
+          - '279: eth0@if280: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default  link-netnsid 0'
+          - '    inet6 2001:db8:10::10/64 scope global nodad '
+          - '       valid_lft forever preferred_lft forever'
+          - '    inet6 fe80::42:c0ff:fea8:a0a/64 scope link '
+          - '       valid_lft forever preferred_lft forever'
+        estat:
+          destaca: {text: scope global, nota: serveix a tot arreu}
+        resultat: La global serveix per arribar a qualsevol lloc.
+      - diu: Aquesta altra comença per fe80, i no l’hem escrit nosaltres. És l’adreça d’enllaç local. Tota interfície en té una, i només val dins del mateix cable.
+        estat:
+          destaca: {text: 'fe80::42:c0ff:fea8:a0a/64 scope link', nota: només a l’enllaç}
+
+  - titol: Ping -6
+    objectiu: Les dues versions funcionen alhora.
+    parlat: "Pas cinc: [[ping]] guionet sis."
+    accions:
+      - ordre: ping -6 -c 2 2001:db8:10::1
+        presenta: Provem amb ping l’adreça nova del router. L’opció -6 demana la versió 6.
+        sortida:
+          - 'PING 2001:db8:10::1 (2001:db8:10::1) 56 data bytes'
+          - '64 bytes from 2001:db8:10::1: icmp_seq=1 ttl=64 time=0.492 ms'
+          - '64 bytes from 2001:db8:10::1: icmp_seq=2 ttl=64 time=0.304 ms'
+          - ''
+          - '--- 2001:db8:10::1 ping statistics ---'
+          - 2 packets transmitted, 2 received, 0% packet loss, time 1065ms
+          - rtt min/avg/max/mdev = 0.304/0.398/0.492/0.094 ms
+        estat:
+          paquets:
+            - {cami: [laptop, router], text: echo request, cap: '2001:db8:10::10 → 2001:db8:10::1'}
+            - {cami: [router, laptop], text: echo reply, cap: '2001:db8:10::1 → 2001:db8:10::10', retard: 2.4}
+          destaca: {text: 0% packet loss, nota: funciona}
+        resultat: Funciona.
+      - ordre: ping -c 1 192.168.10.1
+        presenta: I amb l’adreça de sempre.
+        sortida:
+          - PING 192.168.10.1 (192.168.10.1) 56(84) bytes of data.
+          - '64 bytes from 192.168.10.1: icmp_seq=1 ttl=64 time=2.37 ms'
+          - ''
+          - '--- 192.168.10.1 ping statistics ---'
+          - 1 packets transmitted, 1 received, 0% packet loss, time 0ms
+          - rtt min/avg/max/mdev = 2.370/2.370/2.370/0.000 ms
+        estat:
+          destaca: {text: 0% packet loss, nota: també}
+        resultat: També funciona. Les dues versions viuen juntes a la mateixa xarxa, i això és el que passa a internet avui.
+
+resum:
+  - IPv6 té adreces de 128 bits, escrites en hexadecimal.
+  - Cada interfície té una adreça global i una d’enllaç local.
+  - IPv4 i IPv6 poden funcionar juntes a la mateixa xarxa.
+practica: entra al router i mira amb ip -6 addr les adreces de les seves dues interfícies.

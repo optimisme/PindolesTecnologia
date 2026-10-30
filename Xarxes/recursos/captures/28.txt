@@ -1,0 +1,12 @@
+# Lliçó 28, IPv6: es refan les xarxes amb compose.ipv6.yaml; les adreces noves; ping -6.
+$ ../estat.sh 28
+@ordinador
+> docker compose down
+? \$ $
+> docker compose -f compose.yaml -f compose.ipv6.yaml up -d
+? \$ $
+> docker compose exec laptop bash
+> ip -br addr show eth0
+> ip -6 addr show eth0
+> ping -6 -c 2 2001:db8:10::1
+> ping -c 1 192.168.10.1

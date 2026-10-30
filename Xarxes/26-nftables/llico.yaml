@@ -1,0 +1,173 @@
+titol: Un tallafoc
+capcalera: [Un tallafoc, Què entra i què no]
+presentacio: Un tallafoc amb [[nftables]]
+# Sortides reals (recursos/captures/26.txt). Laboratori: ./estat.sh 26. La taula es treu en acabar.
+estat:
+  maquina: ordinador
+  xarxes: [home, internet]
+  maquines: &inici {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {ports: [{port: 80, nom: nginx}]}}
+inici_parlat: Si un port està obert, qualsevol pot trucar-hi. Un tallafoc decideix quins paquets entren i quins no. Avui en posarem un al servidor, amb nftables.
+
+passos:
+  - titol: Taula i cadena
+    objectiu: On guardem les regles, i quan s’apliquen.
+    parlat: "Pas u: taula i cadena."
+    accions:
+      - entra: server
+        presenta: Entrem al servidor, que és qui es vol protegir.
+      - ordre: nft list ruleset
+        presenta: L’ordre nft ja la coneixem del router. Amb list ruleset, ensenya totes les regles.
+        sortida: []
+        resultat: No en surt cap. El servidor no té cap tallafoc.
+      - ordre: nft add table inet filter
+        presenta: Primer, una taula.
+        parts:
+          - [inet, totes dues versions, "inet vol dir que val per a les dues versions d’adreces."]
+          - [filter, el nom, "filter és només un nom. El triem nosaltres."]
+        sortida: []
+      - ordre:
+          - nft add chain inet filter input \
+          - "'{ type filter hook input priority 0; }'"
+        presenta: Després, una cadena, que diu quan es miren les regles.
+        parts:
+          - [type filter, per filtrar, "type filter vol dir que és per deixar passar o aturar."]
+          - [hook input, en entrar, "hook input vol dir que mira els paquets que entren a aquesta màquina."]
+        sortida: []
+      - diu: Falta la regla, però l’ordre ja és clara.
+        estat:
+          quadre:
+            titol: Tres peces, una dins de l’altra
+            columnes: [Peça, Exemple, Què fa]
+            amples: [.8, 1.1, 1.2]
+            files:
+              - [Taula, inet filter, Guarda les cadenes]
+              - [Cadena, input, Diu quan s’aplica]
+              - [Regla, tcp dport 80 drop, Diu què es fa]
+
+  - titol: Drop
+    objectiu: El paquet desapareix, i l’altre espera.
+    parlat: "Pas dos: [[drop]]."
+    accions:
+      - ordre: nft add rule inet filter input tcp dport 80 drop
+        presenta: Ara, la regla.
+        parts:
+          - [tcp dport 80, cap al port 80, "tcp dport vuitanta són els paquets TCP cap al port vuitanta."]
+          - [drop, llença’l, "drop vol dir llençar el paquet, sense respondre res."]
+        sortida: []
+        estat:
+          maquines: &mur {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {ports: [{port: 80, nom: nginx, estat: tancat}], mur: {regla: tcp dport 80 drop}}}
+      - ordre: nft list ruleset
+        presenta: Mirem com ha quedat.
+        sortida:
+          - 'table inet filter {'
+          - '        chain input {'
+          - '                type filter hook input priority filter; policy accept;'
+          - '                tcp dport 80 drop'
+          - '        }'
+          - '}'
+        estat:
+          destaca: {text: tcp dport 80 drop, nota: la regla}
+        resultat: Una taula, una cadena i una regla. Tot el que no diu la regla, passa.
+      - sessio: 2
+        entra: laptop
+        presenta: Obrim una segona terminal, i provem des del laptop.
+      - ordre: nc -zv -w 2 203.0.113.80 80
+        presenta: Ara truquem amb nc al port vuitanta.
+        parts:
+          - [-w 2, espera dos segons, "-w dos diu que, com a molt, esperem dos segons."]
+        sortida:
+          - 'nc: connect to 203.0.113.80 port 80 (tcp) timed out: Operation now in progress'
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: SYN, cap: al port 80, ok: false, atura: .93}
+          destaca: {text: timed out, nota: no respon ningú}
+        resultat: El paquet arriba al mur, i desapareix. El laptop no rep res, i al final es cansa d’esperar.
+      - ordre: ping -c 1 203.0.113.80
+        presenta: Ara provem amb ping.
+        sortida:
+          - PING 203.0.113.80 (203.0.113.80) 56(84) bytes of data.
+          - '64 bytes from 203.0.113.80: icmp_seq=1 ttl=63 time=3.34 ms'
+          - ''
+          - '--- 203.0.113.80 ping statistics ---'
+          - 1 packets transmitted, 1 received, 0% packet loss, time 0ms
+          - rtt min/avg/max/mdev = 3.339/3.339/3.339/0.000 ms
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: echo request, cap: no és TCP}
+            - {cami: [server, router, laptop], text: echo reply, retard: 3}
+          destaca: {text: 0% packet loss, nota: això sí que passa}
+        resultat: Aquest ping passa. El mur només atura el que diu la regla.
+
+  - titol: Reject
+    objectiu: El paquet es rebutja, i l’altre ho sap de seguida.
+    parlat: "Pas tres: [[reject]]."
+    accions:
+      - ordre: nft flush chain inet filter input
+        sessio: 1
+        mostra: {destaca: null, maquines: {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {ports: [{port: 80, nom: nginx}]}}}
+        presenta: Tornem al servidor. Amb flush, buidem la cadena.
+        sortida: []
+      - ordre: nft add rule inet filter input tcp dport 80 reject
+        presenta: Hi posem la mateixa regla, però amb reject.
+        sortida: []
+        estat:
+          maquines: {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {ports: [{port: 80, nom: nginx, estat: tancat}], mur: {regla: tcp dport 80 reject}}}
+      - ordre: nc -zv -w 2 203.0.113.80 80
+        sessio: 2
+        presenta: Tornem a trucar des del laptop.
+        sortida:
+          - 'nc: connect to 203.0.113.80 port 80 (tcp) failed: Connection refused'
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: SYN, cap: al port 80, ok: false, atura: .93}
+            - {cami: [server, router, laptop], text: rebutjat, retard: 2.2}
+          destaca: {text: Connection refused, nota: respon que no}
+        resultat: Ara la resposta és immediata. El servidor diu que no, i el laptop ja no espera.
+      - diu: Les dues regles tanquen el port. La diferència és què sap l’altre.
+        estat:
+          quadre:
+            titol: Dues maneres de dir que no
+            columnes: ['', Què fa, Què veu l’altre]
+            amples: [.7, 1.1, 1.2]
+            files:
+              - [drop, Llença el paquet, 'timed out, després d’esperar']
+              - [reject, Respon que no, 'Connection refused, de seguida']
+      - diu: "Fent servir drop, de fora ni tan sols saben si hi ha algú. Fent servir reject, els nostres programes no es queden esperant."
+        estat:
+          quadre:
+            titol: Dues maneres de dir que no
+            columnes: ['', Quan va bé, Per què]
+            amples: [.7, 1.1, 1.2]
+            files:
+              - [drop, Cap a internet, No dona cap pista]
+              - [reject, A la xarxa pròpia, Es veu de seguida què passa]
+
+  - titol: Treure-ho
+    objectiu: Sense la taula, el port torna a respondre.
+    parlat: "Pas quatre: treure-ho."
+    accions:
+      - ordre: nft delete table inet filter
+        sessio: 1
+        mostra: {destaca: null, maquines: *inici}
+        presenta: Amb delete, esborrem la taula i tot el que hi ha a dins.
+        sortida: []
+      - ordre: nft list ruleset
+        presenta: Mirem les regles.
+        sortida: []
+        resultat: Tornem a no tenir cap regla.
+      - ordre: nc -zv -w 2 203.0.113.80 80
+        sessio: 2
+        presenta: Provem per última vegada.
+        sortida:
+          - Connection to 203.0.113.80 80 port [tcp/http] succeeded!
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: SYN, cap: al port 80}
+          destaca: {text: succeeded, nota: torna a respondre}
+        resultat: Ja torna a respondre. nginx no ha canviat mai, el tallafoc només era al davant.
+
+resum:
+  - Una taula guarda cadenes, i una cadena guarda regles.
+  - La cadena input mira el que entra a la màquina.
+  - La regla drop no respon, i la regla reject diu que no.
+practica: al server, llença el ping amb icmp type echo-request drop, i comprova que curl funciona.

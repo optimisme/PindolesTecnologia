@@ -1,0 +1,23 @@
+# Lliçó 21, obrir un port: de fora no s’arriba al laptop; dnat al router; es treu en acabar.
+$ ../estat.sh 21
+@laptop
+& nc -lvn 8080
+@server
+> nc -zv -w 2 192.168.10.10 8080
+> nc -zv -w 2 203.0.113.2 8080
+@router
+> nft add chain ip nat prerouting '{ type nat hook prerouting priority dstnat; }'
+> nft add rule ip nat prerouting iifname eth1 tcp dport 8080 dnat to 192.168.10.10
+> nft list ruleset
+@server
+& nc -v 203.0.113.2 8080
+= hello laptop\n
+@laptop
+= hello server\n
+@server
+= \x03
+? # $
+@router
+> nft flush chain ip nat prerouting
+@server
+> nc -zv -w 2 203.0.113.2 8080

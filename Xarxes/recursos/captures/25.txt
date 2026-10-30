@@ -1,0 +1,14 @@
+# Lliçó 25, HTTP a la vista: tcpdump -A al router; una contrasenya es llegeix al camí.
+$ ../estat.sh 25
+@router
+& tcpdump -n -A -i eth1 tcp port 80
+@laptop
+> curl -s www.example.com
+@router
+= \x03
+? [#$] $
+& tcpdump -l -n -A -i eth1 tcp port 80 | grep -a password
+@laptop
+> curl -s -d 'user=ermessenda&password=secret' www.example.com
+@router
+= \x03

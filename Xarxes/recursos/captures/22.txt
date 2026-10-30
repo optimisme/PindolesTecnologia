@@ -1,0 +1,25 @@
+# Lliçó 22, DHCP: el router dona adreces; el laptop en demana una; la concessió; es torna a l’estat fix.
+$ ../estat.sh 22
+@router
+> pkill dnsmasq
+> dnsmasq -C /lab/router.conf
+& tcpdump -n -i eth0 udp port 67
+@laptop
+> sudo ip addr flush dev eth0
+> ip -br addr show eth0
+> ip route
+> ping -c 1 192.168.10.1
+> sudo dhclient -v eth0
+@router
+= \x03
+? [#$] $
+> cat /var/lib/misc/dnsmasq.leases
+@laptop
+> ip -br addr show eth0
+> ip route
+> cat /etc/resolv.conf
+> ping -c 1 203.0.113.80
+> exit
+@ordinador
+> docker compose restart laptop
+$ docker compose exec -T laptop ip -br addr show eth0

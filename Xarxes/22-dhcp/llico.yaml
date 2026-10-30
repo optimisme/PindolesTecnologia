@@ -1,0 +1,235 @@
+titol: DHCP
+capcalera: [DHCP, Una adreça per a qui arriba]
+presentacio: "[[D H C P]]"
+# Sortides reals (recursos/captures/22.txt). Laboratori: ./estat.sh 22. El router no es reinicia,
+# perquè perdria la regla del NAT: només es torna a engegar dnsmasq. estat.sh torna el laptop a
+# la seva adreça fixa i n’esborra la concessió: amb la concessió guardada, dhclient només fa dos
+# passos (REQUEST i ACK).
+estat:
+  maquina: ordinador
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {}}
+inici_parlat: Al laboratori, cada màquina té una adreça fixa. A casa no és així. Un telèfon nou entra a la Wi-Fi, i ja té adreça. Qui la hi dona és el DHCP.
+
+passos:
+  - titol: El servidor DHCP
+    objectiu: Tres línies més a router.conf.
+    parlat: "Pas u: el servidor DHCP."
+    accions:
+      - diu: A casa, el router també fa aquesta feina. Obrim amb l’editor el fitxer router.conf, de la lliçó 15.
+        estat:
+          editor:
+            nom: router.conf
+            carpeta: network-lab
+            linies:
+              - 'no-resolv'
+              - 'server=203.0.113.53'
+              - 'listen-address=192.168.10.1'
+              - 'bind-interfaces'
+      - diu: Hi afegim tres línies, i el desem.
+        estat:
+          editor:
+            nom: router.conf
+            carpeta: network-lab
+            linies:
+              - 'no-resolv'
+              - 'server=203.0.113.53'
+              - 'listen-address=192.168.10.1'
+              - 'bind-interfaces'
+              - 'dhcp-range=192.168.10.100,192.168.10.199,12h'
+              - 'dhcp-option=option:router,192.168.10.1'
+              - 'dhcp-option=option:dns-server,192.168.10.1'
+            ressalta: [5, 7]
+      - diu: La primera línia és el rang. Pot donar de la cent a la cent noranta-nou, durant dotze hores.
+        estat:
+          editor: {ressalta: [5], nota: quines adreces, i quant de temps}
+      - diu: La segona és la porta d’enllaç, i la tercera, el servidor de noms. Tot això també ho rep el laptop.
+        estat:
+          editor: {ressalta: [6, 7], nota: la ruta i el DNS}
+      - entra: router
+        abans: {editor: null}
+      - ordre: pkill dnsmasq
+        presenta: El programa que fa la feina és dnsmasq. L’aturem. Si reiniciéssim tot el router, perdríem la regla del NAT.
+        sortida: []
+      - ordre: dnsmasq -C /lab/router.conf
+        presenta: I el tornem a engegar, perquè llegeixi el fitxer.
+        parts:
+          - [-C, el fitxer, "-C: el fitxer de configuració."]
+        sortida: []
+        estat:
+          maquines: {laptop: {}, router: {nota: dona adreces, ports: [{port: 67, nom: dhcp, estat: nou}]}, dns: {}, server: {}}
+        resultat: El servidor ja escolta, al port seixanta-set.
+
+  - titol: Sense adreça
+    objectiu: Com un ordinador que acaba d’arribar.
+    parlat: "Pas dos: sense adreça."
+    accions:
+      - ordre: tcpdump -n -i eth0 udp port 67
+        presenta: Primer, al router, escoltem el port del DHCP a la xarxa de casa.
+        sortida:
+          - 'tcpdump: verbose output suppressed, use -v[v]... for full protocol decode'
+          - 'listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes'
+      - sessio: 2
+        entra: laptop
+        presenta: Obrim una segona terminal, i entrem al laptop.
+      - ordre: sudo ip addr flush dev eth0
+        presenta: Ara el deixem sense adreça, com un ordinador que acaba d’arribar.
+        parts:
+          - [flush dev eth0, la buida, "flush esborra les adreces d’aquesta interfície."]
+        sortida: []
+        estat:
+          maquines: {laptop: {ip: sense adreça}, router: {nota: dona adreces, ports: [{port: 67, nom: dhcp}]}, dns: {}, server: {}}
+      - ordre: ip -br addr show eth0
+        presenta: Ho comprovem.
+        sortida: ['eth0@if176       UP']
+        resultat: La interfície està encesa, però no hi ha cap adreça.
+      - ordre: ip route
+        presenta: La taula de rutes.
+        sortida: []
+        resultat: Buida. Les rutes depenien de l’adreça.
+      - ordre: ping -c 1 192.168.10.1
+        presenta: I sense adreça, no arriba ni al router.
+        sortida: ['ping: connect: Network is unreachable']
+        estat:
+          destaca: {text: Network is unreachable, nota: incomunicat}
+        resultat: Network is unreachable. Està sol.
+
+  - titol: Els quatre passos
+    objectiu: DISCOVER, OFFER, REQUEST i ACK.
+    parlat: "Pas tres: els quatre passos."
+    accions:
+      - ordre: sudo dhclient -v eth0
+        mostra: {destaca: null}
+        presenta: dhclient demana una adreça.
+        parts:
+          - [-v, explica, "-v: que expliqui tot el que fa."]
+        sortida:
+          - Internet Systems Consortium DHCP Client 4.4.3-P1
+          - Copyright 2004-2022 Internet Systems Consortium.
+          - All rights reserved.
+          - 'For info, please visit https://www.isc.org/software/dhcp/'
+          - ''
+          - Listening on LPF/eth0/02:42:c0:a8:0a:0a
+          - Sending on   LPF/eth0/02:42:c0:a8:0a:0a
+          - Sending on   Socket/fallback
+          - "xid: warning: no netdev with useable HWADDR found for seed's uniqueness enforcement"
+          - "xid: rand init seed (0xc224a041) built using gethostid"
+          - DHCPDISCOVER on eth0 to 255.255.255.255 port 67 interval 3 (xid=0xd2f08d27)
+          - DHCPOFFER of 192.168.10.192 from 192.168.10.1
+          - DHCPREQUEST for 192.168.10.192 on eth0 to 255.255.255.255 port 67 (xid=0x278df0d2)
+          - DHCPACK of 192.168.10.192 from 192.168.10.1 (xid=0xd2f08d27)
+          - bound to 192.168.10.192 -- renewal in 17637 seconds.
+        estat:
+          paquets:
+            - {cami: [laptop], difusio: home, text: DISCOVER, cap: 0.0.0.0 → 255.255.255.255}
+            - {cami: [router, laptop], text: OFFER, cap: 192.168.10.1 → 192.168.10.192, retard: 3}
+            - {cami: [laptop], difusio: home, text: REQUEST, cap: 0.0.0.0 → 255.255.255.255, retard: 5}
+            - {cami: [router, laptop], text: ACK, cap: 192.168.10.1 → 192.168.10.192, retard: 8}
+          destaca: {text: bound to 192.168.10.192, nota: ja té adreça}
+        resultat: Ja té adreça. Han calgut quatre missatges.
+      - diu: Mirem-los. Primer, el laptop envia un DISCOVER. No sap qui és el servidor, i per això l’envia a tothom.
+        estat:
+          maquines: {laptop: {ip: 192.168.10.192, estat: ok}, router: {nota: dona adreces, ports: [{port: 67, nom: dhcp}]}, dns: {}, server: {}}
+          sequencia: &dhcp
+            titol: Els quatre passos del DHCP
+            parts:
+              - actors: [laptop, router]
+                missatges:
+                  - {de: laptop, a: router, text: DISCOVER, nota: 'a tothom: hi ha cap servidor'}
+                  - {de: router, a: laptop, text: OFFER, nota: 'et puc donar aquesta adreça'}
+                  - {de: laptop, a: router, text: REQUEST, nota: 'a tothom: me la quedo'}
+                  - {de: router, a: laptop, text: ACK, nota: 'és teva, durant dotze hores'}
+            visibles: 1
+      - diu: Aleshores, el router respon amb un OFFER. Li ofereix una adreça lliure.
+        estat:
+          sequencia: {visibles: 2}
+      - diu: Després, el laptop respon amb un REQUEST, que diu que se la queda. També va a tothom, perquè a casa hi podria haver més d’un servidor.
+        estat:
+          sequencia: {visibles: 3}
+      - diu: Finalment, el router ho confirma amb un ACK. Ara l’adreça ja és del laptop.
+        estat:
+          sequencia: {visibles: 4}
+      - sessio: 1
+        tecla: ''
+        abans: {sequencia: null, destaca: null}
+        sortida:
+          - '14:31:39.233834 IP 0.0.0.0.68 > 255.255.255.255.67: BOOTP/DHCP, Request from 02:42:c0:a8:0a:0a, length 300'
+          - '14:31:39.234862 IP 192.168.10.1.67 > 192.168.10.192.68: BOOTP/DHCP, Reply, length 300'
+          - '14:31:39.235141 IP 0.0.0.0.68 > 255.255.255.255.67: BOOTP/DHCP, Request from 02:42:c0:a8:0a:0a, length 300'
+          - '14:31:39.238306 IP 192.168.10.1.67 > 192.168.10.192.68: BOOTP/DHCP, Reply, length 300'
+        estat:
+          destaca: {text: IP 0.0.0.0.68 > 255.255.255.255.67, nota: a tothom}
+          paquets:
+            - {cami: [laptop], difusio: home, text: DISCOVER, cap: 0.0.0.0 → 255.255.255.255}
+        diu: Mentrestant, al router, tcpdump ha vist els quatre. El laptop envia des de l’adreça zero, perquè encara no en té cap. I l’adreça de destí, amb tots els números al màxim, vol dir «a tothom».
+      - diu: Aquests paquets arriben a totes les màquines de la xarxa. Aquí només hi ha el router, però a casa també els rebrien els telèfons i la televisió.
+        estat:
+          paquets:
+            - {cami: [laptop], difusio: home, text: REQUEST, cap: 0.0.0.0 → 255.255.255.255}
+      - tecla: Control+C
+        sortida: ['^C', 4 packets captured, 4 packets received by filter, 0 packets dropped by kernel]
+        prompt: true
+        abans: {destaca: null}
+        espera: 1
+
+  - titol: La concessió
+    objectiu: Una adreça prestada, una ruta i un DNS.
+    parlat: "Pas quatre: la concessió."
+    accions:
+      - ordre: ip -br addr show eth0
+        sessio: 2
+        presenta: Tornem al laptop, i mirem l’adreça.
+        sortida: ['eth0@if176       UP             192.168.10.192/24']
+        estat:
+          destaca: {text: 192.168.10.192/24, nota: la del DHCP}
+        resultat: Ha rebut una adreça del rang.
+      - ordre: ip route
+        mostra: {destaca: null}
+        presenta: La taula de rutes.
+        sortida:
+          - default via 192.168.10.1 dev eth0
+          - 192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.192
+        estat:
+          destaca: {text: default via 192.168.10.1, nota: la porta d’enllaç}
+        resultat: També ha rebut la porta d’enllaç.
+      - ordre: cat /etc/resolv.conf
+        mostra: {destaca: null}
+        presenta: I el servidor de noms.
+        sortida: [nameserver 192.168.10.1]
+        estat:
+          destaca: {text: nameserver 192.168.10.1, nota: el DNS}
+        resultat: Són les tres línies que hem escrit al fitxer.
+      - ordre: cat /var/lib/misc/dnsmasq.leases
+        sessio: 1
+        mostra: {destaca: null}
+        presenta: Ara, al router, dnsmasq apunta cada adreça que dona.
+        sortida: ['1793413899 02:42:c0:a8:0a:0a 192.168.10.192 laptop *']
+        estat:
+          destaca: {text: 192.168.10.192 laptop}
+        resultat: Aquesta adreça és del laptop.
+      - diu: El primer número és quan s’acaba, i aquest altre, l’adreça física de la targeta de xarxa.
+        estat:
+          destaca: {text: 1793413899 02:42:c0:a8:0a:0a}
+      - diu: L’adreça és prestada. Abans que s’acabi, el laptop la torna a demanar. Si una màquina marxa, l’adreça queda lliure per a una altra.
+        estat:
+          notes: [{text: 'una adreça prestada, no regalada', color: accent}]
+      - ordre: exit
+        sessio: 2
+        mostra: {notes: null, destaca: null}
+        presenta: Per acabar, tornem el laptop a la seva adreça fixa. Sortim de la seva terminal.
+        sortida: [exit]
+        estat: {maquina: ordinador}
+      - ordre: docker compose restart laptop
+        presenta: I el reiniciem. Com que el laptop arrenca amb start.sh, torna a ser com abans.
+        sortida:
+          - '[+] Running 1/1'
+          - ' ⠿ Container network-lab-laptop-1  Started 0.8s'
+        estat:
+          maquines: {laptop: {}, router: {nota: dona adreces, ports: [{port: 67, nom: dhcp}]}, dns: {}, server: {}}
+        resultat: Ara, el laptop torna a tenir la seva adreça de sempre.
+
+resum:
+  - El servei DHCP dona a cada màquina una adreça, una ruta i un DNS.
+  - Són quatre passos. DISCOVER, OFFER, REQUEST, i finalment ACK.
+  - L’adreça és prestada durant un temps, i després es renova.
+practica: demana una adreça dues vegades seguides amb dhclient, i compta els paquets a tcpdump. La segona, n’hi ha menys.

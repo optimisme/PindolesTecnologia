@@ -1,0 +1,196 @@
+titol: El tallafoc del router
+capcalera: [El tallafoc del router, 'Sortir sí, entrar no']
+presentacio: El tallafoc del router
+# Sortides reals (recursos/captures/27.txt). Laboratori: ./estat.sh 27. La taula i el dnat es treuen
+# en acabar.
+estat:
+  maquina: ordinador
+  divisio: .54
+  xarxes: [home, internet]
+  maquines: &inici {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {}}
+inici_parlat: A la lliçó anterior, el tallafoc protegia una sola màquina. Si el posem al router, protegeix tota la xarxa de casa. Els routers de casa ho fan així.
+
+passos:
+  - titol: Tot tancat
+    objectiu: La cadena forward, i la política per defecte.
+    parlat: "Pas u: tot tancat."
+    accions:
+      - entra: router
+        presenta: Entrem al router.
+      - ordre: nft add table inet filter
+        presenta: Fem una taula, com a la lliçó anterior.
+        sortida: []
+      - ordre:
+          - nft add chain inet filter forward \
+          - "'{ type filter hook forward priority 0; policy drop; }'"
+        presenta: La cadena és diferent.
+        parts:
+          - [hook forward, els que passen, "hook forward mira els paquets que només passen pel router."]
+          - [policy drop, per defecte no, "policy drop vol dir que tot el que cap regla no accepti, es llença."]
+        sortida: []
+        estat:
+          maquines: {laptop: {}, router: {nota: fa NAT, mur: {regla: policy drop}}, dns: {}, server: {}}
+      - diu: La cadena input és per als paquets que entren a la màquina. La cadena forward, per als que hi passen de llarg.
+        estat:
+          quadre:
+            titol: Dues cadenes
+            columnes: [Cadena, Per a qui, On es fa servir]
+            amples: [.8, 1.2, 1.2]
+            files:
+              - [input, Paquets per a aquesta màquina, Al server]
+              - [forward, Paquets que hi passen, Al router]
+      - sessio: 2
+        entra: laptop
+        presenta: Obrim una segona terminal, i provem des del laptop.
+      - ordre: ping -c 1 -W 2 203.0.113.80
+        presenta: Provem amb ping el servidor.
+        parts:
+          - [-W 2, espera dos segons, "-W dos espera la resposta dos segons."]
+        sortida:
+          - PING 203.0.113.80 (203.0.113.80) 56(84) bytes of data.
+          - ''
+          - '--- 203.0.113.80 ping statistics ---'
+          - 1 packets transmitted, 0 received, 100% packet loss, time 0ms
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: echo request, cap: de casa cap a fora, ok: false, atura: .38}
+          destaca: {text: 100% packet loss, nota: tot tancat}
+        resultat: Ara no passa res. Ni d’entrada ni de sortida.
+
+  - titol: De casa cap a fora
+    objectiu: Sortir, i veure què passa amb la resposta.
+    parlat: "Pas dos: de casa cap a fora."
+    accions:
+      - ordre: nft add rule inet filter forward iifname eth0 accept
+        sessio: 1
+        mostra: {destaca: null}
+        presenta: Tornem al router. Deixem sortir el que ve de casa.
+        parts:
+          - [iifname eth0, entra per casa, "iifname eth0 són els paquets que entren per la interfície de casa."]
+          - [accept, deixa’l passar, "accept els deixa passar."]
+        sortida: []
+        estat:
+          taula: {maquina: router, titol: TALLAFOC, cap: [què passa, què hi fem], files: [[de casa cap a fora, accept]], nova: 0}
+      - ordre: ping -c 1 -W 2 203.0.113.80
+        sessio: 2
+        presenta: Tornem a provar.
+        sortida:
+          - PING 203.0.113.80 (203.0.113.80) 56(84) bytes of data.
+          - ''
+          - '--- 203.0.113.80 ping statistics ---'
+          - 1 packets transmitted, 0 received, 100% packet loss, time 0ms
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: echo request, cap: ara surt}
+            - {cami: [server, router, laptop], text: echo reply, cap: de fora cap a casa, ok: false, atura: .51, retard: 3}
+          destaca: {text: 100% packet loss, nota: la resposta no entra}
+        resultat: Encara falla. El ping surt, però la resposta ve de fora, i això el tallafoc no ho deixa passar.
+
+  - titol: Les respostes
+    objectiu: ct state deixa entrar només el que hem demanat.
+    parlat: "Pas tres: les respostes."
+    accions:
+      - ordre: nft add rule inet filter forward ct state established,related accept
+        sessio: 1
+        mostra: {destaca: null}
+        presenta: Volem una regla que digui que només entrin les respostes.
+        parts:
+          - [ct state, l’estat de la connexió, "ct state mira la memòria de connexions del router, la mateixa que fa servir el NAT."]
+          - ['established,related', ja començades, "established són les connexions que ja hem començat, i related, el que hi està relacionat."]
+        sortida: []
+        estat:
+          taula: {maquina: router, titol: TALLAFOC, cap: [què passa, què hi fem], files: [[de casa cap a fora, accept], [les respostes, accept]], nova: 1}
+      - ordre: nft list table inet filter
+        presenta: Mirem com ha quedat.
+        sortida:
+          - 'table inet filter {'
+          - '        chain forward {'
+          - '                type filter hook forward priority filter; policy drop;'
+          - '                iifname "eth0" accept'
+          - '                ct state established,related accept'
+          - '        }'
+          - '}'
+        estat:
+          destaca: {text: policy drop, nota: la resta es llença}
+        resultat: Dues regles, i el que no hi encaixi es llença.
+      - ordre: ping -c 1 -W 2 203.0.113.80
+        sessio: 2
+        presenta: Provem altra vegada.
+        sortida:
+          - PING 203.0.113.80 (203.0.113.80) 56(84) bytes of data.
+          - '64 bytes from 203.0.113.80: icmp_seq=1 ttl=63 time=1.31 ms'
+          - ''
+          - '--- 203.0.113.80 ping statistics ---'
+          - 1 packets transmitted, 1 received, 0% packet loss, time 0ms
+          - rtt min/avg/max/mdev = 1.310/1.310/1.310/0.000 ms
+        estat:
+          paquets:
+            - {cami: [laptop, router, server], text: echo request, cap: de casa cap a fora}
+            - {cami: [server, router, laptop], text: echo reply, cap: és una resposta, retard: 3}
+          destaca: {text: 0% packet loss, nota: ara sí}
+        resultat: Ara funciona. La resposta passa perquè la connexió l’hem començat nosaltres.
+
+  - titol: De fora cap a casa
+    objectiu: Un port obert amb dnat no n’hi ha prou.
+    parlat: "Pas quatre: de fora cap a casa."
+    accions:
+      - ordre: nc -l 8080
+        presenta: Provem de l’altra banda. Al laptop, nc escolta el port vuitanta vuitanta.
+        mostra: {destaca: null}
+        sortida: []
+      - ordre:
+          - nft add chain ip nat prerouting \
+          - "'{ type nat hook prerouting priority dstnat; }'"
+        sessio: 1
+        presenta: Després, obrim aquest port del router igual que a la lliçó vint-i-u.
+        sortida: []
+      - ordre:
+          - nft add rule ip nat prerouting \
+          - iifname eth1 tcp dport 8080 dnat to 192.168.10.10
+        presenta: El que arriba de fora a aquest port, cap al laptop.
+        sortida: []
+      - ordre: exit
+        sortida: [exit]
+        estat: {maquina: ordinador}
+      - entra: server
+        presenta: Ara fem de màquina d’internet. Entrem al servidor.
+      - ordre: nc -zv -w 2 203.0.113.2 8080
+        presenta: Truquem al port obert del router.
+        sortida:
+          - 'nc: connect to 203.0.113.2 port 8080 (tcp) timed out: Operation now in progress'
+        estat:
+          paquets:
+            - {cami: [server, router, laptop], text: SYN, cap: de fora cap a casa, ok: false, atura: .51}
+          destaca: {text: timed out, nota: el mur l’atura}
+        resultat: Ja no entra. Això és una connexió nova que ve de fora, i cap regla l’accepta.
+      - diu: Per obrir-la de veritat, caldrien les dues coses, el dnat i una regla al tallafoc. Aquest és el comportament d’un router de casa, sortir és lliure, i entrar s’ha de demanar.
+        estat:
+          destaca: null
+          notes: [{text: 'sortir és lliure, entrar es demana', color: accent}]
+      - ordre: exit
+        mostra: {notes: null}
+        sortida: [exit]
+        estat: {maquina: ordinador}
+      - entra: router
+        presenta: Ho deixem tot com estava. Tornem al router.
+      - ordre: nft delete table inet filter
+        presenta: Esborrem la taula del tallafoc.
+        sortida: []
+        estat:
+          taula: null
+          maquines: *inici
+      - ordre: nft flush chain ip nat prerouting
+        presenta: I buidem la cadena del port obert.
+        sortida: []
+      - tecla: Control+C
+        sessio: 2
+        sortida: ['^C']
+        abans: {prompt: null}
+        prompt: true
+        diu: Finalment, Control+C atura aquest nc.
+
+resum:
+  - La cadena forward mira els paquets que passen pel router.
+  - Si posem policy drop, només passa el que una regla accepta.
+  - Gràcies a ct state, només entren les respostes del que hem demanat.
+practica: amb el tallafoc i el dnat posats, accepta tcp dport 8080 de eth1, i torna a provar.

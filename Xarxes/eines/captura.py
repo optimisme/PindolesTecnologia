@@ -102,9 +102,12 @@ def main():
             subprocess.run(text, shell=True, cwd=RECURSOS, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             time.sleep(1)
     bolca()
-    for b in sessions.values():
-        b.envia('exit\r')
     sys.stdout.write(''.join(sortida))
+    for b in sessions.values():
+        try:
+            b.envia('exit\r')
+        except OSError:     # una bash que el guió ja ha tancat (la lliçó 22 reinicia el laptop)
+            pass
 
 
 def prompt(maquina):

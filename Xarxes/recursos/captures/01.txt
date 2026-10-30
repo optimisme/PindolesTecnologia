@@ -4,12 +4,14 @@ $ docker compose down --rmi local
 $ mkdir -p /tmp/xarxes-01 && mv dns.conf router.conf /tmp/xarxes-01/
 @ordinador
 > ls
-> docker compose up -d --build
+> docker compose build --progress=plain
 ? \$ $
+> docker compose up -d
 ? \$ $
 > docker compose ps
 > docker compose exec laptop bash
 > hostname
+> tcpdump --version
 > exit
 > docker compose exec server bash
 > hostname

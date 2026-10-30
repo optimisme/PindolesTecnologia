@@ -1,0 +1,192 @@
+titol: Obrir un port
+capcalera: [Obrir un port, De fora cap a casa]
+# Sortides reals (recursos/captures/21.txt). Laboratori: ./estat.sh 21: el router ja fa NAT. La regla
+# de dnat no passa a la lliçó següent: es treu en acabar.
+estat:
+  maquina: ordinador
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {}}
+inici_parlat: Gràcies al NAT sortim de casa, però ningú de fora no pot entrar. Avui obrirem un port del router, perquè algú d’internet arribi fins al laptop.
+
+passos:
+  - titol: De fora no s’entra
+    objectiu: Ni l’adreça privada, ni el port del router.
+    parlat: "Pas u: de fora no s’entra."
+    accions:
+      - entra: laptop
+      - ordre: nc -lvn 8080
+        presenta: Primer, al laptop, nc escolta el port vuitanta vuitanta.
+        parts:
+          - [-lvn, escolta, "-l escolta, -v explica el que passa, i -n no busca noms."]
+        sortida: [Listening on 0.0.0.0 8080]
+        estat:
+          maquines: {laptop: {ports: [{port: 8080, nom: nc, estat: nou}]}, router: {nota: fa NAT}, dns: {}, server: {}}
+        resultat: Espera connexions.
+      - sessio: 2
+        entra: server
+        presenta: Obrim una segona terminal, i entrem al servidor, que és a internet.
+      - ordre: nc -zv -w 2 192.168.10.10 8080
+        presenta: Primer ho provem amb l’adreça del laptop.
+        parts:
+          - [-zv, només prova, "-z només prova si el port és obert."]
+          - [-w 2, dos segons, "-w 2: espera dos segons, com a màxim."]
+        sortida: ['nc: connect to 192.168.10.10 port 8080 (tcp) failed: Network is unreachable']
+        estat:
+          destaca: {text: Network is unreachable, nota: cap ruta}
+        resultat: Network is unreachable. Des d’internet, no hi ha cap ruta cap a una adreça privada.
+      - ordre: nc -zv -w 2 203.0.113.2 8080
+        mostra: {destaca: null}
+        presenta: Ara, amb l’adreça pública del router, l’única que es veu des de fora.
+        sortida: ['nc: connect to 203.0.113.2 port 8080 (tcp) failed: Connection refused']
+        estat:
+          paquets:
+            - {cami: [server, router], text: connecta’m, cap: 203.0.113.80 → 203.0.113.2:8080}
+            - {cami: [router, server], text: refused, cap: 203.0.113.2 → 203.0.113.80, color: router, retard: 1.8}
+          destaca: {text: Connection refused, nota: ningú al router}
+        resultat: Connection refused. El paquet arriba al router, però al router no hi escolta ningú. El programa és al laptop.
+
+  - titol: La regla
+    objectiu: dnat, el router canvia el destí.
+    parlat: "Pas dos: la regla."
+    accions:
+      - ordre: exit
+        sessio: 2
+        mostra: {destaca: null}
+        sortida: [exit]
+        estat: {maquina: ordinador}
+      - entra: router
+        presenta: Sortim del servidor, i entrem al router.
+      - ordre:
+          - nft add chain ip nat prerouting \
+          - "'{ type nat hook prerouting priority dstnat; }'"
+        presenta: A la taula nat hi afegim una altra cadena.
+        parts:
+          - [prerouting, en arribar, "prerouting vol dir just quan el paquet arriba al router."]
+          - [dstnat, el destí, "dstnat vol dir que canviarem l’adreça de destí."]
+        sortida: []
+      - ordre:
+          - nft add rule ip nat prerouting \
+          - iifname eth1 tcp dport 8080 dnat to 192.168.10.10
+        presenta: I la regla.
+        parts:
+          - [iifname eth1, ve d’internet, "Per als paquets que entren per eth1, des d’internet."]
+          - [tcp dport 8080, el port, "I que van al port vuitanta vuitanta."]
+          - [dnat to, canvia el destí, "dnat: els envia cap a l’adreça del laptop."]
+        sortida: []
+      - ordre: nft list ruleset
+        presenta: Ara hi ha dues cadenes.
+        sortida:
+          - 'table ip nat {'
+          - '        chain postrouting {'
+          - '                type nat hook postrouting priority srcnat; policy accept;'
+          - '                oifname "eth1" masquerade'
+          - '        }'
+          - ''
+          - '        chain prerouting {'
+          - '                type nat hook prerouting priority dstnat; policy accept;'
+          - '                iifname "eth1" tcp dport 8080 dnat to 192.168.10.10'
+          - '        }'
+          - '}'
+        estat:
+          destaca: {text: tcp dport 8080 dnat to 192.168.10.10, nota: el port obert}
+          maquines: {laptop: {ports: [{port: 8080, nom: nc}]}, router: {nota: ':8080 → laptop', ports: [{port: 8080, nom: dnat, estat: nou}]}, dns: {}, server: {}}
+        resultat: La de sortir, i la nova, la d’entrar.
+      - diu: Són dues cares de la mateixa idea. Una canvia l’origen en sortir, i l’altra canvia el destí en entrar.
+        estat:
+          quadre:
+            titol: Les dues regles del router
+            columnes: ['', Quan, Què canvia]
+            amples: [.8, 1, .8]
+            files:
+              - [masquerade, en sortir de casa, l’origen]
+              - [dnat, en entrar a casa, el destí]
+            visibles: [0, 1]
+
+  - titol: Hi arribem
+    objectiu: Des d’internet, fins al laptop.
+    parlat: "Pas tres: hi arribem."
+    accions:
+      - ordre: exit
+        mostra: {quadre: null, destaca: null}
+        sortida: [exit]
+        estat: {maquina: ordinador}
+      - entra: server
+        presenta: Tornem al servidor.
+      - ordre: nc -v 203.0.113.2 8080
+        presenta: La mateixa adreça que abans, la del router.
+        sortida: ['Connection to 203.0.113.2 8080 port [tcp/http-alt] succeeded!']
+        estat:
+          paquets:
+            - {cami: [server, router, laptop], text: connecta’m, cap: 203.0.113.80 → 203.0.113.2:8080, cap2: 203.0.113.80 → 192.168.10.10:8080}
+          destaca: {text: succeeded, nota: connectats}
+        resultat: Ara es connecta.
+      - sessio: 1
+        tecla: ''
+        sortida: [Connection received on 203.0.113.80 32892]
+        estat:
+          destaca: {text: 203.0.113.80, nota: és el server}
+        diu: Ara, al laptop, arriba la connexió. Ve de l’adreça del servidor, sense canviar.
+      - sessio: 2
+        ordre: hello laptop
+        sortida: []
+        mostra: {destaca: null, prompt: ''}
+        presenta: Escrivim al servidor.
+        estat:
+          paquets:
+            - {cami: [server, router, laptop], text: hello laptop, cap: 203.0.113.80 → 203.0.113.2:8080, cap2: 203.0.113.80 → 192.168.10.10:8080}
+      - sessio: 1
+        tecla: ''
+        sortida: [hello laptop]
+        estat:
+          destaca: {text: hello laptop, nota: ha arribat}
+        diu: I arriba al laptop, passant pel router.
+      - tecla: Control+C
+        sessio: 2
+        sortida: ['^C']
+        abans: {prompt: null}
+        prompt: true
+        diu: Control+C tanca la connexió, i els dos nc s’acaben.
+      - diu: Ara el port queda obert per a tothom. Si no el fas servir, cal tancar-lo.
+        sessio: 1
+        abans: {destaca: null}
+        prompt: true
+        estat:
+          maquines: {laptop: {}, router: {nota: ':8080 → laptop', ports: [{port: 8080, nom: dnat}]}, dns: {}, server: {}}
+
+  - titol: Tancar el port
+    objectiu: flush buida la cadena.
+    parlat: "Pas quatre: tancar el port."
+    accions:
+      - ordre: exit
+        sessio: 2
+        sortida: [exit]
+        estat: {maquina: ordinador}
+      - entra: router
+        presenta: Tornem a entrar al router.
+      - ordre: nft flush chain ip nat prerouting
+        presenta: Buidem la cadena d’entrar.
+        parts:
+          - [flush chain, la buida, "flush esborra totes les regles d’aquesta cadena."]
+        sortida: []
+        estat:
+          maquines: {laptop: {}, router: {nota: fa NAT}, dns: {}, server: {}}
+      - ordre: exit
+        sortida: [exit]
+        estat: {maquina: ordinador}
+      - entra: server
+        presenta: I ho comprovem des del servidor.
+      - ordre: nc -zv -w 2 203.0.113.2 8080
+        presenta: La mateixa prova.
+        sortida: ['nc: connect to 203.0.113.2 port 8080 (tcp) failed: Connection refused']
+        estat:
+          destaca: {text: Connection refused, nota: tancat}
+        resultat: Connection refused. El port torna a estar tancat.
+      - diu: Cada port obert és una porta que qualsevol d’internet pot provar. Obre només el que necessitis.
+        estat:
+          notes: [{text: 'obre el mínim, i tanca el que no facis servir', color: accent}]
+
+resum:
+  - Des d’internet només es veu l’adreça pública del router.
+  - dnat canvia el destí, i porta un port del router fins a una màquina de casa.
+  - Cada port obert és un risc. Obre només els que facis servir.
+practica: obre el port 9090 del router cap al laptop, i prova-ho des del dns.

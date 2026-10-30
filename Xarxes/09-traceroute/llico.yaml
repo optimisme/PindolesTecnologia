@@ -62,7 +62,7 @@ passos:
           - 1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
         estat:
           paquets:
-            - {cami: [laptop, router, server], text: ttl 1, cap: 192.168.10.10 → 203.0.113.80, ok: false, atura: .55}
+            - {cami: [laptop, router, server], text: ttl 1, cap: 192.168.10.10 → 203.0.113.80, ok: false, atura: .3}
             - {cami: [router, laptop], text: Time to live exceeded, cap: 192.168.10.1 → 192.168.10.10, retard: 2.4}
           maquines: {laptop: {}, router: {nota: el ttl arriba a zero}, dns: {}, server: {}}
         resultat: Aquest router hi resta u, i ara el ttl queda a zero.

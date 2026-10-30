@@ -1,0 +1,143 @@
+titol: La xarxa de casa
+capcalera: [La xarxa de casa, Tot el curs en una caixa]
+presentacio: La xarxa de casa
+# És l’única lliçó fora del laboratori: les sortides són exemples, marcades amb `etiqueta: exemple`,
+# perquè depenen de l’ordinador i de la xarxa de cadascú.
+estat:
+  maquina: ordinador
+  xarxes: [home, internet]
+  maquines: {laptop: {}, router: {nota: la caixa de casa}, dns: {}, server: {}}
+inici_parlat: Tot el que hem fet al laboratori passa també a casa teva. Avui sortim del laboratori, obrim la caixa del router i mirem les mateixes coses al nostre ordinador.
+
+passos:
+  - titol: Una sola caixa
+    objectiu: El router de casa fa moltes feines.
+    parlat: "Pas u: una sola caixa."
+    accions:
+      - diu: La caixa que et posa la companyia s’anomena router, però a dins hi ha set coses. Totes les hem vist.
+        estat:
+          rajoles: &caixa
+            titol: Què hi ha dins del router de casa
+            peu: Set feines, totes en una sola caixa
+            files:
+              - [Router, Uneix casa i internet, lliçons 6 a 8]
+              - [Switch, Connecta els cables, lliçons 2 a 4]
+              - [Wi-Fi, 'El mateix, sense cables', ja el coneixes]
+              - [DHCP, Dona les adreces, lliçó 22]
+              - [DNS, Pregunta els noms, lliçons 15 i 16]
+              - [NAT, Comparteix l’adreça pública, lliçons 20 i 21]
+              - [Tallafoc, Atura el que ve de fora, lliçó 27]
+            visibles: 0
+      - diu: Primer, el router, que uneix la xarxa de casa i internet.
+        estat:
+          rajoles: {<<: *caixa, visibles: 1, destaca: 0}
+      - diu: Després, un switch, que connecta les màquines d’una mateixa xarxa.
+        estat:
+          rajoles: {<<: *caixa, visibles: 2, destaca: 1}
+      - diu: Aquest Wi-Fi fa el mateix que el switch, però sense cables.
+        estat:
+          rajoles: {<<: *caixa, visibles: 3, destaca: 2}
+      - diu: El servidor de DHCP dona una adreça a cada màquina que arriba.
+        estat:
+          rajoles: {<<: *caixa, visibles: 4, destaca: 3}
+      - diu: El servidor de DNS demana els noms a internet, com feia el nostre dnsmasq.
+        estat:
+          rajoles: {<<: *caixa, visibles: 5, destaca: 4}
+      - diu: Aquest NAT fa que tota la casa surti amb una sola adreça pública.
+        estat:
+          rajoles: {<<: *caixa, visibles: 6, destaca: 5}
+      - diu: Finalment, el tallafoc deixa sortir, i només deixa entrar les respostes.
+        estat:
+          rajoles: {<<: *caixa, visibles: 7, destaca: 6}
+
+  - titol: A Linux i al Mac
+    objectiu: Les mateixes preguntes, al teu ordinador.
+    parlat: "Pas dos: a sistemes [[Linux]], i també [[Mac]]."
+    accions:
+      - diu: Ara, a la terminal del nostre ordinador. Les adreces d’aquesta part són exemples, perquè a cada casa són diferents. A Linux, ja coneixes les ordres.
+        estat:
+          notes: [{text: 'exemples: a cada casa són diferents', color: accent}]
+      - ordre: ifconfig en0 | grep 'inet '
+        presenta: Al Mac, l’ordre clàssica per veure l’adreça és ifconfig. La Wi-Fi sol ser la interfície en0.
+        sortida:
+          - {text: '        inet 192.168.1.34 netmask 0xffffff00 broadcast 192.168.1.255', etiqueta: exemple}
+        estat:
+          destaca: {text: 192.168.1.34, nota: adreça privada}
+        resultat: Tenim una adreça privada, com a la lliçó dinou. La màscara està en hexadecimal, però és la de sempre, barra 24.
+      - ordre: netstat -rn -f inet | grep default
+        mostra: {destaca: null}
+        presenta: Per veure la porta d’enllaç, netstat -rn ensenya la taula de rutes.
+        sortida:
+          - {text: 'default            192.168.1.1        UGScg                 en0', etiqueta: exemple}
+        estat:
+          destaca: {text: 192.168.1.1, nota: el router de casa}
+        resultat: La ruta per defecte va cap a la caixa de casa.
+      - ordre: grep nameserver /etc/resolv.conf
+        mostra: {destaca: null}
+        presenta: I el servidor de noms és al mateix fitxer de la lliçó setze.
+        sortida:
+          - {text: nameserver 192.168.1.1, etiqueta: exemple}
+        estat:
+          destaca: {text: 192.168.1.1, nota: també el router}
+        resultat: També és el router. La caixa fa de servidor de noms.
+
+  - titol: A Windows
+    objectiu: ipconfig ho ensenya tot junt.
+    parlat: "Pas tres: a [[Windows]]."
+    accions:
+      - ordre: ipconfig
+        mostra: {destaca: null, notes: null, terminal: [], prompt: 'C:\>'}
+        presenta: A Windows, una sola ordre ho diu gairebé tot, ipconfig.
+        sortida:
+          - {text: 'Wireless LAN adapter Wi-Fi:', etiqueta: exemple}
+          - ''
+          - '   IPv4 Address. . . . . . . . . . . : 192.168.1.34'
+          - '   Subnet Mask . . . . . . . . . . . : 255.255.255.0'
+          - '   Default Gateway . . . . . . . . . : 192.168.1.1'
+        estat:
+          destaca: {text: 'Default Gateway . . . . . . . . . : 192.168.1.1', nota: el router}
+        resultat: L’adreça, la màscara i la porta d’enllaç. Els noms són en anglès, però ja els coneixes.
+      - ordre: ping 192.168.1.1
+        mostra: {destaca: null}
+        presenta: L’eina ping és igual a tot arreu, i a Windows fa quatre intents.
+        sortida:
+          - {text: 'Reply from 192.168.1.1: bytes=32 time=2ms TTL=64', etiqueta: exemple}
+          - 'Reply from 192.168.1.1: bytes=32 time=1ms TTL=64'
+          - 'Reply from 192.168.1.1: bytes=32 time=1ms TTL=64'
+          - 'Reply from 192.168.1.1: bytes=32 time=1ms TTL=64'
+        estat:
+          destaca: {text: time=1ms, nota: el router respon}
+        resultat: Aquest router respon.
+
+  - titol: La mateixa eina, amb un altre nom
+    objectiu: Les ordres de cada sistema, i l’adreça pública.
+    parlat: "Pas quatre: la mateixa eina, amb un altre nom."
+    accions:
+      - diu: Aquestes són les ordres de cada sistema. Les preguntes són les mateixes.
+        estat:
+          quadre:
+            titol: Les mateixes preguntes
+            columnes: [Vull saber, Linux, Mac, Windows]
+            amples: [1.1, 1, 1, 1]
+            files:
+              - [L’adreça, ip addr, ifconfig, ipconfig]
+              - [La ruta, ip route, netstat -rn, ipconfig]
+              - [El camí, traceroute, traceroute, tracert]
+              - [Un nom, dig, dig, nslookup]
+              - [Si arribo, ping, ping, ping]
+      - ordre: curl -s ifconfig.me
+        mostra: {terminal: [], prompt: null}
+        presenta: Queda una pregunta, l’adreça pública. No la veiem a l’ordinador, perquè és al router. Una web ens la pot dir.
+        sortida:
+          - {text: 198.51.100.23, etiqueta: exemple}
+        estat:
+          destaca: {text: 198.51.100.23, nota: la del router}
+          paquets:
+            - {cami: [laptop, router, server], text: GET /, cap: 192.168.1.34 → la web, cap2: 198.51.100.23 → la web}
+        resultat: Això és el que veu internet de tota la casa. És el NAT de la lliçó vint.
+
+resum:
+  - La caixa de casa és router, switch, DHCP, DNS, NAT i tallafoc.
+  - Les preguntes són les mateixes a tots els sistemes.
+  - La teva adreça és privada, i la pública és la del router.
+practica: al teu ordinador, busca l’adreça i la porta d’enllaç, i fes ping al teu router.

@@ -1,0 +1,21 @@
+# Lliçó 26, un tallafoc al server: drop (timeout), reject (refused), i només el port 80 obert.
+$ ../estat.sh 26
+@server
+> nft list ruleset
+> nft add table inet filter
+> nft add chain inet filter input '{ type filter hook input priority 0; }'
+> nft add rule inet filter input tcp dport 80 drop
+> nft list ruleset
+@laptop
+> nc -zv -w 2 203.0.113.80 80
+> ping -c 1 203.0.113.80
+@server
+> nft flush chain inet filter input
+> nft add rule inet filter input tcp dport 80 reject
+@laptop
+> nc -zv -w 2 203.0.113.80 80
+@server
+> nft delete table inet filter
+> nft list ruleset
+@laptop
+> nc -zv -w 2 203.0.113.80 80

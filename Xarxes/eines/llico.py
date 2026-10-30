@@ -18,6 +18,7 @@ diferències:
     python Xarxes/eines/llico.py Xarxes/08-dues-xarxes          # vídeo sense veu
     python Xarxes/eines/llico.py Xarxes/08-dues-xarxes --veu    # amb la veu d’Azure
     python Xarxes/eines/llico.py Xarxes/08-dues-xarxes --fotos  # només el full de contacte
+    python Xarxes/eines/llico.py Xarxes/08-dues-xarxes --revisio  # sense veu, a output/revisio
 """
 import argparse
 import hashlib
@@ -43,7 +44,7 @@ import vistes  # noqa: E402
 CPS = 16          # caràcters per segon en escriure una ordre
 LECTURA = 15      # caràcters per segon estimats quan no hi ha veu
 PAUSA = .8        # silenci després de cada frase
-MARQUES = ('destaca', 'premuda', 'paquets', 'quadre')
+MARQUES = ('destaca', 'premuda', 'paquets', 'quadre', 'sequencia', 'rajoles')
 SESSIO = ('terminal', 'maquina', 'prompt', 'carpeta')   # el que té cada terminal quan n’hi ha dues
 
 
@@ -86,6 +87,13 @@ def aplica(e, canvis, t=0):
             # L’editor es pot canviar a trossos: sense `linies`, només canvia el que s’hi diu.
             if clau == 'editor' and 'linies' not in valor and e.get('editor'):
                 valor = {k: v for k, v in {**e['editor'], **valor}.items() if v is not None}
+            # La seqüència també: `visibles` en mostra més, i cada fletxa recorda quan surt.
+            if clau == 'sequencia':
+                valor = {**e['sequencia'], **valor} if 'parts' not in valor else valor
+                surten = list(valor.get('surten', []))
+                while len(surten) < valor['visibles']:
+                    surten.append(t + valor.get('ritme', .9) * (len(surten) - len(valor.get('surten', []))))
+                valor['surten'] = surten
             e[clau] = valor
 
 
@@ -372,6 +380,8 @@ def guio(carpeta, config, tema, veu):
             g.accio(accio)
         g.clau(fets=n, camera=None)
     final = g.t
+    for marca in MARQUES:
+        g.e.pop(marca, None)
     g.linia.capitols.append((g.t, 'Resum i pràctica'))
     # Resum: les tres idees, una per frase, i l’acció de pràctica.
     # La pràctica pot dur un text per a la pantalla diferent del que es diu: {text, parlat}.
@@ -419,7 +429,9 @@ def produeix(carpeta, config, tema, args):
         subprocess.run(['ffmpeg', '-y', '-v', 'error', *entrades, '-filter_complex', ';'.join(filtres),
                         '-map', '[a]', '-ar', '48000', '-c:a', 'pcm_s16le', pista], check=True)
         videos = carpeta.parent/config.get('videos', 'output')
-        videos.mkdir(exist_ok=True)
+        if args.revisio:
+            videos = videos/'revisio'
+        videos.mkdir(parents=True, exist_ok=True)
         video = videos/f'{carpeta.name}.mp4'
         subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', muda, '-i', pista, '-map', '0:v', '-map', '1:a',
                         '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart',
@@ -441,6 +453,7 @@ def main():
     parser.add_argument('cami', type=Path, help='Carpeta d’una lliçó (Xarxes/08-dues-xarxes) o de la sèrie')
     parser.add_argument('--veu', action='store_true', help='Genera la locució amb Azure')
     parser.add_argument('--fotos', action='store_true', help='Només el full de contacte, sense vídeo')
+    parser.add_argument('--revisio', action='store_true', help='Deixa el vídeo a output/revisio: no toca el que ja té veu')
     args = parser.parse_args()
     serie = args.cami if (args.cami/'serie.yaml').exists() else args.cami.parent
     config = yaml.safe_load((serie/'serie.yaml').read_text(encoding='utf-8'))
