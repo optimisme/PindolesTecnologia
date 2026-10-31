@@ -51,12 +51,21 @@ Xarxes/                Sèrie de Xarxes: pla, laboratori de dues xarxes i guia d
 Desenvolupament Web/   Sèrie de Web (HTML, CSS i JavaScript): pla de lliçons a README.md
 Summary/               Resum d’introducció a Docker (README.md) i les seves imatges (assets/)
 assets/                Imatges de marca
-.github/workflows/     Comprovacions automàtiques
+web/                   Web de les lliçons escrites (genera.py) per a GitHub Pages
+.github/workflows/     Comprovacions automàtiques i publicació de la web
 ```
 
 El que és comú a qualsevol sèrie viu a `motor/`. El que depèn del tema (per exemple,
 executar ordres de Git en repositoris temporals o dibuixar un graf de commits) viu a
 `<sèrie>/eines/`.
+
+## Web
+
+Les sèries amb un `web.yaml` (ara, [Terminal](Terminal/web.yaml), [Git](Git/web.yaml), [SSH](SSH/web.yaml), [Docker](Docker/web.yaml), [Desenvolupament web](Desenvolupament%20Web/web.yaml), [SQL](SQL/web.yaml) i [Xarxes](Xarxes/web.yaml)) es publiquen també com a lliçons
+escrites, generades dels mateixos `llico.yaml` que els vídeos. El `web.yaml` porta la
+presentació, els identificadors de YouTube i el que la veu diu d’una manera i s’escriu d’una
+altra. `python web/genera.py` escriu la web a `web/output/` i falla si queda llengua parlada al
+text. En arribar a `main`, [web.yml](.github/workflows/web.yml) la publica a GitHub Pages.
 
 ## Preparar l’entorn
 

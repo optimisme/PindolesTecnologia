@@ -1,0 +1,267 @@
+# La sèrie a la web (vegeu web/genera.py): el que els `llico.yaml` no diuen.
+titol: Terminal
+ordre: 1
+prompt: carpeta
+descripcio: Moure’s per les carpetes, treballar amb fitxers i text, i escriure els primers scripts, a Linux, macOS i Windows amb WSL.
+cerca: cp, permisos, scripts…
+
+llista: PLZvpVaG0PV5g
+
+# Nom de la lliçó (sense el número): identificador del vídeo a YouTube.
+videos:
+  introduccio: lXC2dCXU1xA
+  obrir-terminal: 2TseF0gkBJY
+  anatomia-ordre: ioP5QxtqNC8
+  on-soc: ks5vOKL78PQ
+  moure-se: CVrLCcuRWEU
+  tab-historial: nPpBaAukuEo
+  crear: 1dacMu9zEmI
+  copiar-moure: KX37l7WGQXo
+  esborrar: 43ZEiowiJng
+  espais-cometes: J6huxzGMaJU
+  comodins: AWAuH4xs3HI
+  llegir-fitxers: tkoxFuEPr2E
+  nano: FKmejEuyxlo
+  ajuda: H2lKOm-TG60
+  redireccions: Tk2zrB9DyH0
+  canonades: 9zJvFb2WGt8
+  grep: R4qRX9CatJI
+  find: xo3HcAfjDZo
+  transformar-text: JDKRvUromIg
+  permisos: 59nEAXoijTs
+  canviar-permisos: SV_GIBzFje0
+  enllacos: xeabMURW-HQ
+  usuaris-sudo: EuU0RnYAh3M
+  processos: IQqWMKNGoUA
+  segon-pla: 3MC8-1PBjvs
+  encadenar: xFbmY_YNJBc
+  variables-entorn: YmehkvTBtK0
+  configurar-shell: 3OXMo39D3zo
+  primer-script: 690Gm_34OKM
+  condicions-bucles: uxJ1rMtL6f0
+  xarxa: UNBfC1eqmjY
+  ssh: kIp89Lh1qqA
+  installar-programes: ASl7DB1lYR8
+  comprimir: -VDJpxEhGq4
+  tres-sistemes: GNbySKi8WpE
+  depurar: r9J9NxOEMlI
+
+normal:
+  - all
+  - change directory
+  - command
+  - copy
+  - create
+  - directory
+  - extract
+  - file
+  - follow
+  - ignore case
+  - inode
+  - interactive
+  - list
+  - make directory
+  - manual
+  - move
+  - others
+  - output
+  - parents
+  - print working directory
+  - quiet
+  - recursive
+  - remove
+  - remove directory
+  - symbolic
+  - user
+  - verbose
+  - who am I
+  - Windows Subsystem for Linux
+  - word count
+
+codi:
+  - alias
+  - apt
+  - bash
+  - bg
+  - brew
+  - cat
+  - cd
+  - chmod
+  - chown
+  - cp
+  - curl
+  - cut
+  - date
+  - dnf
+  - docs
+  - echo
+  - export
+  - fg
+  - find
+  - grep
+  - gzip
+  - head
+  - HelloTerminal
+  - help
+  - history
+  - jobs
+  - kill
+  - less
+  - ln
+  - logs
+  - ls
+  - man
+  - mkdir
+  - mv
+  - nano
+  - ping
+  - ps
+  - pwd
+  - reports
+  - rm
+  - rmdir
+  - scp
+  - sed
+  - sleep
+  - sort
+  - source
+  - ssh
+  - ssh-keygen
+  - sudo
+  - tail
+  - tar
+  - tee
+  - top
+  - touch
+  - tr
+  - type
+  - uname
+  - uniq
+  - unzip
+  - wc
+  - which
+  - whoami
+  - zip
+  - zsh
+
+# El que la veu diu (a l’esquerra, tal com és al `llico.yaml`) i el que s’escriu.
+escrit:
+  "Per exemple, circumflex O és Control O.": "Per exemple, [[^O]] és Ctrl+O."
+  "logs, barra, asterisc punt log": "[[logs/*.log]]"
+  "barra [[mnt]], barra C": "[[/mnt/c]]"
+  "barra [[mnt]], barra ce": "[[/mnt/c]]"
+  "Barra [[mnt]], barra ce": "[[/mnt/c]]"
+  "barra Users, barra ermessenda": "[[/Users/ermessenda]]"
+  "barra docs": "[[/docs]]"
+  "[[doc]] barra [[plan.txt]]": "[[doc/plan.txt]]"
+  "El disc ce de Windows": "El disc C de Windows"
+  "sleep seixanta": "sleep 60"
+  "cd guionet escriu": "[[cd -]] escriu"
+  "amb cd guionet": "amb [[cd -]]"
+  "Dos signes més gran: afegeix al final. Amb un de sol,": "[[>>]] afegeix al final. Amb un de sol,"
+  "Per a llistes i registres, fem servir dos signes.": "Per a llistes i registres, fem servir [[>>]]."
+  "La de del principi": "La [[d]] del principi"
+  "Responem ena, de no": "Responem [[n]], de no"
+  "Una de al principi": "Una [[d]] al principi"
+  "amb una de, de": "amb una [[d]], de"
+  "Davant del signe, u, ge, o i a diuen": "Davant del signe, [[u]], [[g]], [[o]] i [[a]] diuen"
+  "Ge vol dir": "[[g]] vol dir"
+  "Zeta: el comprimeix": "[[z]]: el comprimeix"
+  "Amb la te mirem": "Amb la [[t]] mirem"
+  "amb la ics,": "amb la [[x]],"
+  "No hi ha cap ics.": "No hi ha cap [[x]]."
+  "Dos i comercials executa la següent si ha anat bé, i dues barres verticals, si ha fallat.": "[[&&]] executa la següent si ha anat bé, i [[||]], si ha fallat."
+  "Dues barres verticals:": "[[||]]:"
+  "Barra dev barra null": "[[/dev/null]]"
+  "la sortida u.": "la sortida 1."
+  "Cinc-cents setanta-set bytes": "577 bytes"
+  "dos-cents cinquanta-sis bytes": "256 bytes"
+  "usuària mil u": "usuària 1001"
+  "surt amb q.": "surt amb [[q]]."
+  "Tot surt amb un u.": "Tot surt amb un 1."
+  "U. No és un error": "1. No és un error"
+  "Responem ena, i el fitxer": "Responem [[n]], i el fitxer"
+  "sempre són erra, doble ve, x per a tothom": "sempre són [[rwx]] per a tothom"
+  "Si responem i grega": "Si responem [[y]]"
+  "Responem amb i grega.": "Responem amb [[y]]."
+  "La i grega majúscula": "La [[Y]]"
+  "Amb ena majúscula": "Amb [[N]]"
+  "Escape, dos punts, q, exclamació i Retorn.": "Escape, [[:q!]] i Retorn."
+  "Escape, dos punts, q i exclamació.": "Escape i [[:q!]]."
+  "erra i doble ve, pot": "[[r]] i [[w]], pot"
+  "Més doble ve:": "[[+w]]:"
+  "O vol dir [[others]], la resta, i menys erra treu": "[[o]] vol dir [[others]], la resta, i [[-r]] treu"
+  "U vol dir [[user]], la propietària. El signe igual deixa exactament erra i doble ve.": "[[u]] vol dir [[user]], la propietària. El signe [[=]] deixa exactament [[r]] i [[w]]."
+  "Ge, o: el grup": "[[g]] i [[o]]: el grup"
+  "erra, doble ve, x, erra, x, erra, x": "[[rwxr-xr-x]]"
+  "Erra, doble ve, x és u, u, u. Sumem el que val cada u, quatre més dos més u, i surt set.": "[[rwx]] és 1, 1, 1. Sumem el que val cada 1: 4 + 2 + 1 = 7."
+  "Erra, guionet, x és u, zero, u. Quatre més zero més u, cinc. Per això aquests permisos s’escriuen set, cinc, cinc.": "[[r-x]] és 1, 0, 1: 4 + 0 + 1 = 5. Per això aquests permisos s’escriuen [[755]]."
+  "La de la dreta val u, la del mig, dos, i la de l’esquerra, quatre.": "La de la dreta val 1, la del mig, 2, i la de l’esquerra, 4."
+  "Sis és u, u, zero:": "[[6]] és 1, 1, 0:"
+  "Zero és cap permís.": "[[0]] és cap permís."
+  "I amb sis, quatre, quatre,": "I amb [[644]],"
+  "U, ge, o i a diuen per a qui és el canvi, i més, menys i igual, què hi fem.": "[[u]], [[g]], [[o]] i [[a]] diuen per a qui és el canvi, i [[+]], [[-]] i [[=]], què hi fem."
+  "Cada grup és un número binari, i la erra val quatre, la doble ve, dos, i la x, u.": "Cada grup és un número binari, i la [[r]] val 4, la [[w]], 2, i la [[x]], 1."
+  "chmod sis, zero, zero fa privat un fitxer, i sis, quatre, quatre són": "[[chmod 600]] fa privat un fitxer, i [[644]] són"
+  "Ce, de [[create]]:": "[[c]], de [[create]]:"
+  "Efa: el fitxer": "[[f]]: el fitxer"
+  "Ve, de [[verbose]]:": "[[v]], de [[verbose]]:"
+  "Ics, de [[extract]]:": "[[x]], de [[extract]]:"
+  "Ce majúscula:": "[[-C]]:"
+  "Ce per crear, te per mirar, ics per treure. I sempre zeta i efa.": "[[c]] per crear, [[t]] per mirar, [[x]] per treure. I sempre [[z]] i [[f]]."
+  "el signe i comercial": "el signe [[&]]"
+  "El signe i comercial": "El signe [[&]]"
+  "l’i comercial": "el signe [[&]]"
+  "dues barres verticals": "els signes [[||]]"
+  "explorer punt [[exe]]": "[[explorer.exe]]"
+  "clip punt [[exe]]": "[[clip.exe]]"
+  "punt [[S H]]": "[[.sh]]"
+  "punt ssh": "[[.ssh]]"
+
+# El que es repeteix amb variacions. S’aplica en aquest ordre, després d’`escrit`.
+patrons:
+  '\b[Cc]ontrol i R\b': Ctrl+R
+  '\bControl, Alt i T\b': Ctrl+Alt+T
+  '\bControl ([A-Z])\b': 'Ctrl+\1'
+  '\b[Dd]os i més gran que\b': '[[2>]]'
+  '\bDos signes més gran( que)?\b': 'Els signes [[>>]]'
+  '\bdos signes més gran( que)?\b': 'els signes [[>>]]'
+  '\b([Ee]l) signe més gran que\b': '\1 signe [[>]]'
+  '\b[Dd]os i comercials\b': '[[&&]]'
+  '\b[Aa]sterisc punt t x t\b': '[[*.txt]]'
+  '\bpunt t x t\b': '[[.txt]]'
+  '\b[Pp]unt barra\b': '[[./]]'
+  '\b[Bb]arra \[\[(\w+)\]\], barra \[\[([\w.]+)\]\]': '[[/\1/\2]]'
+  '\b[Bb]arra \[\[(\w+)\]\]': '[[/\1]]'
+  '\b[Dd]òlar interrogant\b': '[[$?]]'
+  '\b[Dd]òlar shell\b': '[[$SHELL]]'
+  '\b[Dd]òlar home\b': '[[$HOME]]'
+  '\b[Dd]òlar \[\[user\]\]': '[[$USER]]'
+  '\b[Dd]òlar \[\[PATH\]\]': '[[$PATH]]'
+  '\b[Dd]òlar u\b': '[[$1]]'
+  '\b[Dd]òlar dos\b': '[[$2]]'
+  '\b[Dd]òlar efa\b': '[[$f]]'
+  '\b[Dd]òlar parèntesi\b': '[[$(...)]]'
+  '\b[Ll]a doble ve\b': 'la [[w]]'
+  '\b([Ll]a|amb|una|[Cc]ap) erra\b': '\1 [[r]]'
+  '\b([Ll]a|amb|una|[Cc]ap) ena\b': '\1 [[n]]'
+  '\b([Ll]a|amb|una|[Cc]ap) efa\b': '\1 [[f]]'
+  '\b([Ll]a|amb|una|[Cc]ap) be\b': '\1 [[b]]'
+  '\b([Ll]a|amb|una|[Cc]ap) ela\b': '\1 [[l]]'
+  '\b([Ll]a) ve\b': '\1 [[v]]'
+  '\b([Ll]a) (?:ese|essa)\b': '\1 [[s]]'
+  '\bamb ese\b': 'amb [[s]]'
+  '\b([Ll]a|una) ge\b': '\1 [[g]]'
+  '\b([Ll]a) (q|x)\b': '\1 [[\2]]'
+  '\b[Gg]uionet ena u\b': '[[-n 1]]'
+  '\b[Gg]uionet ena tres\b': '[[-n 3]]'
+  '\b[Gg]uionet efa dos\b': '[[-f 2]]'
+  '\b[Gg]uionet ce tres\b': '[[-c 3]]'
+  '\b[Gg]uionet ela majúscula u\b': '[[-L 1]]'
+  '\b[Gg]uionet \[\[type\]\] de\b': '[[-type d]]'
+  '\b[Gg]uionet \[\[type\]\] efa\b': '[[-type f]]'
+  '\b[Gg]uionet type ([df])\b': '[[-type \1]]'
+  '\b[Gg]uionet \[\[mtime\]\] més set\b': '[[-mtime +7]]'
+  '\b[Gg]uionet \[\[mtime\]\] menys u\b': '[[-mtime -1]]'
+  '\b[Dd]oble guionet (help)\b': '[[--\1]]'
+  '\b[Gg]uionet (name|mtime|iname)\b': '[[-\1]]'

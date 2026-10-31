@@ -1,0 +1,191 @@
+# La sèrie a la web (vegeu web/genera.py): el que els `llico.yaml` no diuen.
+titol: Docker
+ordre: 3
+esquema: docker
+descripcio: Empaquetar una aplicació amb tot el que necessita, engegar-la en contenidors i muntar projectes sencers amb Compose.
+cerca: docker run, volums, Compose…
+
+llista: PLC2KH9xI5yiM
+
+# Nom de la lliçó (sense el número): identificador del vídeo a YouTube.
+videos:
+  introduccio: TUQyNKi9vNI
+  installacio: s51vqczpeVA
+  executar: KD_sODeZu2k
+  cicle-vida: ZQRxexGooqI
+  segon-pla: 9HHh9rFwPac
+  ports: 3_5dwQlzbCQ
+  variables-entorn: Uu3N4d2i_dk
+  aturada: wcQ1pcbAkWM
+  imatges: EkjfhycH8c8
+  capes: HHS3214Z2eU
+  dockerfile: s0QONp5GF_w
+  aplicacio-web: bgzTNzGGV68
+  memoria-cau: bcOrurRkgXQ
+  dockerignore: NRgjzd-O0lc
+  cmd-entrypoint: FjbTHR3SyI4
+  imatges-petites: oixLqhvDq5A
+  publicar: 7joRIkQZ_bc
+  volums: rxAJELpbhiU
+  bind-mounts: eMvhcluLNf4
+  emmagatzematge: dCP7FkOovHM
+  mysql: V5aoBTO5kYU
+  xarxes: 35Dd7e3Tuuc
+  aplicacio-a-ma: SmHuRGF9GJ0
+  compose: _3_h81o9F14
+  compose-build: B3IqmQI5dQw
+  compose-volums: lQ-D81bv9Tg
+  compose-desenvolupar: GTizWu2ji9A
+  compose-perfils: 9_4akCPXtfk
+  node-postgres: TsKVYAsEtCg
+  neteja: yQ931-R46ww
+  reinici-salut: 0XePkggk2ak
+  seguretat: J_az7mys8_E
+  depurar: H7EkevEsS8Y
+  github-actions: Y9lpdW1kKLU
+
+noms: [Actions, Bun, Compose, Docker Compose, Docker Hub, GitHub, GitHub Actions, Node.js, PostgreSQL, YAML]
+normal: [bind mount, bind mounts]
+
+codi:
+  - .dockerignore
+  - .env
+  - .git
+  - .gitignore
+  - /v2/hello/tags/list
+  - alpine
+  - bun install
+  - cat
+  - CMD
+  - compose.override.yaml
+  - compose.yaml
+  - COPY
+  - COPY . .
+  - curl
+  - depends_on
+  - docker
+  - docker build
+  - docker builder prune
+  - docker compose
+  - docker compose build
+  - docker compose down
+  - docker compose exec
+  - docker compose images
+  - docker compose logs
+  - docker compose ps
+  - docker compose run
+  - docker compose start
+  - docker compose stop
+  - docker compose up
+  - docker compose watch
+  - docker container prune
+  - docker create
+  - docker diff
+  - docker exec
+  - docker history
+  - docker image prune
+  - docker images
+  - docker inspect
+  - docker login
+  - docker logs
+  - docker network
+  - docker network connect
+  - docker network create
+  - docker network ls
+  - docker network rm
+  - docker ps
+  - docker pull
+  - docker push
+  - docker restart
+  - docker rm
+  - docker rmi
+  - docker run
+  - docker start
+  - docker stop
+  - docker system df
+  - docker system prune
+  - docker tag
+  - docker volume
+  - docker volume create
+  - docker volume ls
+  - docker volume prune
+  - docker volume rm
+  - down
+  - ENTRYPOINT
+  - ENV
+  - env
+  - exec
+  - exit
+  - EXPOSE
+  - flask routes
+  - FROM
+  - getent
+  - getent hosts
+  - ghcr.io
+  - git add
+  - git check-ignore
+  - git commit
+  - git push
+  - grep
+  - HEALTHCHECK
+  - healthcheck
+  - hello-world
+  - helloDocker.py
+  - init.sql
+  - latest
+  - localhost
+  - ls
+  - mysql
+  - newgrp
+  - nginx
+  - node_modules
+  - npm ci
+  - on-failure
+  - pip install
+  - printenv
+  - prune
+  - ps
+  - requirements.txt
+  - rm
+  - RUN
+  - run
+  - saluda.py
+  - salut.py
+  - sh
+  - sleep
+  - sleep 300
+  - slim
+  - start
+  - stop
+  - sudo
+  - touch
+  - unless-stopped
+  - up
+  - USER
+  - useradd
+  - usermod
+  - volumes
+  - whoami
+  - WORKDIR
+
+# El que la veu diu (a l’esquerra, tal com és al `llico.yaml`) i el que s’escriu.
+escrit:
+  punt [[github]] barra [[workflows]]: "[[.github/workflows]]"
+  barra salut: "[[/salut]]"
+  sleep tres-cents: sleep 300
+  tres-cents segons: 300 segons
+  tres-cents quaranta-sis bytes: 346 bytes
+  a localhost 8080: a [[localhost:8080]]
+  amb el número u: amb el número 1
+  El codi u indica: El codi 1 indica
+  versió u punt zero: versió 1.0
+  com a la lliçó dos: com a la lliçó 2
+  COPY punt punt copia: "[[COPY . .]] copia"
+  registry 2 és: "[[registry:2]] és"
+  adminer 4 és: "[[adminer:4]] és"
+  Amb id en veiem: Amb [[id]] en veiem
+
+patrons:
+  '\b[Bb]arra \[\[(\w+)\]\]': '[[/\1]]'
+  '\b[Dd]òlar \[\[(\w+)\]\]': '[[$\1]]'
+  '(?<![\[\w/.:-])([a-z][\w.-]*:\d[\w.-]*\w)': '[[\1]]'

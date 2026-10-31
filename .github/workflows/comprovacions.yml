@@ -28,3 +28,5 @@ jobs:
           python Git/eines/practiques.py Git --prova
       - name: Fitxes de YouTube al dia
         run: python -m motor.youtube Git --comprova
+      - name: Web sense llengua parlada
+        run: python web/genera.py

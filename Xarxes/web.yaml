@@ -1,0 +1,117 @@
+# La sèrie a la web (vegeu web/genera.py): el que els `llico.yaml` no diuen.
+titol: Xarxes
+ordre: 6
+esquema: xarxes
+descripcio: Adreces, rutes, ports, DNS, NAT, HTTP i tallafocs, vistos de veritat en un laboratori amb dues xarxes i un router.
+cerca: ping, traceroute, DNS, NAT…
+
+# El mapa, com a Xarxes/eines/vistes.py.
+mapa:
+  rols: {laptop: l’ordinador, router: uneix les dues xarxes, dns: servidor de noms, server: servidor web}
+  xarxes: {home: 192.168.10.0/24, internet: 203.0.113.0/24}
+  xarxes6: {home: "2001:db8:10::/64", internet: "2001:db8:113::/64"}
+  interficies:
+    laptop: [[eth0, 192.168.10.10, home]]
+    router: [[eth0, 192.168.10.1, home], [eth1, 203.0.113.2, internet]]
+    dns: [[eth0, 203.0.113.53, internet]]
+    server: [[eth0, 203.0.113.80, internet]]
+  interficies6:
+    laptop: [[eth0, "2001:db8:10::10", home]]
+    router: [[eth0, "2001:db8:10::1", home], [eth1, "2001:db8:113::2", internet]]
+    dns: [[eth0, "2001:db8:113::53", internet]]
+    server: [[eth0, "2001:db8:113::80", internet]]
+
+codi:
+  - "ACK"
+  - "CNAME"
+  - "Content-Length"
+  - "Content-Type"
+  - "DISCOVER"
+  - "FIN"
+  - "GET"
+  - "HEAD"
+  - "Location"
+  - "MX"
+  - "NOERROR"
+  - "NXDOMAIN"
+  - "OFFER"
+  - "POST"
+  - "REQUEST"
+  - "SYN"
+  - "SYN-ACK"
+  - "curl"
+  - "dig"
+  - "disable"
+  - "dnat"
+  - "dnsmasq"
+  - "docker compose exec"
+  - "eth0"
+  - "eth1"
+  - "forwarding"
+  - "icmp6"
+  - "ip"
+  - "ip addr"
+  - "ip route"
+  - "ip6"
+  - "ip6 and icmp6"
+  - "ipcalc"
+  - "masquerade"
+  - "nc"
+  - "nft"
+  - "nginx"
+  - "ping"
+  - "root"
+  - "ss"
+  - "tcp dport 8080"
+  - "tcpdump"
+  - "traceroute"
+  - "ttl"
+
+# El que la veu diu (a l’esquerra, tal com és al `llico.yaml`) i el que s’escriu. Primer, les frases més llargues.
+escrit:
+  "en queden setze. Dos elevat a setze, menys dos, són seixanta-cinc mil cinc-centes trenta-quatre.": "en queden 16. 2 elevat a 16, menys 2, són 65.534."
+  "El web, el vuitanta. El DNS, el cinquanta-tres. I l’SSH, el vint-i-dos.": "El web, el 80. El DNS, el 53. I l’SSH, el 22."
+  "de la cent a la cent noranta-nou, durant dotze hores": "de la 100 a la 199, durant 12 hores"
+  "en queden vint-i-quatre. Són més de setze milions": "en queden 24. Són més de 16 milions"
+  "Envia paquets amb un ttl d’u, de dos, de tres.": "Envia paquets amb un ttl d’1, de 2, de 3."
+  "S’instal·len seixanta-dos paquets. Tretze són": "S’instal·len 62 paquets. 13 són"
+  "més de seixanta-cinc mil màquines": "més de 65.000 màquines"
+  "Les línies amb el signe més petit": "Les línies amb el signe [[<]]"
+  "Les línies amb el signe més gran": "Les línies amb el signe [[>]]"
+  "port quatre-cents quaranta-tres": "port 443"
+  "sempre té seixanta-quatre bits": "sempre té 64 bits"
+  "comença per cent setanta-dos": "comença per 172"
+  "dig amb una arrova pregunta": "dig amb una [[@]] pregunta"
+  "és la de sempre, barra 24": "és la de sempre, [[/24]]"
+  "La barra seixanta-quatre": "[[/64]]"
+  "I cinc mil és el port.": "I 5000 és el port."
+  "va de setze a trenta-u": "va de 16 a 31"
+  "en té cent vint-i-vuit": "en té 128"
+  "La barra 24 vol dir": "[[/24]] vol dir"
+  "port cinquanta-tres": "port 53"
+  "Amb una arrova, dig": "Amb una [[@]], dig"
+  "L’arrova i l’adreça": "La [[@]] i l’adreça"
+  "acaba amb barra 24": "acaba amb [[/24]]"
+  "té trenta-dos bits": "té 32 bits"
+  "Codi tres-cents u.": "Codi 301."
+  "uns trenta megues": "uns 30 MB"
+  "port seixanta-set": "port 67"
+  "El codi dos-cents": "El codi 200"
+  "en fa vint-i-tres": "en fa 23"
+  "comença valent u": "comença valent 1"
+  "I al vint-i-dos,": "I al 22,"
+  "port cinc mil u": "port 5001"
+  "disable, a zero": "disable, a 0"
+  "forwarding a u": "forwarding a 1"
+  "lliçó vint-i-u": "lliçó 21"
+  "arriba a zero": "arriba a 0"
+  "port cinc mil": "port 5000"
+  "queda a zero": "queda a 0"
+  "lliçó setze": "lliçó 16"
+  "lliçó dinou": "lliçó 19"
+  "li resta u": "li resta 1"
+  "hi resta u": "hi resta 1"
+  "Un ttl d’u": "Un ttl d’1"
+  "lliçó vuit": "lliçó 8"
+  "lliçó vint": "lliçó 20"
+  "lliçó nou": "lliçó 9"

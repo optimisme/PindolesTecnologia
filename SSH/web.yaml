@@ -1,0 +1,138 @@
+# La sèrie a la web (vegeu web/genera.py): el que els `llico.yaml` no diuen.
+titol: SSH i comunicacions segures
+ordre: 2
+descripcio: Connectar-se a una altra màquina Linux, entrar amb claus i protegir el servidor, en un laboratori de Docker.
+cerca: ssh-copy-id, túnels, permisos…
+
+llista: PLffRD_8tVTy4
+
+# Nom de la lliçó (sense el número): identificador del vídeo a YouTube.
+videos:
+  introduccio: zJHk1d5wkLg
+  laboratori: AHOQvNBll1c
+  primera-connexio: tS9Cd5w7334
+  empremta: T-ziknWYKBo
+  empremta-canvia: voB05Detl8s
+  ordres-remotes: 6QMxdZszPnE
+  ssh-v: 6d3_2lZ5KFs
+  per-que-claus: mPrtYtoFK1g
+  crear-clau: jq-4YM0c_m0
+  contrasenya-clau: AtC51ZvU-Yc
+  comprovar-clau: LoyRlKG6khc
+  ssh-copy-id: c1DPa0BSOF8
+  copiar-a-ma: PEOqSsU8i2c
+  permisos-ssh: Pksj__blGIw
+  ssh-agent: 6uQkp8mqqSI
+  diverses-claus: pG-vRdWNWxA
+  retirar-clau: 15a8CXmsxuo
+  config: jszmKfEGtxs
+  scp: MD2Tndb_gb4
+  sftp: wqSYFOSLLHg
+  rsync: fbL2jlb29qU
+  connexions-penjades: -QnMOXhtAvk
+  sshd-config: PkAYAAwaOmA
+  sense-contrasenyes: FlnleXtLBus
+  qui-pot-entrar: 2FTk_MvpY6U
+  registres: isXVsS7gwBI
+  fail2ban: aONasnDnQH8
+  canviar-port: 7bjniesLda4
+  claus-servidor: UZpFm_HLhSU
+  limitar-clau: IbtLOd_nikU
+  bastio: 97vwprbau2U
+  reenviar-agent: vDKhgwj-jVQ
+  tunels: rHZVqJJUS_o
+  certificats: QnwIksvDZ_8
+  al-teu-ordinador: xTVI39dJl3g
+
+normal: [local, passphrase, PowerShell, verbose]
+
+codi:
+  - 2>&1
+  - AllowUsers
+  - PasswordAuthentication
+  - PermitRootLogin
+  - Port 2222
+  - ProxyJump
+  - PubkeyAuthentication
+  - Authenticated
+  - Host lab
+  - Host backup
+  - Host
+  - HostName
+  - HOSTNAME
+  - IdentitiesOnly
+  - Invalid user
+  - MaxAuthTries
+  - Permission denied (publickey)
+  - Permission denied
+  - ServerAliveInterval
+  - TrustedUserCAKeys
+  - User
+  - bantime
+  - bye
+  - cat
+  - cd
+  - chmod 600
+  - chmod 700
+  - chmod
+  - config
+  - cp
+  - curl
+  - docker compose exec laptop bash
+  - docker compose exec
+  - docker compose up
+  - ed25519
+  - exit
+  - fail2ban
+  - fail2ban-client status sshd
+  - get
+  - grep
+  - hostname
+  - install
+  - known_hosts
+  - lls
+  - lab
+  - ls
+  - maxretry
+  - mkdir
+  - put
+  - reload
+  - restrict
+  - root
+  - rsync
+  - scp
+  - sed
+  - sftp
+  - ssh
+  - sshd
+  - sudo sshd -t
+  - sudo tee
+  - sudo
+  - tail
+  - tee
+  - umask 077
+  - umask
+  - unbanip
+  - whoami
+
+# El que la veu diu (a l’esquerra, tal com és al `llico.yaml`) i el que s’escriu.
+escrit:
+  ermessenda arrova server: ermessenda@server
+  ermessenda arrova work: ermessenda@work
+  adreça I P: adreça IP
+  barra [[etc]] barra ssh: /etc/ssh
+  punt ssh: .ssh
+  Control C: Ctrl+C
+  la lliçó nou: la lliçó 9
+  amb te majúscula: amb la T majúscula
+  amb una de. [[ssh_config]], sense la de,: amb una d. [[ssh_config]], sense la d,
+  amb una ela davant: amb una l davant
+  És la ela de: És la l de
+  Titlla i interrogant, i el laptop: Amb ~?, el laptop
+  La que ens cal és titlla i punt, que: La que ens cal és ~., que
+  Premem Retorn, titlla i punt.: Premem Retorn i després ~.
+  Retorn, titlla i punt la talla: Retorn i després ~. la talla
+  Més u de vol dir: +1d vol dir
+  L’u vol dir: L’1 vol dir
+  "[[IdentitiesOnly]] igual a [[yes]]": "[[IdentitiesOnly=yes]]"
+  "[[PubkeyAuthentication]] igual a [[no]]": "[[PubkeyAuthentication=no]]"
