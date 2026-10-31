@@ -1,0 +1,123 @@
+titol: Moure i esborrar
+capcalera: [Moure i esborrar, "git mv, git rm i els canvis de nom"]
+presentacio: Moure i esborrar
+preparacio:
+  - llibres 2
+  - printf '*.log\ntodo.txt\n' > .gitignore
+  - git add .gitignore
+  - git commit -qm "Ignore log files"
+  - printf 'Meet on Mondays\nBring a friend\nRead one book a month\n' > notes.txt
+  - git add notes.txt
+  - git commit -qm "Add club notes"
+inici_parlat: Tenim book-club amb tres fitxers guardats. Avui canviarem el nom d’un fitxer i n’esborrarem un altre, i Git ho ha de saber.
+
+passos:
+  - titol: Canviem un nom
+    objectiu: git mv canvia el nom i prepara el canvi.
+    parlat: "Pas u: canviem un nom."
+    accions:
+      - ordre: git mv notes.txt ideas.txt
+        presenta: Canviem el nom de [[notes.txt]].
+        parts:
+          - [git mv, mou o canvia el nom, "[[git mv]] mou un fitxer o li canvia el nom."]
+          - [notes.txt, el nom d’ara, "Primer, el nom d’ara."]
+          - [ideas.txt, el nom nou, "Després, el nom nou."]
+        resultat: A la carpeta i a la preparació ja és [[ideas.txt]], però el repositori encara té [[notes.txt]].
+      - ordre: git status
+        presenta: Preguntem a Git.
+        resultat: "Surt en verd com a [[renamed]], de notes a ideas. Ja està preparat."
+      - ordre: git commit -m "Rename notes to ideas"
+        presenta: En fem un commit.
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+        resultat: "La sortida diu [[rename]], amb un 100 per cent: el contingut és idèntic."
+
+  - titol: Sense git mv
+    objectiu: Git detecta el canvi de nom pel contingut.
+    parlat: "Pas dos: canviem un nom sense [[git mv]]."
+    accions:
+      - ordre: mv ideas.txt plans.txt
+        presenta: Ara fem servir l’ordre [[mv]] normal, com ho faria un editor.
+        resultat: Git no sap què ha passat.
+      - ordre: git status
+        presenta: Mirem què ha vist.
+        resultat: "Veu dues coses: un fitxer esborrat, [[ideas.txt]], i un de nou, [[plans.txt]]."
+      - ordre: git add .
+        presenta: Ho preparem tot.
+        parts:
+          - ['.', tot el que hi ha aquí, "El punt vol dir tot el que hi ha en aquesta carpeta, també el que s’ha esborrat."]
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+      - ordre: git status
+        presenta: Tornem a mirar.
+        resultat: "Ara diu [[renamed]]. Git ha vist que el contingut és el mateix."
+      - ordre: git commit -m "Rename ideas to plans"
+        presenta: En fem un commit.
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+
+  - titol: Com ho detecta Git
+    objectiu: Git no guarda els canvis de nom. Els dedueix comparant continguts.
+    parlat: "Pas tres: mirem com ho detecta Git."
+    accions:
+      - diu: Git no apunta enlloc que un fitxer ha canviat de nom. Només guarda fotos, i quan les compara, busca un fitxer nou semblant a un que ha desaparegut.
+        estat:
+          taula:
+            titol: Com ho dedueix Git
+            files:
+              - [50% o més, és un canvi de nom]
+              - [menys, un fitxer esborrat i un de nou]
+      - diu: Si s’assemblen almenys a la meitat, és un canvi de nom. Per això, millor no canviar el nom i el contingut alhora.
+      - ordre: git log --oneline plans.txt
+        presenta: Això es nota a l’historial d’un fitxer.
+        resultat: Només hi ha un commit, perquè aquest nom només existeix des de llavors.
+        estat: {taula: null}
+      - ordre: git log --oneline --follow plans.txt
+        presenta: Hi ha una opció per seguir-lo.
+        parts:
+          - [--follow, segueix els noms, "--follow continua el rastre per sobre dels canvis de nom."]
+        resultat: Ara surten els tres commits, des de quan es deia [[notes.txt]].
+
+  - titol: Esborrem un fitxer
+    objectiu: git rm esborra el fitxer i prepara el canvi.
+    parlat: "Pas quatre: esborrem un fitxer."
+    accions:
+      - ordre: git rm plans.txt
+        presenta: Ja no volem aquest fitxer.
+        parts:
+          - [git rm, esborra i prepara, "[[git rm]] esborra el fitxer i prepara l’esborrat."]
+        resultat: Git escriu què ha tret, i a l’esquerra només és al repositori.
+      - ordre: ls
+        presenta: Ho comprovem.
+        resultat: A diferència de la lliçó anterior, aquí no hem fet servir --cached, i el fitxer ha marxat de la carpeta.
+      - ordre: git commit -m "Remove the plans"
+        presenta: En fem un commit.
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+        resultat: "La sortida diu [[delete mode]]. El fitxer ja no és a l’últim commit."
+      - diu: L’historial sí que el guarda. Esborrar un fitxer amb Git no el fa desaparèixer dels commits anteriors, i el podrem recuperar.
+
+  - titol: Git ens protegeix
+    objectiu: Si un fitxer té canvis sense guardar, git rm s’atura.
+    parlat: "Pas cinc: mirem com ens protegeix Git."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Ubik]
+        diu: Afegim un llibre a books.txt, sense guardar-lo.
+      - ordre: git rm books.txt
+        presenta: Ara provem d’esborrar aquest fitxer.
+        resultat: "Git s’hi nega. Diu [[local modifications]]: perdríem un canvi que no és enlloc."
+      - ordre: ls
+        presenta: Mirem si hi és.
+        resultat: El fitxer no s’ha tocat. Per esborrar-lo igualment caldria -f, i això només es fa quan n’estem segurs.
+      - ordre: git add books.txt
+        presenta: Ens quedem el canvi.
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+      - ordre: git commit -m "Add Ubik"
+        presenta: I el guardem.
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+      - ordre: git status
+        presenta: Una última comprovació.
+        resultat: "[[Nothing to commit]]: tot guardat."
+
+resum:
+  - "[[git mv]] canvia un nom, i [[git rm]] esborra un fitxer."
+  - Git dedueix els canvis de nom comparant continguts.
+  - git log --follow segueix un fitxer per sobre dels noms.
+practica: canvia el nom d’un fitxer amb [[mv]], prepara’l i mira què diu git status.

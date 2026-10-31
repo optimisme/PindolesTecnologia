@@ -1,0 +1,846 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda/book-club",
+  "repo": {
+   "branca": "main",
+   "cap": "cb27f9a",
+   "operacio": null,
+   "commits": [
+    {
+     "hash": "cb27f9a",
+     "pares": [
+      "6499b6a"
+     ],
+     "missatge": "Add Neuromancer",
+     "refs": [
+      "main"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "6499b6a",
+     "pares": [
+      "7757205"
+     ],
+     "missatge": "Add the first review",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "7757205",
+     "pares": [
+      "abbf66d"
+     ],
+     "missatge": "Add a README",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "abbf66d",
+     "pares": [
+      "56a53d7"
+     ],
+     "missatge": "Add Kindred",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "56a53d7",
+     "pares": [],
+     "missatge": "Add the book list",
+     "refs": [],
+     "tags": []
+    }
+   ],
+   "fitxers": [
+    {
+     "nom": "README.md",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "books.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "reviews.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    }
+   ],
+   "stash": []
+  }
+ },
+ "accions": [
+  {
+   "accio": "git log -2",
+   "sortida": [
+    "commit cb27f9ab58046d57c65b2f0c91353524de74d430 (HEAD -> main)",
+    "Author: Ermessenda <ermessenda@example.com>",
+    "Date:   Mon Jan 5 09:06:00 2026 +0100",
+    "",
+    "    Add Neuromancer",
+    "",
+    "commit 6499b6a603125002accd319fad413af28e8f22c8",
+    "Author: Guifré <guifre@example.com>",
+    "Date:   Mon Jan 5 09:04:00 2026 +0100",
+    "",
+    "    Add the first review"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "cb27f9a",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "cb27f9a",
+      "pares": [
+       "6499b6a"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6499b6a",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline",
+   "sortida": [
+    "cb27f9a (HEAD -> main) Add Neuromancer",
+    "6499b6a Add the first review",
+    "7757205 Add a README",
+    "abbf66d Add Kindred",
+    "56a53d7 Add the book list"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "cb27f9a",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "cb27f9a",
+      "pares": [
+       "6499b6a"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6499b6a",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline --graph",
+   "sortida": [
+    "* cb27f9a (HEAD -> main) Add Neuromancer",
+    "* 6499b6a Add the first review",
+    "* 7757205 Add a README",
+    "* abbf66d Add Kindred",
+    "* 56a53d7 Add the book list"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "cb27f9a",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "cb27f9a",
+      "pares": [
+       "6499b6a"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6499b6a",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git show HEAD~1",
+   "sortida": [
+    "commit 6499b6a603125002accd319fad413af28e8f22c8",
+    "Author: Guifré <guifre@example.com>",
+    "Date:   Mon Jan 5 09:04:00 2026 +0100",
+    "",
+    "    Add the first review",
+    "",
+    "diff --git a/reviews.txt b/reviews.txt",
+    "new file mode 100644",
+    "index 0000000..551fb26",
+    "--- /dev/null",
+    "+++ b/reviews.txt",
+    "@@ -0,0 +1 @@",
+    {
+     "text": "+Dune: a classic",
+     "tipus": "ok"
+    }
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "cb27f9a",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "cb27f9a",
+      "pares": [
+       "6499b6a"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6499b6a",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline books.txt",
+   "sortida": [
+    "cb27f9a (HEAD -> main) Add Neuromancer",
+    "abbf66d Add Kindred",
+    "56a53d7 Add the book list"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "cb27f9a",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "cb27f9a",
+      "pares": [
+       "6499b6a"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6499b6a",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline -p reviews.txt",
+   "sortida": [
+    "6499b6a Add the first review",
+    "diff --git a/reviews.txt b/reviews.txt",
+    "new file mode 100644",
+    "index 0000000..551fb26",
+    "--- /dev/null",
+    "+++ b/reviews.txt",
+    "@@ -0,0 +1 @@",
+    {
+     "text": "+Dune: a classic",
+     "tipus": "ok"
+    }
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "cb27f9a",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "cb27f9a",
+      "pares": [
+       "6499b6a"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6499b6a",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline --author=Guifré",
+   "sortida": [
+    "6499b6a Add the first review"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "cb27f9a",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "cb27f9a",
+      "pares": [
+       "6499b6a"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6499b6a",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline --author=Ermessenda",
+   "sortida": [
+    "cb27f9a (HEAD -> main) Add Neuromancer",
+    "7757205 Add a README",
+    "abbf66d Add Kindred",
+    "56a53d7 Add the book list"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "cb27f9a",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "cb27f9a",
+      "pares": [
+       "6499b6a"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6499b6a",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline --author=Guifré books.txt",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "cb27f9a",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "cb27f9a",
+      "pares": [
+       "6499b6a"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6499b6a",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  }
+ ]
+}

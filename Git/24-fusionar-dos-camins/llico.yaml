@@ -1,0 +1,99 @@
+titol: Fusionar dos camins
+capcalera: [Fusionar dos camins, "El commit de fusió, amb dos pares"]
+presentacio: Fusionar dos camins
+estat: {vista: grafic}
+preparacio:
+  # Amb terminal, `git merge` obre l’editor sol; la captura no en té i cal demanar-ho.
+  - export GIT_MERGE_AUTOEDIT=yes
+  - llibres
+  - git switch -qc reviews
+  - |-
+    printf 'Dune: a classic\n' > reviews.txt
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+  - git switch -q main
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+  - git switch -qc page
+  - printf '<h1>Book Club</h1>\n' > index.html
+  - git add index.html
+  - git commit -qm "Add the home page"
+  - git switch -q main
+  - printf '# Book Club\nWe read one book a month.\n' > README.md
+  - git commit -qam "Describe the club"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\n' > books.txt
+  - git commit -qam "Add Foundation"
+  - |-
+    printf '# Book Club\nWe read one book a month.\nMeetings: first Monday\n' > README.md
+  - git commit -qam "Add the meeting day"
+  - |-
+    printf '# Book Club\nWe read one book a month.\nMeetings: first Monday\nPlace: the town library\n' > README.md
+  - git commit -qam "Add the meeting place"
+inici_parlat: Som a main. Les branques reviews i també [[page]] es van separar de main fa temps, i main ha continuat avançant. Aquí un avançament ràpid no serveix.
+
+passos:
+  - titol: Dos camins separats
+    objectiu: Cada branca té commits que l’altra no té.
+    parlat: "Pas u: mirem els dos camins."
+    accions:
+      - ordre: ls
+        presenta: Mirem què tenim a main.
+        resultat: No hi ha reviews.txt. Aquest fitxer només és a la branca reviews.
+        estat: {ressalta: [reviews, main]}
+      - diu: A l’esquerra es veu el problema. main no pot lliscar fins a reviews, perquè perdria els seus commits. Cal alguna cosa que ajunti els dos camins.
+
+  - titol: Fusionem
+    objectiu: Git crea un commit nou que ajunta les dues branques.
+    parlat: "Pas dos: portem reviews cap a main."
+    accions:
+      - ordre: git merge reviews
+        presenta: L’ordre és la mateixa de la lliçó anterior.
+        parts:
+          - [reviews, què portem, "Portem la branca reviews cap a main, que és on som."]
+        editor:
+          - linies: ["Merge branch 'reviews'"]
+            diu: Aquesta vegada Git obre l’editor, perquè ha de crear un commit i necessita un missatge. El que proposa ja ens va bé. Desem i tanquem.
+        resultat: "Git respon [[Merge made by the ort strategy]]. Hi ha un commit nou a dalt, on s’ajunten els dos camins."
+        estat: {ressalta: [main]}
+      - ordre: ls
+        presenta: Tornem a mirar la carpeta.
+        resultat: Aquí ja tenim reviews.txt, i la resta de fitxers de main també.
+
+  - titol: Un commit amb dos pares
+    objectiu: El commit de fusió és l’únic que té dos pares.
+    parlat: "Pas tres: mirem el commit de fusió per dins."
+    accions:
+      - ordre: git cat-file -p HEAD
+        presenta: Com a la lliçó onze, mirem el commit tal com el guarda Git.
+        resultat: En lloc d’un pare, en té dos. El primer és el commit anterior de main, i el segon, el de reviews.
+        estat: {destaca: {text: parent, nota: dues línies}}
+      - diu: Per això, si seguim l’historial enrere des d’aquest commit, arribem a tots els commits dels dos camins. Cap no s’ha copiat ni s’ha canviat.
+      - ordre: git branch -d reviews
+        presenta: reviews ja és dins de main, i la podem esborrar.
+        resultat: Aquell commit hi continua, i l’historial no canvia. Només desapareix la pastilla.
+
+  - titol: La mateixa fusió, sense editor
+    objectiu: Amb -m, el missatge ja va a l’ordre.
+    parlat: "Pas quatre: fusionem l’altra branca."
+    accions:
+      - ordre: git merge page -m "Merge the home page"
+        presenta: Fusionem també la branca de la pàgina.
+        parts:
+          - ['-m', el missatge, "Amb -m, com a git commit, escrivim el missatge aquí mateix i no s’obre l’editor."]
+        resultat: Un altre commit de fusió, i els dos fitxers nous ja són a la carpeta.
+      - ordre: git log --oneline --graph -6
+        presenta: La terminal ens ho dibuixa.
+        parts:
+          - ['-6', sis commits, "-6 mostra només els sis últims."]
+        resultat: Les línies es van ajuntant a cada commit de fusió, igual que a l’esquerra.
+      - ordre: git branch -d page
+        presenta: I esborrem la branca.
+      - ordre: git branch
+        presenta: Mirem què queda.
+        resultat: Només main. Tota la feina és aquí.
+
+resum:
+  - "Si les dues branques han avançat, [[git merge]] ha de crear un commit."
+  - Cada commit de fusió té dos pares, un de cada camí.
+  - Sense -m, Git obre l’editor per demanar el missatge.
+practica: fes un commit a una branca i un altre a main, fusiona i mira els dos pares amb [[git cat-file]].

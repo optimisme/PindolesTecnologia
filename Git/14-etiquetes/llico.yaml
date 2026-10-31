@@ -1,0 +1,79 @@
+titol: Etiquetes
+capcalera: [Etiquetes, Un nom fix per a una versió]
+presentacio: Etiquetes
+preparacio:
+  - llibres 3
+  - "printf 'Dune: a classic\\n' > reviews.txt"
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+inici_parlat: Tenim book-club amb quatre commits. La llista ja està prou bé per dir que és una versió, i li volem posar un nom.
+
+passos:
+  - titol: Posem un nom a un commit
+    objectiu: git tag posa un nom fix a un commit.
+    parlat: "Pas u: posem un nom a un commit."
+    accions:
+      - ordre: git tag v1.0
+        presenta: Una etiqueta és un nom per a un commit.
+        parts:
+          - [git tag, crea una etiqueta, "[[git tag]] crea una etiqueta al commit on som."]
+          - [v1.0, el nom, "[[v1.0]] és el nom, i el més habitual és fer servir el número de versió."]
+        resultat: No escriu res, però a l’historial hi ha una pastilla nova.
+        estat: {ressalta: ['tag:v1.0']}
+      - ordre: git tag
+        presenta: Sense cap nom, llista les etiquetes.
+        resultat: De moment només n’hi ha una.
+
+  - titol: L’etiqueta no es mou
+    objectiu: Una branca avança amb cada commit; una etiqueta es queda on és.
+    parlat: "Pas dos: l’etiqueta no es mou."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer]
+        diu: Continuem treballant. Afegim Neuromancer.
+      - ordre: git commit -am "Add Neuromancer"
+        presenta: I en fem un commit.
+        resultat: main ha avançat, però l’etiqueta es queda al commit on era.
+        estat: {ressalta: ['tag:v1.0', main]}
+      - diu: Aquesta és la diferència amb una branca. Una etiqueta marca un moment, i aquell moment no canvia.
+
+  - titol: Una etiqueta anotada
+    objectiu: git tag -a guarda també qui, quan i un missatge.
+    parlat: "Pas tres: una etiqueta amb missatge."
+    accions:
+      - ordre: git tag -a v1.1 -m "Add one more book"
+        presenta: Per a una versió de veritat, val la pena una etiqueta anotada.
+        parts:
+          - ['-a', anotada, "-a crea una etiqueta anotada, que guarda qui l’ha fet i quan."]
+          - ['-m', el missatge, "Amb -m hi posem el missatge."]
+        estat: {ressalta: ['tag:v1.1']}
+        resultat: Hi ha una altra pastilla, ara al commit més nou.
+      - ordre: git show --no-patch v1.1
+        presenta: Mirem què guarda.
+        parts:
+          - [--no-patch, sense el canvi, "--no-patch amaga el canvi, perquè ara no ens interessa."]
+        resultat: Primer surt l’etiqueta, amb qui l’ha fet i el missatge. Després, el commit on apunta.
+      - ordre: git tag v1.0
+        presenta: Provem de tornar a crear la primera.
+        resultat: "Error: [[already exists]]. Un nom d’etiqueta només pot apuntar a un commit."
+
+  - titol: Tornem a una versió
+    objectiu: Una etiqueta serveix per tornar a aquella versió.
+    parlat: "Pas quatre: tornem a una versió."
+    accions:
+      - ordre: git switch --detach v1.0
+        presenta: Una etiqueta es pot fer servir en lloc d’un hash.
+        resultat: HEAD separat, com a la lliçó de tornar al passat, ara a la versió [[v1.0]].
+        estat: {ressalta: [HEAD, 'tag:v1.0']}
+      - ordre: cat books.txt
+        presenta: Mirem la llista.
+        resultat: Sense Neuromancer. És la llista tal com era en aquella versió.
+      - ordre: git switch main
+        presenta: I tornem a la branca.
+        resultat: Ja hi tornem a ser, amb les dues etiquetes al seu lloc.
+
+resum:
+  - "[[git tag]] posa un nom fix a un commit."
+  - "[[git tag]] -a hi afegeix autora, data i missatge."
+  - Una etiqueta no es mou, i una branca sí.
+practica: posa una etiqueta anotada a un commit i torna-hi amb git switch --detach.

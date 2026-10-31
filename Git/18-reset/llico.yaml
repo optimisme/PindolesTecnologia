@@ -1,0 +1,96 @@
+titol: Moure la branca enrere
+capcalera: [Moure la branca enrere, "git reset: --soft, --mixed i --hard"]
+presentacio: Moure la branca enrere
+preparacio:
+  - llibres 3
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFrankenstein\n' > books.txt
+  - git commit -qam "Add Frankenstein"
+inici_parlat: Tenim book-club amb cinc commits, i les tres zones iguals. Els dos últims commits afegeixen un llibre cadascun.
+
+passos:
+  - titol: --soft només mou la branca
+    objectiu: La preparació i la carpeta no canvien.
+    parlat: "Pas u: --soft."
+    accions:
+      - diu: "[[git reset]] mou la branca a un altre commit. El que canvia és quines zones es toquen. Ho omplirem fila a fila."
+        estat:
+          taula: &reset
+            titol: Què toca git reset
+            cap: [Opció, Repositori, Preparació, Carpeta]
+            files:
+              - [--soft, sí, "no", "no"]
+              - [--mixed, sí, sí, "no"]
+              - [--hard, sí, sí, sí]
+            visibles: 0
+      - ordre: git reset --soft HEAD~2
+        presenta: Volem convertir els dos últims commits en un de sol.
+        mostra: {taula: null}
+        parts:
+          - [git reset, mou la branca, "[[git reset]] mou la branca on som."]
+          - [--soft, només el repositori, "--soft diu que només canviï el repositori."]
+          - [HEAD~2, dos commits enrere, "I la titlla i el dos vol dir dos commits enrere."]
+        resultat: Els dos commits han desaparegut de l’historial, i el repositori té una versió antiga.
+        estat: {ressalta: [main]}
+      - ordre: git status
+        presenta: Mirem què diu Git.
+        resultat: "El missatge és [[to be committed]]: els canvis dels dos commits són a la preparació, a punt."
+      - ordre: git commit -m "Add two books"
+        presenta: Els guardem tots junts.
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+        resultat: Ara tots dos són un sol commit.
+      - diu: Primera fila. Amb --soft, només es mou el repositori.
+        estat:
+          taula: {<<: *reset, visibles: 1, actiu: 0}
+
+  - titol: --mixed també buida la preparació
+    objectiu: La carpeta conserva els canvis, però cal tornar-los a preparar.
+    parlat: "Pas dos: --mixed."
+    accions:
+      - ordre: git reset --mixed HEAD~1
+        presenta: Ara anem un commit enrere amb --mixed.
+        mostra: {taula: null}
+        parts:
+          - [--mixed, repositori i preparació, "--mixed canvia el repositori i la preparació. És l’opció per defecte."]
+        resultat: Git ens diu que books.txt ha quedat modificat. L’únic ambre és a la carpeta.
+        estat: {ressalta: [main]}
+      - ordre: git status
+        presenta: Ho comprovem.
+        resultat: "Ara diu [[not staged]]: els canvis només són a la carpeta."
+      - ordre: git commit -am "Add Neuromancer and Frankenstein"
+        presenta: Els tornem a guardar, amb un missatge millor.
+        resultat: L’historial torna a tenir quatre commits, i el missatge ja és el bo.
+      - diu: Segona fila. Amb --mixed es mouen el repositori i la preparació.
+        estat:
+          taula: {<<: *reset, visibles: 2, actiu: 1}
+
+  - titol: --hard ho canvia tot
+    objectiu: Les tres zones tornen al commit, i els canvis desapareixen.
+    parlat: "Pas tres: --hard."
+    accions:
+      - ordre: git reset --hard HEAD~1
+        presenta: L’última opció, i la més perillosa.
+        mostra: {taula: null}
+        parts:
+          - [--hard, les tres zones, "--hard canvia les tres zones."]
+        resultat: "Ara som al commit anterior, el del README, i les tres zones tornen a coincidir."
+        estat: {ressalta: [main]}
+      - ordre: cat books.txt
+        presenta: Mirem la llista.
+        resultat: Els dos llibres han desaparegut, també de la carpeta.
+      - ordre: git status
+        presenta: Una última comprovació.
+        resultat: "[[Nothing to commit]]: no queda cap rastre dels canvis."
+      - diu: Tercera fila. Amb --hard es mouen les tres zones, i el que hi havia a la carpeta es perd.
+        estat:
+          taula: {<<: *reset, visibles: 3, actiu: 2}
+      - diu: "Compte amb dues coses: --hard esborra també el que no tenies guardat, i [[git reset]] no s’ha de fer amb commits que ja has pujat."
+
+resum:
+  - "[[git reset]] mou la branca a un altre commit."
+  - --soft i --mixed conserven els canvis a la carpeta.
+  - --hard canvia les tres zones i els canvis es perden.
+practica:
+  text: fes git reset --soft HEAD~1, mira git status i torna a fer el commit.
+  parlat: torna un commit enrere amb [[git reset]] --soft, mira git status i fes el commit de nou.

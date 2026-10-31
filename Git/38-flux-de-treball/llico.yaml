@@ -1,0 +1,161 @@
+titol: Un flux de treball
+capcalera: [Un flux de treball, "Branques curtes i main protegida"]
+presentacio: Un flux de treball
+estat: {vista: grafic}
+preparacio:
+  - llibres 3
+  - 'printf "Dune: a classic\n" > reviews.txt'
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+  - github
+  - {qui: guifre, ordre: git clone -q git@github.com:ermessenda/book-club.git}
+  - {qui: guifre, ordre: cd book-club}
+inici_parlat: Ja sabem fer branques, propostes i revisions. Ara ho ajuntem en una manera de treballar. La idea és senzilla, main sempre funciona, i cada canvi hi arriba per una branca curta.
+
+passos:
+  - titol: Branques curtes
+    objectiu: Com més dura una branca, més costa fusionar-la.
+    parlat: "Pas u: per què les branques han de ser curtes."
+    accions:
+      - diu: Una branca que dura setmanes acumula molts canvis, i main continua avançant sense ella.
+        estat:
+          taula:
+            titol: Dues maneres de treballar
+            cap: [Què, Branca llarga, Branca curta]
+            files:
+              - [Durada, setmanes, hores o un dia]
+              - [Canvis, moltes coses, una sola cosa]
+              - [Revisió, difícil, ràpida]
+              - [Conflictes, molts, pocs]
+            visibles: 2
+      - diu: Una branca curta es llegeix de pressa, i gairebé no té conflictes.
+        estat:
+          taula:
+            titol: Dues maneres de treballar
+            cap: [Què, Branca llarga, Branca curta]
+            files:
+              - [Durada, setmanes, hores o un dia]
+              - [Canvis, moltes coses, una sola cosa]
+              - [Revisió, difícil, ràpida]
+              - [Conflictes, molts, pocs]
+            visibles: 4
+
+  - titol: El cicle
+    objectiu: Cada canvi fa el mateix camí fins a main.
+    parlat: "Pas dos: el cicle de cada canvi."
+    accions:
+      - diu: El camí sempre és el mateix, amb sis passos que ja coneixem.
+        estat:
+          taula:
+            titol: De la branca a main
+            cap: [Què, Per a què]
+            files:
+              - [git switch -c, una branca per a una sola cosa]
+              - [git commit, un o pocs commits]
+              - [git push -u, pugem la branca]
+              - [pull request, algú la revisa]
+              - [Merge, GitHub la fusiona]
+              - [git pull, la portem i esborrem la branca]
+      - ordre: git switch -c add-foundation
+        presenta: Fem-ho de veritat. Primer, la branca.
+        estat: {taula: null}
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Foundation]
+        diu: Afegim un sol llibre, [[Foundation]].
+      - ordre: git commit -am "Add Foundation"
+        presenta: I en fem un commit.
+        resultat: El canvi és petit, i la branca només fa una cosa.
+
+  - titol: Main s’ha mogut
+    objectiu: Abans de pujar, posem la branca al dia.
+    parlat: "Pas tres: mentrestant, main s’ha mogut."
+    accions:
+      - fora: 'printf "Dune: a classic\nSolaris: too slow\n" > reviews.txt && git commit -qam "Review Solaris" && git push -q'
+        qui: guifre
+        diu: Mentrestant, Guifré ha fet arribar una altra feina a main. Aquí encara no es veu.
+      - ordre: git fetch
+        presenta: Portem les novetats.
+        resultat: Ha aparegut un commit nou a origin/main, en un altre camí.
+      - ordre: git rebase origin/main
+        presenta: Refem el nostre commit damunt de l’últim main.
+        parts:
+          - [origin/main, la base nova, "[[origin/main]] és on volem començar."]
+        resultat: L’historial torna a ser una línia recta. Com que la branca encara no era a GitHub, no reescrivim res de ningú.
+
+  - titol: Proposta i fusió
+    objectiu: La branca entra a main i desapareix.
+    parlat: "Pas quatre: proposta i fusió."
+    accions:
+      - ordre: git push -u origin add-foundation
+        presenta: Pugem la branca.
+        resultat: GitHub ens dona l’adreça per obrir la proposta.
+      - diu: Obrim la proposta, algú l’aprova, i ja es pot fusionar.
+        estat:
+          pr:
+            numero: 4
+            titol: Add Foundation
+            de: add-foundation
+            a: main
+            estat: aprovat
+            commits: 1
+            boto: Merge pull request
+      - fora: 'gh_fusiona add-foundation "Merge pull request #4 from ermessenda/add-foundation"'
+        diu: GitHub la fusiona.
+        estat:
+          pr: {numero: 4, titol: Add Foundation, de: add-foundation, a: main, estat: fusionat, commits: 1}
+      - ordre: git switch main
+        presenta: Tornem a main.
+        estat: {pr: null}
+      - ordre: git pull
+        presenta: Portem la fusió.
+        resultat: main ja té [[Foundation]].
+      - ordre: git branch -d add-foundation
+        presenta: I esborrem la branca, aquí.
+      - ordre: git push origin --delete add-foundation
+        presenta: I també a GitHub.
+        resultat: La branca ha viscut poc, i ja no queda res per recordar.
+
+  - titol: Protegim main
+    objectiu: GitHub pot impedir que es pugi directament a main.
+    parlat: "Pas cinc: protegim main."
+    accions:
+      - diu: Fins ara, això és només un acord. GitHub el pot fer obligatori amb una regla per a main.
+        estat:
+          taula:
+            titol: Settings · Branches
+            cap: [Regla, Què fa]
+            files:
+              - [Require a pull request, ningú puja directament a main]
+              - [Require approvals, cal una aprovació per fusionar]
+              - [Block force pushes, ningú reescriu l’historial de main]
+            visibles: 1
+      - diu: La regla es crea a [[Settings]], a l’apartat [[Branches]]. Això és un esquema del que es veu a GitHub.
+        estat:
+          taula:
+            titol: Settings · Branches
+            cap: [Regla, Què fa]
+            files:
+              - [Require a pull request, ningú puja directament a main]
+              - [Require approvals, cal una aprovació per fusionar]
+              - [Block force pushes, ningú reescriu l’historial de main]
+            visibles: 2
+      - diu: Amb aquestes regles, GitHub rebutja un [[push]] directe a main, també el nostre. Només s’hi arriba per una proposta.
+        estat:
+          taula:
+            titol: Settings · Branches
+            cap: [Regla, Què fa]
+            files:
+              - [Require a pull request, ningú puja directament a main]
+              - [Require approvals, cal una aprovació per fusionar]
+              - [Block force pushes, ningú reescriu l’historial de main]
+            visibles: 3
+      - ordre: git log --oneline --graph -5
+        presenta: Mirem com queda l’historial.
+        resultat: Es veu el commit de fusió, i al costat, el nostre commit amb el seu camí curt.
+        estat: {taula: null}
+
+resum:
+  - Una branca curta fa una sola cosa i es fusiona de pressa.
+  - Abans de pujar, posem la branca al dia.
+  - Una regla a GitHub protegeix main.
+practica: "afegeix un llibre amb tot el cicle, de la branca fins a esborrar-la."

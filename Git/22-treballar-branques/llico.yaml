@@ -1,0 +1,106 @@
+titol: Treballar amb branques
+capcalera: [Treballar amb branques, "Crear, canviar i esborrar"]
+presentacio: Treballar amb branques
+estat: {vista: grafic}
+preparacio:
+  - llibres
+  - git switch -qc reviews
+  - |-
+    printf 'Dune: a classic\n' > reviews.txt
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+  - git switch -q main
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+inici_parlat: Som on ens vam quedar. L’historial té dos camins, la branca main, on som, i la branca reviews. Avui crearem, canviarem i esborrarem branques en el dia a dia.
+
+passos:
+  - titol: Crear i entrar d’un cop
+    objectiu: git switch -c crea la branca i ens hi porta.
+    parlat: "Pas u: creem una branca i hi entrem."
+    accions:
+      - ordre: git switch -c page
+        presenta: Volem una pàgina per al club, i la farem en una branca nova.
+        parts:
+          - ['-c', crea la branca, "L’opció -c crea la branca abans de canviar-hi."]
+          - [page, el nom, "El nom de la branca nova serà [[page]]."]
+        resultat: "Git escriu [[Switched to a new branch]]. El prompt ja mostra la branca nova, i HEAD ha anat amb ella."
+        estat: {ressalta: [HEAD]}
+      - edita: index.html
+        linies: ['<h1>Book Club</h1>']
+        diu: Creem [[index.html]], amb un sol títol.
+      - ordre: git add index.html
+        presenta: El preparem.
+      - ordre: git commit -m "Add the home page"
+        presenta: I en fem un commit.
+        resultat: Ara són tres camins, i només ha avançat la branca on som.
+        estat: {ressalta: [page, main]}
+
+  - titol: Un canvi a mitges viatja amb nosaltres
+    objectiu: El que no està guardat no és de cap branca.
+    parlat: "Pas dos: canviem de branca amb un canvi a mitges."
+    accions:
+      - edita: README.md
+        linies: ['# Book Club', We read one book a month.]
+        diu: Sense fer cap commit, afegim una frase al README.
+      - ordre: git switch main
+        presenta: Ara recordem que aquest canvi era per a main, i hi anem.
+        resultat: "Git hi va, i la segona línia diu que README.md continua modificat, amb una M."
+        estat: {destaca: {text: README.md, nota: ve amb nosaltres}}
+      - diu: Un canvi sense guardar no és de cap branca. És a la carpeta, i ens acompanya. Aquí el README és igual a les dues branques, i per això Git ens deixa passar.
+      - ordre: git commit -am "Describe the club"
+        presenta: El guardem aquí, a main.
+        resultat: El canvi és a main, i la branca [[page]] no l’ha rebut.
+
+  - titol: Quan Git no ens deixa canviar
+    objectiu: Git atura el canvi de branca si perdríem feina.
+    parlat: "Pas tres: quan Git no ens deixa canviar."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Foundation]
+        diu: Tornem-hi. Obrim books.txt, hi afegim [[Foundation]], i tampoc no en fem cap commit.
+      - ordre: git switch reviews
+        presenta: Intentem anar a la branca reviews.
+        resultat: "Git s’hi nega. Diu [[would be overwritten]]: el canvi es perdria."
+      - diu: Aquest fitxer és diferent a la branca reviews, i per canviar de branca Git l’hauria de trepitjar. Ens dona dues sortides, fer un commit o fer un [[stash]], com a la lliçó vint.
+        estat: {destaca: {text: "commit your changes or stash them", nota: les dues sortides}}
+      - ordre: git commit -am "Add Foundation"
+        presenta: Fem un commit, que aquest canvi ja està acabat.
+        resultat: El canvi ja és segur a l’historial.
+      - ordre: git switch reviews
+        presenta: Tornem-ho a provar.
+        resultat: Ara sí. La carpeta té el books.txt d’aquesta branca.
+      - ordre: cat books.txt
+        presenta: Ho comprovem.
+        resultat: Aquí només hi ha tres llibres. Els altres dos viuen a main.
+      - ordre: git switch main
+        presenta: I tornem a main.
+
+  - titol: Esborrem branques
+    objectiu: git branch -d només esborra el que ja no fa falta.
+    parlat: "Pas quatre: esborrem branques."
+    accions:
+      - ordre: git branch -d page
+        presenta: Provem d’esborrar la branca de la pàgina.
+        parts:
+          - ['-d', esborra la branca, "L’opció -d esborra una branca."]
+        resultat: "Git s’hi nega. Diu [[not fully merged]]: el seu commit no és a main."
+        estat: {ressalta: [page]}
+      - diu: Si l’esborréssim, ens quedaríem sense cap nom per arribar a aquell commit. Git ens proposa -D, en majúscula, que l’esborra igualment. Només l’hem de fer servir si la feina ja no ens interessa.
+      - ordre: git switch -c draft
+        presenta: Creem una branca de prova, sense cap commit propi.
+        resultat: La pastilla [[draft]] és al mateix commit de la branca main.
+      - ordre: git switch main
+        presenta: No podem esborrar la branca on som, i per això tornem a main.
+      - ordre: git branch -d draft
+        presenta: Ara l’esborrem.
+        resultat: "Git respon [[Deleted branch]]. Tot el que tenia ja és a main, i no es perd res."
+      - ordre: git branch
+        presenta: Mirem què queda.
+        resultat: "Tres branques: main, [[page]] i també reviews. A la lliçó següent comencem a fusionar-les."
+
+resum:
+  - git switch -c crea una branca i ens hi porta.
+  - Un canvi sense guardar ens acompanya, i Git ens atura si s’havia de perdre.
+  - git branch -d només esborra una branca si no perdem cap commit.
+practica: amb un canvi sense guardar, prova d’anar a una branca on aquell fitxer sigui diferent, i llegeix què diu Git.

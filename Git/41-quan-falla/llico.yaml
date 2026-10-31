@@ -1,0 +1,128 @@
+titol: Quan alguna cosa falla
+capcalera: [Quan alguna cosa falla, Quatre errors i com sortir-ne]
+presentacio: Quan alguna cosa falla
+estat: {vista: grafic}
+preparacio:
+  - llibres 3
+  - github
+  - git config --global pull.rebase true
+  - {qui: guifre, ordre: git clone -q git@github.com:ermessenda/book-club.git}
+  - {qui: guifre, ordre: cd book-club}
+inici_parlat: Aquesta lliçó no té ordres noves. Provocarem quatre errors de veritat, i en sortirem amb el que ja sabem.
+
+passos:
+  - titol: Push rebutjat
+    objectiu: GitHub té un commit que nosaltres no tenim.
+    parlat: "Pas u: un [[push]] rebutjat."
+    accions:
+      - fora: 'printf "Dune\nSolaris\nKindred\nNeuromancer\n" > books.txt && git commit -qam "Add Neuromancer" && git push -q'
+        qui: guifre
+        diu: Guifré acaba de pujar un commit, i nosaltres encara no el tenim.
+      - edita: README.md
+        linies: ['# Book Club', A list of books to read]
+        diu: Nosaltres canviem el README.
+      - ordre: git commit -am "Describe the club"
+        presenta: En fem un commit.
+      - ordre: git push
+        presenta: I provem de pujar-lo.
+        resultat: "Surt [[rejected]]. Hi ha feina a GitHub que aquí no tenim, i Git no la vol trepitjar."
+        estat: {destaca: {text: '[rejected]', nota: el push no ha entrat}}
+      - ordre: git pull
+        presenta: La solució és portar primer el que falta.
+        resultat: "Surt [[Successfully rebased]]: el nostre commit s’ha refet damunt del de Guifré."
+      - ordre: git push
+        presenta: Ara ja podem pujar.
+        resultat: Aquest cop ha entrat.
+
+  - titol: HEAD separat
+    objectiu: Un commit sense branca es guarda posant-li un nom.
+    parlat: "Pas dos: HEAD separat."
+    accions:
+      - ordre: git switch --detach HEAD~1
+        presenta: Anem a un commit anterior, per mirar-lo.
+        parts:
+          - [HEAD~1, un commit enrere, "[[HEAD~1]] és el commit d’abans de HEAD."]
+        resultat: El prompt ja no mostra cap branca, només un commit.
+        estat: {ressalta: [HEAD]}
+      - edita: reviews.txt
+        linies: ['Dune: a classic']
+        diu: Sense adonar-nos-en, hi fem feina. Creem reviews.txt.
+      - ordre: git add reviews.txt
+        presenta: El preparem.
+      - ordre: git commit -m "Add the first review"
+        presenta: I en fem un commit.
+        resultat: Aquest commit existeix, però cap branca hi apunta. Si marxem, costarà trobar-lo.
+      - ordre: git switch -c add-reviews
+        presenta: La solució és crear una branca aquí mateix.
+        resultat: Ara el commit té un nom, i el prompt torna a mostrar una branca.
+        estat: {ressalta: [add-reviews]}
+      - ordre: git switch main
+        presenta: I tornem a main.
+
+  - titol: Un secret pujat
+    objectiu: Un secret pujat s’ha de canviar, perquè l’historial el guarda.
+    parlat: "Pas tres: un secret pujat."
+    accions:
+      - edita: .env
+        linies: [API_KEY=12345]
+        diu: Creem un fitxer amb una clau d’accés. No hauria de ser mai al repositori.
+      - ordre: git add .env
+        presenta: Per descuit, el preparem.
+      - ordre: git commit -m "Add the settings"
+        presenta: En fem un commit.
+      - ordre: git push
+        presenta: I el pugem.
+        resultat: La clau ja és a GitHub.
+      - ordre: git rm --cached .env
+        presenta: Primer, traiem el fitxer del repositori. A la carpeta es queda.
+        parts:
+          - [--cached, només del repositori, "Amb --cached, el fitxer es queda a la carpeta."]
+      - ordre: ls -a
+        presenta: Ho comprovem.
+        resultat: El fitxer continua a la carpeta, però Git ja no el segueix.
+        estat: {destaca: {text: .env, nota: encara és a la carpeta}}
+      - edita: .gitignore
+        linies: [.env]
+        diu: Després, l’afegim a [[.gitignore]], perquè no torni a entrar.
+      - ordre: git add .gitignore
+        presenta: El preparem.
+      - ordre: git commit -m "Stop tracking the settings"
+        presenta: En fem un commit.
+      - ordre: git push
+        presenta: I el pugem.
+      - ordre: git show HEAD~1:.env
+        presenta: Mirem el commit anterior.
+        resultat: La clau continua aquí. L’últim commit no l’esborra de l’historial.
+        estat: {destaca: {text: API_KEY, nota: encara és a l’historial}}
+      - diu: Per això, una clau pujada ja no serveix. Cal anar al servei que l’ha donada, anul·lar-la i crear-ne una de nova. Encara que reescrivíssim l’historial, algú ja la podria haver copiada.
+
+  - titol: La branca equivocada
+    objectiu: El commit passa a una branca nova, i main torna enrere.
+    parlat: "Pas quatre: un commit a la branca equivocada."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Hyperion]
+        diu: Afegim [[Hyperion]]. Volíem fer-ho en una branca, però som a main.
+      - ordre: git commit -am "Add Hyperion"
+        presenta: En fem un commit, i ho veiem massa tard.
+        resultat: Ara és a main, i encara no l’hem pujat.
+      - ordre: git branch add-hyperion
+        presenta: Primer, una branca que apunti a aquest commit.
+        resultat: Hi ha dues pastilles al mateix commit.
+        estat: {ressalta: [add-hyperion]}
+      - ordre: git reset --hard HEAD~1
+        presenta: Després, main torna un commit enrere.
+        parts:
+          - [--hard, també la carpeta, "Amb --hard canvia la branca, la preparació i la carpeta."]
+        resultat: Aquest commit no s’ha perdut, perquè la branca nova encara hi apunta.
+      - ordre: git switch add-hyperion
+        presenta: I continuem a la branca que tocava.
+      - ordre: git log --oneline -2
+        presenta: Ho comprovem.
+        resultat: "[[Hyperion]] és a la seva branca, i main està net."
+
+resum:
+  - Si el [[push]] es rebutja, primer fem [[git pull]].
+  - Guardem un commit sense branca amb git switch -c.
+  - Un secret pujat s’ha de canviar, perquè l’historial el guarda.
+practica: "provoca un [[push]] rebutjat amb dos clons i resol-lo."

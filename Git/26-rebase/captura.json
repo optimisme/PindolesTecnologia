@@ -1,0 +1,1666 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda/book-club",
+  "repo": {
+   "branca": "main",
+   "cap": "e395ef8",
+   "operacio": null,
+   "commits": [
+    {
+     "hash": "e395ef8",
+     "pares": [
+      "d3e85cc"
+     ],
+     "missatge": "Add Beloved",
+     "refs": [
+      "main"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "535c877",
+     "pares": [
+      "b6762d0"
+     ],
+     "missatge": "Review Kindred",
+     "refs": [
+      "more-reviews"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "b6762d0",
+     "pares": [
+      "d3e85cc"
+     ],
+     "missatge": "Review Solaris",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "d3e85cc",
+     "pares": [
+      "68b1989",
+      "054ad69"
+     ],
+     "missatge": "Merge branch 'classics'",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "054ad69",
+     "pares": [
+      "ed77d74"
+     ],
+     "missatge": "Add Emma",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "68b1989",
+     "pares": [
+      "ed77d74"
+     ],
+     "missatge": "Add Ficciones",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "ed77d74",
+     "pares": [
+      "b2d1e04",
+      "08d3829"
+     ],
+     "missatge": "Merge the home page",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "08d3829",
+     "pares": [
+      "992e611"
+     ],
+     "missatge": "Add the home page",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "b2d1e04",
+     "pares": [
+      "180b4e8",
+      "93d2ac0"
+     ],
+     "missatge": "Merge branch 'reviews'",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "93d2ac0",
+     "pares": [
+      "7757205"
+     ],
+     "missatge": "Add the first review",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "180b4e8",
+     "pares": [
+      "f43f477"
+     ],
+     "missatge": "Add the meeting place",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "f43f477",
+     "pares": [
+      "4b333b1"
+     ],
+     "missatge": "Add the meeting day",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "4b333b1",
+     "pares": [
+      "2928d66"
+     ],
+     "missatge": "Add Foundation",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "2928d66",
+     "pares": [
+      "992e611"
+     ],
+     "missatge": "Describe the club",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "992e611",
+     "pares": [
+      "7757205"
+     ],
+     "missatge": "Add Neuromancer",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "7757205",
+     "pares": [
+      "abbf66d"
+     ],
+     "missatge": "Add a README",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "abbf66d",
+     "pares": [
+      "56a53d7"
+     ],
+     "missatge": "Add Kindred",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "56a53d7",
+     "pares": [],
+     "missatge": "Add the book list",
+     "refs": [],
+     "tags": []
+    }
+   ],
+   "fitxers": [
+    {
+     "nom": "README.md",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "books.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "index.html",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "reviews.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    }
+   ],
+   "stash": []
+  }
+ },
+ "accions": [
+  {
+   "accio": "git switch more-reviews",
+   "sortida": [
+    "Switched to branch 'more-reviews'"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "more-reviews",
+    "cap": "535c877",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "e395ef8",
+      "pares": [
+       "d3e85cc"
+      ],
+      "missatge": "Add Beloved",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "535c877",
+      "pares": [
+       "b6762d0"
+      ],
+      "missatge": "Review Kindred",
+      "refs": [
+       "more-reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b6762d0",
+      "pares": [
+       "d3e85cc"
+      ],
+      "missatge": "Review Solaris",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "d3e85cc",
+      "pares": [
+       "68b1989",
+       "054ad69"
+      ],
+      "missatge": "Merge branch 'classics'",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "054ad69",
+      "pares": [
+       "ed77d74"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "68b1989",
+      "pares": [
+       "ed77d74"
+      ],
+      "missatge": "Add Ficciones",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "ed77d74",
+      "pares": [
+       "b2d1e04",
+       "08d3829"
+      ],
+      "missatge": "Merge the home page",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "b2d1e04",
+      "pares": [
+       "180b4e8",
+       "93d2ac0"
+      ],
+      "missatge": "Merge branch 'reviews'",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "180b4e8",
+      "pares": [
+       "f43f477"
+      ],
+      "missatge": "Add the meeting place",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "index.html",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline -2",
+   "sortida": [
+    "535c877 (HEAD -> more-reviews) Review Kindred",
+    "b6762d0 Review Solaris"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "more-reviews",
+    "cap": "535c877",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "e395ef8",
+      "pares": [
+       "d3e85cc"
+      ],
+      "missatge": "Add Beloved",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "535c877",
+      "pares": [
+       "b6762d0"
+      ],
+      "missatge": "Review Kindred",
+      "refs": [
+       "more-reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b6762d0",
+      "pares": [
+       "d3e85cc"
+      ],
+      "missatge": "Review Solaris",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "d3e85cc",
+      "pares": [
+       "68b1989",
+       "054ad69"
+      ],
+      "missatge": "Merge branch 'classics'",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "054ad69",
+      "pares": [
+       "ed77d74"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "68b1989",
+      "pares": [
+       "ed77d74"
+      ],
+      "missatge": "Add Ficciones",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "ed77d74",
+      "pares": [
+       "b2d1e04",
+       "08d3829"
+      ],
+      "missatge": "Merge the home page",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "b2d1e04",
+      "pares": [
+       "180b4e8",
+       "93d2ac0"
+      ],
+      "missatge": "Merge branch 'reviews'",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "180b4e8",
+      "pares": [
+       "f43f477"
+      ],
+      "missatge": "Add the meeting place",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "index.html",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git rebase main",
+   "sortida": [
+    "Successfully rebased and updated refs/heads/more-reviews."
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "more-reviews",
+    "cap": "538e318",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "538e318",
+      "pares": [
+       "0108cf1"
+      ],
+      "missatge": "Review Kindred",
+      "refs": [
+       "more-reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "0108cf1",
+      "pares": [
+       "e395ef8"
+      ],
+      "missatge": "Review Solaris",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e395ef8",
+      "pares": [
+       "d3e85cc"
+      ],
+      "missatge": "Add Beloved",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d3e85cc",
+      "pares": [
+       "68b1989",
+       "054ad69"
+      ],
+      "missatge": "Merge branch 'classics'",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "054ad69",
+      "pares": [
+       "ed77d74"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "68b1989",
+      "pares": [
+       "ed77d74"
+      ],
+      "missatge": "Add Ficciones",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "ed77d74",
+      "pares": [
+       "b2d1e04",
+       "08d3829"
+      ],
+      "missatge": "Merge the home page",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "b2d1e04",
+      "pares": [
+       "180b4e8",
+       "93d2ac0"
+      ],
+      "missatge": "Merge branch 'reviews'",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "180b4e8",
+      "pares": [
+       "f43f477"
+      ],
+      "missatge": "Add the meeting place",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "index.html",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline -2",
+   "sortida": [
+    "538e318 (HEAD -> more-reviews) Review Kindred",
+    "0108cf1 Review Solaris"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "more-reviews",
+    "cap": "538e318",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "538e318",
+      "pares": [
+       "0108cf1"
+      ],
+      "missatge": "Review Kindred",
+      "refs": [
+       "more-reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "0108cf1",
+      "pares": [
+       "e395ef8"
+      ],
+      "missatge": "Review Solaris",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e395ef8",
+      "pares": [
+       "d3e85cc"
+      ],
+      "missatge": "Add Beloved",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d3e85cc",
+      "pares": [
+       "68b1989",
+       "054ad69"
+      ],
+      "missatge": "Merge branch 'classics'",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "054ad69",
+      "pares": [
+       "ed77d74"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "68b1989",
+      "pares": [
+       "ed77d74"
+      ],
+      "missatge": "Add Ficciones",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "ed77d74",
+      "pares": [
+       "b2d1e04",
+       "08d3829"
+      ],
+      "missatge": "Merge the home page",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "b2d1e04",
+      "pares": [
+       "180b4e8",
+       "93d2ac0"
+      ],
+      "missatge": "Merge branch 'reviews'",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "180b4e8",
+      "pares": [
+       "f43f477"
+      ],
+      "missatge": "Add the meeting place",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "index.html",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git switch main",
+   "sortida": [
+    "Switched to branch 'main'"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "e395ef8",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "538e318",
+      "pares": [
+       "0108cf1"
+      ],
+      "missatge": "Review Kindred",
+      "refs": [
+       "more-reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "0108cf1",
+      "pares": [
+       "e395ef8"
+      ],
+      "missatge": "Review Solaris",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e395ef8",
+      "pares": [
+       "d3e85cc"
+      ],
+      "missatge": "Add Beloved",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d3e85cc",
+      "pares": [
+       "68b1989",
+       "054ad69"
+      ],
+      "missatge": "Merge branch 'classics'",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "054ad69",
+      "pares": [
+       "ed77d74"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "68b1989",
+      "pares": [
+       "ed77d74"
+      ],
+      "missatge": "Add Ficciones",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "ed77d74",
+      "pares": [
+       "b2d1e04",
+       "08d3829"
+      ],
+      "missatge": "Merge the home page",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "b2d1e04",
+      "pares": [
+       "180b4e8",
+       "93d2ac0"
+      ],
+      "missatge": "Merge branch 'reviews'",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "180b4e8",
+      "pares": [
+       "f43f477"
+      ],
+      "missatge": "Add the meeting place",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "index.html",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git merge more-reviews",
+   "sortida": [
+    "Updating e395ef8..538e318",
+    "Fast-forward",
+    " reviews.txt | 2 ++",
+    " 1 file changed, 2 insertions(+)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "538e318",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "538e318",
+      "pares": [
+       "0108cf1"
+      ],
+      "missatge": "Review Kindred",
+      "refs": [
+       "main",
+       "more-reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "0108cf1",
+      "pares": [
+       "e395ef8"
+      ],
+      "missatge": "Review Solaris",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e395ef8",
+      "pares": [
+       "d3e85cc"
+      ],
+      "missatge": "Add Beloved",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "d3e85cc",
+      "pares": [
+       "68b1989",
+       "054ad69"
+      ],
+      "missatge": "Merge branch 'classics'",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "054ad69",
+      "pares": [
+       "ed77d74"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "68b1989",
+      "pares": [
+       "ed77d74"
+      ],
+      "missatge": "Add Ficciones",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "ed77d74",
+      "pares": [
+       "b2d1e04",
+       "08d3829"
+      ],
+      "missatge": "Merge the home page",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "b2d1e04",
+      "pares": [
+       "180b4e8",
+       "93d2ac0"
+      ],
+      "missatge": "Merge branch 'reviews'",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "180b4e8",
+      "pares": [
+       "f43f477"
+      ],
+      "missatge": "Add the meeting place",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "index.html",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git branch -d more-reviews",
+   "sortida": [
+    "Deleted branch more-reviews (was 538e318)."
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "538e318",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "538e318",
+      "pares": [
+       "0108cf1"
+      ],
+      "missatge": "Review Kindred",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "0108cf1",
+      "pares": [
+       "e395ef8"
+      ],
+      "missatge": "Review Solaris",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e395ef8",
+      "pares": [
+       "d3e85cc"
+      ],
+      "missatge": "Add Beloved",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "d3e85cc",
+      "pares": [
+       "68b1989",
+       "054ad69"
+      ],
+      "missatge": "Merge branch 'classics'",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "054ad69",
+      "pares": [
+       "ed77d74"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "68b1989",
+      "pares": [
+       "ed77d74"
+      ],
+      "missatge": "Add Ficciones",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "ed77d74",
+      "pares": [
+       "b2d1e04",
+       "08d3829"
+      ],
+      "missatge": "Merge the home page",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "b2d1e04",
+      "pares": [
+       "180b4e8",
+       "93d2ac0"
+      ],
+      "missatge": "Merge branch 'reviews'",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "180b4e8",
+      "pares": [
+       "f43f477"
+      ],
+      "missatge": "Add the meeting place",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "index.html",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  }
+ ]
+}

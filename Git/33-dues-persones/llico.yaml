@@ -1,0 +1,130 @@
+titol: Dues persones
+capcalera: [Dues persones, Un push rebutjat i un conflicte]
+presentacio: Dues persones al mateix repositori
+estat: {vista: remot}
+preparacio:
+  - llibres
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+  - github
+  - {qui: guifre, ordre: git clone -q git@github.com:ermessenda/book-club.git}
+  - {qui: guifre, ordre: cd book-club}
+inici_parlat: Ara som dues persones a book-club. Ermessenda treballa aquí, i en Guifré, en una altra terminal. Totes dues còpies venen del mateix repositori de [[GitHub]].
+
+passos:
+  - titol: En Guifré puja primer
+    objectiu: Cada persona té la seva còpia, i el remot és el punt de trobada.
+    parlat: "Pas u: en Guifré puja primer."
+    accions:
+      - edita: README.md
+        qui: guifre
+        linies: ['# Book Club', One book a month]
+        diu: Aquesta és la terminal d’en Guifré. Canvia el README.
+      - ordre: git commit -am "Describe the club"
+        presenta: En fa un commit.
+      - ordre: git push
+        presenta: I el puja.
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        espera: .8
+        resultat: A dalt, [[GitHub]] ja té el commit d’en Guifré.
+
+  - titol: Un push rebutjat
+    objectiu: Git no deixa pujar si el remot té commits que no tenim.
+    parlat: "Pas dos: un push rebutjat."
+    accions:
+      - edita: reviews.txt
+        qui: ermessenda
+        linies: ['Dune: a classic']
+        diu: Tornem a la terminal d’Ermessenda. No sap res d’aquest commit, i crea reviews.txt.
+      - ordre: git add reviews.txt
+        presenta: El prepara.
+      - ordre: git commit -m "Add the first review"
+        presenta: En fa un commit.
+        resultat: A sota hi ha el commit nou. A dalt hi ha el d’en Guifré. Són dos camins diferents.
+      - ordre: git push
+        presenta: I el puja.
+        resultat: "Git escriu [[rejected, fetch first]]: el remot té un commit que nosaltres no tenim."
+        estat: {destaca: {text: '[rejected]', nota: rebutjat}}
+      - diu: No és cap avaria. Si Git ho acceptés, el commit d’en Guifré desapareixeria de la branca. Primer hem de portar-lo.
+
+  - titol: Ens posem al dia
+    objectiu: git pull --rebase posa els nostres commits a sobre dels del remot.
+    parlat: "Pas tres: ens posem al dia amb rebase."
+    accions:
+      - ordre: git pull --rebase
+        presenta: Portem els canvis, sense commit de fusió.
+        parts:
+          - [--rebase, a sobre dels del remot, "--rebase torna a fer els nostres commits a sobre dels del remot."]
+        abans: {moviment: {flux: {de: remot, a: local}}}
+        espera: .8
+        resultat: L’historial torna a ser una sola línia, amb el nostre commit a dalt de tot. Té un hash diferent, perquè Git l’ha refet.
+      - ordre: git push
+        presenta: Ara sí, ho pugem.
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        espera: .8
+        resultat: El remot accepta el commit. Tots dos som a la mateixa línia.
+
+  - titol: Un conflicte
+    objectiu: Si tots dos toquem la mateixa línia, Git s’atura.
+    parlat: "Pas quatre: un conflicte entre dues persones."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Piranesi]
+        diu: Ermessenda afegeix [[Piranesi]] al final de la llista.
+      - ordre: git commit -am "Add Piranesi"
+        presenta: En fa un commit.
+      - fora: git pull -q --rebase && printf 'Dune\nSolaris\nKindred\nNeuromancer\nBeloved\n' > books.txt && git commit -qam "Add Beloved" && git push -q
+        qui: guifre
+        diu: Mentrestant, en Guifré ha afegit [[Beloved]] a la mateixa línia, i ja l’ha pujat.
+      - ordre: git pull --rebase
+        mostra: {terminal: []}
+        presenta: Ermessenda porta els canvis abans de pujar.
+        abans: {moviment: {flux: {de: remot, a: local}}}
+        espera: .8
+        resultat: "Git escriu [[CONFLICT]], dins de books.txt. Al prompt surt [[REBASE]]: ens hem quedat a mig camí."
+        estat: {destaca: {text: CONFLICT, nota: la mateixa línia}}
+
+  - titol: Resolem el conflicte
+    objectiu: Triem el resultat, i Git acaba el rebase.
+    parlat: "Pas cinc: resolem el conflicte."
+    accions:
+      - mira: books.txt
+        diu: Hi ha les dues versions. A dalt, marcat amb HEAD, el que ve del remot. A sota, el nostre commit, perquè en un [[rebase]] els nostres commits arriben al final.
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Beloved, Piranesi]
+        diu: Decidim que hi van tots dos, esborrem les marques i desem.
+      - ordre: git add books.txt
+        presenta: Marquem el conflicte com a resolt.
+      - ordre: git rebase --continue
+        presenta: I continuem el [[rebase]].
+        parts:
+          - [--continue, segueix on era, "--continue segueix on s’havia aturat."]
+        editor:
+          - linies: [Add Piranesi]
+            diu: Git obre l’editor amb el missatge del commit. El deixem tal com és.
+        resultat: El prompt torna a dir main, i el nostre commit és a sobre del d’en Guifré.
+      - ordre: git push
+        presenta: Pugem el resultat.
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        espera: .8
+        resultat: El remot ja té els dos llibres, en l’ordre que hem triat.
+
+  - titol: En Guifré es posa al dia
+    objectiu: Qui resol el conflicte el resol per a tothom.
+    parlat: "Pas sis: en Guifré es posa al dia."
+    accions:
+      - ordre: git pull --rebase
+        qui: guifre
+        presenta: A la seva terminal, en Guifré porta els canvis.
+        abans: {moviment: {flux: {de: remot, a: local}}}
+        espera: .8
+        resultat: La branca avança, sense cap conflicte.
+      - ordre: cat books.txt
+        presenta: Ho comprova.
+        resultat: Té els dos llibres. El conflicte només s’ha resolt una vegada.
+
+resum:
+  - Git rebutja un push si el remot té commits que no tenim.
+  - git pull --rebase posa els nostres commits a sobre dels del remot.
+  - Un conflicte es resol amb git add, i després git rebase --continue.
+practica: amb dos clons del mateix remot, canvia la mateixa línia a tots dos i resol el conflicte.

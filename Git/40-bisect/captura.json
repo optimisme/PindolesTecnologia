@@ -1,0 +1,1605 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda/book-club",
+  "repo": {
+   "branca": "main",
+   "cap": "3af929c",
+   "operacio": null,
+   "commits": [
+    {
+     "hash": "3af929c",
+     "pares": [
+      "d7ef2de"
+     ],
+     "missatge": "Add Dracula",
+     "refs": [
+      "main"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "d7ef2de",
+     "pares": [
+      "6611949"
+     ],
+     "missatge": "Add Emma",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "6611949",
+     "pares": [
+      "c38889a"
+     ],
+     "missatge": "Add Ubik",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "c38889a",
+     "pares": [
+      "e479dc0"
+     ],
+     "missatge": "Add Hyperion",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "e479dc0",
+     "pares": [
+      "7b04e70"
+     ],
+     "missatge": "Add Foundation",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "7b04e70",
+     "pares": [
+      "424ddb2"
+     ],
+     "missatge": "Add Neuromancer",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "424ddb2",
+     "pares": [
+      "56a53d7"
+     ],
+     "missatge": "Add Kindred",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "56a53d7",
+     "pares": [],
+     "missatge": "Add the book list",
+     "refs": [],
+     "tags": [
+      "v1.0"
+     ]
+    }
+   ],
+   "fitxers": [
+    {
+     "nom": "books.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    }
+   ],
+   "stash": []
+  }
+ },
+ "accions": [
+  {
+   "accio": "head -1 books.txt",
+   "sortida": [
+    "Dnue"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "3af929c",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "3af929c",
+      "pares": [
+       "d7ef2de"
+      ],
+      "missatge": "Add Dracula",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d7ef2de",
+      "pares": [
+       "6611949"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6611949",
+      "pares": [
+       "c38889a"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "c38889a",
+      "pares": [
+       "e479dc0"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e479dc0",
+      "pares": [
+       "7b04e70"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7b04e70",
+      "pares": [
+       "424ddb2"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "424ddb2",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": [
+       "v1.0"
+      ]
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git bisect start",
+   "sortida": [
+    "status: waiting for both good and bad commits"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "3af929c",
+    "operacio": "BISECTING",
+    "commits": [
+     {
+      "hash": "3af929c",
+      "pares": [
+       "d7ef2de"
+      ],
+      "missatge": "Add Dracula",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d7ef2de",
+      "pares": [
+       "6611949"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6611949",
+      "pares": [
+       "c38889a"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "c38889a",
+      "pares": [
+       "e479dc0"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e479dc0",
+      "pares": [
+       "7b04e70"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7b04e70",
+      "pares": [
+       "424ddb2"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "424ddb2",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": [
+       "v1.0"
+      ]
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git bisect bad",
+   "sortida": [
+    "status: waiting for good commit(s), bad commit known"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "3af929c",
+    "operacio": "BISECTING",
+    "commits": [
+     {
+      "hash": "3af929c",
+      "pares": [
+       "d7ef2de"
+      ],
+      "missatge": "Add Dracula",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d7ef2de",
+      "pares": [
+       "6611949"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6611949",
+      "pares": [
+       "c38889a"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "c38889a",
+      "pares": [
+       "e479dc0"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e479dc0",
+      "pares": [
+       "7b04e70"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7b04e70",
+      "pares": [
+       "424ddb2"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "424ddb2",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": [
+       "v1.0"
+      ]
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git bisect good v1.0",
+   "sortida": [
+    "Bisecting: 3 revisions left to test after this (roughly 2 steps)",
+    "[e479dc0cdebb9265ea384a754a70a4e86614dee4] Add Foundation"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": null,
+    "cap": "e479dc0",
+    "operacio": "BISECTING",
+    "commits": [
+     {
+      "hash": "3af929c",
+      "pares": [
+       "d7ef2de"
+      ],
+      "missatge": "Add Dracula",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d7ef2de",
+      "pares": [
+       "6611949"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6611949",
+      "pares": [
+       "c38889a"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "c38889a",
+      "pares": [
+       "e479dc0"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e479dc0",
+      "pares": [
+       "7b04e70"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7b04e70",
+      "pares": [
+       "424ddb2"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "424ddb2",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": [
+       "v1.0"
+      ]
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "head -1 books.txt",
+   "sortida": [
+    "Dune"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": null,
+    "cap": "e479dc0",
+    "operacio": "BISECTING",
+    "commits": [
+     {
+      "hash": "3af929c",
+      "pares": [
+       "d7ef2de"
+      ],
+      "missatge": "Add Dracula",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d7ef2de",
+      "pares": [
+       "6611949"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6611949",
+      "pares": [
+       "c38889a"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "c38889a",
+      "pares": [
+       "e479dc0"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e479dc0",
+      "pares": [
+       "7b04e70"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7b04e70",
+      "pares": [
+       "424ddb2"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "424ddb2",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": [
+       "v1.0"
+      ]
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git bisect good",
+   "sortida": [
+    "Bisecting: 1 revision left to test after this (roughly 1 step)",
+    "[661194994b7bc30bedde2a3b451b411ef5b351bb] Add Ubik"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": null,
+    "cap": "6611949",
+    "operacio": "BISECTING",
+    "commits": [
+     {
+      "hash": "3af929c",
+      "pares": [
+       "d7ef2de"
+      ],
+      "missatge": "Add Dracula",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d7ef2de",
+      "pares": [
+       "6611949"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6611949",
+      "pares": [
+       "c38889a"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "c38889a",
+      "pares": [
+       "e479dc0"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e479dc0",
+      "pares": [
+       "7b04e70"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7b04e70",
+      "pares": [
+       "424ddb2"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "424ddb2",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": [
+       "v1.0"
+      ]
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "head -1 books.txt",
+   "sortida": [
+    "Dnue"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": null,
+    "cap": "6611949",
+    "operacio": "BISECTING",
+    "commits": [
+     {
+      "hash": "3af929c",
+      "pares": [
+       "d7ef2de"
+      ],
+      "missatge": "Add Dracula",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d7ef2de",
+      "pares": [
+       "6611949"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6611949",
+      "pares": [
+       "c38889a"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "c38889a",
+      "pares": [
+       "e479dc0"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e479dc0",
+      "pares": [
+       "7b04e70"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7b04e70",
+      "pares": [
+       "424ddb2"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "424ddb2",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": [
+       "v1.0"
+      ]
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git bisect bad",
+   "sortida": [
+    "Bisecting: 0 revisions left to test after this (roughly 0 steps)",
+    "[c38889aa633b81eee77c63f2ba176e0743aab7b4] Add Hyperion"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": null,
+    "cap": "c38889a",
+    "operacio": "BISECTING",
+    "commits": [
+     {
+      "hash": "3af929c",
+      "pares": [
+       "d7ef2de"
+      ],
+      "missatge": "Add Dracula",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d7ef2de",
+      "pares": [
+       "6611949"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6611949",
+      "pares": [
+       "c38889a"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "c38889a",
+      "pares": [
+       "e479dc0"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e479dc0",
+      "pares": [
+       "7b04e70"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7b04e70",
+      "pares": [
+       "424ddb2"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "424ddb2",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": [
+       "v1.0"
+      ]
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v4",
+      "stage": "v4",
+      "carpeta": "v4"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "head -1 books.txt",
+   "sortida": [
+    "Dune"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": null,
+    "cap": "c38889a",
+    "operacio": "BISECTING",
+    "commits": [
+     {
+      "hash": "3af929c",
+      "pares": [
+       "d7ef2de"
+      ],
+      "missatge": "Add Dracula",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d7ef2de",
+      "pares": [
+       "6611949"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6611949",
+      "pares": [
+       "c38889a"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "c38889a",
+      "pares": [
+       "e479dc0"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e479dc0",
+      "pares": [
+       "7b04e70"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7b04e70",
+      "pares": [
+       "424ddb2"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "424ddb2",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": [
+       "v1.0"
+      ]
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v4",
+      "stage": "v4",
+      "carpeta": "v4"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git bisect good",
+   "sortida": [
+    "661194994b7bc30bedde2a3b451b411ef5b351bb is the first bad commit",
+    "commit 661194994b7bc30bedde2a3b451b411ef5b351bb",
+    "Author: Ermessenda <ermessenda@example.com>",
+    "Date:   Mon Jan 5 09:07:00 2026 +0100",
+    "",
+    "    Add Ubik",
+    "",
+    " books.txt | 3 ++-",
+    " 1 file changed, 2 insertions(+), 1 deletion(-)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": null,
+    "cap": "c38889a",
+    "operacio": "BISECTING",
+    "commits": [
+     {
+      "hash": "3af929c",
+      "pares": [
+       "d7ef2de"
+      ],
+      "missatge": "Add Dracula",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d7ef2de",
+      "pares": [
+       "6611949"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6611949",
+      "pares": [
+       "c38889a"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "c38889a",
+      "pares": [
+       "e479dc0"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e479dc0",
+      "pares": [
+       "7b04e70"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7b04e70",
+      "pares": [
+       "424ddb2"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "424ddb2",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": [
+       "v1.0"
+      ]
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v4",
+      "stage": "v4",
+      "carpeta": "v4"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git show --oneline bisect/bad",
+   "sortida": [
+    "6611949 Add Ubik",
+    "diff --git a/books.txt b/books.txt",
+    "index 5dfd544..167feb0 100644",
+    "--- a/books.txt",
+    "+++ b/books.txt",
+    "@@ -1,6 +1,7 @@",
+    {
+     "text": "-Dune",
+     "tipus": "error"
+    },
+    {
+     "text": "+Dnue",
+     "tipus": "ok"
+    },
+    " Solaris",
+    " Kindred",
+    " Neuromancer",
+    " Foundation",
+    " Hyperion",
+    {
+     "text": "+Ubik",
+     "tipus": "ok"
+    }
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": null,
+    "cap": "c38889a",
+    "operacio": "BISECTING",
+    "commits": [
+     {
+      "hash": "3af929c",
+      "pares": [
+       "d7ef2de"
+      ],
+      "missatge": "Add Dracula",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d7ef2de",
+      "pares": [
+       "6611949"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6611949",
+      "pares": [
+       "c38889a"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "c38889a",
+      "pares": [
+       "e479dc0"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e479dc0",
+      "pares": [
+       "7b04e70"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7b04e70",
+      "pares": [
+       "424ddb2"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "424ddb2",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": [
+       "v1.0"
+      ]
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v4",
+      "stage": "v4",
+      "carpeta": "v4"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git bisect reset",
+   "sortida": [
+    "Previous HEAD position was c38889a Add Hyperion",
+    "Switched to branch 'main'"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "3af929c",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "3af929c",
+      "pares": [
+       "d7ef2de"
+      ],
+      "missatge": "Add Dracula",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d7ef2de",
+      "pares": [
+       "6611949"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6611949",
+      "pares": [
+       "c38889a"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "c38889a",
+      "pares": [
+       "e479dc0"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e479dc0",
+      "pares": [
+       "7b04e70"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7b04e70",
+      "pares": [
+       "424ddb2"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "424ddb2",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": [
+       "v1.0"
+      ]
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "edita books.txt",
+   "noves": [
+    1
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "3af929c",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "3af929c",
+      "pares": [
+       "d7ef2de"
+      ],
+      "missatge": "Add Dracula",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d7ef2de",
+      "pares": [
+       "6611949"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6611949",
+      "pares": [
+       "c38889a"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "c38889a",
+      "pares": [
+       "e479dc0"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e479dc0",
+      "pares": [
+       "7b04e70"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7b04e70",
+      "pares": [
+       "424ddb2"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "424ddb2",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": [
+       "v1.0"
+      ]
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v5"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -am \"Fix the Dune title\"",
+   "sortida": [
+    "[main 2bcf23b] Fix the Dune title",
+    " 1 file changed, 1 insertion(+), 1 deletion(-)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "2bcf23b",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "2bcf23b",
+      "pares": [
+       "3af929c"
+      ],
+      "missatge": "Fix the Dune title",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "3af929c",
+      "pares": [
+       "d7ef2de"
+      ],
+      "missatge": "Add Dracula",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "d7ef2de",
+      "pares": [
+       "6611949"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6611949",
+      "pares": [
+       "c38889a"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "c38889a",
+      "pares": [
+       "e479dc0"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e479dc0",
+      "pares": [
+       "7b04e70"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7b04e70",
+      "pares": [
+       "424ddb2"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "424ddb2",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": [
+       "v1.0"
+      ]
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v5",
+      "stage": "v5",
+      "carpeta": "v5"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "head -1 books.txt",
+   "sortida": [
+    "Dune"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "2bcf23b",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "2bcf23b",
+      "pares": [
+       "3af929c"
+      ],
+      "missatge": "Fix the Dune title",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "3af929c",
+      "pares": [
+       "d7ef2de"
+      ],
+      "missatge": "Add Dracula",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "d7ef2de",
+      "pares": [
+       "6611949"
+      ],
+      "missatge": "Add Emma",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6611949",
+      "pares": [
+       "c38889a"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "c38889a",
+      "pares": [
+       "e479dc0"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e479dc0",
+      "pares": [
+       "7b04e70"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7b04e70",
+      "pares": [
+       "424ddb2"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "424ddb2",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": [
+       "v1.0"
+      ]
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v5",
+      "stage": "v5",
+      "carpeta": "v5"
+     }
+    ],
+    "stash": []
+   }
+  }
+ ]
+}

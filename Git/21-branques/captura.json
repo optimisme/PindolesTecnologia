@@ -1,0 +1,897 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda/book-club",
+  "repo": {
+   "branca": "main",
+   "cap": "e7cb825",
+   "operacio": null,
+   "commits": [
+    {
+     "hash": "e7cb825",
+     "pares": [
+      "6ab11c2"
+     ],
+     "missatge": "Add a README",
+     "refs": [
+      "main"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "6ab11c2",
+     "pares": [
+      "e6a3c5d"
+     ],
+     "missatge": "Add Kindred",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "e6a3c5d",
+     "pares": [],
+     "missatge": "Add the book list",
+     "refs": [],
+     "tags": []
+    }
+   ],
+   "fitxers": [
+    {
+     "nom": "README.md",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "books.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    }
+   ],
+   "stash": []
+  }
+ },
+ "accions": [
+  {
+   "accio": "git branch",
+   "sortida": [
+    "* main"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "e7cb825",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "e7cb825",
+      "pares": [
+       "6ab11c2"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6ab11c2",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "cat .git/refs/heads/main",
+   "sortida": [
+    "e7cb825e2a4e4eac6de0dc5b3be9812cbac40416"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "e7cb825",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "e7cb825",
+      "pares": [
+       "6ab11c2"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6ab11c2",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git branch reviews",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "e7cb825",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "e7cb825",
+      "pares": [
+       "6ab11c2"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "main",
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6ab11c2",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git branch",
+   "sortida": [
+    "* main",
+    "  reviews"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "e7cb825",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "e7cb825",
+      "pares": [
+       "6ab11c2"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "main",
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6ab11c2",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git switch reviews",
+   "sortida": [
+    "Switched to branch 'reviews'"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "reviews",
+    "cap": "e7cb825",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "e7cb825",
+      "pares": [
+       "6ab11c2"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "reviews",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6ab11c2",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "edita reviews.txt",
+   "noves": [
+    1
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "reviews",
+    "cap": "e7cb825",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "e7cb825",
+      "pares": [
+       "6ab11c2"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "reviews",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6ab11c2",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git add reviews.txt",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "reviews",
+    "cap": "e7cb825",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "e7cb825",
+      "pares": [
+       "6ab11c2"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "reviews",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6ab11c2",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -m \"Add the first review\"",
+   "sortida": [
+    "[reviews a732fea] Add the first review",
+    " 1 file changed, 1 insertion(+)",
+    " create mode 100644 reviews.txt"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "reviews",
+    "cap": "a732fea",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "a732fea",
+      "pares": [
+       "e7cb825"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "e7cb825",
+      "pares": [
+       "6ab11c2"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6ab11c2",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git switch main",
+   "sortida": [
+    "Switched to branch 'main'"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "e7cb825",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "a732fea",
+      "pares": [
+       "e7cb825"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "e7cb825",
+      "pares": [
+       "6ab11c2"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6ab11c2",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "ls",
+   "sortida": [
+    "README.md",
+    "books.txt"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "e7cb825",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "a732fea",
+      "pares": [
+       "e7cb825"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "e7cb825",
+      "pares": [
+       "6ab11c2"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6ab11c2",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "edita books.txt",
+   "noves": [
+    4
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "e7cb825",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "a732fea",
+      "pares": [
+       "e7cb825"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "e7cb825",
+      "pares": [
+       "6ab11c2"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "6ab11c2",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -am \"Add Neuromancer\"",
+   "sortida": [
+    "[main 02e2793] Add Neuromancer",
+    " 1 file changed, 1 insertion(+)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "02e2793",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "02e2793",
+      "pares": [
+       "e7cb825"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "a732fea",
+      "pares": [
+       "e7cb825"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "e7cb825",
+      "pares": [
+       "6ab11c2"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6ab11c2",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline --graph --all",
+   "sortida": [
+    "* 02e2793 (HEAD -> main) Add Neuromancer",
+    "| * a732fea (reviews) Add the first review",
+    {
+     "text": "|/",
+     "tipus": "error"
+    },
+    "* e7cb825 Add a README",
+    "* 6ab11c2 Add Kindred",
+    "* e6a3c5d Add the book list"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "02e2793",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "02e2793",
+      "pares": [
+       "e7cb825"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "a732fea",
+      "pares": [
+       "e7cb825"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "e7cb825",
+      "pares": [
+       "6ab11c2"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "6ab11c2",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  }
+ ]
+}

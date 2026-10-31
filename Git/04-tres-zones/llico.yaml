@@ -1,0 +1,88 @@
+titol: Les tres zones
+capcalera: [Les tres zones, "Carpeta, preparació i repositori"]
+presentacio: Les tres zones de Git
+preparacio:
+  - mkdir book-club
+  - cd book-club
+  - git init -q
+  - printf 'Dune\nSolaris\n' > books.txt
+  - git add books.txt
+  - git commit -qm "Add the book list"
+inici_parlat: Tenim el repositori book-club, amb un commit i un sol fitxer. La mateixa versió de books.txt, la v1, és a tres llocs alhora.
+
+passos:
+  - titol: Canviem un fitxer
+    objectiu: Un canvi nou només és a la carpeta.
+    parlat: "Pas u: canviem un fitxer."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred]
+        diu: Obrim books.txt a l’editor, hi afegim Kindred i desem.
+      - ordre: git status
+        presenta: Preguntem a Git què ha vist.
+        resultat: "El fitxer ha canviat. Git diu que el canvi no està preparat: [[not staged]]."
+      - diu: A l’esquerra es veu per què. A la carpeta hi ha la v2, però a les altres dues zones continua la v1.
+
+  - titol: Preparem el canvi
+    objectiu: git add copia la versió actual a la preparació.
+    parlat: "Pas dos: preparem el canvi."
+    accions:
+      - ordre: git add books.txt
+        presenta: Triem què entrarà al proper commit.
+        parts:
+          - [git add, prepara, "git add copia el fitxer a la zona de preparació."]
+          - [books.txt, quin fitxer, Aquí va el fitxer que volem copiar.]
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+        resultat: La v2 ara és a la carpeta i a la preparació.
+      - ordre: git status
+        presenta: Ho comprovem.
+        resultat: "Ara diu [[to be committed]]: el canvi entrarà al proper commit."
+
+  - titol: Tres versions alhora
+    objectiu: git add copia el fitxer tal com és en aquell moment.
+    parlat: "Pas tres: tres versions del mateix fitxer."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer]
+        diu: Abans de fer el commit, hi afegim un altre llibre, Neuromancer.
+      - ordre: git status
+        presenta: Tornem a preguntar.
+        resultat: El mateix fitxer surt dues vegades, una en verd i una en vermell.
+      - diu: No és un error. Hi ha tres versions diferents, una a cada zona, i git status compara les columnes.
+
+  - titol: Guardem el commit
+    objectiu: El commit guarda la preparació, no la carpeta.
+    parlat: "Pas quatre: guardem el commit."
+    accions:
+      - ordre: git commit -m "Add Kindred"
+        presenta: Fem el commit.
+        parts:
+          - [git commit, guarda la preparació, git commit guarda el que hi ha a la zona de preparació.]
+          - ['-m', el missatge, "Amb -m hi escrivim el missatge."]
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+        resultat: El repositori ja té la v2, i tenim un commit més a l’historial.
+      - ordre: git status
+        presenta: Mirem què queda.
+        resultat: La v3 continua a la carpeta. El commit no l’ha tocat, perquè no l’havíem preparat.
+
+  - titol: Guardem la resta
+    objectiu: Quan les tres zones coincideixen, no queda res per guardar.
+    parlat: "Pas cinc: guardem la resta."
+    accions:
+      - ordre: git add books.txt
+        presenta: Preparem la v3.
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+        resultat: Ara la v3 és a dues zones.
+      - ordre: git commit -m "Add Neuromancer"
+        presenta: I en fem un altre commit.
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+        resultat: Dos canvis, dos commits, cadascun amb el seu missatge.
+      - ordre: git status
+        presenta: Una última comprovació.
+        resultat: "[[Nothing to commit]]: les tres zones tornen a tenir la mateixa versió."
+
+resum:
+  - Git té tres zones, i cada fitxer té una versió a cada una.
+  - git add copia a la preparació el fitxer tal com és ara.
+  - git commit guarda la preparació, no la carpeta.
+practica: canvia un fitxer, fes git add, torna’l a canviar i mira què diu git status.

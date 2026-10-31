@@ -1,0 +1,116 @@
+titol: Veure els canvis
+capcalera: [Veure els canvis, "git diff i git diff --staged"]
+presentacio: Veure els canvis
+preparacio:
+  - llibres 2
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+inici_parlat: Tenim book-club amb tres commits i quatre llibres. Fins ara, git status ens ha dit quins fitxers canvien, però no què hi canvia.
+
+passos:
+  - titol: Què ha canviat
+    objectiu: git diff mostra les línies que han canviat a la carpeta.
+    parlat: "Pas u: mirem què ha canviat."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Beloved]
+        diu: Afegim un llibre al final, [[Beloved]].
+      - ordre: git status
+        presenta: Preguntem a Git.
+        resultat: "L’única paraula és [[modified]]. Sabem quin fitxer ha canviat, però no com."
+      - ordre: git diff
+        presenta: Per veure el canvi, fem servir una altra ordre.
+        parts:
+          - [git diff, les diferències, "[[git diff]] compara la carpeta amb la preparació."]
+        resultat: Aquí és. Git mostra el fitxer i la línia nova, amb un signe més al davant.
+
+  - titol: Llegim un diff
+    objectiu: El signe més és una línia nova. Les altres són context.
+    parlat: "Pas dos: aprenem a llegir un [[diff]]."
+    accions:
+      - diu: Les primeres línies diuen quin fitxer és, amb la versió d’abans i la d’ara.
+        estat:
+          destaca: {text: +++ b/books.txt, nota: la versió d’ara}
+      - diu: La línia amb les arrobes diu en quin lloc del fitxer és el canvi.
+        estat:
+          destaca: {text: "@@ -2,3 +2,4 @@", nota: on és el canvi}
+      - diu: La línia que comença amb un signe més és la nova.
+        estat:
+          destaca: {text: +Beloved, nota: línia nova}
+      - diu: Les línies sense signe no han canviat. Git les ensenya perquè veiem el canvi al seu lloc.
+
+  - titol: Canviem una línia
+    objectiu: Git compara per línies. Canviar-ne una és treure-la i posar-ne una altra.
+    parlat: "Pas tres: canviem una línia."
+    accions:
+      - edita: books.txt
+        linies: [Dune (1965), Solaris, Kindred, Neuromancer, Beloved]
+        diu: Ara posem l’any al costat de Dune.
+      - ordre: git diff
+        presenta: Tornem a mirar.
+        resultat: Dune ha sortit dues vegades, amb un menys la d’abans i amb un més la nova.
+        estat:
+          destaca: {text: -Dune, nota: línia treta}
+      - diu: Git no sap què és canviar una línia. Només sap que n’ha marxat una i n’ha arribat una altra.
+
+  - titol: Després de git add
+    objectiu: Quan el canvi és a la preparació, git diff no el mostra.
+    parlat: "Pas quatre: mirem què passa després de git add."
+    accions:
+      - ordre: git add books.txt
+        presenta: Preparem el canvi.
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+      - ordre: git diff
+        presenta: I tornem a demanar les diferències.
+        resultat: No escriu res. El canvi no s’ha perdut, però la carpeta i la preparació ja són iguals.
+      - ordre: git diff --staged
+        presenta: Per veure el que hem preparat, cal una opció.
+        parts:
+          - [--staged, el que hem preparat, "--staged compara la preparació amb l’últim commit."]
+        resultat: Aquí és. Això és just el que entrarà al proper commit.
+
+  - titol: Dues preguntes diferents
+    objectiu: Cada ordre compara dues zones.
+    parlat: "Pas cinc: comparem dues zones cada vegada."
+    accions:
+      - edita: books.txt
+        linies: [Dune (1965), Solaris, Kindred, Neuromancer, Beloved, Foundation]
+        diu: Afegim un altre llibre, [[Foundation]], sense preparar-lo.
+      - ordre: git diff
+        presenta: Primer, el que encara no hem preparat.
+        resultat: Només surt [[Foundation]], l’únic canvi que no és a la preparació.
+        estat:
+          taula:
+            titol: Què compara cada ordre
+            files:
+              - [git diff, la carpeta amb la preparació]
+              - [git diff --staged, la preparació amb l’últim commit]
+            visibles: 1
+      - ordre: git diff --staged
+        presenta: I ara, el que entrarà al commit.
+        resultat: Surt el canvi de Dune, i també [[Beloved]], però no [[Foundation]].
+        estat:
+          taula:
+            titol: Què compara cada ordre
+            files:
+              - [git diff, la carpeta amb la preparació]
+              - [git diff --staged, la preparació amb l’últim commit]
+            visibles: 2
+      - diu: Tornem a les zones per veure-ho. Hi ha tres versions, i cada ordre en compara dues.
+        estat: {taula: null}
+      - ordre: git add books.txt
+        presenta: Preparem la resta.
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+      - ordre: git commit -m "Update the book list"
+        presenta: I en fem un commit.
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+        resultat: Tres línies noves i una de treta, els dos llibres i l’any de Dune.
+      - ordre: git diff
+        presenta: Una última comprovació.
+        resultat: No escriu res, i a l’esquerra les tres zones coincideixen.
+
+resum:
+  - "[[git diff]] mostra el que encara no hem preparat."
+  - "[[git diff]] --staged mostra el que entrarà al commit."
+  - Git compara per línies, amb un menys i un més.
+practica: canvia una línia, mira-la amb [[git diff]], prepara-la i mira-la amb --staged.

@@ -1,0 +1,1099 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda/book-club",
+  "repo": {
+   "branca": "main",
+   "cap": "7ca56f6",
+   "operacio": null,
+   "commits": [
+    {
+     "hash": "7ca56f6",
+     "pares": [
+      "ad7b534"
+     ],
+     "missatge": "Add the first review",
+     "refs": [
+      "main"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "ad7b534",
+     "pares": [
+      "3989fba"
+     ],
+     "missatge": "Add Twilight",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "3989fba",
+     "pares": [
+      "7757205"
+     ],
+     "missatge": "Add Neuromancer",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "7757205",
+     "pares": [
+      "abbf66d"
+     ],
+     "missatge": "Add a README",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "abbf66d",
+     "pares": [
+      "56a53d7"
+     ],
+     "missatge": "Add Kindred",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "56a53d7",
+     "pares": [],
+     "missatge": "Add the book list",
+     "refs": [],
+     "tags": []
+    }
+   ],
+   "fitxers": [
+    {
+     "nom": "README.md",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "books.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "reviews.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    }
+   ],
+   "stash": []
+  }
+ },
+ "accions": [
+  {
+   "accio": "git log --oneline",
+   "sortida": [
+    "7ca56f6 (HEAD -> main) Add the first review",
+    "ad7b534 Add Twilight",
+    "3989fba Add Neuromancer",
+    "7757205 Add a README",
+    "abbf66d Add Kindred",
+    "56a53d7 Add the book list"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "7ca56f6",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "7ca56f6",
+      "pares": [
+       "ad7b534"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "ad7b534",
+      "pares": [
+       "3989fba"
+      ],
+      "missatge": "Add Twilight",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "3989fba",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "cat books.txt",
+   "sortida": [
+    "Dune",
+    "Solaris",
+    "Kindred",
+    "Neuromancer",
+    "Twilight"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "7ca56f6",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "7ca56f6",
+      "pares": [
+       "ad7b534"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "ad7b534",
+      "pares": [
+       "3989fba"
+      ],
+      "missatge": "Add Twilight",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "3989fba",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git revert HEAD~1 --no-edit",
+   "sortida": [
+    "[main ce3b53f] Revert \"Add Twilight\"",
+    " Date: Mon Jan 5 09:11:00 2026 +0100",
+    " 1 file changed, 1 deletion(-)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "ce3b53f",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "ce3b53f",
+      "pares": [
+       "7ca56f6"
+      ],
+      "missatge": "Revert \"Add Twilight\"",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7ca56f6",
+      "pares": [
+       "ad7b534"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "ad7b534",
+      "pares": [
+       "3989fba"
+      ],
+      "missatge": "Add Twilight",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "3989fba",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "cat books.txt",
+   "sortida": [
+    "Dune",
+    "Solaris",
+    "Kindred",
+    "Neuromancer"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "ce3b53f",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "ce3b53f",
+      "pares": [
+       "7ca56f6"
+      ],
+      "missatge": "Revert \"Add Twilight\"",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7ca56f6",
+      "pares": [
+       "ad7b534"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "ad7b534",
+      "pares": [
+       "3989fba"
+      ],
+      "missatge": "Add Twilight",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "3989fba",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "ls",
+   "sortida": [
+    "README.md",
+    "books.txt",
+    "reviews.txt"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "ce3b53f",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "ce3b53f",
+      "pares": [
+       "7ca56f6"
+      ],
+      "missatge": "Revert \"Add Twilight\"",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7ca56f6",
+      "pares": [
+       "ad7b534"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "ad7b534",
+      "pares": [
+       "3989fba"
+      ],
+      "missatge": "Add Twilight",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "3989fba",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline",
+   "sortida": [
+    "ce3b53f (HEAD -> main) Revert \"Add Twilight\"",
+    "7ca56f6 Add the first review",
+    "ad7b534 Add Twilight",
+    "3989fba Add Neuromancer",
+    "7757205 Add a README",
+    "abbf66d Add Kindred",
+    "56a53d7 Add the book list"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "ce3b53f",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "ce3b53f",
+      "pares": [
+       "7ca56f6"
+      ],
+      "missatge": "Revert \"Add Twilight\"",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7ca56f6",
+      "pares": [
+       "ad7b534"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "ad7b534",
+      "pares": [
+       "3989fba"
+      ],
+      "missatge": "Add Twilight",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "3989fba",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git revert HEAD~5 --no-edit",
+   "sortida": [
+    "Auto-merging books.txt",
+    "CONFLICT (content): Merge conflict in books.txt",
+    {
+     "text": "error: could not revert abbf66d... Add Kindred",
+     "tipus": "error"
+    },
+    "hint: After resolving the conflicts, mark them with",
+    "hint: \"git add/rm <pathspec>\", then run",
+    "hint: \"git revert --continue\".",
+    "hint: You can instead skip this commit with \"git revert --skip\".",
+    "hint: To abort and get back to the state before \"git revert\",",
+    "hint: run \"git revert --abort\"."
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "ce3b53f",
+    "operacio": "REVERTING",
+    "commits": [
+     {
+      "hash": "ce3b53f",
+      "pares": [
+       "7ca56f6"
+      ],
+      "missatge": "Revert \"Add Twilight\"",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7ca56f6",
+      "pares": [
+       "ad7b534"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "ad7b534",
+      "pares": [
+       "3989fba"
+      ],
+      "missatge": "Add Twilight",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "3989fba",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v3",
+      "carpeta": "v4",
+      "conflicte": true
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "You are currently reverting commit abbf66d.",
+    "  (fix conflicts and run \"git revert --continue\")",
+    "  (use \"git revert --skip\" to skip this patch)",
+    "  (use \"git revert --abort\" to cancel the revert operation)",
+    "",
+    "Unmerged paths:",
+    "  (use \"git restore --staged <file>...\" to unstage)",
+    "  (use \"git add <file>...\" to mark resolution)",
+    {
+     "text": "        both modified:   books.txt",
+     "tipus": "error"
+    },
+    "",
+    "no changes added to commit (use \"git add\" and/or \"git commit -a\")"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "ce3b53f",
+    "operacio": "REVERTING",
+    "commits": [
+     {
+      "hash": "ce3b53f",
+      "pares": [
+       "7ca56f6"
+      ],
+      "missatge": "Revert \"Add Twilight\"",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7ca56f6",
+      "pares": [
+       "ad7b534"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "ad7b534",
+      "pares": [
+       "3989fba"
+      ],
+      "missatge": "Add Twilight",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "3989fba",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v3",
+      "carpeta": "v4",
+      "conflicte": true
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git revert --abort",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "ce3b53f",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "ce3b53f",
+      "pares": [
+       "7ca56f6"
+      ],
+      "missatge": "Revert \"Add Twilight\"",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7ca56f6",
+      "pares": [
+       "ad7b534"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "ad7b534",
+      "pares": [
+       "3989fba"
+      ],
+      "missatge": "Add Twilight",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "3989fba",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "nothing to commit, working tree clean"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "ce3b53f",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "ce3b53f",
+      "pares": [
+       "7ca56f6"
+      ],
+      "missatge": "Revert \"Add Twilight\"",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7ca56f6",
+      "pares": [
+       "ad7b534"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "ad7b534",
+      "pares": [
+       "3989fba"
+      ],
+      "missatge": "Add Twilight",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "3989fba",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  }
+ ]
+}

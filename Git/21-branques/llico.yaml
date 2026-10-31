@@ -1,0 +1,106 @@
+titol: Què és una branca
+capcalera: [Què és una branca, Un nom que apunta a un commit]
+presentacio: Què és una branca
+estat: {vista: grafic}
+preparacio:
+  - mkdir book-club
+  - cd book-club
+  - git init -q
+  - printf 'Dune\nSolaris\n' > books.txt
+  - git add books.txt
+  - git commit -qm "Add the book list"
+  - printf 'Dune\nSolaris\nKindred\n' > books.txt
+  - git commit -qam "Add Kindred"
+  - printf '# Book Club\n' > README.md
+  - git add README.md
+  - git commit -qm "Add a README"
+inici_parlat: Tenim tres commits en una sola línia. La pastilla main és la branca, i la pastilla HEAD diu on som.
+
+passos:
+  - titol: Una branca és un nom
+    objectiu: Una branca només és un fitxer amb el hash d’un commit.
+    parlat: "Pas u: mirem què és una branca per dins."
+    accions:
+      - ordre: git branch
+        presenta: Llistem les branques.
+        resultat: Només n’hi ha una, main, i l’asterisc diu que hi som.
+        estat: {ressalta: [main]}
+      - ordre: cat .git/refs/heads/main
+        presenta: Git guarda cada branca en un fitxer.
+        parts:
+          - [.git/refs/heads/main, la branca main, "Aquest és el fitxer de la branca main."]
+        resultat: A dins només hi ha el hash de l’últim commit.
+        estat: {destaca: {text: e7cb825, nota: el commit de dalt de l’historial}, ressalta: [main]}
+      - diu: Això és tot. Una branca és un nom que apunta a un commit. No és cap còpia dels fitxers.
+
+  - titol: Creem una branca
+    objectiu: git branch crea un altre nom, al mateix commit.
+    parlat: "Pas dos: creem una branca."
+    accions:
+      - ordre: git branch reviews
+        presenta: Creem la branca reviews.
+        parts:
+          - [reviews, el nom de la branca, reviews serà el nom de la branca nova.]
+        resultat: Hi ha una pastilla nova al costat de main, al mateix commit.
+        estat: {ressalta: [reviews]}
+      - ordre: git branch
+        presenta: Tornem a llistar.
+        resultat: Hi ha dues branques, però l’asterisc continua a main.
+      - diu: Crear una branca no ens hi porta. HEAD no s’ha mogut.
+        estat: {ressalta: [HEAD]}
+
+  - titol: Canviem de branca
+    objectiu: git switch mou HEAD a una altra branca.
+    parlat: "Pas tres: canviem de branca."
+    accions:
+      - ordre: git switch reviews
+        presenta: Anem a la branca reviews.
+        parts:
+          - [git switch, canvia de branca, git switch canvia de branca.]
+        resultat: El prompt ara diu reviews. HEAD s’ha mogut i apunta a la branca nova.
+        estat: {ressalta: [HEAD]}
+
+  - titol: Un commit a la branca
+    objectiu: Amb un commit nou, només avança la branca on som.
+    parlat: "Pas quatre: fem un commit a la branca."
+    accions:
+      - edita: reviews.txt
+        linies: ['Dune: a classic']
+        diu: Creem un fitxer nou, reviews.txt, amb una primera opinió.
+      - ordre: git add reviews.txt
+        presenta: El preparem.
+      - ordre: git commit -m "Add the first review"
+        presenta: I en fem un commit.
+        resultat: La pastilla reviews ha avançat fins al commit nou, i main s’ha quedat on era.
+        estat: {ressalta: [reviews, main]}
+
+  - titol: Tornem a main
+    objectiu: En canviar de branca, la carpeta canvia.
+    parlat: "Pas cinc: tornem a main."
+    accions:
+      - ordre: git switch main
+        presenta: Tornem a la branca main.
+        resultat: reviews.txt ha desaparegut de la carpeta.
+      - ordre: ls
+        presenta: Ho comprovem.
+        resultat: No s’ha perdut. Viu al commit de la branca reviews, i aquí main encara no el té.
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer]
+        diu: Mentrestant, a main, afegim un altre llibre.
+      - ordre: git commit -am "Add Neuromancer"
+        presenta: I en fem un commit.
+        parts:
+          - ['-am', prepara i guarda, "-am prepara els fitxers que Git ja coneix i hi posa el missatge."]
+        resultat: L’historial s’ha separat en dos camins, i cada branca té el seu commit.
+      - ordre: git log --oneline --graph --all
+        presenta: La terminal també el pot dibuixar.
+        parts:
+          - [--graph, amb les línies, "--graph dibuixa les línies."]
+          - [--all, totes les branques, "I --all mostra totes les branques."]
+        resultat: És el mateix dibuix que tenim a l’esquerra.
+
+resum:
+  - Una branca és un nom que apunta a un commit.
+  - HEAD diu a quina branca som, i git switch el mou.
+  - Cada commit només fa avançar la branca on som.
+practica: crea una branca, fes-hi un commit, torna a main i mira què passa amb ls.

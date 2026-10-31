@@ -1,0 +1,74 @@
+titol: Desfer amb un commit
+capcalera: [Desfer amb un commit, git revert]
+presentacio: Desfer amb un commit
+preparacio:
+  - llibres 3
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nTwilight\n' > books.txt
+  - git commit -qam "Add Twilight"
+  - "printf 'Dune: a classic\\n' > reviews.txt"
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+inici_parlat: Tenim book-club amb sis commits. El club ha decidit que [[Twilight]] no hi ha de ser, però aquell commit ja no és l’últim.
+
+passos:
+  - titol: Un commit que sobra
+    objectiu: Busquem quin commit volem desfer.
+    parlat: "Pas u: trobem el commit que sobra."
+    accions:
+      - ordre: git log --oneline
+        presenta: Mirem la llista.
+        resultat: El penúltim commit és el que afegeix [[Twilight]], i és el que volem desfer.
+      - ordre: cat books.txt
+        presenta: I aquí tenim el llibre.
+        resultat: L’última línia de la llista és la que volem treure.
+
+  - titol: Desfem el commit
+    objectiu: git revert crea un commit nou que fa el contrari.
+    parlat: "Pas dos: desfem el commit."
+    accions:
+      - ordre: git revert HEAD~1 --no-edit
+        presenta: Demanem a Git que el desfaci.
+        parts:
+          - [git revert, fa el canvi contrari, "[[git revert]] crea un commit que fa el contrari d’un altre."]
+          - [HEAD~1, el penúltim commit, Li diem quin commit volem desfer. Aquí és un commit enrere.]
+          - [--no-edit, el missatge automàtic, "Amb --no-edit acceptem el missatge que proposa Git. Sense, s’obre l’editor."]
+        resultat: A l’historial hi ha un commit nou, i el missatge diu què desfà.
+      - ordre: cat books.txt
+        presenta: Comprovem la llista.
+        resultat: "[[Twilight]] ja no hi és."
+      - ordre: ls
+        presenta: I la resta del projecte.
+        resultat: reviews.txt continua aquí. Només s’ha desfet aquell commit, no els de després.
+      - ordre: git log --oneline
+        presenta: Tornem a mirar l’historial.
+        resultat: Aquell commit continua aquí, i a sobre hi ha el que el desfà. Res no s’ha esborrat.
+      - diu: Per això és la manera segura de desfer un commit que ja s’ha pujat. L’historial no canvia, només creix.
+
+  - titol: Quan no es pot desfer sol
+    objectiu: Si el canvi toca línies que després han canviat, hi ha un conflicte.
+    parlat: "Pas tres: quan Git no ho pot fer sol."
+    accions:
+      - ordre: git revert HEAD~5 --no-edit
+        presenta: Ara provem de desfer un commit molt més antic, el de Kindred.
+        parts:
+          - [HEAD~5, cinc commits enrere, "El de Kindred és cinc commits enrere."]
+        resultat: "L’error diu [[could not revert]]: hi ha un conflicte, perquè la línia de sota ha canviat."
+      - ordre: git status
+        presenta: Mirem què passa.
+        resultat: L’operació ha quedat a mitges, i books.txt surt com a conflicte. Per això el prompt ara diu [[REVERTING]].
+      - ordre: git revert --abort
+        presenta: Els conflictes els aprendrem a resoldre més endavant. De moment, ho deixem estar.
+        parts:
+          - [--abort, ho deixa com estava, "--abort cancel·la l’operació i ho deixa tot com estava."]
+        resultat: A l’esquerra, el fitxer ha tornat a la seva versió, sense cap conflicte.
+      - ordre: git status
+        presenta: Una última comprovació.
+        resultat: "[[Nothing to commit]]: és com si no ho haguéssim provat."
+
+resum:
+  - "[[git revert]] desfà un commit amb un altre commit."
+  - L’historial no perd res, només creix.
+  - Si hi ha un conflicte, --abort ho cancel·la tot.
+practica: fes un commit, desfés-lo amb [[git revert]] i mira git log --oneline.

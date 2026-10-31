@@ -1,0 +1,81 @@
+titol: Tornar al passat
+capcalera: [Tornar al passat, Visitar un commit antic]
+presentacio: Tornar al passat
+preparacio:
+  - llibres 3
+  - "printf 'Dune: a classic\\n' > reviews.txt"
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+inici_parlat: Tenim book-club amb cinc commits. Volem veure el projecte com era fa dos commits, sense perdre res.
+
+passos:
+  - titol: Anem a un commit antic
+    objectiu: git switch només va a branques; per anar a un commit cal --detach.
+    parlat: "Pas u: anem a un commit antic."
+    accions:
+      - ordre: git log --oneline
+        presenta: Mirem la llista.
+        resultat: Volem anar al commit que afegeix el README, que és dos commits per sota de l’últim.
+      - ordre: git switch HEAD~2
+        presenta: Provem amb [[git switch]], com si fos una branca.
+        parts:
+          - [HEAD~2, dos commits enrere, "Amb la titlla i el dos anem dos commits enrere."]
+        resultat: "L’error diu [[a branch is expected]]: [[git switch]] espera una branca, i això és un commit."
+      - ordre: git switch --detach HEAD~2
+        presenta: Hem de dir-li que ho volem de veritat.
+        parts:
+          - [--detach, separa HEAD de la branca, "--detach separa HEAD de la branca i el porta directament a un commit."]
+        resultat: "El missatge és [[HEAD is now at]], seguit del commit on som."
+        estat: {ressalta: [HEAD]}
+      - diu: Fixa’t en el prompt. Ja no diu main, diu un commit.
+        prompt: true
+      - diu: A l’historial, HEAD ha baixat fins a aquest commit. La branca main s’ha quedat a dalt.
+        estat: {ressalta: [HEAD, main]}
+
+  - titol: Mirem com era
+    objectiu: La carpeta es torna com era en aquell commit.
+    parlat: "Pas dos: mirem com era el projecte."
+    accions:
+      - ordre: ls
+        presenta: Mirem què hi ha a la carpeta.
+        resultat: reviews.txt no hi és, perquè encara no existia.
+      - ordre: cat books.txt
+        presenta: I la llista de llibres.
+        resultat: Neuromancer tampoc no hi és.
+      - ordre: git status
+        presenta: Preguntem a Git on som.
+        resultat: "El missatge és [[HEAD detached at]]: HEAD està separat, en aquest commit."
+      - diu: No s’ha perdut res. Els commits nous continuen a l’historial, i main continua apuntant-hi.
+
+  - titol: Un commit sense branca
+    objectiu: Un commit fet amb HEAD separat no el guarda cap branca.
+    parlat: "Pas tres: fem un commit aquí."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Frankenstein]
+        diu: Afegim un llibre, Frankenstein, a aquesta versió antiga.
+      - ordre: git commit -am "Try a new book"
+        presenta: I en fem un commit.
+        resultat: L’historial es divideix en dos. HEAD avança, però cap branca no el segueix.
+        estat: {ressalta: [HEAD]}
+
+  - titol: Tornem a main
+    objectiu: En marxar, el commit sense branca desapareix de l’historial.
+    parlat: "Pas quatre: tornem a main."
+    accions:
+      - ordre: git switch main
+        presenta: Tornem a la branca.
+        resultat: "Git avisa: [[you are leaving 1 commit behind]]. Hi deixem un commit, sense cap branca."
+      - diu: A l’esquerra, aquell commit ja no hi és. Tampoc no és al log. Com que no el guarda cap branca, ha quedat fora de la vista.
+      - ordre: git status
+        presenta: Comprovem on som.
+        resultat: Tornem a ser a main, tot és al seu lloc, i el prompt torna a dir el nom de la branca.
+      - diu: Per tant, HEAD separat serveix per mirar. Si vols treballar des d’un commit antic, primer crea-hi una branca.
+
+resum:
+  - git switch --detach ens porta a un commit antic.
+  - Quan HEAD està separat, el prompt mostra un commit.
+  - Cap branca no guarda els commits que hi fem.
+practica: ves a un commit antic, mira els fitxers amb [[cat]] i torna a main.

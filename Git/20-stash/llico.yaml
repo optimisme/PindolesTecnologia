@@ -1,0 +1,83 @@
+titol: Guardar per a més tard
+capcalera: [Guardar per a més tard, git stash]
+presentacio: Guardar per a més tard
+preparacio:
+  - llibres 3
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+inici_parlat: Tenim book-club amb quatre commits. Estem a mitja feina, i ens demanen una altra cosa urgent.
+
+passos:
+  - titol: Una feina a mitges
+    objectiu: git stash deixa les zones netes i guarda els canvis a part.
+    parlat: "Pas u: guardem la feina a mitges."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Frankenstein]
+        diu: Comencem a ampliar la llista, amb [[Frankenstein]].
+      - diu: En aquest moment, ens diuen que el títol del README està malament, i que cal arreglar-lo ara. Però encara no volem fer cap commit de la llista.
+      - ordre: git stash
+        presenta: Guardem els canvis a part.
+        parts:
+          - [git stash, guarda a part, "[[git stash]] guarda els canvis en una pila i deixa la carpeta neta."]
+        resultat: "Al costat de l’historial hi ha una pastilla nova: és el que hem guardat."
+      - ordre: git status
+        presenta: Mirem com ha quedat.
+        resultat: "[[Nothing to commit]]: la carpeta torna a ser igual que l’últim commit."
+      - ordre: cat books.txt
+        presenta: Ho comprovem.
+        resultat: "[[Frankenstein]] no hi és, però tampoc no s’ha perdut."
+
+  - titol: La feina urgent
+    objectiu: Amb la carpeta neta, fem un commit que no barreja res.
+    parlat: "Pas dos: fem la feina urgent."
+    accions:
+      - edita: README.md
+        linies: ['# The Book Club']
+        diu: Arreglem el títol del README.
+      - ordre: git commit -am "Fix the README title"
+        presenta: I en fem un commit.
+        resultat: Aquest commit només porta el README. La pastilla continua on era.
+
+  - titol: Els fitxers nous
+    objectiu: git stash no guarda els fitxers nous; amb -u, sí.
+    parlat: "Pas tres: els fitxers nous."
+    accions:
+      - edita: reviews.txt
+        linies: ['Dune: a classic']
+        diu: Comencem una altra idea, un fitxer nou amb ressenyes.
+      - ordre: git stash
+        presenta: Provem de guardar-lo a part.
+        resultat: "[[No local changes to save]]: Git encara no coneix aquest fitxer, i no el guarda."
+      - ordre: git stash -u
+        presenta: Hem de demanar-ho.
+        parts:
+          - ['-u', també els fitxers nous, "-u inclou els fitxers que Git encara no coneix."]
+        resultat: Ara ja hi ha dues pastilles.
+      - ordre: git stash list
+        presenta: Mirem la pila.
+        parts:
+          - [list, què hi ha guardat, "[[list]] mostra la llista."]
+        resultat: "El zero és el més nou. Cada entrada diu a quin commit érem quan es va guardar."
+
+  - titol: Recuperem la feina
+    objectiu: git stash pop torna els canvis i els treu de la pila.
+    parlat: "Pas quatre: recuperem la feina."
+    accions:
+      - ordre: git stash pop
+        presenta: Traiem el de dalt de la pila.
+        parts:
+          - [pop, treu el de dalt, "[[pop]] torna els últims canvis guardats i els treu de la pila."]
+        resultat: reviews.txt ha tornat, i queda una sola pastilla.
+      - ordre: git stash pop
+        presenta: I ara, l’altre.
+        resultat: Git torna els canvis de books.txt i els barreja amb el README nou. Ja no hi ha cap pastilla.
+      - ordre: cat books.txt
+        presenta: Comprovem la llista.
+        resultat: "[[Frankenstein]] ha tornat, i ja podem seguir la feina on l’havíem deixada."
+
+resum:
+  - "[[git stash]] guarda els canvis i deixa la carpeta neta."
+  - Amb -u, també guarda els fitxers nous.
+  - "[[git stash pop]] els torna i els treu de la pila."
+practica: canvia un fitxer, fes [[git stash]], mira el fitxer i recupera’l amb [[git stash pop]].

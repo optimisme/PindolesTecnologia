@@ -1,0 +1,1402 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda/book-club",
+  "repo": {
+   "branca": "main",
+   "cap": "75c51b9",
+   "operacio": null,
+   "commits": [
+    {
+     "hash": "75c51b9",
+     "pares": [
+      "96a13df"
+     ],
+     "missatge": "Update the book list",
+     "refs": [
+      "main"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "96a13df",
+     "pares": [
+      "abbf66d"
+     ],
+     "missatge": "Add Neuromancer",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "abbf66d",
+     "pares": [
+      "56a53d7"
+     ],
+     "missatge": "Add Kindred",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "56a53d7",
+     "pares": [],
+     "missatge": "Add the book list",
+     "refs": [],
+     "tags": []
+    }
+   ],
+   "fitxers": [
+    {
+     "nom": "books.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    }
+   ],
+   "stash": []
+  }
+ },
+ "accions": [
+  {
+   "accio": "edita books.txt",
+   "noves": [
+    7
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "75c51b9",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "edita README.md",
+   "noves": [
+    1
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "75c51b9",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "Changes not staged for commit:",
+    "  (use \"git add <file>...\" to update what will be committed)",
+    "  (use \"git restore <file>...\" to discard changes in working directory)",
+    {
+     "text": "        modified:   books.txt",
+     "tipus": "error"
+    },
+    "",
+    "Untracked files:",
+    "  (use \"git add <file>...\" to include in what will be committed)",
+    {
+     "text": "        README.md",
+     "tipus": "error"
+    },
+    "",
+    "no changes added to commit (use \"git add\" and/or \"git commit -a\")"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "75c51b9",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git add README.md",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "75c51b9",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -m \"Add a README\"",
+   "sortida": [
+    "[main 5ee7aa8] Add a README",
+    " 1 file changed, 1 insertion(+)",
+    " create mode 100644 README.md"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "5ee7aa8",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "5ee7aa8",
+      "pares": [
+       "75c51b9"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git add books.txt",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "5ee7aa8",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "5ee7aa8",
+      "pares": [
+       "75c51b9"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -m \"Add Hyperion\"",
+   "sortida": [
+    "[main 42ece39] Add Hyperion",
+    " 1 file changed, 1 insertion(+)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "42ece39",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "42ece39",
+      "pares": [
+       "5ee7aa8"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "5ee7aa8",
+      "pares": [
+       "75c51b9"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline",
+   "sortida": [
+    "42ece39 (HEAD -> main) Add Hyperion",
+    "5ee7aa8 Add a README",
+    "75c51b9 Update the book list",
+    "96a13df Add Neuromancer",
+    "abbf66d Add Kindred",
+    "56a53d7 Add the book list"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "42ece39",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "42ece39",
+      "pares": [
+       "5ee7aa8"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "5ee7aa8",
+      "pares": [
+       "75c51b9"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "edita books.txt",
+   "noves": [
+    1,
+    8
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "42ece39",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "42ece39",
+      "pares": [
+       "5ee7aa8"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "5ee7aa8",
+      "pares": [
+       "75c51b9"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git diff",
+   "sortida": [
+    "diff --git a/books.txt b/books.txt",
+    "index 8d99bfa..a8f847f 100644",
+    "--- a/books.txt",
+    "+++ b/books.txt",
+    "@@ -1,7 +1,8 @@",
+    {
+     "text": "-Dune (1965)",
+     "tipus": "error"
+    },
+    {
+     "text": "+Dune",
+     "tipus": "ok"
+    },
+    " Solaris",
+    " Kindred",
+    " Neuromancer",
+    " Beloved",
+    " Foundation",
+    " Hyperion",
+    {
+     "text": "+Ubik",
+     "tipus": "ok"
+    }
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "42ece39",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "42ece39",
+      "pares": [
+       "5ee7aa8"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "5ee7aa8",
+      "pares": [
+       "75c51b9"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "fora printf 's\\ny\\nn\\n' | git add -p",
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "42ece39",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "42ece39",
+      "pares": [
+       "5ee7aa8"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "5ee7aa8",
+      "pares": [
+       "75c51b9"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v4",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git diff --staged",
+   "sortida": [
+    "diff --git a/books.txt b/books.txt",
+    "index 8d99bfa..26f46b0 100644",
+    "--- a/books.txt",
+    "+++ b/books.txt",
+    "@@ -1,4 +1,4 @@",
+    {
+     "text": "-Dune (1965)",
+     "tipus": "error"
+    },
+    {
+     "text": "+Dune",
+     "tipus": "ok"
+    },
+    " Solaris",
+    " Kindred",
+    " Neuromancer"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "42ece39",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "42ece39",
+      "pares": [
+       "5ee7aa8"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "5ee7aa8",
+      "pares": [
+       "75c51b9"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v4",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -m \"Remove the year from Dune\"",
+   "sortida": [
+    "[main c625398] Remove the year from Dune",
+    " 1 file changed, 1 insertion(+), 1 deletion(-)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "c625398",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "c625398",
+      "pares": [
+       "42ece39"
+      ],
+      "missatge": "Remove the year from Dune",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "42ece39",
+      "pares": [
+       "5ee7aa8"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "5ee7aa8",
+      "pares": [
+       "75c51b9"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v4",
+      "stage": "v4",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git add books.txt",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "c625398",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "c625398",
+      "pares": [
+       "42ece39"
+      ],
+      "missatge": "Remove the year from Dune",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "42ece39",
+      "pares": [
+       "5ee7aa8"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "5ee7aa8",
+      "pares": [
+       "75c51b9"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v4",
+      "stage": "v3",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -m \"Add Ubik\"",
+   "sortida": [
+    "[main 65affc9] Add Ubik",
+    " 1 file changed, 1 insertion(+)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "65affc9",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "65affc9",
+      "pares": [
+       "c625398"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "c625398",
+      "pares": [
+       "42ece39"
+      ],
+      "missatge": "Remove the year from Dune",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "42ece39",
+      "pares": [
+       "5ee7aa8"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "5ee7aa8",
+      "pares": [
+       "75c51b9"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline",
+   "sortida": [
+    "65affc9 (HEAD -> main) Add Ubik",
+    "c625398 Remove the year from Dune",
+    "42ece39 Add Hyperion",
+    "5ee7aa8 Add a README",
+    "75c51b9 Update the book list",
+    "96a13df Add Neuromancer",
+    "abbf66d Add Kindred",
+    "56a53d7 Add the book list"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "65affc9",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "65affc9",
+      "pares": [
+       "c625398"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "c625398",
+      "pares": [
+       "42ece39"
+      ],
+      "missatge": "Remove the year from Dune",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "42ece39",
+      "pares": [
+       "5ee7aa8"
+      ],
+      "missatge": "Add Hyperion",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "5ee7aa8",
+      "pares": [
+       "75c51b9"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "75c51b9",
+      "pares": [
+       "96a13df"
+      ],
+      "missatge": "Update the book list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "96a13df",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  }
+ ]
+}

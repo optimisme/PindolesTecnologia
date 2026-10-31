@@ -1,0 +1,2495 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda/book-club",
+  "repo": {
+   "branca": "main",
+   "cap": "16a0895",
+   "operacio": null,
+   "commits": [
+    {
+     "hash": "16a0895",
+     "pares": [
+      "7757205"
+     ],
+     "missatge": "Add the first review",
+     "refs": [
+      "main",
+      "origin/main"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "7757205",
+     "pares": [
+      "abbf66d"
+     ],
+     "missatge": "Add a README",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "abbf66d",
+     "pares": [
+      "56a53d7"
+     ],
+     "missatge": "Add Kindred",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "56a53d7",
+     "pares": [],
+     "missatge": "Add the book list",
+     "refs": [],
+     "tags": []
+    }
+   ],
+   "fitxers": [
+    {
+     "nom": "README.md",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "books.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "reviews.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    }
+   ],
+   "stash": [],
+   "remot": {
+    "adreca": "git@github.com:ermessenda/book-club.git",
+    "commits": [
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ]
+   }
+  }
+ },
+ "accions": [
+  {
+   "accio": "qui guifre",
+   "aqui": "/home/guifre",
+   "repo": null
+  },
+  {
+   "accio": "git clone git@github.com:guifre/book-club.git",
+   "sortida": [
+    "Cloning into 'book-club'...",
+    "remote: Enumerating objects: 12, done.",
+    "remote: Counting objects: 100% (12/12), done.",
+    "remote: Compressing objects: 100% (6/6), done.",
+    "remote: Total 12 (delta 2), reused 0 (delta 0), pack-reused 0",
+    "Receiving objects: 100% (12/12), done.",
+    "Resolving deltas: 100% (2/2), done."
+   ],
+   "aqui": "/home/guifre",
+   "repo": null
+  },
+  {
+   "accio": "cd book-club",
+   "sortida": [],
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "16a0895",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git remote -v",
+   "sortida": [
+    "origin  git@github.com:guifre/book-club.git (fetch)",
+    "origin  git@github.com:guifre/book-club.git (push)"
+   ],
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "16a0895",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git remote add upstream git@github.com:ermessenda/book-club.git",
+   "sortida": [],
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "16a0895",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git remote -v",
+   "sortida": [
+    "origin  git@github.com:guifre/book-club.git (fetch)",
+    "origin  git@github.com:guifre/book-club.git (push)",
+    "upstream        git@github.com:ermessenda/book-club.git (fetch)",
+    "upstream        git@github.com:ermessenda/book-club.git (push)"
+   ],
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "16a0895",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "fora printf 'Dune\\nSolaris\\nKindred\\nNeuromancer\\n' > books.txt && git commit -qam \"Add Neuromancer\" && git push -q",
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "16a0895",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git fetch upstream",
+   "sortida": [
+    "remote: Enumerating objects: 5, done.",
+    "remote: Counting objects: 100% (5/5), done.",
+    "remote: Compressing objects: 100% (2/2), done.",
+    "remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0",
+    "Unpacking objects: 100% (3/3), 324 bytes | 108.00 KiB/s, done.",
+    "From github.com:ermessenda/book-club",
+    " * [new branch]      main       -> upstream/main"
+   ],
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "16a0895",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "eec74e2",
+      "pares": [
+       "16a0895"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "upstream/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git merge upstream/main",
+   "sortida": [
+    "Updating 16a0895..eec74e2",
+    "Fast-forward",
+    " books.txt | 1 +",
+    " 1 file changed, 1 insertion(+)"
+   ],
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "eec74e2",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "eec74e2",
+      "pares": [
+       "16a0895"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main",
+       "upstream/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git push",
+   "sortida": [
+    "Enumerating objects: 5, done.",
+    "Counting objects: 100% (5/5), done.",
+    "Delta compression using up to 4 threads",
+    "Compressing objects: 100% (2/2), done.",
+    "Writing objects: 100% (3/3), 344 bytes | 344.00 KiB/s, done.",
+    "Total 3 (delta 0), reused 0 (delta 0), pack-reused 0",
+    "To github.com:guifre/book-club.git",
+    "   16a0895..eec74e2  main -> main"
+   ],
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "eec74e2",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "eec74e2",
+      "pares": [
+       "16a0895"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main",
+       "upstream/main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "eec74e2",
+       "pares": [
+        "16a0895"
+       ],
+       "missatge": "Add Neuromancer",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git switch -c add-emma",
+   "sortida": [
+    "Switched to a new branch 'add-emma'"
+   ],
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "add-emma",
+    "cap": "eec74e2",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "eec74e2",
+      "pares": [
+       "16a0895"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "add-emma",
+       "upstream/main",
+       "origin/main",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "eec74e2",
+       "pares": [
+        "16a0895"
+       ],
+       "missatge": "Add Neuromancer",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "edita books.txt",
+   "noves": [
+    5
+   ],
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "add-emma",
+    "cap": "eec74e2",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "eec74e2",
+      "pares": [
+       "16a0895"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "add-emma",
+       "upstream/main",
+       "origin/main",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v3"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "eec74e2",
+       "pares": [
+        "16a0895"
+       ],
+       "missatge": "Add Neuromancer",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git commit -am \"Add Emma\"",
+   "sortida": [
+    "[add-emma f1f27bb] Add Emma",
+    " 1 file changed, 1 insertion(+)"
+   ],
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "add-emma",
+    "cap": "f1f27bb",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "f1f27bb",
+      "pares": [
+       "eec74e2"
+      ],
+      "missatge": "Add Emma",
+      "refs": [
+       "add-emma"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "eec74e2",
+      "pares": [
+       "16a0895"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "upstream/main",
+       "origin/main",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "eec74e2",
+       "pares": [
+        "16a0895"
+       ],
+       "missatge": "Add Neuromancer",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git push -u origin add-emma",
+   "sortida": [
+    "Enumerating objects: 5, done.",
+    "Counting objects: 100% (5/5), done.",
+    "Delta compression using up to 4 threads",
+    "Compressing objects: 100% (2/2), done.",
+    "Writing objects: 100% (3/3), 345 bytes | 345.00 KiB/s, done.",
+    "Total 3 (delta 0), reused 0 (delta 0), pack-reused 0",
+    "remote:",
+    "remote: Create a pull request for 'add-emma' on GitHub by visiting:",
+    "remote:      https://github.com/guifre/book-club/pull/new/add-emma",
+    "remote:",
+    "To github.com:guifre/book-club.git",
+    " * [new branch]      add-emma -> add-emma",
+    "branch 'add-emma' set up to track 'origin/add-emma'."
+   ],
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "add-emma",
+    "cap": "f1f27bb",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "f1f27bb",
+      "pares": [
+       "eec74e2"
+      ],
+      "missatge": "Add Emma",
+      "refs": [
+       "add-emma",
+       "origin/add-emma"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "eec74e2",
+      "pares": [
+       "16a0895"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "upstream/main",
+       "origin/main",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "f1f27bb",
+       "pares": [
+        "eec74e2"
+       ],
+       "missatge": "Add Emma",
+       "refs": [
+        "add-emma"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "eec74e2",
+       "pares": [
+        "16a0895"
+       ],
+       "missatge": "Add Neuromancer",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "fora git fetch -q git@github.com:guifre/book-club.git add-emma && git merge -q --no-ff -m \"Merge pull request #3 from guifre/add-emma\" FETCH_HEAD && git push -q",
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "add-emma",
+    "cap": "f1f27bb",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "f1f27bb",
+      "pares": [
+       "eec74e2"
+      ],
+      "missatge": "Add Emma",
+      "refs": [
+       "add-emma",
+       "origin/add-emma"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "eec74e2",
+      "pares": [
+       "16a0895"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "upstream/main",
+       "origin/main",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "f1f27bb",
+       "pares": [
+        "eec74e2"
+       ],
+       "missatge": "Add Emma",
+       "refs": [
+        "add-emma"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "eec74e2",
+       "pares": [
+        "16a0895"
+       ],
+       "missatge": "Add Neuromancer",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git switch main",
+   "sortida": [
+    "Switched to branch 'main'",
+    "Your branch is up to date with 'origin/main'."
+   ],
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "eec74e2",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "f1f27bb",
+      "pares": [
+       "eec74e2"
+      ],
+      "missatge": "Add Emma",
+      "refs": [
+       "origin/add-emma",
+       "add-emma"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "eec74e2",
+      "pares": [
+       "16a0895"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main",
+       "upstream/main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "f1f27bb",
+       "pares": [
+        "eec74e2"
+       ],
+       "missatge": "Add Emma",
+       "refs": [
+        "add-emma"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "eec74e2",
+       "pares": [
+        "16a0895"
+       ],
+       "missatge": "Add Neuromancer",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git fetch upstream",
+   "sortida": [
+    "remote: Enumerating objects: 1, done.",
+    "remote: Counting objects: 100% (1/1), done.",
+    "remote: Total 1 (delta 0), reused 0 (delta 0), pack-reused 0",
+    "Unpacking objects: 100% (1/1), 215 bytes | 215.00 KiB/s, done.",
+    "From github.com:ermessenda/book-club",
+    "   eec74e2..57694cf  main       -> upstream/main"
+   ],
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "eec74e2",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "57694cf",
+      "pares": [
+       "eec74e2",
+       "f1f27bb"
+      ],
+      "missatge": "Merge pull request #3 from guifre/add-emma",
+      "refs": [
+       "upstream/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "f1f27bb",
+      "pares": [
+       "eec74e2"
+      ],
+      "missatge": "Add Emma",
+      "refs": [
+       "origin/add-emma",
+       "add-emma"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "eec74e2",
+      "pares": [
+       "16a0895"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "f1f27bb",
+       "pares": [
+        "eec74e2"
+       ],
+       "missatge": "Add Emma",
+       "refs": [
+        "add-emma"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "eec74e2",
+       "pares": [
+        "16a0895"
+       ],
+       "missatge": "Add Neuromancer",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git merge upstream/main",
+   "sortida": [
+    "Updating eec74e2..57694cf",
+    "Fast-forward",
+    " books.txt | 1 +",
+    " 1 file changed, 1 insertion(+)"
+   ],
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "57694cf",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "57694cf",
+      "pares": [
+       "eec74e2",
+       "f1f27bb"
+      ],
+      "missatge": "Merge pull request #3 from guifre/add-emma",
+      "refs": [
+       "main",
+       "upstream/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "f1f27bb",
+      "pares": [
+       "eec74e2"
+      ],
+      "missatge": "Add Emma",
+      "refs": [
+       "origin/add-emma",
+       "add-emma"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "eec74e2",
+      "pares": [
+       "16a0895"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "f1f27bb",
+       "pares": [
+        "eec74e2"
+       ],
+       "missatge": "Add Emma",
+       "refs": [
+        "add-emma"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "eec74e2",
+       "pares": [
+        "16a0895"
+       ],
+       "missatge": "Add Neuromancer",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git push",
+   "sortida": [
+    "Enumerating objects: 1, done.",
+    "Counting objects: 100% (1/1), done.",
+    "Writing objects: 100% (1/1), 235 bytes | 235.00 KiB/s, done.",
+    "Total 1 (delta 0), reused 0 (delta 0), pack-reused 0",
+    "To github.com:guifre/book-club.git",
+    "   eec74e2..57694cf  main -> main"
+   ],
+   "aqui": "/home/guifre/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "57694cf",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "57694cf",
+      "pares": [
+       "eec74e2",
+       "f1f27bb"
+      ],
+      "missatge": "Merge pull request #3 from guifre/add-emma",
+      "refs": [
+       "main",
+       "upstream/main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "f1f27bb",
+      "pares": [
+       "eec74e2"
+      ],
+      "missatge": "Add Emma",
+      "refs": [
+       "origin/add-emma",
+       "add-emma"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "eec74e2",
+      "pares": [
+       "16a0895"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "16a0895",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:guifre/book-club.git",
+     "commits": [
+      {
+       "hash": "57694cf",
+       "pares": [
+        "eec74e2",
+        "f1f27bb"
+       ],
+       "missatge": "Merge pull request #3 from guifre/add-emma",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "f1f27bb",
+       "pares": [
+        "eec74e2"
+       ],
+       "missatge": "Add Emma",
+       "refs": [
+        "add-emma"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "eec74e2",
+       "pares": [
+        "16a0895"
+       ],
+       "missatge": "Add Neuromancer",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "16a0895",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

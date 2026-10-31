@@ -1,0 +1,224 @@
+titol: Instal·lar i configurar
+capcalera: [Instal·lar i configurar, "De zero a Git preparat"]
+presentacio: Instal·lar i configurar Git
+sense_config: true
+estat:
+  vista: res
+  taula:
+    titol: Quan cal instal·lar
+    files:
+      - [una vegada, a cada ordinador]
+      - [abans, del primer repositori]
+      - [després, només per actualitzar]
+# El `.bashrc` real d’Ubuntu té 117 línies: aquí en deixem dues perquè es vegi tot a l’editor.
+preparacio:
+  - printf "# ~/.bashrc\nalias ll='ls -l'\n" > .bashrc
+inici_parlat: Git s’instal·la una sola vegada a cada ordinador, abans del primer repositori. Tenim un Ubuntu acabat d’instal·lar, amb la carpeta personal buida.
+
+passos:
+  - titol: Mirem si ja hi és
+    objectiu: git --version diu quina versió tenim, si en tenim cap.
+    parlat: "Pas u: mirem si Git ja hi és."
+    accions:
+      # Sortida real d’`ubuntu:24.04` abans d’instal·lar res: al contenidor, Git ja hi és.
+      - ordre: git --version
+        presenta: Abans d’instal·lar res, ho comprovem.
+        parts:
+          - [--version, quina versió, "--version escriu quina versió hi ha."]
+        sortida:
+          - {text: "bash: git: command not found", tipus: error}
+        resultat: "La resposta és [[command not found]]: aquí encara no hi és."
+      - diu: Si en el teu ordinador aquesta ordre ja escriu una versió, pots saltar fins al pas quatre.
+
+  - titol: Instal·lem Git a Linux
+    objectiu: apt baixa el paquet i tot el que necessita.
+    parlat: "Pas dos: instal·lem Git a Linux."
+    accions:
+      # Sortides reals d’`apt update` i `apt install git` a ubuntu:24.04 (arm64), retallades:
+      # s’hi han tret les línies Get, Unpacking i la resta de Setting up.
+      - ordre: sudo apt update
+        presenta: Primer, actualitzem la llista de paquets.
+        parts:
+          - [sudo, com a administrador, "[[sudo]] executa l’ordre com a administrador."]
+          - [apt, el gestor de paquets, "[[apt]] és el programa que instal·la paquets a Ubuntu."]
+          - [update, actualitza la llista, "La paraula [[update]] només baixa la llista del que hi ha disponible. Encara no instal·la res."]
+        sortida:
+          - Reading package lists...
+          - Building dependency tree...
+          - Reading state information...
+          - 4 packages can be upgraded. Run 'apt list --upgradable' to see them.
+        resultat: La llista ja és al dia.
+      - ordre: sudo apt install git
+        presenta: Ara sí, instal·lem Git.
+        parts:
+          - [install, instal·la, "[[install]] baixa el paquet i l’instal·la."]
+          - [git, el paquet, "git és el nom del paquet."]
+        sortida:
+          - Reading package lists...
+          - Building dependency tree...
+          - Reading state information...
+          - "The following additional packages will be installed:"
+          - "  git-man libcurl3t64-gnutls liberror-perl perl ..."
+          - Setting up perl (5.38.2-3.2ubuntu0.6) ...
+          - Setting up git-man (1:2.43.0-1ubuntu7.4) ...
+          - Setting up git (1:2.43.0-1ubuntu7.4) ...
+        resultat: "[[apt]] ha instal·lat Git i, de passada, alguns paquets més."
+        estat:
+          taula: &paquets
+            titol: Què ha instal·lat apt
+            files:
+              - [git, el programa]
+              - [git-man, el manual de cada ordre]
+              - [libcurl, parlar amb servidors per https]
+              - [perl, algunes ordres de Git hi són escrites]
+            visibles: 1
+      - diu: El paquet git és el programa.
+      - diu: El manual és a part, al paquet [[git-man]].
+        estat: {taula: {<<: *paquets, visibles: 2}}
+      - diu: La biblioteca [[libcurl]] serveix per parlar amb servidors, com GitHub.
+        estat: {taula: {<<: *paquets, visibles: 3}}
+      - diu: Finalment, [[perl]] és un llenguatge de programació que fan servir algunes ordres de Git.
+        estat: {taula: {<<: *paquets, visibles: 4}}
+      - ordre: git --version
+        presenta: La prova, la mateixa ordre d’abans.
+        resultat: Ara escriu la versió. Git ja és instal·lat.
+        estat:
+          destaca: {text: 2.43.0, nota: la versió d’Ubuntu 24.04}
+
+  - titol: macOS i Windows
+    objectiu: Canvia com s’instal·la. La prova és la mateixa.
+    parlat: "Pas tres: passem a [[macOS]] i a Windows."
+    accions:
+      - diu: A cada sistema, l’ordre és una altra.
+        estat:
+          taula: &sistemes
+            titol: Com s’instal·la
+            cap: [Sistema, Ordre, Què fa]
+            files:
+              - [Linux, sudo apt install git, instal·la el paquet]
+              - [macOS, xcode-select --install, eines d’Apple amb Git]
+              - [macOS, brew install git, "amb Homebrew, si el tens"]
+              - [Windows, wsl --install, posa un Ubuntu a Windows]
+              - [WSL, sudo apt install git, com a Linux]
+            visibles: 1
+            actiu: 0
+      - diu: La fila de Linux ja l’hem vista. A Ubuntu es fa amb [[apt]].
+      - diu: "[[macOS]] no porta Git de sèrie, però Apple el dona dins de les seves eines per a desenvolupadors. [[xcode-select]] amb --install obre una finestra que les instal·la."
+        estat: {taula: {<<: *sistemes, visibles: 2, actiu: 1}}
+      - diu: Si fas servir [[Homebrew]], també tens l’ordre [[brew install git]], i tindràs una versió més nova.
+        estat: {taula: {<<: *sistemes, visibles: 3, actiu: 2}}
+      - diu: A Windows farem servir WSL. Obre [[PowerShell]] com a administrador i escriu [[wsl]] --install. Això posa un Ubuntu dins de Windows, i cal reiniciar.
+        estat: {taula: {<<: *sistemes, visibles: 4, actiu: 3}}
+      - diu: Després, a la terminal d’aquell Ubuntu, tot és igual que a Linux, amb les mateixes ordres d’[[apt]].
+        estat: {taula: {<<: *sistemes, visibles: 5, actiu: 4}}
+      - diu: "Sigui quin sigui el sistema, la prova és git --version. La versió pot ser una altra: el que importa és que n’escrigui una."
+
+  - titol: Diem a Git qui som
+    objectiu: Cada commit porta un nom i un correu, i una branca inicial.
+    parlat: "Pas quatre: diem a Git qui som."
+    accions:
+      - ordre: git config --global user.name "Ermessenda"
+        presenta: Primer, el nom que sortirà a cada commit.
+        parts:
+          - [git config, canvia la configuració, "[[git config]] llegeix i canvia la configuració."]
+          - [--global, per a tot l’ordinador, "--global val per a tots els repositoris d’aquest usuari."]
+          - [user.name, el nom, "[[user.name]] és el nom que signa els commits."]
+        resultat: No escriu res. Git només parla quan hi ha alguna cosa a dir.
+        estat:
+          taula: &config
+            titol: La configuració de Git
+            files:
+              - [user.name, Ermessenda]
+              - [user.email, ermessenda@example.com]
+              - [init.defaultBranch, main]
+            visibles: 1
+      - ordre: git config --global user.email "ermessenda@example.com"
+        presenta: Ara, el correu.
+        resultat: Fes servir el mateix correu que faràs servir a GitHub.
+        estat: {taula: {<<: *config, visibles: 2}}
+      - ordre: git config --global init.defaultBranch main
+        presenta: Finalment, el nom de la primera branca.
+        parts:
+          - [init.defaultBranch, la primera branca, "[[init.defaultBranch]] és el nom de la primera branca de cada repositori. Sense això, seria [[master]]."]
+        resultat: A partir d’ara, cada repositori nou començarà a la branca main.
+        estat: {taula: {<<: *config, visibles: 3}}
+      - ordre: git config user.name
+        presenta: Ho comprovem. Amb la clau sola, Git llegeix el valor.
+        resultat: Git ha guardat el nom.
+      - ordre: git config user.email
+        presenta: I el correu.
+        resultat: Tot això viu en un fitxer de la carpeta personal, i no cal tornar-ho a fer.
+
+  - titol: La branca al prompt
+    objectiu: El prompt ens diu sempre a quina branca som.
+    parlat: "Pas cinc: posem la branca al prompt."
+    accions:
+      - ordre: mkdir test
+        presenta: Per veure-ho, creem una carpeta de prova.
+      - ordre: cd test
+        presenta: Hi entrem.
+      - ordre: git init
+        presenta: I la convertim en un repositori, que és el tema de la lliçó següent.
+        resultat: Tenim un repositori, però el prompt no diu res de la branca.
+        estat: {prompt: '~/test$'}
+      - ordre: cd ..
+        presenta: Tornem a la carpeta personal.
+        estat: {prompt: null}
+      - edita: .bashrc
+        linies:
+          - "# ~/.bashrc"
+          - alias ll='ls -l'
+          - source /usr/lib/git-core/git-sh-prompt
+          - PS1='\w$(__git_ps1 " (%s)")\$ '
+        diu: Obrim punt [[bashrc]], el fitxer que [[bash]] llegeix en obrir cada terminal, i al final hi afegim dues línies.
+      - diu: "La primera carrega una funció que ve amb Git, [[__git_ps1]]. La segona defineix el prompt: la carpeta i la branca."
+        estat:
+          taula:
+            titol: El que hem afegit
+            files:
+              - [source, carrega un fitxer de bash]
+              - [__git_ps1, escriu la branca actual]
+              - [PS1, el text del prompt]
+              - ['\w', la carpeta on som]
+      - ordre: source ~/.bashrc
+        presenta: Perquè es llegeixi ara, sense tancar la terminal,
+        parts:
+          - [source, torna a llegir el fitxer, "source llegeix el fitxer en aquesta mateixa terminal."]
+        resultat: No hi ha cap error. Ara ho provem.
+      - ordre: cd test
+        presenta: Tornem a entrar al repositori.
+        resultat: Ara el prompt diu main, entre parèntesis.
+      - ordre: git branch --show-current
+        presenta: Preguntem-ho a Git, per comparar.
+        resultat: És la mateixa branca. A partir d’ara, sempre sabrem on som.
+      - diu: Quan fem servir Ubuntu o WSL, aquest camí és el bo. En altres sistemes Linux, el fitxer pot ser en un altre lloc.
+
+  - titol: A macOS, zsh
+    objectiu: La terminal de macOS és zsh, i el prompt es configura diferent.
+    parlat: "Pas sis: mirem el prompt a [[macOS]]."
+    accions:
+      - diu: La terminal de [[macOS]] no fa servir [[bash]], sinó [[zsh]]. El fitxer és punt [[zshrc]], i les línies són unes altres.
+        estat:
+          taula: &zsh
+            titol: Al final de ~/.zshrc
+            files:
+              - [carrega, autoload -Uz vcs_info]
+              - [cada prompt, 'precmd() { vcs_info }']
+              - [format, "zstyle ':vcs_info:git:*' formats ' (%b)'"]
+              - [permet, setopt PROMPT_SUBST]
+              - [prompt, "PROMPT='%~${vcs_info_msg_0_}%# '"]
+            visibles: 1
+      - diu: "[[zsh]] porta la seva pròpia eina per saber la branca, [[vcs_info]]. La primera línia la carrega."
+      - diu: La segona la fa funcionar abans de cada prompt.
+        estat: {taula: {<<: *zsh, visibles: 2}}
+      - diu: La tercera diu que només volem el nom de la branca, entre parèntesis.
+        estat: {taula: {<<: *zsh, visibles: 3}}
+      - diu: Les dues últimes construeixen el prompt, amb la carpeta i la branca.
+        estat: {taula: {<<: *zsh, visibles: 5}}
+      - diu: Després, [[source ~/.zshrc]] i entra en un repositori. La idea és la mateixa que a [[bash]].
+
+resum:
+  - Instal·la Git una vegada i comprova-ho amb git --version.
+  - Configura user.name, user.email i init.defaultBranch.
+  - Posa la branca al prompt per saber sempre on ets.
+practica: instal·la Git, configura el teu nom i el teu correu i comprova’ls amb [[git config]].

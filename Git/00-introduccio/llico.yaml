@@ -1,131 +1,145 @@
-titol: 'Introducció a Git: versions, historial i col·laboració'
-titol_curt: INTRODUCCIÓ
-capcalera:
-- INTRODUCCIÓ A GIT
-- Versions, historial i col·laboració
-presentacio: Introducció a [[Git]]
-tipus: conceptual
-etiquetatge: explicit
-objectiu: entendre per què serveix un sistema de control de versions abans d’escriure cap ordre.
-inici: >-
-  No cal executar cap comanda. Lliçó conceptual prèvia a la primera pràctica.
-inici_parlat: No cal tenir res instal·lat per seguir aquesta lliçó.
-escenes:
-- id: g_problema
-  etiqueta: EL PUNT DE PARTIDA
-  titol: Un projecte canvia cada dia
-  visual: >-
-    Un projecte web evoluciona; després, tres còpies amb noms final, final2 i final-definitiu mostren
-    la dificultat de seguir els canvis.
-  passos:
-  - id: canvis
-    vista: project
-    text: >-
-      Un projecte canvia cada dia. Afegim una pàgina, corregim un error o tornem a una idea anterior.
-      Amb el temps, necessitem entendre com hem arribat fins aquí.
-    pausa: 2.5
-  - id: copies
-    vista: copies
-    text: >-
-      Acumular carpetes amb noms com final i definitiu fa difícil saber què conté cadascuna. També complica
-      combinar la feina de diverses persones.
-    pausa: 3
-- id: g_historial
-  etiqueta: CONTROL DE VERSIONS
-  titol: Git organitza la història del projecte
-  visual: >-
-    Historial de tres versions identificades amb missatges. El conjunt forma part del repositori, sense
-    mostrar comandes.
-  passos:
-  - id: git
-    vista: history
-    text: >-
-      [[Git]] és un sistema de control de versions. Permet registrar l’estat d’un projecte i consultar
-      després la seva evolució.
-    pausa: 2.5
-  - id: registre
-    vista: records
-    text: >-
-      Cada registre, anomenat [[commit]], identifica una versió i inclou un missatge que explica el canvi.
-      El repositori conserva aquest historial.
-    pausa: 3
-- id: g_comparar
-  etiqueta: ENTENDRE ELS CANVIS
-  titol: Comparar ajuda a investigar
-  visual: >-
-    Dues versions de la mateixa pàgina amb la línia del menú modificada; fletxa cap a la comparació i
-    ressaltat del canvi.
-  passos:
-  - id: diferencies
-    vista: compare
-    text: >-
-      Podem comparar dues versions per veure què ha canviat. Si una modificació introdueix un problema,
-      l’historial ens dona un punt de partida per investigar-lo.
-    pausa: 3
-- id: g_local
-  etiqueta: AL TEU ORDINADOR
-  titol: El repositori local conserva les versions
-  visual: >-
-    Ordinador amb historial propi. Es manté visible quan s’apaga la connexió a internet.
-  passos:
-  - id: local
-    vista: local
-    text: >-
-      [[Git]] funciona al teu ordinador. Pots registrar i consultar versions sense connexió a internet.
-      La informació queda al repositori local.
-    pausa: 3
-- id: g_compartir
-  etiqueta: TREBALL EN EQUIP
-  titol: Compartir i integrar la feina
-  visual: >-
-    Dos ordinadors i un servei remot amb fletxes de compartir. Git i GitHub tenen etiquetes separades.
-  passos:
-  - id: servei
-    vista: remote
-    text: >-
-      [[GitHub]] és un servei on podem allotjar repositoris i compartir-los. És una de les eines que podem
-      utilitzar amb [[Git]].
-    pausa: 2.5
-  - id: equip
-    vista: team
-    text: >-
-      Cada persona pot treballar amb la seva còpia i compartir després les versions. La integració permet
-      reunir els canvis i revisar el resultat.
-    pausa: 3
-- id: g_criteri
-  etiqueta: REGISTRAR I REVISAR
-  titol: Les decisions continuen sent nostres
-  visual: >-
-    Editor i historial diferenciats. Desar al fitxer no crea un nou registre. Revisar i provar són passos
-    humans.
-  passos:
-  - id: decidir
-    vista: intentional
-    text: >-
-      El projecte no es registra a cada tecla. Nosaltres decidim quan guardem una versió a l’historial.
-      Desar un fitxer a l’editor és una acció diferent.
-    pausa: 3
-  - id: provar
-    vista: review
-    text: >-
-      Una versió registrada tampoc garanteix que tot funcioni bé. Cal revisar els canvis i comprovar el
-      resultat del programa.
-    pausa: 3
-- id: g_resum
-  etiqueta: PER COMENÇAR
-  titol: Registrar. Comparar. Col·laborar.
-  visual: >-
-    Tres idees generals, ressaltades una per una. La pròxima lliçó introduirà les comandes.
-  passos:
-  - id: resum
-    vista: summary
-    text: >-
-      [[Git]] ens ajuda a conservar versions, entendre les diferències i coordinar la feina. Aquestes
-      són les tres idees amb què comencem.
-    pausa: 3
-  - id: seguent
-    vista: next
-    text: >-
-      A la lliçó següent prepararem l’ordinador per treballar amb [[Git]]. Després guardarem i publicarem
-      la primera versió d’un projecte, pas a pas.
-    pausa: 3
+titol: Introducció
+capcalera: [Per què Git, "Un historial en lloc de còpies"]
+presentacio: Per què Git
+estat:
+  vista: res
+  taula: &carpeta
+    titol: La carpeta notes
+    files:
+      - [final.txt, la primera llista]
+      - [final_v2.txt, amb un llibre més]
+      - [final_v2_good.txt, sense Solaris]
+    visibles: 0
+inici_parlat: Abans d’aprendre cap ordre, mirem quin problema resol Git. Comencem sense Git, com treballa gairebé tothom el primer dia.
+
+passos:
+  - titol: Una carpeta plena de còpies
+    objectiu: Sense Git, cada versió és una còpia del fitxer.
+    parlat: "Pas u: fem una carpeta plena de còpies."
+    accions:
+      - ordre: mkdir notes
+        presenta: Creem una carpeta, notes.
+      - ordre: cd notes
+        presenta: I hi entrem.
+      - edita: final.txt
+        linies: [Dune, Solaris]
+        diu: Hi escrivim una llista de llibres, i com que ja està acabada, el fitxer es diu [[final.txt]].
+      - diu: A l’esquerra anirem apuntant què hi ha a cada fitxer.
+        estat: {taula: {<<: *carpeta, visibles: 1}}
+      - ordre: cp final.txt final_v2.txt
+        presenta: Volem afegir-hi un llibre, però fem una còpia, per si de cas.
+        parts:
+          - [cp, copia un fitxer, "[[cp]] copia un fitxer."]
+      - edita: final_v2.txt
+        linies: [Dune, Solaris, Kindred]
+        diu: A la còpia hi afegim Kindred.
+      - diu: Ja tenim dues versions.
+        estat: {taula: {<<: *carpeta, visibles: 2}}
+      - ordre: cp final_v2.txt final_v2_good.txt
+        presenta: Una altra còpia, ara per provar una cosa.
+      - edita: final_v2_good.txt
+        linies: [Dune, Kindred]
+        diu: En aquesta traiem Solaris.
+      - ordre: ls
+        presenta: Mirem què tenim.
+        resultat: Tres fitxers per a una sola llista, i aquí encara són pocs.
+        estat: {taula: {<<: *carpeta, visibles: 3}}
+
+  - titol: Què no ens diuen les còpies
+    objectiu: Els noms no diuen quina és la bona, qui l’ha fet ni per què.
+    parlat: "Pas dos: mirem què no ens diuen les còpies."
+    accions:
+      - ordre: diff final.txt final_v2.txt
+        presenta: Podem comparar dos fitxers a mà.
+        parts:
+          - [diff, compara dos fitxers, "diff ens mostra què canvia entre dos fitxers."]
+        resultat: Diu que hi ha una línia nova, Kindred, i prou.
+      - diu: "Això és tot el que sabem. Ni el nom ni el fitxer responen el que de veritat ens interessa."
+        estat:
+          taula: &preguntes
+            titol: El que no sabem
+            files:
+              - [Quina és la bona, final_v2 o final_v2_good]
+              - [Qui l’ha canviat, cap fitxer ho diu]
+              - [Per què, cap fitxer ho diu]
+              - [Com es torna enrere, buscant la còpia correcta]
+            visibles: 1
+      - diu: No sabem quina versió és la bona. El nom good només ho diu el dia que el vam posar.
+        estat: {taula: {<<: *preguntes, visibles: 2}}
+      - diu: Tampoc sabem qui ha fet cada canvi.
+        estat: {taula: {<<: *preguntes, visibles: 3}}
+      - diu: No sabem per què hem tret Solaris.
+        estat: {taula: {<<: *preguntes, visibles: 4}}
+      - diu: I si dues persones treballen amb la seva còpia, algú les ha d’ajuntar a mà, línia a línia.
+
+  - titol: Git guarda un historial
+    objectiu: Un sol fitxer, i cada versió guardada amb qui, quan i per què.
+    parlat: "Pas tres: mirem què fa Git."
+    accions:
+      - diu: Git és un programa que guarda les versions d’una carpeta. Hi ha un sol fitxer, i l’historial és a part.
+        estat:
+          taula: &commit
+            titol: Cada versió guardada porta
+            files:
+              - [fitxers, una foto de tota la carpeta]
+              - [autor, qui l’ha guardada]
+              - [data, quan s’ha guardat]
+              - [missatge, per què]
+            visibles: 1
+      - diu: Cada versió guardada es diu [[commit]]. És una foto de tota la carpeta en aquell moment.
+      - diu: La foto porta el nom de qui l’ha fet.
+        estat: {taula: {<<: *commit, visibles: 2}}
+      - diu: Porta la data.
+        estat: {taula: {<<: *commit, visibles: 3}}
+      - diu: I porta un missatge, escrit per nosaltres, que diu per què hem fet el canvi.
+        estat: {taula: {<<: *commit, visibles: 4}}
+      - diu: Amb això podem tornar a qualsevol versió, provar idees sense por i treballar en equip sobre els mateixos fitxers.
+
+  - titol: Git no és GitHub
+    objectiu: Git és el programa. GitHub és un lloc on compartir el repositori.
+    parlat: "Pas quatre: Git no és el mateix que GitHub."
+    accions:
+      - diu: Aquests dos noms es confonen sovint, però són dues coses.
+        estat:
+          taula: &github
+            titol: Dues coses diferents
+            cap: ['', Git, GitHub]
+            files:
+              - [què és, un programa, un servei web]
+              - [on és, al teu ordinador, a internet]
+              - [per a què, guardar l’historial, compartir-lo]
+              - [què cal, res, un compte]
+            visibles: 1
+      - diu: Git és un programa, i GitHub és un servei web.
+      - diu: Git funciona al teu ordinador, sense connexió. GitHub és a internet.
+        estat: {taula: {<<: *github, visibles: 2}}
+      - diu: Git guarda l’historial, i GitHub el comparteix amb altres persones.
+        estat: {taula: {<<: *github, visibles: 3}}
+      - diu: Per fer servir Git no cal cap compte. Per a GitHub, sí. Durant moltes lliçons no el necessitarem.
+        estat: {taula: {<<: *github, visibles: 4}}
+
+  - titol: Com és aquesta sèrie
+    objectiu: A l’esquerra, el que Git guarda. A la dreta, l’ordre que ho canvia.
+    parlat: "Pas cinc: mirem com és la sèrie."
+    accions:
+      - diu: Cada lliçó és curta i té un sol objectiu. Tot el que veuràs és real, i ho pots escriure tu mateix.
+        estat:
+          taula: &serie
+            titol: Els blocs de la sèrie
+            files:
+              - [Començar, instal·lar i crear un repositori]
+              - [Guardar, commits i com fer-los bé]
+              - [Historial, llegir el passat i tornar-hi]
+              - [Desfer, corregir el que ha sortit malament]
+              - [Branques, provar coses sense tocar la resta]
+              - [Remots, GitHub i treballar amb altres]
+              - [Equip, revisar i contribuir]
+            visibles: 7
+      - diu: L’idea que ho ordena tot és aquesta. Git és fàcil quan es veu. A l’esquerra hi haurà sempre el que Git té guardat, i a la dreta, la terminal amb l’ordre que ho canvia.
+      - diu: L’exemple serà sempre el mateix, un club de lectura amb una llista de llibres. No cal saber programar.
+
+resum:
+  - Les còpies no diuen quina és la bona, qui l’ha fet ni per què.
+  - Git guarda un historial de versions amb qui, quan i per què.
+  - Git és el programa, i GitHub, un lloc per compartir.
+practica: busca una carpeta teva amb fitxers com [[final_v2]] i pensa què t’agradaria saber-ne.

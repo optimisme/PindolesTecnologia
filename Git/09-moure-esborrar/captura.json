@@ -1,0 +1,1771 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda/book-club",
+  "repo": {
+   "branca": "main",
+   "cap": "10488ec",
+   "operacio": null,
+   "commits": [
+    {
+     "hash": "10488ec",
+     "pares": [
+      "a9dacdd"
+     ],
+     "missatge": "Add club notes",
+     "refs": [
+      "main"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "a9dacdd",
+     "pares": [
+      "abbf66d"
+     ],
+     "missatge": "Ignore log files",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "abbf66d",
+     "pares": [
+      "56a53d7"
+     ],
+     "missatge": "Add Kindred",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "56a53d7",
+     "pares": [],
+     "missatge": "Add the book list",
+     "refs": [],
+     "tags": []
+    }
+   ],
+   "fitxers": [
+    {
+     "nom": ".gitignore",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "books.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "notes.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    }
+   ],
+   "stash": []
+  }
+ },
+ "accions": [
+  {
+   "accio": "git mv notes.txt ideas.txt",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "10488ec",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "ideas.txt",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "notes.txt",
+      "repo": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "Changes to be committed:",
+    "  (use \"git restore --staged <file>...\" to unstage)",
+    {
+     "text": "        renamed:    notes.txt -> ideas.txt",
+     "tipus": "ok"
+    },
+    ""
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "10488ec",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "ideas.txt",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "notes.txt",
+      "repo": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -m \"Rename notes to ideas\"",
+   "sortida": [
+    "[main d566d35] Rename notes to ideas",
+    " 1 file changed, 0 insertions(+), 0 deletions(-)",
+    " rename notes.txt => ideas.txt (100%)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "d566d35",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "ideas.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "mv ideas.txt plans.txt",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "d566d35",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "ideas.txt",
+      "repo": "v1",
+      "stage": "v1"
+     },
+     {
+      "nom": "plans.txt",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "Changes not staged for commit:",
+    "  (use \"git add/rm <file>...\" to update what will be committed)",
+    "  (use \"git restore <file>...\" to discard changes in working directory)",
+    {
+     "text": "        deleted:    ideas.txt",
+     "tipus": "error"
+    },
+    "",
+    "Untracked files:",
+    "  (use \"git add <file>...\" to include in what will be committed)",
+    {
+     "text": "        plans.txt",
+     "tipus": "error"
+    },
+    "",
+    "no changes added to commit (use \"git add\" and/or \"git commit -a\")"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "d566d35",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "ideas.txt",
+      "repo": "v1",
+      "stage": "v1"
+     },
+     {
+      "nom": "plans.txt",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git add .",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "d566d35",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "ideas.txt",
+      "repo": "v1"
+     },
+     {
+      "nom": "plans.txt",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "Changes to be committed:",
+    "  (use \"git restore --staged <file>...\" to unstage)",
+    {
+     "text": "        renamed:    ideas.txt -> plans.txt",
+     "tipus": "ok"
+    },
+    ""
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "d566d35",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "ideas.txt",
+      "repo": "v1"
+     },
+     {
+      "nom": "plans.txt",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -m \"Rename ideas to plans\"",
+   "sortida": [
+    "[main 7ddc70c] Rename ideas to plans",
+    " 1 file changed, 0 insertions(+), 0 deletions(-)",
+    " rename ideas.txt => plans.txt (100%)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "7ddc70c",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "7ddc70c",
+      "pares": [
+       "d566d35"
+      ],
+      "missatge": "Rename ideas to plans",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "plans.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline plans.txt",
+   "sortida": [
+    "7ddc70c (HEAD -> main) Rename ideas to plans"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "7ddc70c",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "7ddc70c",
+      "pares": [
+       "d566d35"
+      ],
+      "missatge": "Rename ideas to plans",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "plans.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline --follow plans.txt",
+   "sortida": [
+    "7ddc70c (HEAD -> main) Rename ideas to plans",
+    "d566d35 Rename notes to ideas",
+    "10488ec Add club notes"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "7ddc70c",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "7ddc70c",
+      "pares": [
+       "d566d35"
+      ],
+      "missatge": "Rename ideas to plans",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "plans.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git rm plans.txt",
+   "sortida": [
+    "rm 'plans.txt'"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "7ddc70c",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "7ddc70c",
+      "pares": [
+       "d566d35"
+      ],
+      "missatge": "Rename ideas to plans",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "plans.txt",
+      "repo": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "ls",
+   "sortida": [
+    "books.txt"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "7ddc70c",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "7ddc70c",
+      "pares": [
+       "d566d35"
+      ],
+      "missatge": "Rename ideas to plans",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "plans.txt",
+      "repo": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -m \"Remove the plans\"",
+   "sortida": [
+    "[main 188dec7] Remove the plans",
+    " 1 file changed, 3 deletions(-)",
+    " delete mode 100644 plans.txt"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "188dec7",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "188dec7",
+      "pares": [
+       "7ddc70c"
+      ],
+      "missatge": "Remove the plans",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7ddc70c",
+      "pares": [
+       "d566d35"
+      ],
+      "missatge": "Rename ideas to plans",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "edita books.txt",
+   "noves": [
+    4
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "188dec7",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "188dec7",
+      "pares": [
+       "7ddc70c"
+      ],
+      "missatge": "Remove the plans",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7ddc70c",
+      "pares": [
+       "d566d35"
+      ],
+      "missatge": "Rename ideas to plans",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git rm books.txt",
+   "sortida": [
+    {
+     "text": "error: the following file has local modifications:",
+     "tipus": "error"
+    },
+    "    books.txt",
+    "(use --cached to keep the file, or -f to force removal)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "188dec7",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "188dec7",
+      "pares": [
+       "7ddc70c"
+      ],
+      "missatge": "Remove the plans",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7ddc70c",
+      "pares": [
+       "d566d35"
+      ],
+      "missatge": "Rename ideas to plans",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "ls",
+   "sortida": [
+    "books.txt"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "188dec7",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "188dec7",
+      "pares": [
+       "7ddc70c"
+      ],
+      "missatge": "Remove the plans",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7ddc70c",
+      "pares": [
+       "d566d35"
+      ],
+      "missatge": "Rename ideas to plans",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git add books.txt",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "188dec7",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "188dec7",
+      "pares": [
+       "7ddc70c"
+      ],
+      "missatge": "Remove the plans",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7ddc70c",
+      "pares": [
+       "d566d35"
+      ],
+      "missatge": "Rename ideas to plans",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -m \"Add Ubik\"",
+   "sortida": [
+    "[main a7f982d] Add Ubik",
+    " 1 file changed, 1 insertion(+)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "a7f982d",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "a7f982d",
+      "pares": [
+       "188dec7"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "188dec7",
+      "pares": [
+       "7ddc70c"
+      ],
+      "missatge": "Remove the plans",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7ddc70c",
+      "pares": [
+       "d566d35"
+      ],
+      "missatge": "Rename ideas to plans",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "nothing to commit, working tree clean"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "a7f982d",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "a7f982d",
+      "pares": [
+       "188dec7"
+      ],
+      "missatge": "Add Ubik",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "188dec7",
+      "pares": [
+       "7ddc70c"
+      ],
+      "missatge": "Remove the plans",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7ddc70c",
+      "pares": [
+       "d566d35"
+      ],
+      "missatge": "Rename ideas to plans",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "d566d35",
+      "pares": [
+       "10488ec"
+      ],
+      "missatge": "Rename notes to ideas",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "10488ec",
+      "pares": [
+       "a9dacdd"
+      ],
+      "missatge": "Add club notes",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "a9dacdd",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  }
+ ]
+}

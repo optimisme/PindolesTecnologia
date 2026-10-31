@@ -1,0 +1,92 @@
+titol: Què és un remot
+capcalera: [Què és un remot, Un altre repositori]
+presentacio: Què és un remot
+estat: {vista: remot}
+preparacio:
+  - llibres
+inici_parlat: Tenim book-club amb tres commits, tots en aquesta màquina. A sota hi ha el nostre repositori, i a dalt, [[origin]], encara sense res.
+
+passos:
+  - titol: Un repositori sense carpeta
+    objectiu: Un remot és un repositori més, i el podem crear nosaltres.
+    parlat: "Pas u: creem un repositori sense carpeta de treball."
+    accions:
+      - ordre: git remote
+        presenta: Preguntem a Git quins remots coneix.
+        resultat: No escriu res. De moment, no en té cap.
+      - ordre: git init --bare ../book-club.git
+        presenta: Creem un repositori nou, al costat de book-club.
+        parts:
+          - [--bare, sense carpeta de treball, "--bare vol dir nu: un repositori sense carpeta de treball."]
+          - [../book-club.git, on el creem, "Els dos punts pugen una carpeta, i allà es crea [[book-club.git]]."]
+        resultat: "Git escriu [[Initialized empty Git repository]]: un repositori nou i buit."
+      - ordre: ls ..
+        presenta: Mirem què hi ha a la carpeta de dalt.
+        resultat: Hi ha dues carpetes. La nostra, i el repositori nou, que per costum acaba en .git.
+      - ordre: ls ../book-club.git
+        presenta: I ara mirem a dins.
+        resultat: Aquí no hi ha books.txt, i tampoc README. Només hi ha el que Git guarda dins de .git.
+      - diu: En un repositori nu no s’hi treballa. Només serveix per rebre commits i per donar-los.
+
+  - titol: Connectem els repositoris
+    objectiu: Un remot és un nom curt per a una adreça.
+    parlat: "Pas dos: connectem els dos repositoris."
+    accions:
+      - ordre: git remote add origin ../book-club.git
+        presenta: Diem a Git on és l’altre repositori.
+        parts:
+          - [git remote add, afegeix un remot, "[[git remote add]] afegeix un remot."]
+          - [origin, el nom curt, "[[origin]] és el nom curt. Es podria dir d’una altra manera, però aquest és el costum."]
+          - [../book-club.git, l’adreça, I aquesta és l’adreça. Aquí és una carpeta.]
+        resultat: A dalt ja surt l’adreça. El remot continua buit.
+      - ordre: git remote -v
+        presenta: Tornem a preguntar, ara amb -v.
+        parts:
+          - ['-v', amb l’adreça, "-v mostra també l’adreça."]
+        resultat: Surt dues vegades, una per portar commits i l’altra per enviar-los.
+
+  - titol: Pugem els commits
+    objectiu: git push copia els nostres commits a l’altre repositori.
+    parlat: "Pas tres: pugem els commits."
+    accions:
+      - ordre: git push origin main
+        presenta: Enviem els commits al remot.
+        parts:
+          - [git push, envia els commits, "[[git push]] envia commits a un remot."]
+          - [origin, a quin remot, "[[origin]] diu a quin remot."]
+          - [main, quina branca, "Finalment, main diu quina branca."]
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        espera: .8
+        resultat: "Git escriu [[new branch]]: al remot hi ha una branca main nova, amb els tres commits."
+      - ordre: git -C ../book-club.git log --oneline
+        presenta: Ho comprovem des de dins del remot.
+        parts:
+          - ['-C', executa-ho allà, "-C fa que Git treballi en aquella carpeta, sense haver-hi d’entrar."]
+        resultat: Són els mateixos tres commits, amb els mateixos hashos.
+      - ordre: ls ../book-club.git
+        presenta: I la carpeta del remot.
+        resultat: Tot igual, sense cap fitxer a la vista. Els commits són a dins, a la carpeta objects.
+        estat: {destaca: {text: objects, nota: aquí hi ha els commits}}
+
+  - titol: Un commit més
+    objectiu: git push només envia el que falta.
+    parlat: "Pas quatre: fem un altre commit."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer]
+        diu: Afegim un llibre a books.txt.
+      - ordre: git commit -am "Add Neuromancer"
+        presenta: I en fem un commit.
+        resultat: A sota hi ha quatre commits, i a dalt, tres. El remot no canvia sol.
+      - ordre: git push origin main
+        presenta: Tornem a enviar.
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        espera: .8
+        resultat: Només ha viatjat el commit nou. Els dos repositoris tornen a ser iguals.
+      - diu: A la web de [[GitHub]] passa exactament això. Un remot és un altre repositori, i només canvia l’adreça.
+
+resum:
+  - Un remot és un altre repositori, amb un nom curt.
+  - Un repositori --bare guarda commits, però no té carpeta de treball.
+  - git push copia al remot els commits que hi falten.
+practica: crea un repositori --bare, afegeix-lo com a origin i fes-hi un git push.

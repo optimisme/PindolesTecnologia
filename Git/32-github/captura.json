@@ -1,0 +1,423 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda/book-club",
+  "repo": {
+   "branca": "main",
+   "cap": "6687d6e",
+   "operacio": null,
+   "commits": [
+    {
+     "hash": "6687d6e",
+     "pares": [
+      "ab1a247"
+     ],
+     "missatge": "Add Neuromancer",
+     "refs": [
+      "main"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "ab1a247",
+     "pares": [
+      "8c82be2"
+     ],
+     "missatge": "Add a README",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "8c82be2",
+     "pares": [
+      "14e8207"
+     ],
+     "missatge": "Add Kindred",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "14e8207",
+     "pares": [],
+     "missatge": "Add the book list",
+     "refs": [],
+     "tags": []
+    }
+   ],
+   "fitxers": [
+    {
+     "nom": "README.md",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "books.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    }
+   ],
+   "stash": []
+  }
+ },
+ "accions": [
+  {
+   "accio": "git remote add origin git@github.com:ermessenda/book-club.git",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "6687d6e",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "6687d6e",
+      "pares": [
+       "ab1a247"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "ab1a247",
+      "pares": [
+       "8c82be2"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "8c82be2",
+      "pares": [
+       "14e8207"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "14e8207",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:ermessenda/book-club.git",
+     "commits": []
+    }
+   }
+  },
+  {
+   "accio": "git config remote.origin.url",
+   "sortida": [
+    "git@github.com:ermessenda/book-club.git"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "6687d6e",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "6687d6e",
+      "pares": [
+       "ab1a247"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "ab1a247",
+      "pares": [
+       "8c82be2"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "8c82be2",
+      "pares": [
+       "14e8207"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "14e8207",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:ermessenda/book-club.git",
+     "commits": []
+    }
+   }
+  },
+  {
+   "accio": "git push origin main",
+   "sortida": [
+    "Enumerating objects: 12, done.",
+    "Counting objects: 100% (12/12), done.",
+    "Delta compression using up to 4 threads",
+    "Compressing objects: 100% (6/6), done.",
+    "Writing objects: 100% (12/12), 950 bytes | 950.00 KiB/s, done.",
+    "Total 12 (delta 1), reused 0 (delta 0), pack-reused 0",
+    "To github.com:ermessenda/book-club.git",
+    " * [new branch]      main -> main"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "6687d6e",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "6687d6e",
+      "pares": [
+       "ab1a247"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "ab1a247",
+      "pares": [
+       "8c82be2"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "8c82be2",
+      "pares": [
+       "14e8207"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "14e8207",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:ermessenda/book-club.git",
+     "commits": [
+      {
+       "hash": "6687d6e",
+       "pares": [
+        "ab1a247"
+       ],
+       "missatge": "Add Neuromancer",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "ab1a247",
+       "pares": [
+        "8c82be2"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "8c82be2",
+       "pares": [
+        "14e8207"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "14e8207",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git ls-remote origin",
+   "sortida": [
+    "6687d6e39e0fc324a5b3451e8d46c48bf756bcb6        HEAD",
+    "6687d6e39e0fc324a5b3451e8d46c48bf756bcb6        refs/heads/main"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "6687d6e",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "6687d6e",
+      "pares": [
+       "ab1a247"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "ab1a247",
+      "pares": [
+       "8c82be2"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "8c82be2",
+      "pares": [
+       "14e8207"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "14e8207",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:ermessenda/book-club.git",
+     "commits": [
+      {
+       "hash": "6687d6e",
+       "pares": [
+        "ab1a247"
+       ],
+       "missatge": "Add Neuromancer",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "ab1a247",
+       "pares": [
+        "8c82be2"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "8c82be2",
+       "pares": [
+        "14e8207"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "14e8207",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

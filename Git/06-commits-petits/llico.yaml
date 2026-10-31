@@ -1,0 +1,156 @@
+titol: Commits petits
+capcalera: [Commits petits, "Un commit, una idea"]
+presentacio: Commits petits
+preparacio:
+  - llibres 2
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+  - printf 'Dune (1965)\nSolaris\nKindred\nNeuromancer\nBeloved\nFoundation\n' > books.txt
+  - git commit -qam "Update the book list"
+inici_parlat: Tenim book-club amb quatre commits. Un bon commit fa una sola cosa, i això vol dir triar què hi entra.
+
+passos:
+  - titol: Dos canvis alhora
+    objectiu: Sovint fem dues coses seguides abans de guardar.
+    parlat: "Pas u: fem dos canvis alhora."
+    accions:
+      - edita: books.txt
+        linies: [Dune (1965), Solaris, Kindred, Neuromancer, Beloved, Foundation, Hyperion]
+        diu: Afegim un llibre a la llista, [[Hyperion]].
+      - edita: README.md
+        linies: ['# Book Club']
+        diu: I, ja que hi som, creem un fitxer [[README.md]], amb el títol del projecte.
+      - ordre: git status
+        presenta: Mirem com està tot.
+        resultat: Un fitxer modificat i un de nou, i no tenen res a veure l’un amb l’altre.
+      - diu: Si ho guardem tot en un sol commit, el missatge haurà de parlar de dues coses, i després no podrem desfer-ne només una.
+
+  - titol: Un fitxer cada vegada
+    objectiu: git add per fitxers separa dos canvis en dos commits.
+    parlat: "Pas dos: preparem un fitxer cada vegada."
+    accions:
+      - ordre: git add README.md
+        presenta: Preparem només el [[README.md]].
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+        resultat: books.txt es queda on era, a la carpeta.
+      - ordre: git commit -m "Add a README"
+        presenta: Primer commit.
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+        resultat: Només hi ha entrat un fitxer.
+      - ordre: git add books.txt
+        presenta: Ara, l’altre fitxer.
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+      - ordre: git commit -m "Add Hyperion"
+        presenta: Segon commit.
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+      - ordre: git log --oneline
+        presenta: Mirem l’historial.
+        resultat: Tenim dos commits, i cada missatge diu exactament què fa.
+
+  - titol: Dos canvis al mateix fitxer
+    objectiu: Si els dos canvis són al mateix fitxer, git add se’ls emporta tots dos.
+    parlat: "Pas tres: fem dos canvis al mateix fitxer."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Beloved, Foundation, Hyperion, Ubik]
+        diu: Traiem l’any de Dune, a la primera línia, i afegim [[Ubik]] al final.
+      - ordre: git diff
+        presenta: Mirem els canvis.
+        resultat: Són dues idees diferents, però al mateix fitxer. Amb git add books.txt, entrarien totes dues.
+
+  - titol: Preparem un tros
+    objectiu: git add -p pregunta tros a tros què volem preparar.
+    parlat: "Pas quatre: preparem només un tros."
+    accions:
+      # `git add -p` és interactiu i la captura no té teclat. Sortida real del mateix estat,
+      # copiada d’una execució amb `printf 's\ny\nn\n' | git add -p`. L’efecte real és el `fora`.
+      - escriu: git add -p
+        presenta: Hi ha una opció per triar parts d’un fitxer.
+        parts:
+          - ['-p', tros a tros, "-p ve de [[patch]]: Git ens ensenya els canvis a trossos i ens pregunta per cada un."]
+      - tecla: Retorn
+        sortida:
+          - 'diff --git a/books.txt b/books.txt'
+          - 'index 8d99bfa..a8f847f 100644'
+          - '--- a/books.txt'
+          - '+++ b/books.txt'
+          - '@@ -1,7 +1,8 @@'
+          - {text: '-Dune (1965)', tipus: error}
+          - {text: '+Dune', tipus: ok}
+          - ' Solaris'
+          - ' Kindred'
+          - ' Neuromancer'
+          - ' Beloved'
+          - ' Foundation'
+          - ' Hyperion'
+          - {text: '+Ubik', tipus: ok}
+          - '(1/1) Stage this hunk [y,n,q,a,d,s,e,?]?'
+        diu: Git ha ajuntat els dos canvis en un sol tros, perquè són a prop. La pregunta és si el preparem.
+      - diu: La lletra y vol dir sí, i la n, no. La s divideix el tros en dos, i és la que ens interessa.
+      - escriu: s
+        resposta: true
+        presenta: Dividim el tros.
+      - tecla: Retorn
+        sortida:
+          - Split into 2 hunks.
+          - '@@ -1,7 +1,7 @@'
+          - {text: '-Dune (1965)', tipus: error}
+          - {text: '+Dune', tipus: ok}
+          - ' Solaris'
+          - ' Kindred'
+          - ' Neuromancer'
+          - ' Beloved'
+          - ' Foundation'
+          - ' Hyperion'
+          - '(1/2) Stage this hunk [y,n,q,a,d,j,J,g,/,e,?]?'
+        diu: Ara el primer tros només és el canvi de Dune. Aquest sí que el volem.
+      - escriu: y
+        resposta: true
+        presenta: Responem que sí.
+      - tecla: Retorn
+        sortida:
+          - '@@ -2,6 +2,7 @@'
+          - ' Solaris'
+          - ' Kindred'
+          - ' Neuromancer'
+          - ' Beloved'
+          - ' Foundation'
+          - ' Hyperion'
+          - {text: '+Ubik', tipus: ok}
+          - '(2/2) Stage this hunk [y,n,q,a,d,K,g,/,e,?]?'
+        diu: El segon tros és [[Ubik]]. Aquest, encara no.
+      - escriu: n
+        resposta: true
+        presenta: Responem que no.
+      - tecla: Retorn
+        prompt: true
+        espera: .4
+      - fora: printf 's\ny\nn\n' | git add -p
+        diu: A l’esquerra hi ha tres versions del mateix fitxer. A la preparació, només el canvi de Dune.
+      - ordre: git diff --staged
+        presenta: Comprovem què hem preparat.
+        resultat: Només el canvi de Dune. [[Ubik]] no hi és.
+
+  - titol: Un commit per a cada tros
+    objectiu: Dos canvis del mateix fitxer, dos commits.
+    parlat: "Pas cinc: fem un commit per a cada tros."
+    accions:
+      - ordre: git commit -m "Remove the year from Dune"
+        presenta: Guardem el primer canvi.
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+        resultat: Una línia afegida i una treta, i prou.
+      - ordre: git add books.txt
+        presenta: Ara preparem el que queda.
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+      - ordre: git commit -m "Add Ubik"
+        presenta: I en fem l’altre commit.
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+      - ordre: git log --oneline
+        presenta: Mirem l’historial.
+        resultat: Cada canvi té el seu commit i el seu missatge.
+
+resum:
+  - Cada commit fa una sola cosa, i el missatge ho pot dir.
+  - git add per fitxers separa canvis de fitxers diferents.
+  - git add -p separa canvis d’un mateix fitxer.
+practica: fes dos canvis a un fitxer i guarda’ls per separat fent servir git add -p.

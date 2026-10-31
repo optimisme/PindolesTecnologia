@@ -1,0 +1,123 @@
+titol: Branques remotes
+capcalera: [Branques remotes, "git push -u, seguiment i esborrar-les"]
+presentacio: Branques remotes
+estat: {vista: remot}
+preparacio:
+  - llibres
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+  - github
+  - git switch -qc reviews
+  - 'printf ''Dune: a classic\n'' > reviews.txt'
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+  - {qui: guifre, ordre: git clone -q git@github.com:ermessenda/book-club.git}
+  - {qui: guifre, ordre: cd book-club}
+inici_parlat: Som a la branca reviews, amb un commit que encara no és a [[GitHub]]. A dalt, el remot només té main.
+
+passos:
+  - titol: Pugem una branca
+    objectiu: git push -u puja la branca i la deixa lligada a la del remot.
+    parlat: "Pas u: pugem una branca nova."
+    accions:
+      - ordre: git push
+        presenta: Provem de pujar-la.
+        resultat: "Git escriu [[has no upstream branch]]: aquesta branca encara no té parella al remot. I ens diu quina ordre cal."
+      - ordre: git push -u origin reviews
+        mostra: {terminal: []}
+        presenta: Fem el que diu, amb la forma curta.
+        parts:
+          - ['-u', recorda la parella, "-u lliga la branca local amb la del remot, i ho recorda."]
+          - [origin reviews, on i quina branca, "[[origin]] és on, i reviews, quina branca."]
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        espera: .8
+        resultat: La branca ja és a dalt. A més, [[GitHub]] ens proposa una [[pull request]], i l’última línia diu [[set up to track]].
+        estat: {ressalta: ['origin/reviews']}
+      - fora: git fetch -q
+        qui: guifre
+        diu: En Guifré fa un [[fetch]], i la seva còpia també coneix la branca. Ens en recordarem al final.
+
+  - titol: El seguiment
+    objectiu: Una branca lligada sap si va endavant o enrere del remot.
+    parlat: "Pas dos: mirem el seguiment."
+    accions:
+      - ordre: git branch -vv
+        mostra: {terminal: []}
+        presenta: Mirem les branques, amb més detall.
+        parts:
+          - ['-vv', amb la parella remota, "-vv mostra amb quina branca del remot va lligada cada una."]
+        resultat: Entre claudàtors hi ha la parella de cada branca.
+        estat: {destaca: {text: origin/reviews, nota: la parella de reviews}}
+      - edita: reviews.txt
+        linies: ['Dune: a classic', 'Solaris: strange and slow']
+        diu: Afegim una altra opinió.
+      - ordre: git commit -am "Review Solaris"
+        presenta: En fem un commit.
+      - ordre: git branch -vv
+        presenta: Tornem a mirar.
+        resultat: Ara diu [[ahead 1]]. Tenim un commit que la parella encara no té.
+        estat: {destaca: {text: ahead 1, nota: un commit per pujar}}
+      - ordre: git push
+        presenta: I ara no cal dir res més.
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        espera: .8
+        resultat: Git ja sap on ha d’anar. Només calia -u la primera vegada.
+
+  - titol: Portem la branca a main
+    objectiu: Quan la feina és acabada, la fusionem i la pugem.
+    parlat: "Pas tres: portem la feina a main."
+    accions:
+      - ordre: git switch main
+        mostra: {terminal: []}
+        presenta: Tornem a main.
+      - ordre: git merge reviews
+        presenta: Fusionem la branca.
+        resultat: "[[Fast-forward]]: main ha avançat fins a reviews."
+      - ordre: git push
+        presenta: I pugem main.
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        espera: .8
+        resultat: A dalt, les dues branques són al mateix commit. Per tant, reviews ja no fa falta.
+
+  - titol: Esborrem la branca
+    objectiu: Una branca remota s’esborra amb git push origin --delete.
+    parlat: "Pas quatre: esborrem la branca."
+    accions:
+      - ordre: git push origin --delete reviews
+        mostra: {terminal: []}
+        presenta: Primer, al remot.
+        parts:
+          - [--delete, esborra la branca, "--delete esborra la branca del remot."]
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        espera: .8
+        resultat: "Git escriu [[deleted]]. A dalt ja no hi és, i la pastilla [[origin/reviews]] també ha desaparegut."
+      - ordre: git branch -d reviews
+        presenta: Després, la nostra.
+        resultat: Tots els commits continuen a main. Només hem esborrat el nom.
+      - ordre: git branch -a
+        presenta: Ho comprovem.
+        resultat: Ni rastre de reviews.
+
+  - titol: Les còpies dels altres
+    objectiu: git fetch --prune neteja les branques remotes que ja no existeixen.
+    parlat: "Pas cinc: les còpies dels altres."
+    accions:
+      - ordre: git branch -r
+        qui: guifre
+        presenta: A la terminal d’en Guifré, mirem les branques del remot.
+        parts:
+          - ['-r', les del remot, "-r mostra només les branques remotes."]
+        resultat: Encara hi ha [[origin/reviews]]. Git no l’esborra sol, perquè no ha parlat amb el remot.
+      - ordre: git fetch --prune
+        presenta: En Guifré ho neteja.
+        parts:
+          - [--prune, neteja, "--prune esborra les branques remotes que ja no hi són."]
+        abans: {moviment: {flux: {de: remot, a: local}}}
+        espera: .8
+        resultat: "Git escriu [[deleted]]: la còpia d’en Guifré ja no té [[origin/reviews]]. I de passada, porta els commits nous."
+
+resum:
+  - git push -u puja la branca i la lliga amb la del remot.
+  - git branch -vv mostra la parella i si va endavant o enrere.
+  - git push origin --delete esborra la branca del remot.
+practica: puja una branca amb git push -u, mira git branch -vv i esborra-la del remot.

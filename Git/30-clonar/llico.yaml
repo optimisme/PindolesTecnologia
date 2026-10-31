@@ -1,0 +1,119 @@
+titol: Clonar
+capcalera: [Clonar, "git clone: una còpia sencera del remot"]
+presentacio: Clonar un repositori
+estat: {vista: remot}
+preparacio:
+  - llibres
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+  - git init -q --bare ../book-club.git
+  - git remote add origin ../book-club.git
+  - git push -q origin main
+inici_parlat: Som on ho vam deixar. A dalt hi ha el remot, a sota la nostra còpia, i les dues tenen els mateixos quatre commits.
+
+passos:
+  - titol: Perdem la carpeta
+    objectiu: Si el remot té els commits, la carpeta es pot recuperar.
+    parlat: "Pas u: esborrem la nostra còpia."
+    accions:
+      - ordre: cd ..
+        presenta: Sortim de book-club.
+        resultat: A la carpeta personal hi ha dues carpetes. Fixem-nos en la primera.
+        estat:
+          taula:
+            titol: A la carpeta personal
+            cap: [Carpeta, Què és]
+            files:
+              - [book-club, "La nostra còpia, amb els fitxers"]
+              - [book-club.git, El remot]
+      - ordre: rm -rf book-club
+        presenta: L’esborrem sencera, amb l’historial i tot.
+        parts:
+          - ['-rf', tot i sense preguntar, "-rf ho esborra tot, sense preguntar."]
+        resultat: Ho fem perquè tenim el remot. Sense remot, aquests commits s’haurien perdut.
+        estat:
+          taula:
+            titol: A la carpeta personal
+            cap: [Carpeta, Què és]
+            files:
+              - [book-club.git, El remot]
+      - ordre: ls
+        presenta: Ho comprovem.
+        resultat: Només queda el remot.
+
+  - titol: Clonem
+    objectiu: git clone crea una carpeta nova amb tot l’historial.
+    parlat: "Pas dos: clonem el remot."
+    accions:
+      - ordre: git clone book-club.git
+        presenta: Fem una còpia del remot.
+        parts:
+          - [git clone, copia un repositori, "[[git clone]] copia un repositori sencer."]
+          - [book-club.git, l’adreça, "Només li cal l’adreça. Aquí és una carpeta, però pot ser la de [[GitHub]]."]
+        resultat: "Git escriu [[Cloning into book-club]]: ha fet servir el nom del remot, sense el .git."
+        estat:
+          taula:
+            titol: A la carpeta personal
+            cap: [Carpeta, Què és]
+            files:
+              - [book-club, "La còpia nova, amb els fitxers"]
+              - [book-club.git, El remot]
+            actiu: 0
+      - ordre: git clone book-club.git
+        presenta: Si ho repetim, passa això.
+        resultat: "Falla, amb [[already exists]]: la carpeta ja hi és, i Git no la vol trepitjar."
+      - ordre: cd book-club
+        presenta: Entrem a la còpia nova.
+        resultat: Tot torna a ser aquí. A sota hi ha els quatre commits, i a dalt, el remot.
+        estat: {taula: null}
+      - ordre: ls
+        presenta: I els fitxers.
+        resultat: Tornem a tenir books.txt, i també el README.
+
+  - titol: Què deixa git clone
+    objectiu: El clon ja sap d’on ve, i recorda on era el remot.
+    parlat: "Pas tres: mirem què ha preparat git clone."
+    accions:
+      - ordre: git remote -v
+        presenta: Nosaltres no hem configurat cap remot, però ho mirem.
+        resultat: "[[git clone]] ha creat [[origin]] tot sol, amb l’adreça d’on hem copiat."
+      - ordre: git branch -a
+        presenta: Mirem totes les branques.
+        parts:
+          - ['-a', totes les branques, "-a mostra totes les branques, també les del remot."]
+        resultat: A més de main, n’hi ha una altra, en vermell, [[remotes/origin/main]].
+        estat: {ressalta: ['origin/main']}
+      - diu: A l’esquerra és aquesta pastilla, només amb la vora. [[origin/main]] recorda on era main al remot l’última vegada que hi vam parlar.
+        estat: {ressalta: ['origin/main']}
+
+  - titol: La còpia avança
+    objectiu: origin/main només es mou quan parlem amb el remot.
+    parlat: "Pas quatre: fem avançar la nostra còpia."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Piranesi]
+        diu: Afegim [[Piranesi]] a la llista.
+      - ordre: git commit -am "Add Piranesi"
+        presenta: En fem un commit.
+        resultat: La branca main ha avançat, però [[origin/main]] s’ha quedat al commit d’abans.
+        estat: {ressalta: [main, 'origin/main']}
+      - ordre: git status
+        presenta: Mirem què en diu Git.
+        resultat: "Git escriu [[ahead of origin/main by 1 commit]]: tenim un commit que el remot encara no té."
+      - ordre: git push
+        presenta: Aquest cop no cal dir on.
+        parts:
+          - [git push, sense res més, "[[git clone]] ja ha deixat dit que main va amb [[origin/main]]."]
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        espera: .8
+        resultat: El remot té el commit nou, i [[origin/main]] ha saltat fins a main.
+        estat: {ressalta: ['origin/main']}
+      - ordre: git status
+        presenta: Una última comprovació.
+        resultat: "Git escriu [[up to date with origin/main]]: les dues còpies són iguals."
+
+resum:
+  - git clone copia el remot sencer en una carpeta nova.
+  - El clon ja té origin configurat i sap d’on ve.
+  - origin/main recorda on era main al remot.
+practica: clona un repositori, fes-hi un commit i mira què diu git status abans i després de git push.

@@ -1,0 +1,103 @@
+titol: Què és un commit
+capcalera: [Què és un commit, "Una foto, no un canvi"]
+presentacio: Què és un commit
+preparacio:
+  - llibres 3
+  - "printf 'Dune: a classic\\n' > reviews.txt"
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+inici_parlat: Tenim book-club amb cinc commits. Avui obrim l’últim per veure què hi ha a dins.
+
+passos:
+  - titol: Obrim el commit
+    objectiu: Un commit és un text curt que apunta a un arbre i a un pare.
+    parlat: "Pas u: obrim un commit."
+    accions:
+      - ordre: git cat-file -p HEAD
+        presenta: Git guarda objectes, i aquesta ordre els obre.
+        parts:
+          - [git cat-file, obre un objecte, "Aquesta ordre mostra què hi ha dins d’un objecte de Git."]
+          - ['-p', ben escrit, "-p vol dir que ens el mostri de manera llegible."]
+          - [HEAD, l’últim commit, HEAD és l’últim commit.]
+        resultat: Això és un commit, un text curt. No hi ha cap fitxer a dins.
+        estat:
+          objectes: &obj
+            commit: ['518223a', [tree a168392, parent 16a0895, author Ermessenda, Add Neuromancer]]
+            arbre: [a168392, [blob 233509e README.md, blob 1533a93 books.txt, blob 551fb26 reviews.txt]]
+            blobs: [[README.md, 233509e], [books.txt, 1533a93], [reviews.txt, 551fb26]]
+            visibles: 1
+      - diu: La primera línia és l’arbre, la segona és el commit pare, i després venen l’autora, la data i el missatge.
+
+  - titol: L’arbre
+    objectiu: L’arbre és la llista de fitxers del commit.
+    parlat: "Pas dos: obrim l’arbre."
+    accions:
+      - ordre: git cat-file -p HEAD^{tree}
+        presenta: Obrim l’arbre d’aquest commit.
+        parts:
+          - ['^{tree}', l’arbre del commit, "Aquesta terminació demana l’arbre del commit, sense haver de copiar-ne el hash."]
+        resultat: Són els tres fitxers del projecte, cadascun amb un hash.
+        estat:
+          objectes: {<<: *obj, visibles: 2}
+      - diu: Un arbre és una carpeta. Diu quins fitxers hi ha i on és el contingut de cadascun.
+
+  - titol: Els blobs
+    objectiu: Un blob és el contingut d’un fitxer.
+    parlat: "Pas tres: obrim un fitxer."
+    accions:
+      - ordre: git cat-file -p HEAD:books.txt
+        presenta: Obrim el contingut de books.txt.
+        parts:
+          - ['HEAD:books.txt', aquest fitxer del commit, "Amb els dos punts, demanem books.txt tal com és a l’últim commit."]
+        resultat: Aquí sí, és el text del fitxer. Git en diu [[blob]].
+        estat:
+          objectes: {<<: *obj, visibles: 3}
+      - diu: Ja tenim les tres peces. El commit apunta a l’arbre, i l’arbre apunta als [[blobs]].
+
+  - titol: Una foto sencera
+    objectiu: Cada commit guarda tots els fitxers, no només el que ha canviat.
+    parlat: "Pas quatre: comparem amb el commit anterior."
+    accions:
+      - ordre: git cat-file -p HEAD~1^{tree}
+        presenta: Obrim l’arbre del commit d’abans.
+        parts:
+          - [HEAD~1, un commit enrere, "Amb la titlla i l’u anem un commit enrere."]
+        resultat: Compara’l amb el de l’esquerra. Només canvia el hash de books.txt.
+        estat: {destaca: {text: 6a31f5a, nota: l’únic que canvia}}
+      - diu: L’últim commit només va canviar books.txt, però el seu arbre els llista tots. Un commit és una foto sencera, no un canvi.
+      - diu: Tampoc no copia res de més. Si un fitxer no canvia, l’arbre nou apunta al mateix [[blob]].
+
+  - titol: El hash ho encadena tot
+    objectiu: El hash surt del contingut, i cada commit apunta al seu pare.
+    parlat: "Pas cinc: d’on surt el hash."
+    accions:
+      - ordre: git hash-object books.txt
+        presenta: Calculem el hash del fitxer de la carpeta.
+        parts:
+          - [git hash-object, calcula el hash, "[[git hash-object]] calcula el hash d’un fitxer."]
+        resultat: És el mateix hash que el de l’esquerra. El hash surt del contingut.
+        estat: {destaca: {text: 1533a93, nota: el mateix contingut}}
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Frankenstein]
+        diu: Afegim un llibre, Frankenstein.
+      - ordre: git hash-object books.txt
+        presenta: Tornem a calcular-lo.
+        resultat: Un contingut diferent, un hash diferent.
+      - ordre: git commit -am "Add Frankenstein"
+        presenta: Guardem el canvi.
+        resultat: Hi ha un commit nou a l’historial.
+        estat: {objectes: null}
+      - ordre: git cat-file -p HEAD
+        presenta: Obrim el commit que acabem de fer.
+        resultat: L’arbre és nou, i el pare és el commit d’abans. Si canviés qualsevol cosa del passat, tots els hashos de després canviarien.
+        estat: {destaca: {text: 518223a, nota: el commit d’abans}}
+
+resum:
+  - Cada commit apunta a un arbre i al seu pare.
+  - L’arbre llista els fitxers, i els [[blobs]] en guarden el contingut.
+  - Cada commit és una foto sencera, identificada pel seu hash.
+practica:
+  text: obre el teu últim commit amb git cat-file -p i segueix-lo fins a un fitxer.
+  parlat: obre el teu últim commit i segueix-lo fins a un fitxer.

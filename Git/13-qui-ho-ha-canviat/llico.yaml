@@ -1,0 +1,61 @@
+titol: Qui ho ha canviat
+capcalera: [Qui ho ha canviat, Línia a línia i commit a commit]
+presentacio: Qui ho ha canviat
+preparacio:
+  - llibres 3
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git -c user.name=Guifré -c user.email=guifre@example.com commit -qam "Add Neuromancer"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\n' > books.txt
+  - git commit -qam "Add Foundation"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git -c user.name=Guifré -c user.email=guifre@example.com commit -qam "Remove Foundation"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFrankenstein\n' > books.txt
+  - git commit -qam "Add Frankenstein"
+inici_parlat: Tenim book-club amb set commits, alguns d’Ermessenda i alguns de Guifré. Avui volem saber d’on surt cada línia de books.txt.
+
+passos:
+  - titol: Qui ha escrit cada línia
+    objectiu: git blame diu l’últim commit que ha tocat cada línia.
+    parlat: "Pas u: qui ha escrit cada línia."
+    accions:
+      - ordre: git blame books.txt
+        presenta: Preguntem per un fitxer.
+        parts:
+          - [git blame, l’origen de cada línia, "[[git blame]] mostra de quin commit surt cada línia."]
+        resultat: Cada línia del fitxer porta el commit, l’autor i la data. L’accent de davant del hash marca el primer commit.
+      - diu: La línia de Neuromancer és de Guifré. Les altres són d’Ermessenda.
+        estat: {destaca: {text: Neuromancer, nota: la va escriure Guifré}}
+      - diu: Malgrat el nom, no serveix per culpar ningú. Serveix per trobar el commit i llegir per què es va fer el canvi.
+
+  - titol: Només unes línies
+    objectiu: -L limita git blame a un tros del fitxer.
+    parlat: "Pas dos: només unes línies."
+    accions:
+      - ordre: git blame -L 2,3 books.txt
+        presenta: En un fitxer llarg, en volem només un tros.
+        parts:
+          - ['-L 2,3', de la línia 2 a la 3, "-L tria les línies, aquí de la dos a la tres."]
+        resultat: Ara només surten aquestes dues línies.
+
+  - titol: Una línia que ja no hi és
+    objectiu: git log -S troba els commits que afegeixen o treuen un text.
+    parlat: "Pas tres: una línia que ja no hi és."
+    accions:
+      - ordre: cat books.txt
+        presenta: Recordem que hi havia [[Foundation]] a la llista.
+        resultat: Ja no hi és, i per això [[git blame]] no ens pot ajudar.
+      - ordre: git log -S Foundation --oneline
+        presenta: git log pot buscar un text dins dels canvis.
+        parts:
+          - ['-S Foundation', el text que busquem, "-S busca els commits que afegeixen o treuen aquest text."]
+        resultat: Surten dos commits, el que va afegir [[Foundation]] i el que el va treure.
+      - ordre: git log -S Foundation
+        presenta: Ara sense --oneline, per veure qui els va fer.
+        resultat: "El de dalt és de Guifré: és qui va treure el llibre."
+        estat: {destaca: {text: Guifré, nota: qui el va treure}}
+
+resum:
+  - "[[git blame]] diu de quin commit surt cada línia."
+  - -L limita [[git blame]] a unes quantes línies.
+  - git log -S troba text afegit o esborrat.
+practica: fes [[git blame]] d’un fitxer teu i busca’n un text amb git log -S.

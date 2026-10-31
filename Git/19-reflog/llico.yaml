@@ -1,0 +1,78 @@
+titol: Recuperar el que s’ha perdut
+capcalera: [Recuperar el que s’ha perdut, git reflog]
+presentacio: Recuperar el que s’ha perdut
+preparacio:
+  - llibres 3
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFrankenstein\n' > books.txt
+  - git commit -qam "Add Frankenstein"
+inici_parlat: Tenim book-club amb cinc commits. Avui en perdem dos a propòsit, i els tornem a portar.
+
+passos:
+  - titol: Perdem dos commits
+    objectiu: Després de git reset --hard, dos commits desapareixen.
+    parlat: "Pas u: perdem dos commits."
+    accions:
+      - ordre: git reset --hard HEAD~2
+        presenta: Ens equivoquem i anem dos commits massa enrere.
+        resultat: A l’esquerra, dos commits han desaparegut de l’historial.
+        estat: {ressalta: [main]}
+      - ordre: git log --oneline
+        presenta: Ho comprovem.
+        resultat: Només en queden tres.
+      - ordre: cat books.txt
+        presenta: I a la llista tampoc no hi són.
+        resultat: Sembla que els dos commits s’han perdut per sempre.
+
+  - titol: El diari de HEAD
+    objectiu: git reflog apunta cada moviment de HEAD.
+    parlat: "Pas dos: el diari de HEAD."
+    accions:
+      - ordre: git reflog
+        presenta: Git apunta on ha estat HEAD a cada moviment.
+        parts:
+          - [git reflog, on ha estat HEAD, "[[git reflog]] mostra aquesta llista, del més nou al més antic."]
+        resultat: A dalt hi ha el moviment que acabem de fer, i just a sota hi ha el commit perdut.
+        estat: {destaca: {text: 'HEAD@{1}', nota: on érem abans del reset}}
+      - diu: Res no s’havia esborrat. Aquells commits només s’havien quedat sense cap branca que hi apuntés, i per això no surten a l’historial.
+
+  - titol: Recuperem els commits
+    objectiu: Tornem la branca al punt on era abans de l’error.
+    parlat: "Pas tres: els recuperem."
+    accions:
+      - ordre: git reset --hard HEAD@{1}
+        presenta: Tornem a moure la branca, ara cap on érem.
+        parts:
+          - ['HEAD@{1}', la posició d’abans, "Aquest nom és la línia del diari on érem abans de l’últim moviment."]
+        resultat: Els dos commits tornen a ser a l’esquerra, amb els mateixos hashos.
+        estat: {ressalta: [main]}
+      - ordre: git log --oneline
+        presenta: Ho comprovem.
+        resultat: Tornem a tenir els cinc commits.
+      - ordre: cat books.txt
+        presenta: I la llista.
+        resultat: Els dos llibres han tornat.
+
+  - titol: El que no pot recuperar
+    objectiu: El reflog només coneix els commits.
+    parlat: "Pas quatre: el que no es pot recuperar."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Frankenstein, Foundation]
+        diu: Afegim un llibre, [[Foundation]], però no en fem cap commit.
+      - ordre: git reset --hard
+        presenta: Ara fem un [[git reset]] amb --hard sense dir cap commit.
+        resultat: Git torna al commit actual, i les tres zones tornen a coincidir.
+      - ordre: cat books.txt
+        presenta: Mirem la llista.
+        resultat: "Aquest llibre ha desaparegut, i [[git reflog]] no el pot recuperar: mai no ha estat en cap commit."
+      - diu: "Dues coses a recordar: [[git reflog]] només és al teu ordinador, i els commits perduts s’hi queden un temps, no per sempre."
+
+resum:
+  - Sense branca, un commit no es perd de seguida.
+  - "[[git reflog]] mostra on ha estat HEAD."
+  - git reset --hard amb la posició d’abans el recupera.
+practica:
+  text: fes git reset --hard HEAD~1 i recupera el commit amb git reflog.
+  parlat: torna un commit enrere amb [[git reset]] --hard, i després recupera’l amb [[git reflog]].

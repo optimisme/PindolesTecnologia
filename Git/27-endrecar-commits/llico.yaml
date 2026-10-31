@@ -1,0 +1,155 @@
+titol: Endreçar commits
+capcalera: [Endreçar commits, "git rebase -i: reword, drop i squash"]
+presentacio: Endreçar commits
+estat: {vista: grafic}
+preparacio:
+  - llibres
+  - git switch -qc reviews
+  - |-
+    printf 'Dune: a classic\n' > reviews.txt
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+  - git switch -q main
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+  - git switch -qc page
+  - printf '<h1>Book Club</h1>\n' > index.html
+  - git add index.html
+  - git commit -qm "Add the home page"
+  - git switch -q main
+  - printf '# Book Club\nWe read one book a month.\n' > README.md
+  - git commit -qam "Describe the club"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\n' > books.txt
+  - git commit -qam "Add Foundation"
+  - |-
+    printf '# Book Club\nWe read one book a month.\nMeetings: first Monday\n' > README.md
+  - git commit -qam "Add the meeting day"
+  - |-
+    printf '# Book Club\nWe read one book a month.\nMeetings: first Monday\nPlace: the town library\n' > README.md
+  - git commit -qam "Add the meeting place"
+  - git merge -q reviews -m "Merge branch 'reviews'"
+  - git merge -q page -m "Merge the home page"
+  - git branch -qd reviews page
+  - git switch -qc classics
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\nEmma\n' > books.txt
+  - git commit -qam "Add Emma"
+  - git switch -q main
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\nFicciones\n' > books.txt
+  - git commit -qam "Add Ficciones"
+  - git merge -q classics -m "Merge branch 'classics'"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\nFicciones\nEmma\n' > books.txt
+  - git add books.txt
+  - git commit -qm "Merge branch 'classics'"
+  - git branch -qd classics
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\nFicciones\nEmma\nBeloved\n' > books.txt
+  - git commit -qam "Add Beloved"
+  - |-
+    printf 'Dune: a classic\nSolaris: strange and slow\n' > reviews.txt
+  - git commit -qam "Review Solaris"
+  - |-
+    printf 'Dune: a classic\nSolaris: strange and slow\nKindred: hard to put down\n' > reviews.txt
+  - git commit -qam "Review Kindred"
+  - git switch -qc book-notes
+  - |-
+    printf 'Dune: a classic\nSolaris: strange and slow\nKindred: hard to put down\nEmma: shrap and funny\n' > reviews.txt
+  - git commit -qam "Review Emma"
+  - |-
+    printf 'Dune: a classic\nSolaris: strange and slow\nKindred: hard to put down\nEmma: sharp and funny\n' > reviews.txt
+  - git commit -qam "Fix a typo"
+  - |-
+    printf 'Dune: a classic\nSolaris: strange and slow\nKindred: hard to put down\nEmma: sharp and funny\nBeloved: unforgettable\n' > reviews.txt
+  - git commit -qam "wip"
+  - |-
+    printf 'Dune: a classic\nSolaris: strange and slow\nKindred: hard to put down\nEmma: sharp and funny\nBeloved: unforgettable\ntest test test\n' > reviews.txt
+  - git commit -qam "Add a test line"
+inici_parlat: Som a la branca [[book-notes]], amb quatre commits que encara no hem compartit. Abans de portar-los a main, els deixarem nets.
+
+passos:
+  - titol: Un historial desendreçat
+    objectiu: Mirem què volem canviar.
+    parlat: "Pas u: mirem els commits."
+    accions:
+      - ordre: git log --oneline -4
+        presenta: Els quatre últims commits.
+        resultat: Aquí un commit es diu [[wip]], un altre arregla una errada de l’anterior, i n’hi ha un amb una línia de prova.
+        estat: {ressalta: [book-notes]}
+      - diu: Aquest [[rebase]] també refà commits sobre la seva pròpia base. Amb -i, abans de refer-los, ens deixa decidir què fem amb cadascun.
+
+  - titol: Canviem un missatge
+    objectiu: reword refà el commit amb un altre missatge.
+    parlat: "Pas dos: canviem un missatge."
+    accions:
+      - ordre: git rebase -i main
+        presenta: Fem un [[rebase]] interactiu sobre main.
+        parts:
+          - ['-i', interactiu, "-i vol dir interactiu: primer obre l’editor."]
+          - [main, des d’on, "main marca des d’on: els commits que només són en aquesta branca."]
+        editor:
+          - linies:
+              - pick b170fca Review Emma
+              - pick bc7c42f Fix a typo
+              - reword 5e0bc31 wip
+              - pick 4acd347 Add a test line
+            abans: Git obre una llista de tasques. Hi ha un commit per línia, amb el més antic a dalt, al revés de git log. A sota, els comentaris expliquen cada paraula.
+            diu: Cada línia comença amb què fem. [[pick]] vol dir que el deixem igual. Canviem la tercera per [[reword]], desem i tanquem.
+          - linies: [Review Beloved]
+            diu: Git s’atura en aquest commit i torna a obrir l’editor. Hi escrivim el missatge bo, desem i tanquem.
+        resultat: "Git respon [[Successfully rebased]]. Els dos commits de sota no han canviat. El reescrit i el de sobre tenen un hash nou."
+        estat: {ressalta: [book-notes]}
+
+  - titol: Eliminem un commit
+    objectiu: drop treu un commit de l’historial.
+    parlat: "Pas tres: eliminem un commit."
+    accions:
+      - ordre: git rebase -i main
+        presenta: Tornem a obrir la llista.
+        editor:
+          - linies:
+              - pick b170fca Review Emma
+              - pick bc7c42f Fix a typo
+              - pick 0ca3a16 Review Beloved
+              - drop eea03eb Add a test line
+            diu: A l’última línia escrivim [[drop]]. Aquell commit de prova deixarà d’existir, i el seu canvi també.
+        resultat: L’historial té un commit menys.
+      - ordre: cat reviews.txt
+        presenta: Ho comprovem al fitxer.
+        resultat: La línia de prova ha desaparegut.
+
+  - titol: Ajuntem dos commits
+    objectiu: squash fon un commit amb l’anterior.
+    parlat: "Pas quatre: ajuntem dos commits."
+    accions:
+      - ordre: git rebase -i main
+        presenta: Una última vegada.
+        editor:
+          - linies:
+              - pick b170fca Review Emma
+              - squash bc7c42f Fix a typo
+              - pick 0ca3a16 Review Beloved
+            diu: "A la segona línia escrivim [[squash]]: aquest commit es fon amb el de sobre."
+          - linies: [Review Emma]
+            abans: "S’obre un altre editor. Git hi posa els dos missatges, perquè triem com es dirà el commit que queda."
+            diu: "L’errada no cal explicar-la a ningú. Deixem només [[Review Emma]]."
+        resultat: "Queden dos commits nets. L’errada corregida ja forma part de la ressenya."
+        estat: {ressalta: [book-notes]}
+      - ordre: git log --oneline -3
+        presenta: Mirem com ha quedat.
+        resultat: Queden dos commits amb un bon missatge, a sobre de main.
+
+  - titol: Portem la branca a main
+    objectiu: Com que la branca surt de main, l’avançament ràpid és net.
+    parlat: "Pas cinc: portem la branca a main."
+    accions:
+      - ordre: git switch main
+        presenta: Tornem a main.
+      - ordre: git merge book-notes
+        presenta: I fusionem.
+        resultat: "[[Fast-forward]]. main té els dos commits nets."
+        estat: {ressalta: [main]}
+      - diu: Recordem la regla de la lliçó anterior. Tot això només es fa amb commits que encara no hem compartit. I si ens equivoquem enmig d’un [[rebase]], --abort ho deixa tot com estava.
+
+resum:
+  - "[[git rebase]] -i obre una llista amb un commit per línia."
+  - "[[reword]] canvia el missatge, [[drop]] treu el commit, i també hi ha [[squash]], que el fon amb l’anterior."
+  - Només s’endrecen commits que encara no hem compartit.
+practica: fes tres commits petits en una branca i ajunta’ls en un de sol amb [[squash]].

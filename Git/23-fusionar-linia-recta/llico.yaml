@@ -1,0 +1,97 @@
+titol: Fusionar en línia recta
+capcalera: [Fusionar en línia recta, L’avançament ràpid]
+presentacio: Fusionar en línia recta
+estat: {vista: grafic}
+preparacio:
+  - llibres
+  - git switch -qc reviews
+  - |-
+    printf 'Dune: a classic\n' > reviews.txt
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+  - git switch -q main
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+  - git switch -qc page
+  - printf '<h1>Book Club</h1>\n' > index.html
+  - git add index.html
+  - git commit -qm "Add the home page"
+  - git switch -q main
+  - printf '# Book Club\nWe read one book a month.\n' > README.md
+  - git commit -qam "Describe the club"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\n' > books.txt
+  - git commit -qam "Add Foundation"
+inici_parlat: Som a main, amb les branques reviews i també [[page]] al costat. Fusionar vol dir portar la feina d’una branca a una altra, i començarem pel cas més fàcil.
+
+passos:
+  - titol: Una branca que va per davant
+    objectiu: Fem dos commits en una branca nova.
+    parlat: "Pas u: fem feina en una branca nova."
+    accions:
+      - ordre: git switch -c meetings
+        presenta: Creem una branca per apuntar quan ens trobem.
+      - edita: README.md
+        linies: ['# Book Club', We read one book a month., 'Meetings: first Monday']
+        diu: Obrim el README i hi afegim el dia.
+      - ordre: git commit -am "Add the meeting day"
+        presenta: En fem un commit.
+      - edita: README.md
+        linies: ['# Book Club', We read one book a month., 'Meetings: first Monday', 'Place: the town library']
+        diu: I també hi afegim el lloc.
+      - ordre: git commit -am "Add the meeting place"
+        presenta: I un altre commit.
+        resultat: "La branca [[meetings]] va dos commits per davant de main, en la mateixa línia. main no s’ha mogut d’ençà que l’hem deixat."
+        estat: {ressalta: [meetings, main]}
+
+  - titol: La direcció importa
+    objectiu: git merge porta l’altra branca a la branca on som.
+    parlat: "Pas dos: la direcció de la fusió."
+    accions:
+      - ordre: git merge main
+        presenta: Fusionem, i ho fem des d’aquí, sense pensar-hi gaire.
+        parts:
+          - [git merge, fusiona, "[[git merge]] porta una altra branca a la branca on som."]
+          - [main, què portem, I aquí main és la branca que portem.]
+        resultat: "Git respon [[Already up to date]]. La branca [[meetings]] ja ho té tot, i no ha canviat res."
+      - diu: És l’error més habitual. Fent [[git merge]], l’única branca que es mou és la que té HEAD. Per portar la feina a main, hem de ser a main.
+        estat: {ressalta: [HEAD]}
+
+  - titol: Fusionem a main
+    objectiu: Si main no ha canviat, només cal fer-la avançar.
+    parlat: "Pas tres: fusionem a main."
+    accions:
+      - ordre: git switch main
+        presenta: Primer anem a main.
+        resultat: HEAD s’ha mogut, i la pastilla main és dos commits per sota de [[meetings]].
+      - ordre: git merge meetings
+        presenta: I ara portem la feina de la branca.
+        parts:
+          - [meetings, què portem, "Portem [[meetings]] cap a main, que és on som."]
+        resultat: "Git respon [[Fast-forward]], que vol dir avançament ràpid. La pastilla main ha lliscat fins a dalt."
+        estat: {ressalta: [main], destaca: {text: Fast-forward, nota: main només avança}}
+      - diu: Entre main i la branca [[meetings]] no hi havia cap camí separat. Git no ha de barrejar res, només mou el nom. Per això no s’ha creat cap commit.
+
+  - titol: Comprovem i endrecem
+    objectiu: La fusió no canvia cap commit, i la branca ja no cal.
+    parlat: "Pas quatre: comprovem i endrecem."
+    accions:
+      - ordre: git log --oneline -3
+        presenta: Mirem els últims commits.
+        resultat: Són els dos de la branca, amb els mateixos hashos. La fusió no els ha tocat.
+      - ordre: cat README.md
+        presenta: Mirem el fitxer, ara a main.
+        resultat: El dia i el lloc ja hi són.
+      - ordre: git branch --merged
+        presenta: Preguntem quines branques ja estan fusionades.
+        parts:
+          - [--merged, ja fusionades, "--merged només llista les branques que ja són dins de la branca on som."]
+        resultat: "[[meetings]] hi surt, però les branques reviews i també [[page]] no hi són."
+      - ordre: git branch -d meetings
+        presenta: Ara sí que la podem esborrar.
+        resultat: "Git respon [[Deleted branch]]. Aquests commits es queden a main, perquè la branca només era un nom."
+
+resum:
+  - "[[git merge]] porta una altra branca a la branca on som."
+  - Si la nostra branca no s’ha mogut, Git fa un avançament ràpid.
+  - L’avançament ràpid només mou el nom, i no crea cap commit.
+practica: crea una branca, fes-hi dos commits, torna a main, fusiona-la i mira si surt [[Fast-forward]].

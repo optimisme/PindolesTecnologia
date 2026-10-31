@@ -1,0 +1,101 @@
+titol: Trobar un error
+capcalera: [Trobar un error, Cerca binària amb git bisect]
+presentacio: Trobar un error amb [[git bisect]]
+estat: {vista: grafic}
+preparacio:
+  - llibres 1
+  - git tag v1.0
+  - echo Kindred >> books.txt && git commit -qam "Add Kindred"
+  - echo Neuromancer >> books.txt && git commit -qam "Add Neuromancer"
+  - echo Foundation >> books.txt && git commit -qam "Add Foundation"
+  - echo Hyperion >> books.txt && git commit -qam "Add Hyperion"
+  - sed -i s/Dune/Dnue/ books.txt && echo Ubik >> books.txt && git commit -qam "Add Ubik"
+  - echo Emma >> books.txt && git commit -qam "Add Emma"
+  - echo Dracula >> books.txt && git commit -qam "Add Dracula"
+inici_parlat: Tenim vuit commits, i en algun moment el títol de Dune s’ha fet malbé. Cap missatge ho diu. A la versió [[v1.0]] estava bé.
+
+passos:
+  - titol: L’error
+    objectiu: Sabem que ara falla, i que abans funcionava.
+    parlat: "Pas u: mirem l’error."
+    accions:
+      - ordre: head -1 books.txt
+        presenta: Mirem la primera línia amb [[head]].
+        resultat: Hi diu [[Dnue]], amb dues lletres canviades.
+        estat: {destaca: {text: Dnue, nota: l’error}}
+      - diu: Provar els commits d’un en un seria lent. [[git bisect]] parteix l’historial per la meitat a cada pas.
+
+  - titol: Comencem
+    objectiu: Diem a Git un commit dolent i un de bo.
+    parlat: "Pas dos: comencem la cerca."
+    accions:
+      - ordre: git bisect start
+        presenta: Comencem la cerca.
+        resultat: El prompt ara diu [[BISECTING]].
+      - ordre: git bisect bad
+        presenta: Primer, el commit on som és dolent.
+        parts:
+          - [bad, aquest commit falla, "[[bad]] vol dir que aquí l’error ja hi és."]
+      - ordre: git bisect good v1.0
+        presenta: I la versió [[v1.0]] és bona.
+        parts:
+          - [good, aquest commit funciona, "[[good]] vol dir que aquí tot estava bé."]
+        resultat: "Després d’aquest, en queden tres per provar. Git ens ha portat al del mig, [[Add Foundation]]."
+        estat: {ressalta: [HEAD]}
+
+  - titol: Provem
+    objectiu: A cada resposta, queda la meitat dels commits.
+    parlat: "Pas tres: provem i responem."
+    accions:
+      - ordre: head -1 books.txt
+        presenta: Fem la mateixa prova.
+        resultat: Aquí diu Dune, i per tant aquest commit és bo.
+      - ordre: git bisect good
+        presenta: Ho diem a Git.
+        resultat: "Ara provem [[Add Ubik]], i després només en quedarà un."
+      - ordre: head -1 books.txt
+        presenta: Tornem a provar.
+        resultat: Aquí ja diu [[Dnue]].
+        estat: {destaca: {text: Dnue, nota: aquest commit és dolent}}
+      - ordre: git bisect bad
+        presenta: Aquest és dolent.
+        resultat: "Git ens porta a [[Add Hyperion]], l’última prova que cal."
+      - ordre: head -1 books.txt
+        presenta: Última prova.
+        resultat: Aquí encara diu Dune.
+      - ordre: git bisect good
+        presenta: És bo.
+        resultat: "Git ja ho sap. Diu [[is the first bad commit]], i el culpable és [[Add Ubik]]."
+        estat: {destaca: {text: is the first bad commit, nota: el primer commit dolent}}
+
+  - titol: El culpable
+    objectiu: Mirem què va canviar aquell commit.
+    parlat: "Pas quatre: mirem el culpable."
+    accions:
+      - ordre: git show --oneline bisect/bad
+        presenta: Git guarda el commit dolent amb el nom [[bisect/bad]].
+        resultat: "El missatge només parla de [[Ubik]], però el commit també canvia la primera línia."
+        estat: {destaca: {text: Dnue, nota: la línia dolenta}}
+      - ordre: git bisect reset
+        presenta: Acabem la cerca.
+        resultat: El prompt torna a dir main, i també hi torna HEAD.
+        estat: {ressalta: [HEAD]}
+
+  - titol: Ho corregim
+    objectiu: Amb l’error trobat, la correcció és un commit normal.
+    parlat: "Pas cinc: ho corregim."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Foundation, Hyperion, Ubik, Emma, Dracula]
+        diu: Tornem a escriure bé el títol.
+      - ordre: git commit -am "Fix the Dune title"
+        presenta: En fem un commit.
+      - ordre: head -1 books.txt
+        presenta: I fem la prova.
+        resultat: Ja diu Dune. Vuit commits, i n’hem provat només tres.
+
+resum:
+  - "[[git bisect]] parteix l’historial per la meitat a cada pas."
+  - Li diem un commit dolent i un de bo, i anem responent.
+  - "[[git bisect reset]] ens torna on érem."
+practica: "fes vuit commits, posa-hi un error i troba’l amb [[git bisect]]."

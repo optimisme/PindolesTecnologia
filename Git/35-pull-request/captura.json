@@ -1,0 +1,1411 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda/book-club",
+  "repo": {
+   "branca": "main",
+   "cap": "7757205",
+   "operacio": null,
+   "commits": [
+    {
+     "hash": "7757205",
+     "pares": [
+      "abbf66d"
+     ],
+     "missatge": "Add a README",
+     "refs": [
+      "main",
+      "origin/main"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "abbf66d",
+     "pares": [
+      "56a53d7"
+     ],
+     "missatge": "Add Kindred",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "56a53d7",
+     "pares": [],
+     "missatge": "Add the book list",
+     "refs": [],
+     "tags": []
+    }
+   ],
+   "fitxers": [
+    {
+     "nom": "README.md",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "books.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    }
+   ],
+   "stash": [],
+   "remot": {
+    "adreca": "git@github.com:ermessenda/book-club.git",
+    "commits": [
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ]
+   }
+  }
+ },
+ "accions": [
+  {
+   "accio": "git switch -c add-reviews",
+   "sortida": [
+    "Switched to a new branch 'add-reviews'"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "add-reviews",
+    "cap": "7757205",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "add-reviews",
+       "origin/main",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:ermessenda/book-club.git",
+     "commits": [
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "edita reviews.txt",
+   "noves": [
+    1
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "add-reviews",
+    "cap": "7757205",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "add-reviews",
+       "origin/main",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:ermessenda/book-club.git",
+     "commits": [
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git add reviews.txt",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "add-reviews",
+    "cap": "7757205",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "add-reviews",
+       "origin/main",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:ermessenda/book-club.git",
+     "commits": [
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git commit -m \"Add the first review\"",
+   "sortida": [
+    "[add-reviews 93d2ac0] Add the first review",
+    " 1 file changed, 1 insertion(+)",
+    " create mode 100644 reviews.txt"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "add-reviews",
+    "cap": "93d2ac0",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "add-reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "origin/main",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:ermessenda/book-club.git",
+     "commits": [
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git push -u origin add-reviews",
+   "sortida": [
+    "Enumerating objects: 4, done.",
+    "Counting objects: 100% (4/4), done.",
+    "Delta compression using up to 4 threads",
+    "Compressing objects: 100% (2/2), done.",
+    "Writing objects: 100% (3/3), 328 bytes | 328.00 KiB/s, done.",
+    "Total 3 (delta 0), reused 0 (delta 0), pack-reused 0",
+    "remote:",
+    "remote: Create a pull request for 'add-reviews' on GitHub by visiting:",
+    "remote:      https://github.com/ermessenda/book-club/pull/new/add-reviews",
+    "remote:",
+    "To github.com:ermessenda/book-club.git",
+    " * [new branch]      add-reviews -> add-reviews",
+    "branch 'add-reviews' set up to track 'origin/add-reviews'."
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "add-reviews",
+    "cap": "93d2ac0",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "add-reviews",
+       "origin/add-reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "origin/main",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:ermessenda/book-club.git",
+     "commits": [
+      {
+       "hash": "93d2ac0",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [
+        "add-reviews"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "fora gh_fusiona add-reviews \"Merge pull request #1 from ermessenda/add-reviews\"",
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "add-reviews",
+    "cap": "93d2ac0",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "add-reviews",
+       "origin/add-reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "origin/main",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:ermessenda/book-club.git",
+     "commits": [
+      {
+       "hash": "f26367c",
+       "pares": [
+        "7757205",
+        "93d2ac0"
+       ],
+       "missatge": "Merge pull request #1 from ermessenda/add-reviews",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "93d2ac0",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [
+        "add-reviews"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git switch main",
+   "sortida": [
+    "Switched to branch 'main'",
+    "Your branch is up to date with 'origin/main'."
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "7757205",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "origin/add-reviews",
+       "add-reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [
+       "main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:ermessenda/book-club.git",
+     "commits": [
+      {
+       "hash": "f26367c",
+       "pares": [
+        "7757205",
+        "93d2ac0"
+       ],
+       "missatge": "Merge pull request #1 from ermessenda/add-reviews",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "93d2ac0",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [
+        "add-reviews"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git pull",
+   "sortida": [
+    "remote: Enumerating objects: 1, done.",
+    "remote: Counting objects: 100% (1/1), done.",
+    "remote: Total 1 (delta 0), reused 0 (delta 0), pack-reused 0",
+    "Unpacking objects: 100% (1/1), 216 bytes | 216.00 KiB/s, done.",
+    "From github.com:ermessenda/book-club",
+    "   7757205..f26367c  main       -> origin/main",
+    "Updating 7757205..f26367c",
+    "Fast-forward",
+    " reviews.txt | 1 +",
+    " 1 file changed, 1 insertion(+)",
+    " create mode 100644 reviews.txt"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "f26367c",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "f26367c",
+      "pares": [
+       "7757205",
+       "93d2ac0"
+      ],
+      "missatge": "Merge pull request #1 from ermessenda/add-reviews",
+      "refs": [
+       "main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "origin/add-reviews",
+       "add-reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:ermessenda/book-club.git",
+     "commits": [
+      {
+       "hash": "f26367c",
+       "pares": [
+        "7757205",
+        "93d2ac0"
+       ],
+       "missatge": "Merge pull request #1 from ermessenda/add-reviews",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "93d2ac0",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [
+        "add-reviews"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "ls",
+   "sortida": [
+    "README.md",
+    "books.txt",
+    "reviews.txt"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "f26367c",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "f26367c",
+      "pares": [
+       "7757205",
+       "93d2ac0"
+      ],
+      "missatge": "Merge pull request #1 from ermessenda/add-reviews",
+      "refs": [
+       "main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "origin/add-reviews",
+       "add-reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:ermessenda/book-club.git",
+     "commits": [
+      {
+       "hash": "f26367c",
+       "pares": [
+        "7757205",
+        "93d2ac0"
+       ],
+       "missatge": "Merge pull request #1 from ermessenda/add-reviews",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "93d2ac0",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [
+        "add-reviews"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git branch -d add-reviews",
+   "sortida": [
+    "Deleted branch add-reviews (was 93d2ac0)."
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "f26367c",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "f26367c",
+      "pares": [
+       "7757205",
+       "93d2ac0"
+      ],
+      "missatge": "Merge pull request #1 from ermessenda/add-reviews",
+      "refs": [
+       "main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "origin/add-reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:ermessenda/book-club.git",
+     "commits": [
+      {
+       "hash": "f26367c",
+       "pares": [
+        "7757205",
+        "93d2ac0"
+       ],
+       "missatge": "Merge pull request #1 from ermessenda/add-reviews",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "93d2ac0",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [
+        "add-reviews"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  },
+  {
+   "accio": "git push origin --delete add-reviews",
+   "sortida": [
+    "To github.com:ermessenda/book-club.git",
+    " - [deleted]         add-reviews"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "f26367c",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "f26367c",
+      "pares": [
+       "7757205",
+       "93d2ac0"
+      ],
+      "missatge": "Merge pull request #1 from ermessenda/add-reviews",
+      "refs": [
+       "main",
+       "origin/main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "reviews.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": [],
+    "remot": {
+     "adreca": "git@github.com:ermessenda/book-club.git",
+     "commits": [
+      {
+       "hash": "f26367c",
+       "pares": [
+        "7757205",
+        "93d2ac0"
+       ],
+       "missatge": "Merge pull request #1 from ermessenda/add-reviews",
+       "refs": [
+        "main"
+       ],
+       "tags": []
+      },
+      {
+       "hash": "93d2ac0",
+       "pares": [
+        "7757205"
+       ],
+       "missatge": "Add the first review",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "7757205",
+       "pares": [
+        "abbf66d"
+       ],
+       "missatge": "Add a README",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "abbf66d",
+       "pares": [
+        "56a53d7"
+       ],
+       "missatge": "Add Kindred",
+       "refs": [],
+       "tags": []
+      },
+      {
+       "hash": "56a53d7",
+       "pares": [],
+       "missatge": "Add the book list",
+       "refs": [],
+       "tags": []
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

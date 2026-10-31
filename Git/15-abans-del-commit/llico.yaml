@@ -1,0 +1,85 @@
+titol: Abans del commit
+capcalera: [Abans del commit, Desfer el que encara no s’ha guardat]
+presentacio: Abans del commit
+preparacio:
+  - llibres 3
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+inici_parlat: Tenim book-club amb quatre commits i les tres zones iguals. Avui fem canvis que no volem, i els desfem abans del commit.
+
+passos:
+  - titol: Desfer un canvi de la carpeta
+    objectiu: git restore torna el fitxer a la versió de la preparació.
+    parlat: "Pas u: desfem un canvi de la carpeta."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Twilight]
+        diu: Afegim [[Twilight]] a la llista, i ens n’adonem que no el volem.
+      - ordre: git status
+        presenta: Mirem què ha vist Git.
+        resultat: "Git mateix ens dona la pista, [[git restore]]: serveix per descartar el canvi."
+      - ordre: git restore books.txt
+        presenta: Descartem el canvi.
+        parts:
+          - [git restore, torna a la versió guardada, "[[git restore]] torna el fitxer a la versió de la preparació."]
+        abans: {moviment: {flux: {de: stage, a: carpeta}}}
+        resultat: La carpeta torna a tenir la mateixa versió que les altres zones.
+      - ordre: cat books.txt
+        presenta: Ho comprovem.
+        resultat: "[[Twilight]] ja no hi és. Compte: això no es pot desfer, perquè aquest canvi Git no l’havia guardat mai."
+
+  - titol: Treure de la preparació
+    objectiu: git restore --staged buida la preparació, i la carpeta no canvia.
+    parlat: "Pas dos: traiem un canvi de la preparació."
+    accions:
+      - edita: README.md
+        linies: ['# Book Club', Every month we read one book.]
+        diu: Ara canviem el README.
+      - ordre: git add README.md
+        presenta: Preparem el canvi.
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+        resultat: El canvi ja és a la preparació.
+      - ordre: git restore --staged README.md
+        presenta: Però encara no el volem al proper commit.
+        parts:
+          - [--staged, a la preparació, "--staged diu que el fitxer que hem de tornar és el de la preparació."]
+        abans: {moviment: {flux: {de: repo, a: stage}}}
+        resultat: La preparació torna a tenir la versió del repositori.
+      - ordre: git status
+        presenta: Mirem com ha quedat.
+        resultat: "El canvi no s’ha perdut. Continua a la carpeta, ara com a [[not staged]]."
+      - ordre: git restore README.md
+        presenta: Si tampoc no el volem a la carpeta, ara sí que el descartem.
+        abans: {moviment: {flux: {de: stage, a: carpeta}}}
+        resultat: Les tres zones tornen a coincidir.
+
+  - titol: Un fitxer nou
+    objectiu: git clean esborra els fitxers que Git no coneix; -n només ho diu.
+    parlat: "Pas tres: un fitxer que Git no coneix."
+    accions:
+      - edita: notes.txt
+        linies: [Ideas for the next meeting]
+        diu: Creem un fitxer nou, [[notes.txt]], que tampoc no volem.
+      - ordre: git restore notes.txt
+        presenta: Provem de descartar-lo com abans.
+        resultat: "L’error diu [[did not match any file]]: no el coneix, no en té cap versió per recuperar."
+      - ordre: git clean -n
+        presenta: Per als fitxers nous hi ha una altra ordre.
+        parts:
+          - [git clean, esborra els fitxers nous, "[[git clean]] esborra els fitxers que Git no coneix."]
+          - ['-n', només ho diu, "-n no esborra res. Només diu què esborraria."]
+        resultat: "[[Would remove]]: només ens avisa, i el fitxer encara hi és."
+      - ordre: git clean -f
+        presenta: Si la llista és correcta, l’esborrem de veritat.
+        parts:
+          - ['-f', de veritat, "-f vol dir que ho faci de veritat."]
+        resultat: Ara sí, [[notes.txt]] ja no hi és.
+      - ordre: ls
+        presenta: Ho comprovem.
+        resultat: "Només queden els dos fitxers del projecte. Fes sempre -n abans: el que esborra [[git clean]] no es pot recuperar."
+
+resum:
+  - "[[git restore]] descarta el canvi de la carpeta."
+  - "[[git restore]] --staged el treu de la preparació."
+  - "[[git clean]] -n avisa, i -f esborra els fitxers nous."
+practica: prepara un canvi, treu-lo amb --staged i descarta’l amb [[git restore]].

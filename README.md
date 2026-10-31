@@ -6,7 +6,7 @@ que en produeix la veu, les animacions i els subtítols.
 
 | Sèrie | Estat |
 | --- | --- |
-| [Git](Git/README.md) | 38 lliçons produïdes amb veu (0 a 37) |
+| [Git](Git/README.md) | Sèrie refeta de zero: 42 lliçons, de la 0 a la 41, produïdes amb veu |
 | [Docker](Docker/README.md) | 34 lliçons, de la 0 a la 33, produïdes amb veu |
 | [Terminal](Terminal/README.md) | 36 lliçons, de la 0 a la 35, produïdes amb veu |
 | [Web](Desenvolupament%20Web/README.md) | 72 lliçons d’HTML, CSS i JavaScript, de la 0 a la 71, produïdes amb veu |
@@ -36,12 +36,11 @@ motor/                 Motor comú de totes les sèries
   guions.py            llico.yaml → guio.json + guio.md, amb revisió del text
   veu.py, credencials.py, alineacio.py   Veu Azure amb SSML, marques temporals
   subtitols.py, dibuix.py, capcalera.py, obertura.py, muntatge.py
-  tema.py              Tema de cada sèrie (mida, paleta i fonts); per defecte, el fosc de Git
+  tema.py              Tema de cada sèrie (mida, paleta i fonts); si no en té, el fosc
   animacio.py          Escenes d’objectes amb transicions automàtiques entre moments
   youtube.py           Fitxes de publicació (títol, descripció, capítols)
   proves/              Proves unitàries
-Git/                   Sèrie de Git (contingut, eines pròpies i arxiu)
-  output/              Vídeos finals del tema Git
+Git/                   Sèrie de Git: pla, guia d’estil i captures reals en un contenidor
 Docker/                Sèrie de Docker: serie.yaml, guia d’estil (README.md) i NN-nom/llico.yaml
   eines/               llico.py (llico.yaml → vídeo), vistes.py (esquema «Què passa»), capcalera.py
   output/              Vídeos finals del tema Docker
@@ -56,7 +55,7 @@ web/                   Web de les lliçons escrites (genera.py) per a GitHub Pag
 ```
 
 El que és comú a qualsevol sèrie viu a `motor/`. El que depèn del tema (per exemple,
-executar ordres de Git en repositoris temporals o dibuixar un graf de commits) viu a
+reproduir una lliçó de Git en un contenidor o dibuixar un graf de commits) viu a
 `<sèrie>/eines/`.
 
 ## Web
@@ -81,25 +80,17 @@ Copieu `.env.example` a `.env` i ompliu-hi la clau; `.env` no entra mai a Git.
 ## Flux de treball d’una sèrie
 
 1. Editar el contingut a `<sèrie>/<NN-nom>/llico.yaml` (o l’ordre a `serie.yaml`).
-2. Comprovar l’exemple i obtenir sortides reals: `python Git/eines/repeticio.py Git`.
-3. Compilar i revisar els guions: `python -m motor.guions Git`.
-4. Actualitzar els punts de partida de pràctica: `python Git/eines/practiques.py Git`.
-5. Actualitzar les fitxes de YouTube: `python -m motor.youtube Git`.
-6. Produir un vídeo quan es decideixi: `python Git/eines/render.py Git/08-branques`
-   (el MP4 queda a `Git/output/`).
+2. Revisar el full de contacte: `python Terminal/eines/llico.py Terminal/04-moure-se --fotos`.
+3. Produir el vídeo sense veu i, quan s’aprova, la versió final amb `--veu`.
+4. Actualitzar les fitxes de YouTube: `python -m motor.youtube <sèrie>`.
 
-Els passos 2 a 5 no generen àudio ni vídeo i no necessiten credencials. Les mateixes
-comprovacions s’executen a cada `push` amb GitHub Actions.
-
-La sèrie de Docker té un flux més curt, descrit a [Docker/README.md](Docker/README.md):
-s’escriu el `llico.yaml` amb sortides reals, es revisa el full de contacte
-(`python Docker/eines/llico.py Docker/05-ports --fotos`), després el vídeo sense veu i,
-quan s’aprova, la versió final amb `--veu`.
+A Git, abans del pas 2, `python Git/eines/captura.py Git/04-tres-zones` en desa les sortides
+reals. Les comprovacions (proves unitàries i web) s’executen a cada `push` amb GitHub Actions.
 
 ## Vídeos i mitjans
 
 Cada tema (Git, Docker, Terminal, Web...) té la seva carpeta de vídeos finals: `<tema>/output/` (per exemple,
-`Git/output/08-branques.mp4`). Es pot canviar amb `videos` a `serie.yaml`. La resta del que
+`Git/output/21-branques.mp4`). Es pot canviar amb `videos` a `serie.yaml`. La resta del que
 es produeix per a cada lliçó (subtítols, narració, portada, informes) queda a
 `<tema>/NN-nom/output/`.
 

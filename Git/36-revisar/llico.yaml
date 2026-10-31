@@ -1,0 +1,155 @@
+titol: Revisar codi
+capcalera: [Revisar codi, "Comentaris, canvis demanats i aprovar"]
+presentacio: Revisar codi
+estat: {vista: remot}
+preparacio:
+  - llibres 3
+  - 'printf "Dune: a classic\n" > reviews.txt'
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+  - github
+  - {qui: guifre, ordre: git clone -q git@github.com:ermessenda/book-club.git}
+  - {qui: guifre, ordre: cd book-club}
+inici_parlat: Ara som dues persones. Ermessenda proposa un canvi, i Guifré el revisa. Tots dos tenen book-club a la seva carpeta.
+
+passos:
+  - titol: Una proposta nova
+    objectiu: Ermessenda puja una branca i obre la pull request.
+    parlat: "Pas u: Ermessenda proposa un canvi."
+    accions:
+      - ordre: git switch -c review-solaris
+        presenta: Creem una branca per a la ressenya.
+      - edita: reviews.txt
+        linies: ['Dune: a classic', 'Solaris: to slow for me']
+        diu: Afegim una opinió de Solaris. Hi ha una errada, i ja la trobarà qui revisi.
+      - ordre: git commit -am "Review Solaris"
+        presenta: En fem un commit.
+      - ordre: git push -u origin review-solaris
+        presenta: Pugem la branca.
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        resultat: GitHub ens torna a donar l’adreça. L’obrim i creem la proposta, la número dos.
+        estat:
+          pr: {numero: 2, titol: Review Solaris, de: review-solaris, a: main, estat: obert, commits: 1}
+
+  - titol: Guifré llegeix el canvi
+    objectiu: Qui revisa pot portar la branca a casa i provar-la.
+    parlat: "Pas dos: Guifré llegeix el canvi."
+    accions:
+      - ordre: git fetch
+        qui: guifre
+        presenta: Ara és Guifré, a la seva terminal. Primer porta les novetats.
+        resultat: Git li diu que hi ha una branca nova.
+      - ordre: git switch review-solaris
+        presenta: Hi entra.
+        resultat: Git crea la branca local, enllaçada amb la de GitHub.
+      - ordre: git diff main
+        presenta: I mira què canvia respecte a main.
+        resultat: Només hi ha una línia nova, en verd.
+        estat: {destaca: {text: to slow, nota: aquí hi ha l’errada}}
+
+  - titol: Demana un canvi
+    objectiu: Un comentari queda escrit a la pull request.
+    parlat: "Pas tres: Guifré demana un canvi."
+    accions:
+      - diu: A la pestanya [[Files changed]], Guifré fa clic a la línia i hi escriu un comentari. Això és un esquema del que es veu a GitHub.
+        estat:
+          pr:
+            numero: 2
+            titol: Review Solaris
+            de: review-solaris
+            a: main
+            estat: obert
+            commits: 1
+            comentaris: [[guifre, 'Typo: "to slow" should be "too slow"']]
+      - diu: Després tria [[Request changes]]. La proposta queda oberta i, de moment, no es pot donar per bona.
+        estat:
+          pr:
+            numero: 2
+            titol: Review Solaris
+            de: review-solaris
+            a: main
+            estat: obert
+            commits: 1
+            comentaris: [[guifre, 'Typo: "to slow" should be "too slow"']]
+            boto: Request changes
+
+  - titol: Corregim a la mateixa branca
+    objectiu: Un commit nou a la branca actualitza la pull request.
+    parlat: "Pas quatre: Ermessenda corregeix l’errada."
+    accions:
+      - edita: reviews.txt
+        qui: ermessenda
+        linies: ['Dune: a classic', 'Solaris: too slow for me']
+        diu: Ermessenda no obre cap proposta nova. Corregeix el fitxer a la mateixa branca.
+      - ordre: git commit -am "Fix the typo in the review"
+        presenta: En fa un commit.
+      - ordre: git push
+        presenta: I el puja.
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        resultat: Aquest cop no hi ha cap adreça, perquè la branca ja existia.
+        estat:
+          pr:
+            numero: 2
+            titol: Review Solaris
+            de: review-solaris
+            a: main
+            estat: obert
+            commits: 2
+            comentaris: [[guifre, 'Typo: "to slow" should be "too slow"']]
+      - diu: La proposta s’ha actualitzat sola. Ara té dos commits.
+
+  - titol: Aprova i es fusiona
+    objectiu: Amb l’aprovació, la pull request es pot fusionar.
+    parlat: "Pas cinc: Guifré aprova."
+    accions:
+      - ordre: git pull
+        qui: guifre
+        presenta: Guifré porta la correcció.
+        estat: {pr: null}
+      - ordre: cat reviews.txt
+        presenta: I la comprova.
+        resultat: L’errada ha desaparegut.
+      - diu: Ara, a GitHub, tria [[Approve]]. La proposta canvia d’estat.
+        estat:
+          pr:
+            numero: 2
+            titol: Review Solaris
+            de: review-solaris
+            a: main
+            estat: aprovat
+            commits: 2
+            comentaris: [[guifre, 'Typo: "to slow" should be "too slow"'], [guifre, "Thanks, approved"]]
+            boto: Merge pull request
+      - fora: 'gh_fusiona review-solaris "Merge pull request #2 from ermessenda/review-solaris"'
+        diu: Es fusiona, i la feina de tots dos queda a main.
+        estat:
+          pr:
+            numero: 2
+            titol: Review Solaris
+            de: review-solaris
+            a: main
+            estat: fusionat
+            commits: 2
+            comentaris: [[guifre, 'Typo: "to slow" should be "too slow"'], [guifre, "Thanks, approved"]]
+
+  - titol: Tornem a main
+    objectiu: Cadascú porta la fusió al seu main.
+    parlat: "Pas sis: tothom torna a main."
+    accions:
+      - ordre: git switch main
+        qui: ermessenda
+        presenta: Ermessenda torna a main.
+        estat: {pr: null}
+      - ordre: git pull
+        presenta: I porta la fusió.
+        abans: {moviment: {flux: {de: remot, a: local}}}
+        resultat: Els dos main coincideixen.
+      - ordre: git log --oneline -3
+        presenta: Mirem els últims commits.
+        resultat: A dalt hi ha el commit de fusió, i a sota, la correcció i la ressenya.
+
+resum:
+  - La revisió es fa a la [[pull request]], amb comentaris a les línies.
+  - Per corregir, un commit nou a la mateixa branca.
+  - Es fusiona quan algú l’ha aprovada.
+practica: "demana a algú que revisi una branca teva, corregeix el que et digui i fusiona."

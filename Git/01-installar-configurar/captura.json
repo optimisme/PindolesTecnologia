@@ -1,0 +1,163 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda",
+  "repo": null
+ },
+ "accions": [
+  {
+   "accio": "git --version",
+   "sortida": [
+    {
+     "text": "bash: git: command not found",
+     "tipus": "error"
+    }
+   ],
+   "aqui": "/home/ermessenda",
+   "repo": null
+  },
+  {
+   "accio": "sudo apt update",
+   "sortida": [
+    "Reading package lists...",
+    "Building dependency tree...",
+    "Reading state information...",
+    "4 packages can be upgraded. Run 'apt list --upgradable' to see them."
+   ],
+   "aqui": "/home/ermessenda",
+   "repo": null
+  },
+  {
+   "accio": "sudo apt install git",
+   "sortida": [
+    "Reading package lists...",
+    "Building dependency tree...",
+    "Reading state information...",
+    "The following additional packages will be installed:",
+    "  git-man libcurl3t64-gnutls liberror-perl perl ...",
+    "Setting up perl (5.38.2-3.2ubuntu0.6) ...",
+    "Setting up git-man (1:2.43.0-1ubuntu7.4) ...",
+    "Setting up git (1:2.43.0-1ubuntu7.4) ..."
+   ],
+   "aqui": "/home/ermessenda",
+   "repo": null
+  },
+  {
+   "accio": "git --version",
+   "sortida": [
+    "git version 2.43.0"
+   ],
+   "aqui": "/home/ermessenda",
+   "repo": null
+  },
+  {
+   "accio": "git config --global user.name \"Ermessenda\"",
+   "sortida": [],
+   "aqui": "/home/ermessenda",
+   "repo": null
+  },
+  {
+   "accio": "git config --global user.email \"ermessenda@example.com\"",
+   "sortida": [],
+   "aqui": "/home/ermessenda",
+   "repo": null
+  },
+  {
+   "accio": "git config --global init.defaultBranch main",
+   "sortida": [],
+   "aqui": "/home/ermessenda",
+   "repo": null
+  },
+  {
+   "accio": "git config user.name",
+   "sortida": [
+    "Ermessenda"
+   ],
+   "aqui": "/home/ermessenda",
+   "repo": null
+  },
+  {
+   "accio": "git config user.email",
+   "sortida": [
+    "ermessenda@example.com"
+   ],
+   "aqui": "/home/ermessenda",
+   "repo": null
+  },
+  {
+   "accio": "mkdir test",
+   "sortida": [],
+   "aqui": "/home/ermessenda",
+   "repo": null
+  },
+  {
+   "accio": "cd test",
+   "sortida": [],
+   "aqui": "/home/ermessenda/test",
+   "repo": null
+  },
+  {
+   "accio": "git init",
+   "sortida": [
+    "Initialized empty Git repository in /home/ermessenda/test/.git/"
+   ],
+   "aqui": "/home/ermessenda/test",
+   "repo": {
+    "branca": "main",
+    "cap": null,
+    "operacio": null,
+    "commits": [],
+    "fitxers": [],
+    "stash": []
+   }
+  },
+  {
+   "accio": "cd ..",
+   "sortida": [],
+   "aqui": "/home/ermessenda",
+   "repo": null
+  },
+  {
+   "accio": "edita .bashrc",
+   "noves": [
+    3,
+    4
+   ],
+   "aqui": "/home/ermessenda",
+   "repo": null
+  },
+  {
+   "accio": "source ~/.bashrc",
+   "sortida": [],
+   "aqui": "/home/ermessenda",
+   "repo": null
+  },
+  {
+   "accio": "cd test",
+   "sortida": [],
+   "aqui": "/home/ermessenda/test",
+   "repo": {
+    "branca": "main",
+    "cap": null,
+    "operacio": null,
+    "commits": [],
+    "fitxers": [],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git branch --show-current",
+   "sortida": [
+    "main"
+   ],
+   "aqui": "/home/ermessenda/test",
+   "repo": {
+    "branca": "main",
+    "cap": null,
+    "operacio": null,
+    "commits": [],
+    "fitxers": [],
+    "stash": []
+   }
+  }
+ ]
+}

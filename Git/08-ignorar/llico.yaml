@@ -1,0 +1,116 @@
+titol: Ignorar fitxers
+capcalera: [Ignorar fitxers, ".gitignore i git rm --cached"]
+presentacio: Ignorar fitxers
+preparacio:
+  - llibres 2
+  - printf 'Call Guifré\n' > todo.txt
+  - git add todo.txt
+  - git commit -qm "Add a to-do list"
+inici_parlat: Tenim book-club amb dos fitxers guardats, books.txt, i també [[todo.txt]], unes notes personals. Hi ha fitxers que no volem guardar mai, i ho hem de dir a Git.
+
+passos:
+  - titol: Un fitxer que sobra
+    objectiu: Git avisa de tots els fitxers nous, fins i tot dels que no volem.
+    parlat: "Pas u: apareix un fitxer que sobra."
+    accions:
+      - edita: debug.log
+        linies: [Loading books.txt, Done]
+        diu: Els programes sovint escriuen fitxers propis. Imaginem que un programa ha creat [[debug.log]].
+      - ordre: git status
+        presenta: Mirem què en diu Git.
+        resultat: Surt a [[Untracked files]], i hi sortirà cada vegada.
+      - diu: "Això fa dos mals. Git ens avisa sempre del mateix, i tard o d’hora el guardarem sense voler."
+
+  - titol: El fitxer .gitignore
+    objectiu: Un fitxer amb patrons diu a Git què ha d’ignorar.
+    parlat: "Pas dos: creem el fitxer punt [[gitignore]]."
+    accions:
+      - edita: .gitignore
+        linies: ['*.log']
+        diu: Creem punt [[gitignore]]. Cada línia és un patró, i aquest vol dir tots els fitxers acabats en punt [[log]].
+      - ordre: git status
+        presenta: Tornem a preguntar.
+        resultat: "[[debug.log]] ja no hi surt. Ara només hi ha punt [[gitignore]], que sí que volem guardar."
+      - ordre: ls
+        presenta: Mirem si el fitxer encara hi és.
+        resultat: "Hi continua. A l’esquerra ha desaparegut perquè l’esquema mostra el que Git mira, i Git ja no el mira."
+      - ordre: git add .gitignore
+        presenta: Preparem punt [[gitignore]].
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+      - ordre: git commit -m "Ignore log files"
+        presenta: I en fem un commit.
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+        resultat: Com que és un commit, aquesta regla val per a tothom que treballi al projecte.
+
+  - titol: Per què s’ignora
+    objectiu: git check-ignore diu quina regla ignora un fitxer.
+    parlat: "Pas tres: mirem per què s’ignora un fitxer."
+    accions:
+      - ordre: git check-ignore -v debug.log
+        presenta: Preguntem a Git per aquest fitxer.
+        parts:
+          - [git check-ignore, comprova si s’ignora, "[[git check-ignore]] comprova si un fitxer s’ignora."]
+          - ['-v', amb el motiu, "-v afegeix quina regla ho fa."]
+        resultat: "Diu el fitxer de regles, la línia u, el patró i el fitxer afectat."
+      - ordre: git check-ignore -v books.txt
+        presenta: I amb un fitxer que no s’ignora.
+        resultat: "No escriu res: cap regla l’afecta."
+      - diu: Els patrons més habituals són aquests. Una barra al final vol dir una carpeta sencera.
+        estat:
+          taula:
+            titol: Patrons de .gitignore
+            files:
+              - ['*.log', tots els fitxers acabats en .log]
+              - [build/, tota la carpeta build]
+              - [.env, un fitxer concret]
+              - ['!keep.log', una excepció]
+      - diu: L’últim, amb el signe d’exclamació, és una excepció. Aquest fitxer sí que es guarda.
+        estat: {taula: null}
+
+  - titol: Un fitxer que ja es guarda
+    objectiu: Ignorar no afecta els fitxers que Git ja segueix.
+    parlat: "Pas quatre: ignorem un fitxer que ja es guarda."
+    accions:
+      - edita: .gitignore
+        linies: ['*.log', todo.txt]
+        diu: Decidim que [[todo.txt]] tampoc s’ha de guardar, i l’afegim a punt [[gitignore]].
+      - edita: todo.txt
+        linies: [Call Guifré, Buy Dune]
+        diu: Després, canviem les notes.
+      - ordre: git status
+        presenta: Mirem si Git ha deixat de veure-les.
+        resultat: "[[todo.txt]] encara surt com a [[modified]]. Git el continua seguint."
+      - diu: punt [[gitignore]] només afecta els fitxers que Git no segueix. Si ja n’hi ha un en un commit, cal dir-ho d’una altra manera.
+
+  - titol: Deixem de seguir-lo
+    objectiu: git rm --cached el treu de Git, però no de la carpeta.
+    parlat: "Pas cinc: deixem de seguir el fitxer."
+    accions:
+      - ordre: git rm --cached todo.txt
+        presenta: Traiem el fitxer de Git.
+        parts:
+          - [git rm, treu un fitxer, "[[git rm]] treu un fitxer de Git."]
+          - [--cached, només de Git, "--cached el treu només de la preparació, i el deixa a la carpeta."]
+        resultat: Git diu que l’ha tret, i a l’esquerra només és al repositori.
+      - ordre: git status
+        presenta: Ho comprovem.
+        resultat: "Surt en verd com a [[deleted]]: al proper commit, Git deixarà de guardar-lo."
+      - ordre: ls
+        presenta: Mirem la carpeta.
+        resultat: Continua aquí. A l’esquerra no surt perquè ara és un fitxer ignorat, com [[debug.log]].
+      - ordre: git add .gitignore
+        presenta: Preparem també la regla nova.
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+      - ordre: git commit -m "Stop tracking todo.txt"
+        presenta: I ho guardem tot.
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+        resultat: El repositori ja no té [[todo.txt]], però l’historial encara té les versions d’abans. Una contrasenya no es treu així.
+      - ordre: git status
+        presenta: L’última comprovació.
+        resultat: "[[Nothing to commit]]. Els fitxers [[todo.txt]] i també [[debug.log]] són a la carpeta, i Git no en fa cas."
+
+resum:
+  - punt [[gitignore]] diu quins fitxers no s’han de seguir.
+  - "[[git check-ignore]] -v diu quina regla ignora un fitxer."
+  - "[[git rm]] --cached deixa de seguir un fitxer sense esborrar-lo."
+practica: crea un fitxer .log, ignora’l i comprova-ho amb [[git check-ignore]] -v.

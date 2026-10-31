@@ -1,0 +1,74 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda",
+  "repo": null
+ },
+ "accions": [
+  {
+   "accio": "mkdir notes",
+   "sortida": [],
+   "aqui": "/home/ermessenda",
+   "repo": null
+  },
+  {
+   "accio": "cd notes",
+   "sortida": [],
+   "aqui": "/home/ermessenda/notes",
+   "repo": null
+  },
+  {
+   "accio": "edita final.txt",
+   "noves": [
+    1,
+    2
+   ],
+   "aqui": "/home/ermessenda/notes",
+   "repo": null
+  },
+  {
+   "accio": "cp final.txt final_v2.txt",
+   "sortida": [],
+   "aqui": "/home/ermessenda/notes",
+   "repo": null
+  },
+  {
+   "accio": "edita final_v2.txt",
+   "noves": [
+    3
+   ],
+   "aqui": "/home/ermessenda/notes",
+   "repo": null
+  },
+  {
+   "accio": "cp final_v2.txt final_v2_good.txt",
+   "sortida": [],
+   "aqui": "/home/ermessenda/notes",
+   "repo": null
+  },
+  {
+   "accio": "edita final_v2_good.txt",
+   "noves": [],
+   "aqui": "/home/ermessenda/notes",
+   "repo": null
+  },
+  {
+   "accio": "ls",
+   "sortida": [
+    "final.txt",
+    "final_v2.txt",
+    "final_v2_good.txt"
+   ],
+   "aqui": "/home/ermessenda/notes",
+   "repo": null
+  },
+  {
+   "accio": "diff final.txt final_v2.txt",
+   "sortida": [
+    "2a3",
+    "> Kindred"
+   ],
+   "aqui": "/home/ermessenda/notes",
+   "repo": null
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+titol: Llegir l’historial
+capcalera: [Llegir l’historial, "git log, git show i els filtres"]
+presentacio: Llegir l’historial
+preparacio:
+  - llibres 3
+  - "printf 'Dune: a classic\\n' > reviews.txt"
+  - git add reviews.txt
+  - git -c user.name=Guifré -c user.email=guifre@example.com commit -qm "Add the first review"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+inici_parlat: Tenim el repositori book-club amb cinc commits. Un d’aquests commits no és d’Ermessenda, sinó d’una altra persona, Guifré.
+
+passos:
+  - titol: Una línia per commit
+    objectiu: git log diu molt; --oneline en diu el que cal.
+    parlat: "Pas u: llegim l’historial."
+    accions:
+      - ordre: git log -2
+        presenta: git log mostra els commits, del més nou al més antic.
+        parts:
+          - ['-2', els dos últims, "Amb -2 en veiem només dos, perquè la llista és llarga."]
+        resultat: De cada commit surt el hash, qui l’ha fet, quan i el missatge.
+      - ordre: git log --oneline
+        presenta: Això és molt text per a cinc commits.
+        parts:
+          - [--oneline, una línia per commit, "Amb --oneline, cada commit ocupa una sola línia."]
+        resultat: Només queden el hash curt i el missatge. Són els cinc commits de l’esquerra.
+      - ordre: git log --oneline --graph
+        presenta: També podem demanar el dibuix.
+        parts:
+          - [--graph, amb les línies, "--graph dibuixa les línies de l’historial."]
+        resultat: Cada asterisc és un commit. Ara és una línia recta perquè tot passa en una sola branca.
+
+  - titol: Què va canviar un commit
+    objectiu: git show ensenya un commit i el seu canvi.
+    parlat: "Pas dos: mirem què va canviar un commit."
+    accions:
+      - ordre: git show HEAD~1
+        presenta: Volem veure el penúltim commit.
+        parts:
+          - [git show, ensenya un commit, "[[git show]] ensenya un commit amb el seu canvi."]
+          - [HEAD~1, un commit enrere, "HEAD és l’últim commit. Amb la titlla i l’u anem un commit enrere."]
+        resultat: Dalt hi ha les dades del commit, i l’autor és Guifré. Sota hi ha el canvi.
+        estat: {destaca: {text: Guifré, nota: qui l’ha fet}}
+      - diu: El fitxer reviews.txt és nou, i la línia verda és la que s’hi va afegir.
+
+  - titol: Només un fitxer
+    objectiu: Amb un nom de fitxer, git log només en mostra la història.
+    parlat: "Pas tres: l’historial d’un sol fitxer."
+    accions:
+      - ordre: git log --oneline books.txt
+        presenta: Afegim el nom d’un fitxer al final.
+        parts:
+          - [books.txt, només aquest fitxer, "Ara només surten els commits que han tocat books.txt."]
+        resultat: En són tres. El README i la ressenya no hi surten.
+      - ordre: git log --oneline -p reviews.txt
+        presenta: També podem veure el canvi de cada commit.
+        parts:
+          - ['-p', amb els canvis, "-p afegeix el canvi sota cada commit."]
+        resultat: reviews.txt només té un commit, i el canvi surt a sota.
+
+  - titol: Només una persona
+    objectiu: --author filtra els commits per qui els ha fet.
+    parlat: "Pas quatre: els commits d’una persona."
+    accions:
+      - ordre: git log --oneline --author=Guifré
+        presenta: Busquem els commits de Guifré.
+        parts:
+          - [--author=Guifré, qui l’ha fet, "--author filtra pel nom de qui ha fet el commit."]
+        resultat: Només n’hi ha un, el de la ressenya.
+      - ordre: git log --oneline --author=Ermessenda
+        presenta: I ara, els d’Ermessenda.
+        resultat: Són els altres quatre.
+      - ordre: git log --oneline --author=Guifré books.txt
+        presenta: Els filtres es poden combinar.
+        resultat: No surt res. No és cap error, és que Guifré mai no ha tocat books.txt.
+
+resum:
+  - git log --oneline mostra un commit per línia.
+  - "[[git show]] ensenya un commit i el seu canvi."
+  - Un fitxer o --author redueixen la llista.
+practica: fes git log --oneline -p amb un fitxer del teu repositori.

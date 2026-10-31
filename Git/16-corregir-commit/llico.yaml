@@ -1,0 +1,93 @@
+titol: Corregir l’últim commit
+capcalera: [Corregir l’últim commit, git commit --amend]
+presentacio: Corregir l’últim commit
+preparacio:
+  - llibres 3
+  - "printf 'Dune: a classic\\n' > reviews.txt"
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+inici_parlat: Tenim book-club amb quatre commits. Acabem de fer un commit, i de seguida veiem que no està bé.
+
+passos:
+  - titol: Un missatge mal escrit
+    objectiu: --amend canvia el missatge de l’últim commit.
+    parlat: "Pas u: corregim un missatge."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer]
+        diu: Afegim Neuromancer a la llista.
+      - ordre: git commit -am "Add Neuromacer"
+        presenta: Guardem el canvi, i ens equivoquem en escriure el títol.
+        resultat: Al missatge hi falta una lletra.
+      - ordre: git log --oneline -2
+        presenta: Mirem els dos últims commits.
+        resultat: Aquí ho veiem. Fixa’t també en el hash del commit de dalt.
+      - ordre: git commit --amend -m "Add Neuromancer"
+        presenta: Encara som a temps de corregir-lo.
+        parts:
+          - [--amend, corregeix l’últim commit, "--amend refà l’últim commit."]
+          - ['-m', el missatge nou, "I amb -m hi posem el missatge correcte."]
+        resultat: L’historial continua tenint cinc commits, amb el missatge correcte.
+      - ordre: git log --oneline -2
+        presenta: Tornem a mirar.
+        resultat: El missatge és correcte, i el hash és diferent. No hem editat el commit, n’hem fet un de nou que el substitueix.
+
+  - titol: Un fitxer oblidat
+    objectiu: --amend també hi afegeix el que hi ha a la preparació.
+    parlat: "Pas dos: un fitxer oblidat."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Frankenstein]
+        diu: Afegim Frankenstein a la llista.
+      - edita: reviews.txt
+        linies: ['Dune: a classic', 'Frankenstein: still modern']
+        diu: I també n’escrivim una ressenya.
+      - ordre: git add books.txt
+        presenta: Preparem la llista.
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+      - ordre: git commit -m "Add Frankenstein and its review"
+        presenta: I fem el commit, però ens hem oblidat de la ressenya.
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+      - ordre: git status
+        presenta: Git ens ho diu.
+        resultat: reviews.txt encara no s’ha guardat, però el missatge ja parla de la ressenya.
+      - ordre: git add reviews.txt
+        presenta: Preparem el fitxer oblidat.
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+      - ordre: git commit --amend --no-edit
+        presenta: I el posem dins del mateix commit.
+        parts:
+          - [--no-edit, el mateix missatge, "--no-edit vol dir que el missatge no canvia."]
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+        resultat: Encara és un sol commit, ara amb tot.
+      - ordre: git show --stat --oneline
+        presenta: Ho comprovem.
+        parts:
+          - [--stat, quins fitxers, "--stat mostra només quins fitxers ha tocat el commit."]
+        resultat: Ara porta els dos fitxers, en un sol commit.
+
+  - titol: Abans de pujar, no després
+    objectiu: --amend canvia el hash, i això només és segur si ningú més el té.
+    parlat: "Pas tres: quan no s’ha de fer."
+    accions:
+      - diu: Recorda que el commit corregit té un altre hash. Això és important quan treballem amb altres persones.
+        estat:
+          taula: &amend
+            titol: Corregir amb --amend
+            cap: [Quan, Què passa]
+            files:
+              - [Abans de pujar, Només el tens tu. Pots corregir-lo tant com vulguis.]
+              - [Després de pujar, Els altres tenen el commit antic i tu el nou. Els historials ja no coincideixen.]
+            visibles: 1
+            actiu: 0
+      - diu: Mentre el commit només és al teu repositori, no passa res.
+      - diu: Si ja l’has pujat, els altres tenen el commit antic. Per això, un commit pujat no es corregeix amb --amend.
+        estat:
+          taula: {<<: *amend, visibles: 2, actiu: 1}
+      - diu: Pujar commits ho veurem més endavant. La norma és senzilla, corregeix només el que encara no has compartit.
+
+resum:
+  - --amend substitueix l’últim commit per un de nou.
+  - Corregeix el missatge i hi afegeix el que has preparat.
+  - Fes-lo servir només abans de pujar el commit.
+practica: fes un commit amb una errada i corregeix-lo amb --amend.

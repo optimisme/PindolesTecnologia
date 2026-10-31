@@ -1,0 +1,137 @@
+titol: Contribuir a un projecte
+capcalera: [Contribuir a un projecte, "Fork, upstream i pull request"]
+presentacio: Contribuir a un projecte
+estat: {vista: remot}
+preparacio:
+  - llibres 3
+  - 'printf "Dune: a classic\n" > reviews.txt'
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+  - github
+  # El fork de Guifré: una còpia del repositori de GitHub, amb el mateix avís en pujar una branca.
+  - {qui: guifre, ordre: "mkdir -p /srv/github/guifre && git clone -q --bare --no-hardlinks /srv/github/ermessenda/book-club.git /srv/github/guifre/book-club.git && sed s/ermessenda/guifre/ /srv/github/ermessenda/book-club.git/hooks/post-receive > /srv/github/guifre/book-club.git/hooks/post-receive && chmod +x /srv/github/guifre/book-club.git/hooks/post-receive"}
+inici_parlat: Guifré vol afegir un llibre a book-club, però el projecte és d’Ermessenda i no hi pot pujar res. La solució és treballar en una còpia seva.
+
+passos:
+  - titol: El fork
+    objectiu: Un fork és una còpia del projecte al nostre compte.
+    parlat: "Pas u: fem un [[fork]]."
+    accions:
+      - diu: A la pàgina del projecte, Guifré prem [[Fork]]. GitHub copia el repositori al seu compte. Això ho fa GitHub, no pas Git.
+        estat:
+          taula:
+            titol: Dos repositoris a GitHub
+            cap: [Nom, De qui és, Hi pot pujar]
+            files:
+              - [upstream, Ermessenda, Només ella]
+              - [origin, Guifré, Guifré]
+            visibles: 1
+      - diu: "El d’Ermessenda és l’original, i en diem [[upstream]]. La còpia és de Guifré, i serà el seu [[origin]]."
+        estat:
+          taula:
+            titol: Dos repositoris a GitHub
+            cap: [Nom, De qui és, Hi pot pujar]
+            files:
+              - [upstream, Ermessenda, Només ella]
+              - [origin, Guifré, Guifré]
+            visibles: 2
+
+  - titol: Clonem la còpia
+    objectiu: Clonem el nostre fork, no l’original.
+    parlat: "Pas dos: clonem la còpia."
+    accions:
+      - ordre: git clone git@github.com:guifre/book-club.git
+        qui: guifre
+        presenta: Guifré clona el repositori del seu compte.
+        parts:
+          - [guifre/book-club, el fork de Guifré, "A l’adreça hi ha guifre, no pas ermessenda."]
+        estat: {taula: null}
+      - ordre: cd book-club
+        presenta: Entrem a la carpeta.
+      - ordre: git remote -v
+        presenta: Mirem quins remots té.
+        resultat: Només n’hi ha un, [[origin]], que és el seu [[fork]].
+
+  - titol: Afegim upstream
+    objectiu: Un segon remot apunta a l’original.
+    parlat: "Pas tres: afegim el projecte original."
+    accions:
+      # L’ordre sencera no cap a la terminal amb el prompt de Guifré: només aquí, un prompt curt.
+      - ordre: git remote add upstream git@github.com:ermessenda/book-club.git
+        mostra: {prompt: $}
+        estat: {prompt: null}
+        presenta: Afegim un segon remot.
+        parts:
+          - [upstream, el nom del remot, "[[upstream]] és el nom que li posem. És el costum."]
+          - [ermessenda/book-club, el projecte original, I aquesta és l’adreça de l’original.]
+      - ordre: git remote -v
+        presenta: Ho comprovem.
+        resultat: Ara n’hi ha dos. De l’un portarem novetats, i a l’altre pujarem la nostra feina.
+
+  - titol: Ens posem al dia
+    objectiu: git fetch upstream porta les novetats de l’original.
+    parlat: "Pas quatre: ens posem al dia."
+    accions:
+      - fora: printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt && git commit -qam "Add Neuromancer" && git push -q
+        qui: ermessenda
+        diu: Mentrestant, Ermessenda ha afegit Neuromancer al projecte original. El [[fork]] de Guifré no se n’assabenta sol.
+      - ordre: git fetch upstream
+        presenta: Portem el que hi ha a l’original.
+        parts:
+          - [upstream, d’on portem, "Aquest cop indiquem d’on portem: [[upstream]]."]
+        resultat: Ha arribat [[upstream/main]], però el nostre main no s’ha mogut.
+      - ordre: git merge upstream/main
+        presenta: Fusionem el que ha arribat.
+        resultat: Com que no havíem fet res, és un avançament ràpid.
+      - ordre: git push
+        presenta: I actualitzem el [[fork]].
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        resultat: Ara els tres repositoris tenen el mateix.
+
+  - titol: La contribució
+    objectiu: Una branca al fork, i una pull request cap a l’original.
+    parlat: "Pas cinc: fem la contribució."
+    accions:
+      - ordre: git switch -c add-emma
+        presenta: Sempre en una branca.
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Emma]
+        diu: Afegim un llibre, [[Emma]].
+      - ordre: git commit -am "Add Emma"
+        presenta: En fem un commit.
+      - ordre: git push -u origin add-emma
+        presenta: Pugem la branca al [[fork]], que és on podem pujar.
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        resultat: L’adreça que ens dona és la del [[fork]].
+        estat: {destaca: {text: github.com/guifre, nota: el fork de Guifré}}
+      - diu: A la pàgina, GitHub proposa fusionar cap a l’original. La branca és de Guifré, i el main és d’Ermessenda.
+        estat:
+          pr: {numero: 3, titol: Add Emma, de: guifre:add-emma, a: ermessenda:main, estat: obert, commits: 1}
+
+  - titol: Acceptada
+    objectiu: L’original fusiona, i el fork es torna a posar al dia.
+    parlat: "Pas sis: la contribució s’accepta."
+    accions:
+      - fora: 'git fetch -q git@github.com:guifre/book-club.git add-emma && git merge -q --no-ff -m "Merge pull request #3 from guifre/add-emma" FETCH_HEAD && git push -q'
+        qui: ermessenda
+        diu: Ermessenda la revisa i la fusiona al seu projecte.
+        estat:
+          pr: {numero: 3, titol: Add Emma, de: guifre:add-emma, a: ermessenda:main, estat: fusionat, commits: 1}
+      - ordre: git switch main
+        presenta: Guifré torna a main.
+        estat: {pr: null}
+      - ordre: git fetch upstream
+        presenta: Porta la fusió de l’original.
+      - ordre: git merge upstream/main
+        presenta: La fusiona.
+        resultat: El seu main ja té [[Emma]], amb el commit de fusió.
+      - ordre: git push
+        presenta: I actualitza el [[fork]].
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        resultat: El cicle sempre és el mateix. Portem d’[[upstream]], i pugem a [[origin]].
+
+resum:
+  - Anomenem [[fork]] una còpia del projecte al nostre compte.
+  - "[[origin]] és el nostre [[fork]]; l’original és [[upstream]]."
+  - Obrim la [[pull request]] des del [[fork]] cap a l’original.
+practica: "fes un [[fork]] d’un projecte, clona’l i afegeix-hi el remot [[upstream]]."

@@ -1,187 +1,135 @@
-titol: "Rebase: continua sobre una base nova"
-titol_curt: REBASE
-capcalera: [REBASE, Continua sobre una base nova]
+titol: Rebase
+capcalera: [Rebase, Refer commits sobre una altra base]
 presentacio: "[[Rebase]]"
-objectiu: tornar a aplicar els commits propis sobre una base actualitzada i veure per què canvien d’identificador.
-inici: >-
-  Branca activa main. salutacio té C (salutació) i E (notes.md) sobre B, sense publicar. main ha avançat a D
-  amb un README.md. Treball net; canvis compatibles.
-inici_parlat: >-
-  La nostra branca salutació té dos commits propis, encara no publicats. Mentrestant, [[main]] ha avançat
-  amb un commit nou en un altre fitxer.
+estat: {vista: grafic}
 preparacio:
-  - repositori: HelloGit
-  - fitxer: helloGit.py
-    contingut: print("Hello Git")
-  - git: add helloGit.py
-  - commit: A
-    missatge: Afegeix la salutacio inicial
-  - fitxer: helloGit.py
-    contingut: print("Hello Git!")
-  - git: commit -q -am "Afegeix una exclamacio"
-  - etiqueta: B
-  - git: switch -q -c salutacio
-  - fitxer: helloGit.py
-    contingut: print("Hola, Ermessenda!")
-  - git: commit -q -am "Personalitza la salutacio"
-  - etiqueta: C
-  - fitxer: notes.md
-    contingut: La salutació es personalitza per a l’Ermessenda.
-  - git: add notes.md
-  - commit: E
-    missatge: Documenta la salutacio
-  - git: switch -q main
-  - fitxer: README.md
-    contingut: Projecte HelloGit
-  - git: add README.md
-  - commit: D
-    missatge: Afegeix el README
+  - llibres
+  - git switch -qc reviews
+  - |-
+    printf 'Dune: a classic\n' > reviews.txt
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+  - git switch -q main
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+  - git switch -qc page
+  - printf '<h1>Book Club</h1>\n' > index.html
+  - git add index.html
+  - git commit -qm "Add the home page"
+  - git switch -q main
+  - printf '# Book Club\nWe read one book a month.\n' > README.md
+  - git commit -qam "Describe the club"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\n' > books.txt
+  - git commit -qam "Add Foundation"
+  - |-
+    printf '# Book Club\nWe read one book a month.\nMeetings: first Monday\n' > README.md
+  - git commit -qam "Add the meeting day"
+  - |-
+    printf '# Book Club\nWe read one book a month.\nMeetings: first Monday\nPlace: the town library\n' > README.md
+  - git commit -qam "Add the meeting place"
+  - git merge -q reviews -m "Merge branch 'reviews'"
+  - git merge -q page -m "Merge the home page"
+  - git branch -qd reviews page
+  - git switch -qc classics
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\nEmma\n' > books.txt
+  - git commit -qam "Add Emma"
+  - git switch -q main
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\nFicciones\n' > books.txt
+  - git commit -qam "Add Ficciones"
+  - git merge -q classics -m "Merge branch 'classics'"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\nFicciones\nEmma\n' > books.txt
+  - git add books.txt
+  - git commit -qm "Merge branch 'classics'"
+  - git branch -qd classics
+  - git switch -qc more-reviews
+  - |-
+    printf 'Dune: a classic\nSolaris: strange and slow\n' > reviews.txt
+  - git commit -qam "Review Solaris"
+  - |-
+    printf 'Dune: a classic\nSolaris: strange and slow\nKindred: hard to put down\n' > reviews.txt
+  - git commit -qam "Review Kindred"
+  - git switch -q main
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\nFicciones\nEmma\nBeloved\n' > books.txt
+  - git commit -qam "Add Beloved"
+inici_parlat: Hem afegit dues ressenyes en una branca, [[more-reviews]], i mentrestant main ha avançat. Ja sabem unir-les amb un commit de fusió. Avui en veiem una altra manera.
 
-camins:
-  conflicte:
-    tipus: condicional
-    titol: Si hi ha conflicte
-    des_de: inici
-    preparacio:
-      - fitxer: helloGit.py
-        contingut: print("Hola, classe!")
-      - git: commit -q -am "Saluda la classe"
-      - etiqueta: X
-      - git: switch -q salutacio
-      - git: rebase main
-        falla: true
-  avorta:
-    tipus: alternatiu
-    titol: Alternativa
-    des_de: inici
-    preparacio:
-      - fitxer: helloGit.py
-        contingut: print("Hola, classe!")
-      - git: commit -q -am "Saluda la classe"
-      - git: switch -q salutacio
-      - git: rebase main
-        falla: true
-
-etapes:
-  - explica: Una base que ha avançat
-    pantalla:
-      - "main:  nou commit amb README.md"
-      - "salutacio:  dos commits propis"
-      - "Encara no publicats"
-    text: >-
-      Volem continuar la nostra feina a partir de la versió actual de [[main]]. La branca salutació té
-      dos commits propis que encara no hem compartit.
-    visual: B com a base; main a D; salutacio a E passant per C. Etiqueta NO PUBLICATS sobre C i E.
-
-  - plantilla: switch
-    branca: salutacio
-    resultat: Som a la branca que tornarem a construir. [[main]] farà de base i no es mourà.
-    comprova: {head: salutacio}
-
-  - ordre: git rebase main
-    text: "[[git rebase]] torna a aplicar els commits de la branca activa a partir d’una altra base."
-    parts:
-      - main: És la nova base. No és la branca on integrem la feina.
-    crea: E′
-    despres:
-      - etiqueta: C′
-        ref: HEAD~1
-    resultat: >-
-      Els dos canvis s’han tornat a aplicar a continuació de [[main]]. Són commits nous: tenen un altre pare
-      i un altre identificador.
-    visual: Atenuar C i E; dibuixar C′ i E′ a partir de D. No moure els nodes originals com si fossin els mateixos.
-    comprova:
-      pares: {C′: [D], E′: [C′]}
-      refs: {main: D, salutacio: E′}
-      existeix: [README.md, notes.md]
-
-  - explica: Seguim un canvi concret
-    pantalla:
-      - "Mateix canvi:  C i C′"
-      - "Pare diferent:  B → D"
-      - "Identificador diferent"
-    text: >-
-      La salutació que introduïa el primer commit també és a la seva còpia nova, ara a continuació de [[main]].
-      El contingut es conserva, però l’historial és diferent, perquè ha canviat el pare.
-    visual: Comparar el mateix canvi a C i C′; després, ressaltar els pares B i D.
-
-  - ordre: git log --oneline --graph --all
-    text: Revisem l’historial després de l’operació.
-    parts:
-      - --graph: Dibuixa amb línies com es connecten els commits.
-    resultat: >-
-      [[main]] continua al seu lloc i salutació apunta al final de la línia nova. Encara no hem integrat
-      la feina a [[main]].
-    visual: Sortida real del graf amb una llegenda de les branques.
-
-  - explica: Comparació amb merge
-    pantalla:
-      - "merge:  commit de fusió amb dos pares"
-      - "rebase:  commits propis en una sola línia"
-    text: >-
-      Des del mateix punt de partida, [[merge]] uniria els dos camins amb un commit de dos pares. [[Rebase]]
-      reconstrueix els commits propis a continuació de la base nova, en una sola línia.
-    visual: Dos grafs, un al costat de l’altre, amb el mateix estat inicial. No executar una operació després de l’altra.
-
-  - explica: Si apareix un conflicte
-    pantalla:
-      - "Rebase pausat"
-      - "Resolem:  print(\"Hola, grup!\")"
-      - "Després:  provar, add i --continue"
-    cami: conflicte
-    text: >-
-      En un altre cas, [[main]] havia canviat la mateixa línia i el [[rebase]] s’atura. Escrivim el contingut
-      correcte i el provem.
-    visual: Separador SI HI HA CONFLICTE; indicador REBASE PAUSAT. El camí principal no tenia conflictes.
+passos:
+  - titol: Dos camins, un altre cop
+    objectiu: La branca va començar en un commit que ja no és l’últim de main.
+    parlat: "Pas u: mirem d’on surt la branca."
     accions:
-      - fitxer: helloGit.py
-        contingut: print("Hola, grup!")
+      - ordre: git switch more-reviews
+        presenta: Anem a la branca.
+        estat: {ressalta: [more-reviews, main]}
+      - ordre: git log --oneline -2
+        presenta: Mirem els seus dos commits. Fixa’t en els hashos.
+        resultat: Són les dues ressenyes. Recordem que el hash depèn del contingut del commit i també del seu pare.
+        estat: {destaca: {text: 535c877, nota: el hash d’ara}}
+      - diu: El punt on una branca surt de l’altra és la seva base. La base d’aquesta branca s’ha quedat enrere, perquè a main hi ha un llibre que aquí no tenim.
 
-  - plantilla: programa
-    cami: conflicte
-    resultat: La resolució funciona.
-    comprova: {programa: "Hola, grup!"}
+  - titol: Refem els commits
+    objectiu: git rebase torna a aplicar els commits sobre l’última versió de main.
+    parlat: "Pas dos: fem el [[rebase]]."
+    accions:
+      - ordre: git rebase main
+        presenta: Volem que la branca surti del commit més nou de la branca main.
+        parts:
+          - [git rebase, refà els commits, "[[git rebase]] refà els commits de la branca on som."]
+          - [main, la nova base, "main és la nova base: els posarà a sobre seu."]
+        resultat: "Git respon [[Successfully rebased]]. A l’esquerra, els dos camins han desaparegut: la branca ara continua després de main."
+        estat: {ressalta: [more-reviews, main]}
+      - ordre: git log --oneline -2
+        presenta: Tornem a mirar els dos commits.
+        resultat: Els mateixos missatges, els mateixos canvis, però els hashos són diferents.
+        estat: {destaca: {text: 538e318, nota: un hash nou}}
+      - diu: No s’han mogut. Git n’ha fet una còpia a sobre de la nova base, i com que el pare és un altre, cada commit té un hash nou. Els commits antics ja no tenen cap branca que hi apunti.
+      - diu: Si en refer-los hi ha un conflicte, es resol com a la lliçó anterior. Després s’escriu [[git rebase]] --continue, o bé --abort per deixar-ho tot com estava.
 
-  - plantilla: add-breu
-    cami: conflicte
-    resultat: La resolució queda preparada per continuar.
+  - titol: Ara, en línia recta
+    objectiu: Després d’un rebase, la fusió és un avançament ràpid.
+    parlat: "Pas tres: portem la feina a main."
+    accions:
+      - ordre: git switch main
+        presenta: Tornem a main.
+      - ordre: git merge more-reviews
+        presenta: I fusionem.
+        resultat: "[[Fast-forward]]. main llisca fins a dalt, sense cap commit de fusió."
+        estat: {ressalta: [main]}
+      - ordre: git branch -d more-reviews
+        presenta: Esborrem la branca.
+        resultat: L’historial queda en una línia, com si haguéssim escrit les ressenyes avui mateix.
 
-  - ordre: git rebase --continue
-    cami: conflicte
-    text: Reprenem el [[rebase]] pausat.
-    parts:
-      - --continue: Continua l’operació. Si hi ha més conflictes, repetim el mateix procés.
-    resultat: >-
-      Pot obrir l’editor amb el missatge del commit; el desem i el tanquem. El [[rebase]] acaba amb la
-      resolució que hem decidit.
-    visual: Pestanya de l’editor amb el missatge; en tancar-la, la línia nova queda completa.
-    comprova:
-      status: ""
-      programa: Hola, grup!
+  - titol: Fusionar o reescriure
+    objectiu: Les dues ordres ajunten la feina, però expliquen una història diferent.
+    parlat: "Pas quatre: fusionar o reescriure."
+    accions:
+      - diu: Les dues ordres porten la mateixa feina a main. Els fitxers acaben iguals. El que canvia és l’historial.
+        estat:
+          taula:
+            titol: Dues maneres d’ajuntar
+            cap: ['', git merge, git rebase]
+            files: &files
+              - [L’historial, amb els dos camins, en una línia]
+              - [Commits, els mateixos, còpies amb hash nou]
+              - [Commit nou, "sí, el de fusió", cap]
+              - [Conflictes, una sola vegada, commit a commit]
+            visibles: 2
+      - diu: Fent [[git merge]], l’historial diu què va passar de veritat. Fent [[git rebase]], queda més fàcil de llegir, però els commits ja no són els originals.
+        estat: {taula: {titol: Dues maneres d’ajuntar, cap: ['', git merge, git rebase], files: *files, visibles: 3}}
+      - diu: I en els conflictes, el [[merge]] els resol una vegada, mentre que el [[rebase]] pot aturar-se a cada commit.
+        estat: {taula: {titol: Dues maneres d’ajuntar, cap: ['', git merge, git rebase], files: *files, visibles: 4}}
 
-  - explica: Alternativa, abandonar el rebase
-    pantalla:
-      - "Continuar:  git rebase --continue"
-      - "Abandonar:  git rebase --abort"
-    cami: avorta
-    text: Des del mateix conflicte, també podem abandonar l’operació en lloc de continuar-la.
-    visual: Bifurcació CONTINUAR / AVORTAR, sense executar les dues opcions seguides.
-
-  - ordre: git rebase --abort
-    cami: avorta
-    text: Cancel·lem el [[rebase]] pendent.
-    parts:
-      - --abort: Torna la branca a l’estat d’abans de començar.
-    resultat: La branca salutació torna a tenir els seus commits originals, com si no haguéssim començat.
-    visual: Tornar al graf inicial de salutacio.
-    comprova:
-      refs: {salutacio: E}
-      status: ""
+  - titol: La regla d’or
+    objectiu: No es reescriuen commits que ja té una altra persona.
+    parlat: "Pas cinc: la regla d’or."
+    accions:
+      - diu: Com que el [[rebase]] crea commits nous, hi ha una regla. Mai no reescrivim commits que ja hem compartit.
+        estat: {taula: null}
+      - diu: Si una altra persona ja té els commits antics i nosaltres els substituïm, tindrà la mateixa feina dues vegades, amb hashos diferents. Ho veurem amb els remots.
+      - diu: La pràctica és senzilla. Fem servir el [[rebase]] en les nostres branques, abans de compartir-les. Tot el que ja és compartit, es fusiona.
 
 resum:
-  - "[[Rebase]] canvia la base de la branca activa."
-  - Els commits tornats a aplicar tenen identificadors nous; [[main]] no es mou.
-  - Només fem [[rebase]] de feina pròpia que encara no hem publicat.
-practica: >-
-  En una branca local de pràctiques amb canvis compatibles, torna a aplicar la teva feina sobre [[main]].
-  Compara el graf i prova el resultat.
+  - "[[git rebase]] refà els commits de la branca sobre una altra base."
+  - Aquests commits refets són còpies, amb un hash nou.
+  - Mai no reescrivim commits que ja hem compartit.
+practica: crea una branca amb dos commits, avança main, fes el [[rebase]] i compara els hashos abans i després.

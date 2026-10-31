@@ -1,171 +1,127 @@
-titol: "Cherry-pick: porta una correcció a una altra branca"
-titol_curt: CHERRY-PICK
-capcalera: [CHERRY-PICK, Porta una correcció a una altra branca]
-presentacio: "[[Cherry-pick]]"
-objectiu: aplicar a [[main]] només una correcció d’una altra branca, sense portar-hi la resta de la feina.
-inici: >-
-  main a B, amb una errada d’ortografia a la salutació (Helo). salutacio té C, que afegeix notes d’una feina
-  pendent, i D, que només corregeix l’errada. Treball net; D no depèn de C.
-inici_parlat: >-
-  [[main]] té una errada a la salutació. A la branca salutació, entre altres feines encara pendents, ja
-  hi ha un commit que la corregeix.
+titol: Portar un sol commit
+capcalera: [Portar un sol commit, git cherry-pick]
+presentacio: Portar un sol commit
+estat: {vista: grafic}
 preparacio:
-  - repositori: HelloGit
-  - fitxer: helloGit.py
-    contingut: print("Hello Git")
-  - git: add helloGit.py
-  - commit: A
-    missatge: Afegeix la salutacio inicial
-  - fitxer: helloGit.py
-    contingut: print("Helo Git!")
-  - git: commit -q -am "Afegeix una exclamacio"
-  - etiqueta: B
-  - git: switch -q -c salutacio
-  - fitxer: notes.md
-    contingut: Idees pendents per a la salutació
-  - git: add notes.md
-  - commit: C
-    missatge: Comença les notes de la salutacio
-  - fitxer: helloGit.py
-    contingut: print("Hello Git!")
-  - git: commit -q -am "Corregeix l'errada de la salutacio"
-  - etiqueta: D
+  - llibres
+  - git switch -qc reviews
+  - |-
+    printf 'Dune: a classic\n' > reviews.txt
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+  - git switch -q main
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+  - git switch -qc page
+  - printf '<h1>Book Club</h1>\n' > index.html
+  - git add index.html
+  - git commit -qm "Add the home page"
+  - git switch -q main
+  - printf '# Book Club\nWe read one book a month.\n' > README.md
+  - git commit -qam "Describe the club"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\n' > books.txt
+  - git commit -qam "Add Foundation"
+  - |-
+    printf '# Book Club\nWe read one book a month.\nMeetings: first Monday\n' > README.md
+  - git commit -qam "Add the meeting day"
+  - |-
+    printf '# Book Club\nWe read one book a month.\nMeetings: first Monday\nPlace: the town library\n' > README.md
+  - git commit -qam "Add the meeting place"
+  - git merge -q reviews -m "Merge branch 'reviews'"
+  - git merge -q page -m "Merge the home page"
+  - git branch -qd reviews page
+  - git switch -qc classics
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\nEmma\n' > books.txt
+  - git commit -qam "Add Emma"
+  - git switch -q main
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\nFicciones\n' > books.txt
+  - git commit -qam "Add Ficciones"
+  - git merge -q classics -m "Merge branch 'classics'"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\nFicciones\nEmma\n' > books.txt
+  - git add books.txt
+  - git commit -qm "Merge branch 'classics'"
+  - git branch -qd classics
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\nFicciones\nEmma\nBeloved\n' > books.txt
+  - git commit -qam "Add Beloved"
+  - |-
+    printf 'Dune: a classic\nSolaris: strange and slow\nKindred: hard to put down\nEmma: sharp and funny\n' > reviews.txt
+  - git commit -qam "Review Emma"
+  - |-
+    printf 'Dune: a classic\nSolaris: strange and slow\nKindred: hard to put down\nEmma: sharp and funny\nBeloved: unforgettable\n' > reviews.txt
+  - git commit -qam "Review Beloved"
+  - git switch -qc redesign
+  - printf '<h1>Book Club</h1>\n<p>Welcome</p>\n' > index.html
+  - git commit -qam "Start the new design"
+  - |-
+    printf '# Book Club\nWe read one book a month.\nMeetings: first Tuesday\nPlace: the town library\n' > README.md
+  - git commit -qam "Fix the meeting day"
+  - printf '<h1>Book Club</h1>\n<p class="big">Welcome</p>\n' > index.html
+  - git commit -qam "Make the welcome bigger"
+  - git switch -q main
+inici_parlat: Som a main. A la branca [[redesign]] fem una pàgina nova que encara no està acabada. Però enmig hi ha un commit que corregeix el dia de la trobada, i main el necessita ara.
 
-camins:
-  conflicte:
-    tipus: condicional
-    titol: Si hi ha conflicte
-    des_de: inici
-    preparacio:
-      - git: switch -q main
-      - fitxer: helloGit.py
-        contingut: print("Helo, Git!")
-      - git: commit -q -am "Afegeix una coma"
-      - git: cherry-pick {D}
-        falla: true
-  avorta:
-    tipus: alternatiu
-    titol: Alternativa
-    des_de: inici
-    preparacio:
-      - git: switch -q main
-      - fitxer: helloGit.py
-        contingut: print("Helo, Git!")
-      - git: commit -q -am "Afegeix una coma"
-      - git: cherry-pick {D}
-        falla: true
-
-etapes:
-  - explica: Una correcció dins d’una altra feina
-    pantalla:
-      - "C:  notes d’una feina pendent"
-      - "D:  corregeix l’errada"
-      - "Només volem D a main."
-    text: >-
-      La branca de la salutació conté una feina encara pendent i una correcció que necessitem ara a [[main]].
-      Portarem només la correcció, després de comprovar que no depèn de la resta.
-    visual: Graf main a B; salutacio a D, amb C entremig. C · notes.md; D · correcció de helloGit.py.
-
-  - ordre: git log --oneline salutacio
-    text: Busquem el commit de la correcció.
-    parts:
-      - salutacio: Consultem la història d’aquesta branca, sense canviar-hi.
-    resultat: El primer de la llista és la correcció. En copiem l’identificador.
-    visual: Ressaltar D a la sortida real i deixar C visible com a FEINA PENDENT.
-    comprova:
-      sortida: ["{D} Corregeix l'errada de la salutacio"]
-
-  - ordre: git show {D} -- helloGit.py
-    text: Revisem què canvia aquest commit.
-    parts:
-      - "{D}": És l’identificador que hem copiat.
-    resultat: Només corregeix la salutació; no necessita les notes del commit anterior.
-    visual: Diff real amb només la correcció; panell notes.md EXCLÒS.
-
-  - plantilla: status-breu
-    resultat: No hi ha feina pendent que es pugui barrejar amb l’operació.
-    comprova: {status: ""}
-
-  - plantilla: switch
-    branca: main
-    resultat: La correcció s’aplicarà a [[main]], que ara és la branca activa.
-    comprova: {head: main}
-
-  - ordre: git cherry-pick {D}
-    text: "[[git cherry-pick]] torna a aplicar a la branca activa el canvi d’un commit concret."
-    parts:
-      - "{D}": Indiquem només la correcció, no tota la branca de la salutació.
-    crea: E
-    resultat: >-
-      Es crea un commit nou a [[main]], amb el mateix canvi i un identificador diferent. La branca de la
-      salutació es queda com estava.
-    visual: Crear E com a fill de B. Relació conceptual de canvi D → E, diferent d’una relació de pare.
-    comprova:
-      pares: {E: [B]}
-      refs: {salutacio: D}
-      no_existeix: [notes.md]
-
-  - plantilla: programa
-    resultat: La salutació ja és correcta a [[main]], i les notes pendents no hi han entrat.
-    comprova: {programa: Hello Git!}
-
-  - explica: Si l’aplicació s’atura
-    pantalla:
-      - "Conflicte a la mateixa línia"
-      - "Resolem:  print(\"Hello, Git!\")"
-      - "Després:  provar, add i --continue"
-    cami: conflicte
-    text: >-
-      En un altre cas, [[main]] havia canviat la mateixa línia i l’operació s’atura amb un conflicte.
-      Escrivim el resultat correcte i el provem.
-    visual: Panell condicional amb el conflicte real al fitxer.
+passos:
+  - titol: Un commit a la branca equivocada
+    objectiu: Trobem el commit que volem.
+    parlat: "Pas u: busquem el commit."
     accions:
-      - fitxer: helloGit.py
-        contingut: print("Hello, Git!")
+      - ordre: git log --oneline -3 redesign
+        presenta: Mirem els commits de l’altra branca, sense sortir de main.
+        parts:
+          - [redesign, de quina branca, "Si posem el nom d’una branca, git log en mostra els commits."]
+        resultat: "El que volem és el del mig, [[Fix the meeting day]]. Ens en quedem el hash."
+        estat: {destaca: {text: Fix the meeting day, nota: només aquest}, ressalta: [redesign]}
+      - diu: Si fusionéssim la branca, portaríem també la pàgina a mig fer. Només en volem un commit.
 
-  - plantilla: programa
-    cami: conflicte
-    resultat: La resolució funciona.
-    comprova: {programa: "Hello, Git!"}
+  - titol: Portem el commit
+    objectiu: git cherry-pick aplica aquell canvi a la branca on som.
+    parlat: "Pas dos: portem el commit."
+    accions:
+      - ordre: git cherry-pick 55d0878
+        presenta: Enganxem el hash del commit.
+        parts:
+          - [git cherry-pick, copia un commit, "[[git cherry-pick]] copia un commit a la branca on som."]
+          - [55d0878, quin commit, Li diem quin amb el hash que acabem de veure.]
+        resultat: "Hi ha un commit nou a main, amb el mateix missatge, i només hi ha canviat un fitxer."
+        estat: {ressalta: [main]}
+      - ordre: cat README.md
+        presenta: Ho comprovem al fitxer.
+        resultat: El dia ja és [[Tuesday]].
+      - ordre: ls
+        presenta: I mirem la carpeta.
+        resultat: Els fitxers de sempre. Res de la pàgina nova ha vingut a main.
 
-  - plantilla: add-breu
-    cami: conflicte
-    resultat: La resolució queda preparada.
+  - titol: És una còpia
+    objectiu: El commit original es queda on era.
+    parlat: "Pas tres: és una còpia."
+    accions:
+      - ordre: git log --oneline --graph --all -6
+        presenta: Mirem les dues branques.
+        resultat: El mateix missatge és als dos camins, amb hashos diferents.
+        estat: {destaca: {text: Fix the meeting day, nota: dues vegades}}
+      - diu: Com passava amb el [[rebase]], cada commit copiat és un commit diferent, perquè el seu pare és un altre. L’original continua a [[redesign]], i quan fusionem aquesta branca, Git veurà que el canvi ja hi és.
 
-  - ordre: git cherry-pick --continue
-    cami: conflicte
-    text: Reprenem l’operació pausada.
-    parts:
-      - --continue: Continua el [[cherry-pick]] pendent; no en comença cap de nou.
-    resultat: Es crea el commit amb la resolució. Pot obrir l’editor amb el missatge original; el desem i el tanquem.
-    visual: Només el camí CONTINUAR del cas amb conflicte.
-    comprova:
-      status: ""
-      programa: Hello, Git!
-
-  - explica: Alternativa, abandonar
-    pantalla:
-      - "Continuar:  git cherry-pick --continue"
-      - "Abandonar:  git cherry-pick --abort"
-    cami: avorta
-    text: Des del mateix conflicte, també podem abandonar l’operació.
-    visual: Bifurcació AVORTAR des del conflicte, mai després de continuar.
-
-  - ordre: git cherry-pick --abort
-    cami: avorta
-    text: Cancel·lem el [[cherry-pick]] pendent.
-    parts:
-      - --abort: Torna a l’estat d’abans de començar.
-    resultat: "[[main]] queda com estava abans d’intentar-ho."
-    visual: Desapareixen el conflicte i l’indicador d’operació pendent.
-    comprova:
-      status: ""
-      programa: Helo, Git!
+  - titol: Quan no s’aplica
+    objectiu: Un commit que depèn d’un altre pot donar conflicte.
+    parlat: "Pas quatre: quan el commit no s’aplica."
+    accions:
+      - ordre: git cherry-pick redesign
+        presenta: Provem de portar l’últim commit de la branca. El nom de la branca hi val.
+        resultat: "[[CONFLICT]]. Aquest commit canvia una línia que només existeix a l’altra branca, i el prompt diu [[CHERRY-PICKING]]."
+        estat: {destaca: {text: CONFLICT, nota: línia que aquí no hi és}}
+      - mira: index.html
+        diu: Les marques són les mateixes de la lliçó vint-i-cinc. La part de main és buida, perquè aquí aquesta línia no existeix.
+      - ordre: git cherry-pick --abort
+        presenta: No el volem, així que el cancel·lem.
+        parts:
+          - [--abort, cancel·la, "--abort, com a la fusió, ho deixa tot com estava."]
+        resultat: El prompt torna a ser normal.
+      - ordre: git status
+        presenta: Ho comprovem.
+        resultat: "[[Nothing to commit]]. main continua amb la correcció, i prou."
 
 resum:
-  - Triem un commit concret i comprovem que no depengui d’altres canvis.
-  - La branca activa rep un commit nou, amb un pare i un identificador diferents.
-  - La branca original es conserva; el resultat s’ha de provar.
-practica: >-
-  En un repositori de pràctiques, crea en una branca una correcció independent d’una altra feina. Porta
-  només la correcció a [[main]] i comprova els fitxers de les dues branques.
+  - "[[git cherry-pick]] copia un sol commit a la branca on som."
+  - La còpia és un commit nou, amb un altre hash, i l’original no es mou.
+  - Si depèn d’altres commits, hi pot haver conflicte, i --abort ho cancel·la.
+practica: fes tres commits en una branca i porta’n només el del mig a main.

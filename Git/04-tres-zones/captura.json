@@ -1,0 +1,486 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda/book-club",
+  "repo": {
+   "branca": "main",
+   "cap": "e6a3c5d",
+   "operacio": null,
+   "commits": [
+    {
+     "hash": "e6a3c5d",
+     "pares": [],
+     "missatge": "Add the book list",
+     "refs": [
+      "main"
+     ],
+     "tags": []
+    }
+   ],
+   "fitxers": [
+    {
+     "nom": "books.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    }
+   ],
+   "stash": []
+  }
+ },
+ "accions": [
+  {
+   "accio": "edita books.txt",
+   "noves": [
+    3
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "e6a3c5d",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "Changes not staged for commit:",
+    "  (use \"git add <file>...\" to update what will be committed)",
+    "  (use \"git restore <file>...\" to discard changes in working directory)",
+    {
+     "text": "        modified:   books.txt",
+     "tipus": "error"
+    },
+    "",
+    "no changes added to commit (use \"git add\" and/or \"git commit -a\")"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "e6a3c5d",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git add books.txt",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "e6a3c5d",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "Changes to be committed:",
+    "  (use \"git restore --staged <file>...\" to unstage)",
+    {
+     "text": "        modified:   books.txt",
+     "tipus": "ok"
+    },
+    ""
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "e6a3c5d",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v2",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "edita books.txt",
+   "noves": [
+    4
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "e6a3c5d",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v2",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "Changes to be committed:",
+    "  (use \"git restore --staged <file>...\" to unstage)",
+    {
+     "text": "        modified:   books.txt",
+     "tipus": "ok"
+    },
+    "",
+    "Changes not staged for commit:",
+    "  (use \"git add <file>...\" to update what will be committed)",
+    "  (use \"git restore <file>...\" to discard changes in working directory)",
+    {
+     "text": "        modified:   books.txt",
+     "tipus": "error"
+    },
+    ""
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "e6a3c5d",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v2",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -m \"Add Kindred\"",
+   "sortida": [
+    "[main 752c91a] Add Kindred",
+    " 1 file changed, 1 insertion(+)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "752c91a",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "752c91a",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "Changes not staged for commit:",
+    "  (use \"git add <file>...\" to update what will be committed)",
+    "  (use \"git restore <file>...\" to discard changes in working directory)",
+    {
+     "text": "        modified:   books.txt",
+     "tipus": "error"
+    },
+    "",
+    "no changes added to commit (use \"git add\" and/or \"git commit -a\")"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "752c91a",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "752c91a",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git add books.txt",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "752c91a",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "752c91a",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v2",
+      "stage": "v3",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -m \"Add Neuromancer\"",
+   "sortida": [
+    "[main 4d75692] Add Neuromancer",
+    " 1 file changed, 1 insertion(+)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "4d75692",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "4d75692",
+      "pares": [
+       "752c91a"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "752c91a",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "nothing to commit, working tree clean"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "4d75692",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "4d75692",
+      "pares": [
+       "752c91a"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "752c91a",
+      "pares": [
+       "e6a3c5d"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "e6a3c5d",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     }
+    ],
+    "stash": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,123 @@
+titol: GitHub
+capcalera: [GitHub, "Compte, repositori, clau i primer push"]
+presentacio: Pujar un repositori a GitHub
+estat: {vista: remot}
+# Els passos a github.com no es poden capturar: són esquemes (`taula`). ssh-keygen no és al
+# contenidor, i per això la clau es remet a les lliçons 8 i 34 de la sèrie d’SSH.
+# La captura escriu l’adreça de `git remote -v` sense `git@`, i per això aquí es llegeix amb
+# `git config remote.origin.url`, que torna l’adreça tal com està guardada.
+preparacio:
+  - mkdir empty && cd empty && git init -q && github && cd ~ && rm -rf empty
+  - llibres
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+inici_parlat: Tenim book-club amb quatre commits, i encara sense remot. Ara el pujarem a [[GitHub]], que és el mateix que hem fet, amb un altre repositori i una altra adreça.
+
+passos:
+  - titol: Un compte
+    objectiu: El nom d’usuari forma part de l’adreça dels repositoris.
+    parlat: "Pas u: un compte a GitHub."
+    accions:
+      - diu: Això es fa a la web de [[GitHub]], una sola vegada. Només cal un correu i una contrasenya.
+        estat:
+          taula: &compte
+            titol: A github.com
+            cap: [Camp, Què hi posem]
+            files:
+              - [Email, El nostre correu]
+              - [Password, Una contrasenya llarga]
+              - [Username, ermessenda]
+            visibles: 2
+      - diu: El nom d’usuari és important, perquè surt a l’adreça de tots els nostres repositoris.
+        estat: {taula: {<<: *compte, visibles: 3, actiu: 2}}
+
+  - titol: Un repositori buit
+    objectiu: El repositori de GitHub ha de néixer buit.
+    parlat: "Pas dos: un repositori buit a GitHub."
+    accions:
+      - diu: Al botó [[New repository]] hi posem el nom, book-club. Pot ser públic o privat.
+        estat:
+          taula: &repositori
+            titol: New repository
+            cap: [Camp, Què hi posem]
+            files:
+              - [Repository name, book-club]
+              - [Visibility, Pública o privada]
+              - [Add a README, "No: el volem buit"]
+              - [Adreça SSH, 'git@github.com:ermessenda/book-club.git']
+            visibles: 2
+      - diu: Deixem el README desmarcat. Si [[GitHub]] en creés un, el remot tindria un commit que nosaltres no tenim.
+        estat: {taula: {<<: *repositori, visibles: 3, actiu: 2}}
+      - diu: En crear-lo, [[GitHub]] ens dona l’adreça [[SSH]]. És la que farem servir a la terminal.
+        estat: {taula: {<<: *repositori, visibles: 4, actiu: 3}}
+
+  - titol: La clau SSH
+    objectiu: GitHub ens reconeix per la clau pública.
+    parlat: "Pas tres: la clau SSH."
+    accions:
+      - diu: Per pujar commits, [[GitHub]] ha de saber qui som. Ho fa amb una clau [[SSH]], sense contrasenya.
+        estat:
+          taula: &clau
+            titol: La clau, a GitHub
+            cap: ['On', Què hi fem]
+            files:
+              - [ssh-keygen, Crea les dues claus]
+              - [SSH keys, "Settings, SSH and GPG keys, New SSH key"]
+              - [Key, Hi enganxem la clau pública]
+              - [ssh -T, Comprova que GitHub ens reconeix]
+            visibles: 1
+      - diu: La sèrie d’[[SSH]] ho explica pas a pas. A la lliçó vuit creem la clau.
+        estat: {taula: {<<: *clau, visibles: 1, actiu: 0}}
+      - diu: I a la lliçó trenta-quatre l’afegim a [[GitHub]], al menú [[Settings]], i la comprovem.
+        estat: {taula: {<<: *clau, visibles: 4}}
+      - diu: La clau pública és la que es comparteix. La privada no surt mai del nostre ordinador.
+        estat: {taula: {<<: *clau, visibles: 4, actiu: 2}}
+
+  - titol: Afegim el remot
+    objectiu: És el mateix git remote add, amb l’adreça de GitHub.
+    parlat: "Pas quatre: afegim el remot."
+    accions:
+      - ordre: git remote add origin git@github.com:ermessenda/book-club.git
+        mostra: {taula: null}
+        presenta: Tornem a la terminal. L’ordre és la mateixa d’abans.
+        parts:
+          - [git@github.com, connexió SSH, "Aquesta part vol dir que parlem per [[SSH]] amb el servidor de [[GitHub]]."]
+          - [ermessenda/book-club.git, usuari i repositori, "I aquesta diu de quin usuari és el repositori."]
+        resultat: A dalt ja surt l’adreça, i el remot és buit, perquè l’hem creat buit.
+      - ordre: git config remote.origin.url
+        presenta: Mirem quina adreça ha guardat Git.
+        parts:
+          - [remote.origin.url, l’adreça d’origin, "És on Git guarda l’adreça d’[[origin]]."]
+        resultat: És l’adreça que ens ha donat [[GitHub]].
+
+  - titol: El primer push
+    objectiu: git push funciona igual que amb una carpeta.
+    parlat: "Pas cinc: el primer push."
+    accions:
+      - diu: La primera vegada, [[ssh]] ens preguntarà per l’empremta de [[GitHub]]. És la pregunta de la lliçó tres de la sèrie d’[[SSH]].
+      - ordre: git push origin main
+        presenta: Enviem els commits.
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        espera: .8
+        resultat: "Git escriu [[new branch]]: main ja és a [[GitHub]], amb els quatre commits."
+      - ordre: git ls-remote origin
+        presenta: Preguntem al remot què té.
+        parts:
+          - [git ls-remote, pregunta al remot, "Aquesta ordre demana al remot quines branques té."]
+        resultat: Hi ha la branca main, que apunta al mateix commit que la nostra.
+      - diu: I a la web, el repositori ja mostra els fitxers, cadascun amb el seu últim commit.
+        estat:
+          taula:
+            titol: github.com/ermessenda/book-club
+            cap: [Fitxer, Últim commit]
+            files:
+              - [README.md, Add a README]
+              - [books.txt, Add Neuromancer]
+      - diu: Des d’ara, tot el que hem après de remots funciona igual, amb [[GitHub]] a dalt.
+        estat: {taula: null}
+
+resum:
+  - El repositori de GitHub ha de néixer buit.
+  - GitHub ens reconeix per la clau SSH pública.
+  - git remote add i git push són els mateixos de sempre.
+practica: crea un repositori buit a GitHub, afegeix-lo com a origin i fes-hi un git push.

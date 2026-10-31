@@ -1,0 +1,1554 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda/book-club",
+  "repo": {
+   "branca": "main",
+   "cap": "4b333b1",
+   "operacio": null,
+   "commits": [
+    {
+     "hash": "4b333b1",
+     "pares": [
+      "2928d66"
+     ],
+     "missatge": "Add Foundation",
+     "refs": [
+      "main"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "2928d66",
+     "pares": [
+      "992e611"
+     ],
+     "missatge": "Describe the club",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "08d3829",
+     "pares": [
+      "992e611"
+     ],
+     "missatge": "Add the home page",
+     "refs": [
+      "page"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "992e611",
+     "pares": [
+      "7757205"
+     ],
+     "missatge": "Add Neuromancer",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "93d2ac0",
+     "pares": [
+      "7757205"
+     ],
+     "missatge": "Add the first review",
+     "refs": [
+      "reviews"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "7757205",
+     "pares": [
+      "abbf66d"
+     ],
+     "missatge": "Add a README",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "abbf66d",
+     "pares": [
+      "56a53d7"
+     ],
+     "missatge": "Add Kindred",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "56a53d7",
+     "pares": [],
+     "missatge": "Add the book list",
+     "refs": [],
+     "tags": []
+    }
+   ],
+   "fitxers": [
+    {
+     "nom": "README.md",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "books.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    }
+   ],
+   "stash": []
+  }
+ },
+ "accions": [
+  {
+   "accio": "git switch -c meetings",
+   "sortida": [
+    "Switched to a new branch 'meetings'"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "meetings",
+    "cap": "4b333b1",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [
+       "meetings",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [
+       "page"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "edita README.md",
+   "noves": [
+    3
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "meetings",
+    "cap": "4b333b1",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [
+       "meetings",
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [
+       "page"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -am \"Add the meeting day\"",
+   "sortida": [
+    "[meetings f43f477] Add the meeting day",
+    " 1 file changed, 1 insertion(+)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "meetings",
+    "cap": "f43f477",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [
+       "meetings"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [
+       "page"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "edita README.md",
+   "noves": [
+    4
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "meetings",
+    "cap": "f43f477",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [
+       "meetings"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [
+       "page"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v3"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -am \"Add the meeting place\"",
+   "sortida": [
+    "[meetings adeb865] Add the meeting place",
+    " 1 file changed, 1 insertion(+)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "meetings",
+    "cap": "adeb865",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "adeb865",
+      "pares": [
+       "f43f477"
+      ],
+      "missatge": "Add the meeting place",
+      "refs": [
+       "meetings"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [
+       "page"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git merge main",
+   "sortida": [
+    "Already up to date."
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "meetings",
+    "cap": "adeb865",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "adeb865",
+      "pares": [
+       "f43f477"
+      ],
+      "missatge": "Add the meeting place",
+      "refs": [
+       "meetings"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [
+       "page"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git switch main",
+   "sortida": [
+    "Switched to branch 'main'"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "4b333b1",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "adeb865",
+      "pares": [
+       "f43f477"
+      ],
+      "missatge": "Add the meeting place",
+      "refs": [
+       "meetings"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [
+       "page"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git merge meetings",
+   "sortida": [
+    "Updating 4b333b1..adeb865",
+    "Fast-forward",
+    " README.md | 2 ++",
+    " 1 file changed, 2 insertions(+)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "adeb865",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "adeb865",
+      "pares": [
+       "f43f477"
+      ],
+      "missatge": "Add the meeting place",
+      "refs": [
+       "main",
+       "meetings"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [
+       "page"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline -3",
+   "sortida": [
+    "adeb865 (HEAD -> main, meetings) Add the meeting place",
+    "f43f477 Add the meeting day",
+    "4b333b1 Add Foundation"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "adeb865",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "adeb865",
+      "pares": [
+       "f43f477"
+      ],
+      "missatge": "Add the meeting place",
+      "refs": [
+       "main",
+       "meetings"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [
+       "page"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "cat README.md",
+   "sortida": [
+    "# Book Club",
+    "We read one book a month.",
+    "Meetings: first Monday",
+    "Place: the town library"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "adeb865",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "adeb865",
+      "pares": [
+       "f43f477"
+      ],
+      "missatge": "Add the meeting place",
+      "refs": [
+       "main",
+       "meetings"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [
+       "page"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git branch --merged",
+   "sortida": [
+    "* main",
+    "  meetings"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "adeb865",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "adeb865",
+      "pares": [
+       "f43f477"
+      ],
+      "missatge": "Add the meeting place",
+      "refs": [
+       "main",
+       "meetings"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [
+       "page"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git branch -d meetings",
+   "sortida": [
+    "Deleted branch meetings (was adeb865)."
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "adeb865",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "adeb865",
+      "pares": [
+       "f43f477"
+      ],
+      "missatge": "Add the meeting place",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "f43f477",
+      "pares": [
+       "4b333b1"
+      ],
+      "missatge": "Add the meeting day",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "4b333b1",
+      "pares": [
+       "2928d66"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "2928d66",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Describe the club",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "08d3829",
+      "pares": [
+       "992e611"
+      ],
+      "missatge": "Add the home page",
+      "refs": [
+       "page"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "992e611",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "93d2ac0",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add the first review",
+      "refs": [
+       "reviews"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v3",
+      "stage": "v3",
+      "carpeta": "v3"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  }
+ ]
+}

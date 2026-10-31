@@ -1,0 +1,572 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda/book-club",
+  "repo": {
+   "branca": "main",
+   "cap": "d9420c0",
+   "operacio": null,
+   "commits": [
+    {
+     "hash": "d9420c0",
+     "pares": [
+      "b8d302c"
+     ],
+     "missatge": "Add Frankenstein",
+     "refs": [
+      "main"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "b8d302c",
+     "pares": [
+      "b9bb7a0"
+     ],
+     "missatge": "Remove Foundation",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "b9bb7a0",
+     "pares": [
+      "5c67c8f"
+     ],
+     "missatge": "Add Foundation",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "5c67c8f",
+     "pares": [
+      "7757205"
+     ],
+     "missatge": "Add Neuromancer",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "7757205",
+     "pares": [
+      "abbf66d"
+     ],
+     "missatge": "Add a README",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "abbf66d",
+     "pares": [
+      "56a53d7"
+     ],
+     "missatge": "Add Kindred",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "56a53d7",
+     "pares": [],
+     "missatge": "Add the book list",
+     "refs": [],
+     "tags": []
+    }
+   ],
+   "fitxers": [
+    {
+     "nom": "README.md",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "books.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    }
+   ],
+   "stash": []
+  }
+ },
+ "accions": [
+  {
+   "accio": "git blame books.txt",
+   "sortida": [
+    "^56a53d7 (Ermessenda 2026-01-05 09:01:00 +0100 1) Dune",
+    "^56a53d7 (Ermessenda 2026-01-05 09:01:00 +0100 2) Solaris",
+    "abbf66d9 (Ermessenda 2026-01-05 09:01:00 +0100 3) Kindred",
+    "5c67c8fa (Guifré     2026-01-05 09:03:00 +0100 4) Neuromancer",
+    "d9420c0f (Ermessenda 2026-01-05 09:09:00 +0100 5) Frankenstein"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "d9420c0",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "d9420c0",
+      "pares": [
+       "b8d302c"
+      ],
+      "missatge": "Add Frankenstein",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b8d302c",
+      "pares": [
+       "b9bb7a0"
+      ],
+      "missatge": "Remove Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "b9bb7a0",
+      "pares": [
+       "5c67c8f"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "5c67c8f",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git blame -L 2,3 books.txt",
+   "sortida": [
+    "^56a53d7 (Ermessenda 2026-01-05 09:01:00 +0100 2) Solaris",
+    "abbf66d9 (Ermessenda 2026-01-05 09:01:00 +0100 3) Kindred"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "d9420c0",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "d9420c0",
+      "pares": [
+       "b8d302c"
+      ],
+      "missatge": "Add Frankenstein",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b8d302c",
+      "pares": [
+       "b9bb7a0"
+      ],
+      "missatge": "Remove Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "b9bb7a0",
+      "pares": [
+       "5c67c8f"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "5c67c8f",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "cat books.txt",
+   "sortida": [
+    "Dune",
+    "Solaris",
+    "Kindred",
+    "Neuromancer",
+    "Frankenstein"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "d9420c0",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "d9420c0",
+      "pares": [
+       "b8d302c"
+      ],
+      "missatge": "Add Frankenstein",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b8d302c",
+      "pares": [
+       "b9bb7a0"
+      ],
+      "missatge": "Remove Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "b9bb7a0",
+      "pares": [
+       "5c67c8f"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "5c67c8f",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log -S Foundation --oneline",
+   "sortida": [
+    "b8d302c Remove Foundation",
+    "b9bb7a0 Add Foundation"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "d9420c0",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "d9420c0",
+      "pares": [
+       "b8d302c"
+      ],
+      "missatge": "Add Frankenstein",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b8d302c",
+      "pares": [
+       "b9bb7a0"
+      ],
+      "missatge": "Remove Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "b9bb7a0",
+      "pares": [
+       "5c67c8f"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "5c67c8f",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log -S Foundation",
+   "sortida": [
+    "commit b8d302c8fba4fc72150a2a63beeec12ee69fbb4b",
+    "Author: Guifré <guifre@example.com>",
+    "Date:   Mon Jan 5 09:07:00 2026 +0100",
+    "",
+    "    Remove Foundation",
+    "",
+    "commit b9bb7a0f85b8345ce2a74e6db7785e757057b6c3",
+    "Author: Ermessenda <ermessenda@example.com>",
+    "Date:   Mon Jan 5 09:05:00 2026 +0100",
+    "",
+    "    Add Foundation"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "d9420c0",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "d9420c0",
+      "pares": [
+       "b8d302c"
+      ],
+      "missatge": "Add Frankenstein",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b8d302c",
+      "pares": [
+       "b9bb7a0"
+      ],
+      "missatge": "Remove Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "b9bb7a0",
+      "pares": [
+       "5c67c8f"
+      ],
+      "missatge": "Add Foundation",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "5c67c8f",
+      "pares": [
+       "7757205"
+      ],
+      "missatge": "Add Neuromancer",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "7757205",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a README",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "README.md",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  }
+ ]
+}

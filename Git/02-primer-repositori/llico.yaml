@@ -1,0 +1,102 @@
+titol: El primer repositori
+capcalera: [El primer repositori, "git init i la carpeta .git"]
+presentacio: El primer repositori
+estat:
+  vista: res
+  taula:
+    titol: Dues coses diferents
+    files:
+      - [carpeta, només fitxers]
+      - [repositori, "fitxers, i Git en guarda l’historial"]
+preparacio:
+  - mkdir book-club
+  - cd book-club
+inici_parlat: Tenim una carpeta nova, book-club, encara buida. Per ara, és una carpeta qualsevol, i Git no en sap res.
+
+passos:
+  - titol: Una carpeta normal
+    objectiu: Fora d’un repositori, git status dona un error.
+    parlat: "Pas u: mirem què diu Git d’una carpeta normal."
+    accions:
+      - ordre: ls -a
+        presenta: Mirem què hi ha, també el que està amagat.
+        parts:
+          - ['-a', tot, "-a mostra també els fitxers amagats."]
+        resultat: Només el punt i els dos punts, la carpeta on som i la de dalt. Està buida.
+      - ordre: git status
+        presenta: Preguntem a Git com està tot.
+        parts:
+          - [git status, l’estat del repositori, "git status ens diu l’estat del repositori."]
+        resultat: "És un error, i és l’error més habitual del primer dia. [[Not a git repository]]: aquí no hi ha cap repositori."
+
+  - titol: Creem el repositori
+    objectiu: git init converteix la carpeta en un repositori.
+    parlat: "Pas dos: creem el repositori."
+    accions:
+      - ordre: git init
+        presenta: Una sola ordre.
+        parts:
+          - [git init, crea el repositori, "[[git init]] crea un repositori a la carpeta on som."]
+        resultat: Diu que ha creat un repositori buit a .git, i el prompt ja mostra la branca, main.
+        estat:
+          destaca: {text: .git/, nota: aquí és el repositori}
+      - ordre: ls
+        presenta: Mirem la carpeta.
+        resultat: Sembla que no hagi passat res, perquè el nom .git comença per punt, i això l’amaga.
+      - ordre: ls -a
+        presenta: Tornem-hi amb -a.
+        resultat: Aquí és. Tot el que Git guarda viu a dins d’aquesta carpeta.
+
+  - titol: Mirem dins de .git
+    objectiu: El repositori són fitxers normals dins de .git.
+    parlat: "Pas tres: mirem dins de .git."
+    accions:
+      - ordre: ls .git
+        presenta: Hi mirem a dins.
+        resultat: Són carpetes i fitxers normals. De moment, en mirem només tres.
+        estat:
+          taula: &git
+            titol: Dins de .git
+            files:
+              - [HEAD, la branca on som]
+              - [refs/, les branques]
+              - [objects/, els commits i els fitxers]
+            visibles: 0
+      - ordre: cat .git/HEAD
+        presenta: Comencem per HEAD.
+        parts:
+          - [.git/HEAD, on som ara, "Aquest fitxer diu on som ara."]
+        resultat: Només hi ha una línia, que apunta a la branca main.
+        estat: {taula: {<<: *git, visibles: 1}}
+      - ordre: ls .git/refs/heads
+        presenta: Aquí hi ha d’haver les branques.
+        resultat: Està buida. La branca main no existirà fins al primer commit.
+        estat: {taula: {<<: *git, visibles: 2}}
+      - ordre: ls .git/objects
+        presenta: I aquí hi anirà tot el que guardem.
+        resultat: Només hi ha dues carpetes auxiliars, sense cap commit ni cap fitxer.
+        estat: {taula: {<<: *git, visibles: 3}}
+      - diu: Dins de .git no hi toquem mai a mà. Si l’esborrem, perdem tot l’historial, i tornem a tenir una carpeta normal.
+
+  - titol: Mirem l’estat
+    objectiu: git status compara la carpeta amb el que Git té guardat.
+    parlat: "Pas quatre: mirem l’estat."
+    accions:
+      - diu: A partir d’ara, a l’esquerra veurem les tres zones de Git. La carpeta és el que veiem. Les altres dues les coneixerem aviat, i ara estan buides.
+        estat: {taula: null, vista: zones}
+      - ordre: git status
+        presenta: Tornem a provar l’ordre que abans fallava.
+        resultat: "Ara funciona. Som a la branca main, i diu [[No commits yet]]: encara no hem guardat res."
+      - edita: books.txt
+        linies: [Dune, Solaris]
+        diu: Creem el primer fitxer, books.txt, amb dos llibres.
+      - ordre: git status
+        presenta: Tornem a preguntar.
+        resultat: "Git veu el fitxer, en vermell, a [[Untracked files]]: és a la carpeta, però no el segueix."
+      - diu: El fitxer només és a la primera zona. Git el veu, però encara no el guarda. Això ho farem a la lliçó següent.
+
+resum:
+  - "[[git init]] converteix una carpeta en un repositori."
+  - Tot el que Git guarda és a la carpeta amagada .git.
+  - git status diu l’estat, i és l’ordre que més farem servir.
+practica: crea una carpeta, fes-hi [[git init]] i mira què hi ha a dins de .git.

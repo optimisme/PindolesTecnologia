@@ -1,0 +1,126 @@
+titol: Conflictes
+capcalera: [Conflictes, "Llegir les marques i resoldre’l"]
+presentacio: Conflictes
+estat: {vista: grafic}
+preparacio:
+  - llibres
+  - git switch -qc reviews
+  - |-
+    printf 'Dune: a classic\n' > reviews.txt
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+  - git switch -q main
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+  - git switch -qc page
+  - printf '<h1>Book Club</h1>\n' > index.html
+  - git add index.html
+  - git commit -qm "Add the home page"
+  - git switch -q main
+  - printf '# Book Club\nWe read one book a month.\n' > README.md
+  - git commit -qam "Describe the club"
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\nFoundation\n' > books.txt
+  - git commit -qam "Add Foundation"
+  - |-
+    printf '# Book Club\nWe read one book a month.\nMeetings: first Monday\n' > README.md
+  - git commit -qam "Add the meeting day"
+  - |-
+    printf '# Book Club\nWe read one book a month.\nMeetings: first Monday\nPlace: the town library\n' > README.md
+  - git commit -qam "Add the meeting place"
+  - git merge -q reviews -m "Merge branch 'reviews'"
+  - git merge -q page -m "Merge the home page"
+  - git branch -qd reviews page
+inici_parlat: Som a main, amb tota la feina fusionada. Git sap ajuntar canvis en llocs diferents. Avui toquem la mateixa línia des de dos costats.
+
+passos:
+  - titol: Provoquem un conflicte
+    objectiu: Dues branques canvien el mateix lloc del mateix fitxer.
+    parlat: "Pas u: provoquem un conflicte."
+    accions:
+      - ordre: git switch -c classics
+        presenta: Creem una branca per afegir un clàssic.
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Foundation, Emma]
+        diu: Al final de books.txt hi afegim [[Emma]].
+      - ordre: git commit -am "Add Emma"
+        presenta: En fem un commit.
+      - ordre: git switch main
+        presenta: Tornem a main.
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Foundation, Ficciones]
+        diu: I aquí, a la mateixa línia, hi afegim [[Ficciones]].
+      - ordre: git commit -am "Add Ficciones"
+        presenta: I un altre commit.
+        resultat: Dos camins, i cadascun ha escrit una cosa diferent a la mateixa línia.
+        estat: {ressalta: [classics, main]}
+
+  - titol: Git s’atura
+    objectiu: Quan no sap què triar, Git ens deixa la decisió a nosaltres.
+    parlat: "Pas dos: fusionem i Git s’atura."
+    accions:
+      - ordre: git merge classics
+        presenta: Fusionem com sempre.
+        resultat: "Git respon [[CONFLICT]], i després [[Automatic merge failed]]. No hi ha cap commit nou, i el prompt diu [[MERGING]]: som enmig d’una fusió."
+        estat: {destaca: {text: CONFLICT, nota: mateix lloc}}
+      - ordre: git status
+        presenta: Preguntem a Git com estan les coses.
+        resultat: "Git respon [[Unmerged paths]], i el fitxer books.txt surt en vermell amb [[both modified]]: les dues branques l’han canviat."
+        estat: {vista: zones}
+      - diu: A les zones, books.txt s’ha encès en vermell. Els altres fitxers ja estan llestos. Només falta aquest.
+
+  - titol: Llegim les marques
+    objectiu: Git escriu les dues versions dins del fitxer.
+    parlat: "Pas tres: llegim les marques."
+    accions:
+      - mira: books.txt
+        diu: Obrim el fitxer. Git hi ha escrit les dues versions, separades per tres marques en vermell.
+      - mira: books.txt
+        diu: De la primera marca fins als iguals hi ha la nostra versió. HEAD vol dir la branca on som, main.
+      - mira: books.txt
+        diu: Dels iguals fins a l’última marca hi ha la versió de l’altra branca. Les línies de dalt no surten marcades, perquè les dues branques coincideixen.
+
+  - titol: Una sortida d’emergència
+    objectiu: git merge --abort ho deixa tot com abans.
+    parlat: "Pas quatre: la sortida d’emergència."
+    accions:
+      - ordre: git merge --abort
+        presenta: Si no ho volem resoldre ara, tenim una sortida.
+        parts:
+          - [--abort, cancel·la la fusió, "--abort cancel·la la fusió i deixa la carpeta com abans."]
+        resultat: El prompt ja no diu [[MERGING]], i el fitxer books.txt ha deixat de ser vermell.
+      - ordre: git status
+        presenta: Ho comprovem.
+        resultat: "[[Nothing to commit]]. És com si no haguéssim fusionat."
+      - ordre: git merge classics
+        presenta: Tornem-hi. Aquesta vegada el resoldrem.
+        resultat: El mateix conflicte, i el prompt torna a dir [[MERGING]].
+
+  - titol: Resolem
+    objectiu: Deixem el fitxer com volem i n’informem Git.
+    parlat: "Pas cinc: resolem el conflicte."
+    accions:
+      - edita: books.txt
+        linies: [Dune, Solaris, Kindred, Neuromancer, Foundation, Ficciones, Emma]
+        diu: Decidim nosaltres. Volem tots dos llibres, així que esborrem les tres marques i deixem les dues línies.
+      - ordre: git add books.txt
+        presenta: Aquest git add diu a Git que el conflicte ja està resolt.
+        resultat: El vermell ha desaparegut de les zones. git add no comprova les marques, i per això cal haver mirat el fitxer abans.
+      - ordre: git status
+        presenta: Mirem què diu.
+        resultat: "[[All conflicts fixed]]. Només falta fer el commit."
+      - ordre: git commit
+        presenta: Acabem la fusió amb un git commit, sense res més.
+        editor:
+          - linies: ["Merge branch 'classics'"]
+            diu: Git ja ens ha escrit el missatge. El deixem, desem i tanquem.
+        resultat: El prompt ja no diu [[MERGING]]. La fusió està acabada.
+        estat: {vista: grafic, ressalta: [main]}
+      - ordre: git log --oneline --graph -4
+        presenta: Mirem l’historial.
+        resultat: Tenim un commit de fusió normal, amb els dos camins. Ara ja podem esborrar la branca quan vulguem.
+
+resum:
+  - Hi ha conflicte quan dues branques canvien el mateix lloc del mateix fitxer.
+  - Les marques separen les dues versions, i decidim nosaltres què queda.
+  - "Es resol amb git add i després git commit, mentre que [[git merge]] --abort ho cancel·la tot."
+practica: provoca un conflicte amb dues branques, cancel·la’l amb --abort, torna a fusionar i resol-lo.

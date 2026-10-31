@@ -1,195 +1,117 @@
 # Píndoles de Git
 
-Lliçons curtes de Git en català, amb locució sintètica, animacions generades amb codi
-i muntatge amb FFmpeg. El contingut de cada lliçó és a `NN-nom/llico.yaml`; tota la
-resta (guions, sortides reals, scripts de pràctica i fitxes de YouTube) es genera i es
-comprova a partir d’aquí.
+Lliçons curtes de Git i GitHub en català, escrites de nou amb el que han ensenyat les sèries
+de [Terminal](../Terminal/README.md), [SQL](../SQL/README.md) i
+[Desenvolupament web](../Desenvolupament%20Web/README.md): el mateix motor, la mateixa veu
+i la mateixa estructura de **guia pas a pas**. L’idea que ho ordena tot és que **Git és fàcil
+quan es veu**: a l’esquerra, sempre, el que Git té guardat; a la dreta, l’ordre que ho canvia.
 
 ## Estat
 
-- **38 lliçons**, numerades del 0 al 37. L’ordre és a [serie.yaml](serie.yaml).
-- Tots els guions estan revisats i compilats: [GUIONS.md](GUIONS.md) n’indica escenes,
-  passos, paraules i durada estimada (de 3 a 6½ minuts, uns 184 minuts en total).
-- Totes les ordres de les lliçons pràctiques s’han executat en repositoris temporals i
-  les afirmacions del guió s’han comprovat ([eines/repeticio.py](eines/repeticio.py)).
-  Les sortides i els identificadors que es veuran a la pantalla són els reals.
-- **Les 38 lliçons estan produïdes amb veu** (Azure, 3 a 8 minuts cadascuna) i
-  verificades. Els MP4 són a [output/](output/README.md). Els vídeos de la numeració
-  antiga són a [arxiu/produccio-anterior](arxiu/produccio-anterior/).
+- **42 lliçons, de la 0 a la 41, escrites, capturades i amb veu** (2 h 52 min en total).
+- La [4](04-tres-zones/llico.yaml) i la [21](21-branques/llico.yaml) són els models de les zones
+  i de l’historial.
+- La llista de reproducció, els vídeos i les fitxes de YouTube encara no existeixen.
 
-| Lliçó | Tema | Guió | Pràctica | YouTube |
-| ---: | --- | --- | --- | --- |
-| 0 | Introducció a Git | [guió](00-introduccio/guio.md) | — | [fitxa](00-introduccio/youtube.md) |
-| 1 | Configuració inicial *(nova)* | [guió](01-configuracio/guio.md) | — | [fitxa](01-configuracio/youtube.md) |
-| 2 | Connectar amb GitHub *(nova)* | [guió](02-github/guio.md) | [script](practiques/02-github.sh) | [fitxa](02-github/youtube.md) |
-| 3 | El primer commit | [guió](03-primer-commit/guio.md) | [script](practiques/03-primer-commit.sh) | [fitxa](03-primer-commit/youtube.md) |
-| 4 | Desar, preparar i confirmar | [guió](04-tres-estats/guio.md) | [script](practiques/04-tres-estats.sh) | [fitxa](04-tres-estats/youtube.md) |
-| 5 | Esborrar i reanomenar fitxers *(nova)* | [guió](05-fitxers/guio.md) | [script](practiques/05-fitxers.sh) | [fitxa](05-fitxers/youtube.md) |
-| 6 | Llegir l’historial *(nova)* | [guió](06-historial/guio.md) | [script](practiques/06-historial.sh) | [fitxa](06-historial/youtube.md) |
-| 7 | Add interactiu | [guió](07-add-interactiu/guio.md) | [script](practiques/07-add-interactiu.sh) | [fitxa](07-add-interactiu/youtube.md) |
-| 8 | Gitignore | [guió](08-gitignore/guio.md) | [script](practiques/08-gitignore.sh) | [fitxa](08-gitignore/youtube.md) |
-| 9 | Finals de línia *(nova)* | [guió](09-finals-linia/guio.md) | [script](practiques/09-finals-linia.sh) | [fitxa](09-finals-linia/youtube.md) |
-| 10 | Branques | [guió](10-branques/guio.md) | [script](practiques/10-branques.sh) | [fitxa](10-branques/youtube.md) |
-| 11 | Merge | [guió](11-merge/guio.md) | [script](practiques/11-merge.sh) | [fitxa](11-merge/youtube.md) |
-| 12 | Conflictes | [guió](12-conflictes/guio.md) | [script](practiques/12-conflictes.sh) | [fitxa](12-conflictes/youtube.md) |
-| 13 | Clone *(dividida)* | [guió](13-clone/guio.md) | [script](practiques/13-clone.sh) | [fitxa](13-clone/youtube.md) |
-| 14 | Pull i push *(dividida)* | [guió](14-pull-push/guio.md) | [script](practiques/14-pull-push.sh) | [fitxa](14-pull-push/youtube.md) |
-| 15 | Quan pull s’atura *(nova)* | [guió](15-pull-divergent/guio.md) | [script](practiques/15-pull-divergent.sh) | [fitxa](15-pull-divergent/youtube.md) |
-| 16 | Fetch | [guió](16-fetch/guio.md) | [script](practiques/16-fetch.sh) | [fitxa](16-fetch/youtube.md) |
-| 17 | Branques remotes *(nova)* | [guió](17-branques-remotes/guio.md) | [script](practiques/17-branques-remotes.sh) | [fitxa](17-branques-remotes/youtube.md) |
-| 18 | Stash | [guió](18-stash/guio.md) | [script](practiques/18-stash.sh) | [fitxa](18-stash/youtube.md) |
-| 19 | Restore | [guió](19-restore/guio.md) | [script](practiques/19-restore.sh) | [fitxa](19-restore/youtube.md) |
-| 20 | Amend | [guió](20-amend/guio.md) | [script](practiques/20-amend.sh) | [fitxa](20-amend/youtube.md) |
-| 21 | Reset | [guió](21-reset/guio.md) | [script](practiques/21-reset.sh) | [fitxa](21-reset/youtube.md) |
-| 22 | Reflog | [guió](22-reflog/guio.md) | [script](practiques/22-reflog.sh) | [fitxa](22-reflog/youtube.md) |
-| 23 | Revert | [guió](23-revert/guio.md) | [script](practiques/23-revert.sh) | [fitxa](23-revert/youtube.md) |
-| 24 | Desfer canvis *(nova)* | [guió](24-desfer/guio.md) | — | [fitxa](24-desfer/youtube.md) |
-| 25 | Tags | [guió](25-tags/guio.md) | [script](practiques/25-tags.sh) | [fitxa](25-tags/youtube.md) |
-| 26 | Rebase | [guió](26-rebase/guio.md) | [script](practiques/26-rebase.sh) | [fitxa](26-rebase/youtube.md) |
-| 27 | Rebase interactiu | [guió](27-rebase-interactiu/guio.md) | [script](practiques/27-rebase-interactiu.sh) | [fitxa](27-rebase-interactiu/youtube.md) |
-| 28 | Cherry-pick | [guió](28-cherry-pick/guio.md) | [script](practiques/28-cherry-pick.sh) | [fitxa](28-cherry-pick/youtube.md) |
-| 29 | Pull request *(dividida)* | [guió](29-pull-request-obrir/guio.md) | [script](practiques/29-pull-request-obrir.sh) | [fitxa](29-pull-request-obrir/youtube.md) |
-| 30 | Pull request *(dividida)* | [guió](30-pull-request-revisar/guio.md) | [script](practiques/30-pull-request-revisar.sh) | [fitxa](30-pull-request-revisar/youtube.md) |
-| 31 | Forks i upstream *(dividida)* | [guió](31-forks-upstream/guio.md) | [script](practiques/31-forks-upstream.sh) | [fitxa](31-forks-upstream/youtube.md) |
-| 32 | Forks *(dividida)* | [guió](32-forks-contribuir/guio.md) | [script](practiques/32-forks-contribuir.sh) | [fitxa](32-forks-contribuir/youtube.md) |
-| 33 | Cercar a l’historial *(nova)* | [guió](33-cercar-historial/guio.md) | [script](practiques/33-cercar-historial.sh) | [fitxa](33-cercar-historial/youtube.md) |
-| 34 | Blame | [guió](34-blame/guio.md) | [script](practiques/34-blame.sh) | [fitxa](34-blame/youtube.md) |
-| 35 | Bisect | [guió](35-bisect/guio.md) | [script](practiques/35-bisect.sh) | [fitxa](35-bisect/youtube.md) |
-| 36 | Worktree | [guió](36-worktree/guio.md) | [script](practiques/36-worktree.sh) | [fitxa](36-worktree/youtube.md) |
-| 37 | Hooks | [guió](37-hooks/guio.md) | [script](practiques/37-hooks.sh) | [fitxa](37-hooks/youtube.md) |
-
-Correspondència amb la numeració dels vídeos anteriors: 0→0, 1→3, 2→10, 3→4, 4→13 i 14,
-5→11, 6→12, 7→26, 8→18, 9→19, 10→23, 11→21, 12→22, 13→8, 14→25, 15→28, 16→29 i 30,
-17→34, 18→35, 19→20, 20→16, 21→31 i 32, 22→27, 23→7, 24→36, 25→37. El detall i els motius són a
-[REVISIO_DIDACTICA.md](REVISIO_DIDACTICA.md).
-
-## Carpetes
-
-```text
-serie.yaml            Ordre de les lliçons, veu, termes anglesos, plantilles d’ordres
-NN-nom/llico.yaml     Contingut editable de la lliçó (únic fitxer que s’edita a mà)
-NN-nom/execucio.json  Generat: sortides reals i estat de cada pas de l’exemple
-NN-nom/guio.json      Generat: entrada del muntatge (escenes, passos, idiomes, pauses)
-NN-nom/guio.md        Generat: guió per llegir i revisar
-NN-nom/youtube.md     Generat: títol, descripció, capítols i etiquetes
-NN-nom/exemples/      Fitxers complets que la lliçó mostra (quan n’hi ha)
-NN-nom/output/        Produït: subtítols, narració, portada i informes de la lliçó
-output/               Produït: els vídeos finals de la sèrie (NN-nom.mp4)
-practiques/NN-nom.sh  Generat: crea el punt de partida del vídeo per practicar
-eines/                Repetició, escenes, scripts de pràctica, render i vistes fetes a mida
-capcalera/, veu/      Decisions aprovades de capçalera i veu
-arxiu/                Producció anterior, motor anterior i proves descartades
-```
-
-## Ordres
-
-Des de l’arrel del projecte, amb l’entorn de `README.md` preparat:
+### Produir una lliçó
 
 ```bash
-.venv/bin/python Git/eines/repeticio.py Git          # executa i comprova els exemples
-.venv/bin/python -m motor.guions Git                 # compila i revisa els guions
-.venv/bin/python Git/eines/practiques.py Git         # scripts de pràctica
-.venv/bin/python Git/eines/practiques.py Git --prova # els executa i els compara amb la repetició
-.venv/bin/python -m motor.youtube Git                # fitxes de YouTube
-.venv/bin/python Git/eines/escenes.py Git 10-branques # imatges fixes de revisió dels visuals
-.venv/bin/python Git/eines/revisa_visuals.py Git     # textos fora de lloc, superposats o tallats
-.venv/bin/python -m unittest discover -s motor/proves -t .
+docker build -t git-lab Git/recursos                     # una vegada
+.venv/bin/python Git/eines/captura.py Git/04-tres-zones  # sortides reals i esquema
+.venv/bin/python Git/eines/llico.py Git/04-tres-zones --fotos  # full de contacte
+.venv/bin/python Git/eines/llico.py Git/04-tres-zones          # vídeo sense veu
+.venv/bin/python Git/eines/llico.py Git/04-tres-zones --veu    # versió final
 ```
 
-Per produir un vídeo (genera àudio i vídeo, necessita `.env`):
+## Exemple comú
 
-```bash
-.venv/bin/python Git/eines/render.py Git/08-branques --audio-only
-.venv/bin/python Git/eines/render.py Git/08-branques
-```
+`book-club`, a la carpeta personal d’`ermessenda`: una llista de llibres (`books.txt`) i, més
+endavant, ressenyes (`reviews.txt`) i una pàgina (`index.html`) que es publica a la lliçó 39.
+Són fitxers de text amb una línia per llibre: un canvi es llegeix d’un cop d’ull, i un
+conflicte es provoca amb dues persones que afegeixen un llibre a la mateixa línia. No cal saber
+programar. `guifre` és la segona persona: els seus commits surten a les lliçons 10 i 13, i
+treballa a la vista a partir de la 31.
 
-El vídeo final queda a [output/](output/README.md) amb el nom de la lliçó
-(`output/08-branques.mp4`); la resta de fitxers produïts, a `08-branques/output/`.
-El render s’atura si el guió o la repetició no estan al dia. Després de produir,
-`python -m motor.youtube Git` afegeix els capítols reals a la fitxa.
+Com a tota la col·lecció, els noms de fitxers i carpetes són en anglès, i els fitxers es creen
+a la vista, a l’editor. Cada lliçó refà a `preparacio` un punt de partida semblant al que deixa l’anterior, simplificat perquè hi càpiga tot a l’esquema.
 
-Per canviar l’ordre de la sèrie: editar `llicons` a `serie.yaml`, executar
-`python -m motor.serie Git --renumera` i tornar a executar les ordres anteriors.
+## Lliçons
+
+| Bloc | Lliçó | Tema | Objectiu |
+| --- | ---: | --- | --- |
+| Començar | 0 | Introducció | Per què Git: `final_v2.txt`; Git i GitHub no són el mateix |
+| | 1 | Instal·lar i configurar | Instal·lació a Linux, macOS i WSL; `git --version`, `user.name`, `user.email`, `init.defaultBranch`; la branca al prompt |
+| | 2 | El primer repositori | `git init`, la carpeta `.git`, `git status` |
+| Guardar | 3 | El primer commit | `git add`, `git commit -m`, `git log` |
+| | 4 | Les tres zones (model) | Carpeta, preparació i repositori; un fitxer amb tres versions |
+| | 5 | Veure els canvis | `git diff`, `git diff --staged` |
+| | 6 | Commits petits | Separar dos canvis: `git add` per fitxers i `git add -p` |
+| | 7 | Bons missatges | L’editor, títol i cos; `git config core.editor` |
+| | 8 | Ignorar fitxers | `.gitignore`, `git check-ignore`, `git rm --cached` |
+| | 9 | Moure i esborrar | `git mv`, `git rm`, com detecta Git els canvis de nom |
+| Historial | 10 | Llegir l’historial | `git log --oneline --graph`, `git show`, `-p`, per fitxer i per autora |
+| | 11 | Què és un commit | Una foto, no un canvi: `git cat-file -p`, commit, arbre i blob, el hash i el pare |
+| | 12 | Tornar al passat | `git switch --detach`, `HEAD` separat |
+| | 13 | Qui ho ha canviat | `git blame`, `git log -S` |
+| | 14 | Etiquetes | `git tag`, `git tag -a`, versions |
+| Desfer | 15 | Abans del commit | `git restore`, `git restore --staged`, `git clean -n` |
+| | 16 | Corregir l’últim commit | `git commit --amend`, i per què no després de pujar-lo |
+| | 17 | Desfer amb un commit | `git revert` |
+| | 18 | Moure la branca enrere | `git reset --soft`, `--mixed` i `--hard`: quina zona toca cada una |
+| | 19 | Recuperar el que s’ha perdut | `git reflog` |
+| | 20 | Guardar per a més tard | `git stash` |
+| Branques | 21 | Què és una branca (model) | Un nom que apunta a un commit; `git branch`, `git switch`, HEAD |
+| | 22 | Treballar amb branques | `git switch -c`, `git branch -d`, canviar amb canvis a mitges |
+| | 23 | Fusionar en línia recta | `git merge`, avançament ràpid |
+| | 24 | Fusionar dos camins | El commit de fusió, amb dos pares |
+| | 25 | Conflictes | Provocar-ne un, llegir les marques i resoldre’l |
+| | 26 | Rebase | `git rebase`: refer commits; fusionar o reescriure |
+| | 27 | Endreçar commits | `git rebase -i`: `squash`, `reword`, `drop` |
+| | 28 | Portar un sol commit | `git cherry-pick` |
+| Remots | 29 | Què és un remot | Un altre repositori: `git init --bare`, `git remote add`, `git push`, a la mateixa màquina |
+| | 30 | Clonar | `git clone`, `origin`, `origin/main` |
+| | 31 | Portar canvis | `git fetch`, `git pull`, per què `fetch` no toca la carpeta |
+| | 32 | GitHub | Compte, repositori, clau SSH i primer `git push` |
+| | 33 | Dues persones | `push` rebutjat; `git pull --rebase`; un conflicte entre dues persones |
+| | 34 | Branques remotes | `git push -u`, seguiment, esborrar-les |
+| Equip | 35 | Pull request | Branca, PR, revisió i fusió |
+| | 36 | Revisar codi | Comentaris, canvis demanats i aprovar |
+| | 37 | Contribuir a un projecte | Fork, `upstream`, PR |
+| | 38 | Un flux de treball | Branques curtes, `main` protegida |
+| | 39 | Publicar | GitHub Pages amb `book-club` |
+| Eines | 40 | Trobar un error | `git bisect` |
+| Repàs | 41 | Quan alguna cosa falla | Sense ordres noves: push rebutjat, HEAD separat, un secret pujat, commit a la branca equivocada |
 
 ## Guia d’estil
 
-Guia acordada per a totes les lliçons. El compilador en comprova automàticament les
-parts marcades amb ✔︎.
+Es manté la [guia de Docker](../Docker/README.md#guia-destil): un sol objectiu per vídeo,
+3 a 7 passos numerats amb la seva pantalla, ordres que s’escriuen, s’expliquen per parts i
+s’executen, els errors habituals són passos normals i el resum té tres idees i una acció de
+pràctica. El que canvia:
 
-### Capçalera i presentació
+- **Tot és real.** `llico.yaml` no porta sortides ni esquemes. [captura.py](eines/captura.py)
+  reprodueix la lliçó en un contenidor nou (`ubuntu:24.04`, Git 2.43) i desa la sortida de
+  cada ordre i una foto del repositori. Les dates són fixes: els hashos no canvien mai.
+- **Dues zones:** a l’esquerra, **Què passa** (760 px), dibuixat de la foto; a la dreta, la
+  **terminal** (1000 px). El prompt mostra la carpeta i la branca (`~/book-club (main)$`).
+- **Les tres zones (lliçons 3 a 20):** tres columnes, Carpeta, Preparació i Repositori, amb
+  cada fitxer i la seva versió (`v1`, `v2`...). Una versió diferent de la de l’últim commit
+  s’encén en ambre. A sota, l’historial. La preparació no es buida després d’un commit,
+  perquè tampoc no ho fa a Git: quan les tres columnes coincideixen, no queda res per guardar.
+- **L’historial (d’ençà de la lliçó 21):** `vista: grafic`, a tota l’alçada, del més nou al
+  més antic, com `git log --graph`. Cada branca és una pastilla que llisca quan avança, i
+  HEAD va al costat de la branca on som. A sota, els fitxers de la carpeta.
+- **L’editor:** l’acció `edita` mostra el fitxer a l’esquerra, amb les línies noves en verd.
+- **Colors de la terminal:** els de Git; el que és vermell o verd a `git status` i a `git diff`
+  també ho és al vídeo.
 
-- Capçalera comuna de **4 segons** amb música, número, títol i subtítol. Generador:
-  [motor/capcalera.py](../motor/capcalera.py); títols a cada `llico.yaml` (`capcalera`).
-- Després de la música, la veu anuncia el número i el títol: «Vuitena lliçó. Branques.» ✔︎
+- **GitHub:** a dins del contenidor, `git@github.com:` és un repositori de veritat a
+  `/srv/github`, amb el protocol de Git de veritat. Només es torna a escriure l’adreça, com a la
+  lliçó de publicar de Desenvolupament Web. El que passa a la pàgina de GitHub (pull requests,
+  Settings, protecció de branques) no es pot capturar: és un esquema a l’esquerra (`pr`, `taula`),
+  i l’efecte al repositori és real (`fora`, `gh_fusiona`).
+- **Sortides escrites a mà:** només el que el contenidor no pot fer, amb un comentari a la lliçó
+  (`apt` i `git --version` abans d’instal·lar a la 1, `git add -p` a la 6, d’una prova real).
 
-### Veu i idiomes
-
-- Veu **en-US-AndrewMultilingualNeural** amb SSML explícit: català **+5%**, anglès **+0%**,
-  pausa de **500 ms** en cada canvi d’idioma. Configuració aprovada a [veu/andrew](veu/andrew/README.md).
-- Els termes de `termes_angles` (i el text entre `[[ ]]`) es llegeixen en anglès; el
-  compilador falla si algun queda dins d’un fragment català. ✔︎
-- Els identificadors escrits sense accent (`salutacio`) es pronuncien en català. ✔︎
-- No es llegeixen en veu alta hashes, rutes, `~`, `__`, intervals de lletres ni noms com
-  V1/V2: la pantalla mostra el detall i la veu en diu el sentit. ✔︎
-
-### Guies visuals
-
-- Mostrar el problema i el punt de partida: carpeta, branca activa, fitxers i estat.
-- Comanda completa visible; subratllat progressiu de l’acció, cada paràmetre i el valor;
-  execució després de l’explicació i resultat amb pausa pròpia.
-- Les sortides de la terminal són les reals de la repetició. Quan contenen rutes locals de
-  la prova o depenen d’un servei extern, es marquen com a «sortida de mostra». ✔︎
-- Fer servir text o símbols a més del color. Els subtítols no tapen la zona de treball.
-
-### Explicar les ordres
-
-- Cada opció s’explica la primera vegada que apareix a la sèrie; després es pot fer
-  servir la versió breu de la plantilla (`status-breu`, `commit-breu`...). ✔︎
-- `-m` s’explica abans del missatge entre cometes. ✔︎
-
-### Pauses
-
-- Una idea per pas; pauses de 1,5 a 4 segons sense locució, ampliables per llegir. ✔︎
-- Les lliçons no fan preguntes. ✔︎
-
-### Resum i pràctica
-
-- Tres idees finals i una acció de pràctica. ✔︎ L’script `practiques/NN-nom.sh` crea el
-  mateix punt de partida del vídeo i s’enllaça a la descripció de YouTube.
-
-### Criteris complementaris
-
-- **Claredat abans que durada**, però cada vídeo amb un sol objectiu: les lliçons llargues
-  s’han dividit en dues.
-- **Vídeos autònoms:** la locució explica el punt de partida i no remet a materials externs. ✔︎
-- **Error habitual amb explicació** quan ajuda: per exemple, `pull --ff-only` amb històries
-  divergents o el hook que revisa la preparació i no l’editor.
-- **Exemples coherents:** carpeta `HelloGit`, autoria `Ermessenda Carcassona`, `v1.0` com a primera
-  entrega i identificadors reals per lliçó.
-
-## Fonts del contingut
-
-- [Pro Git: enregistrar canvis](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository),
-  [branques](https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell),
-  [remots](https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes),
-  [etiquetes](https://git-scm.com/book/en/v2/Git-Basics-Tagging) i
-  [configuració inicial](https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup)
-- Referència de Git: [config](https://git-scm.com/docs/git-config), [log](https://git-scm.com/docs/git-log),
-  [show](https://git-scm.com/docs/git-show), [diff](https://git-scm.com/docs/git-diff),
-  [add](https://git-scm.com/docs/git-add), [merge](https://git-scm.com/docs/git-merge),
-  [rebase](https://git-scm.com/docs/git-rebase), [stash](https://git-scm.com/docs/git-stash),
-  [restore](https://git-scm.com/docs/git-restore), [revert](https://git-scm.com/docs/git-revert),
-  [reset](https://git-scm.com/docs/git-reset), [reflog](https://git-scm.com/docs/git-reflog),
-  [gitignore](https://git-scm.com/docs/gitignore), [check-ignore](https://git-scm.com/docs/git-check-ignore),
-  [rm](https://git-scm.com/docs/git-rm), [tag](https://git-scm.com/docs/git-tag),
-  [cherry-pick](https://git-scm.com/docs/git-cherry-pick), [blame](https://git-scm.com/docs/git-blame),
-  [bisect](https://git-scm.com/docs/git-bisect), [commit](https://git-scm.com/docs/git-commit),
-  [fetch](https://git-scm.com/docs/git-fetch), [pull](https://git-scm.com/docs/git-pull),
-  [worktree](https://git-scm.com/docs/git-worktree), [hooks](https://git-scm.com/docs/githooks)
-- GitHub: [GitHub CLI](https://cli.github.com/manual/gh_auth_login),
-  [crear un fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo),
-  [configurar upstream](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/configuring-a-remote-repository-for-a-fork),
-  [pull request des d’un fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork),
-  [crear](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request) i
-  [fusionar una pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/merging-a-pull-request)
-- Python: [compile](https://docs.python.org/3/library/functions.html#compile)
+Els hashos no es diuen mai a la veu. Els que surten escrits a un `llico.yaml` (lliçons 11, 26, 27
+i 28) són els reals, i canvien si s’afegeix una ordre abans: les dates depenen del nombre d’ordres.

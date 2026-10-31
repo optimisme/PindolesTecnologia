@@ -1,0 +1,116 @@
+titol: Bons missatges
+capcalera: [Bons missatges, "L’editor, el títol i el cos"]
+presentacio: Bons missatges
+preparacio:
+  - llibres 3
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+inici_parlat: Tenim book-club amb quatre commits. Fins ara, tots els missatges han estat una sola frase amb -m. Avui escriurem missatges més complets.
+
+passos:
+  - titol: Què fa bo un missatge
+    objectiu: El títol diu què fa el commit. Ha de ser curt i concret.
+    parlat: "Pas u: mirem què fa bo un missatge."
+    accions:
+      - ordre: git log --oneline
+        presenta: Mirem el nostre historial.
+        resultat: Cada línia es llegeix sola i s’entén què fa.
+      - diu: Comparem-ho amb missatges que veuràs sovint. A l’esquerra, els dolents, que no diuen res. A la dreta, els bons.
+        estat:
+          taula:
+            titol: Dos títols per al mateix commit
+            cap: [Dolent, Bo]
+            files:
+              - [fix, Fix the year of Dune]
+              - [changes, Add Neuromancer to the list]
+              - [asdf, Remove the old README]
+      - diu: "El títol va en imperatiu, com una ordre: [[Add]], [[Fix]], [[Remove]]. Ha de tenir uns cinquanta caràcters, com a molt, sense punt final."
+      - diu: "Aquí escrivim en anglès, com la majoria de projectes. El més important és que tot l’equip faci el mateix."
+
+  - titol: Triem l’editor
+    objectiu: git config core.editor diu quin editor obre Git.
+    parlat: "Pas dos: triem l’editor."
+    accions:
+      - diu: Quan un missatge necessita més d’una línia, -m es queda curt. Sense -m, Git obre un editor, que podem triar.
+        estat:
+          taula:
+            titol: Alguns editors
+            files:
+              - [nano, a la terminal i senzill]
+              - [code --wait, Visual Studio Code]
+              - [vim, "a la terminal, potent però més difícil"]
+      - ordre: git config --global core.editor nano
+        presenta: Fem servir [[nano]].
+        parts:
+          - [core.editor, l’editor de Git, "[[core.editor]] és l’editor que obre Git."]
+          - [nano, quin editor, "Aquí hem triat [[nano]]."]
+        resultat: No escriu res, com les altres ordres de configuració.
+      - ordre: git config core.editor
+        presenta: Ho comprovem.
+        resultat: Git ja ha guardat quin editor volem.
+        estat: {taula: null}
+
+  - titol: Títol i cos
+    objectiu: El títol, una línia en blanc i el cos, que explica per què.
+    parlat: "Pas tres: escrivim un títol i un cos."
+    accions:
+      - edita: reviews.txt
+        linies: ['Dune: a classic']
+        diu: Creem un fitxer de ressenyes, reviews.txt.
+      - ordre: git add reviews.txt
+        presenta: El preparem.
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+      - ordre: git commit
+        presenta: I fem el commit, ara sense -m.
+        editor:
+          - abans: Git obre l’editor, amb una primera línia buida i uns quants comentaris. Les línies amb coixinet no entraran al missatge.
+            linies:
+              - Start a file for reviews
+              - ''
+              - Keep one review per line, so that
+              - git diff shows each review on its own.
+            diu: A la primera línia hi va el títol. Després, una línia en blanc, i a sota el cos, que explica per què fem aquest canvi.
+        resultat: En desar i tancar l’editor, Git fa el commit. La sortida només mostra el títol.
+
+  - titol: Llegim el missatge
+    objectiu: git log mostra el missatge sencer, i --oneline, només el títol.
+    parlat: "Pas quatre: llegim el missatge."
+    accions:
+      - ordre: git log -1
+        presenta: Mirem l’últim commit, sencer.
+        parts:
+          - ['-1', només un commit, "-1 mostra només l’últim commit."]
+        resultat: Aquí hi ha el títol i el cos, amb la línia en blanc entremig.
+      - ordre: git log --oneline
+        presenta: I ara, la forma curta.
+        resultat: "Només hi surt el títol. Per això ha d’anar sol a la primera línia: és el que es llegeix a tot arreu."
+
+  - titol: Un missatge buit
+    objectiu: Sense missatge, no hi ha commit.
+    parlat: "Pas cinc: deixem el missatge buit."
+    accions:
+      - edita: reviews.txt
+        linies: ['Dune: a classic', 'Solaris: strange and slow']
+        diu: Afegim una altra ressenya.
+      - ordre: git add reviews.txt
+        presenta: La preparem.
+        abans: {moviment: {flux: {de: carpeta, a: stage}}}
+      - ordre: git commit
+        presenta: Tornem a fer un commit sense -m.
+        editor:
+          - linies: ['']
+            diu: Aquesta vegada, tanquem l’editor sense escriure res.
+        resultat: "Git atura el commit, [[Aborting commit due to empty commit message]]. Així és com es cancel·la un commit des de l’editor."
+      - ordre: git status
+        presenta: El canvi no s’ha perdut.
+        resultat: Continua preparat, a punt per al proper intent.
+      - ordre: git commit -m "Add a review of Solaris"
+        presenta: "Aquest canvi és petit i s’explica sol, i -m ja va bé."
+        abans: {moviment: {flux: {de: stage, a: repo}}}
+        resultat: Fes servir -m per als canvis senzills, i l’editor quan calgui explicar per què.
+
+resum:
+  - El títol és curt, en imperatiu, i diu què fa el commit.
+  - El cos va després d’una línia en blanc i explica per què.
+  - Sense -m, Git obre l’editor de core.editor.
+practica: tria el teu editor, fes un commit sense -m i escriu-hi un títol i un cos.

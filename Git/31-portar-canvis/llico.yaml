@@ -1,0 +1,120 @@
+titol: Portar canvis
+capcalera: [Portar canvis, git fetch i git pull]
+presentacio: Portar canvis del remot
+estat: {vista: remot}
+preparacio:
+  - chmod 755 ~
+  - git init -q --bare --shared=0777 book-club.git
+  - llibres
+  - printf 'Dune\nSolaris\nKindred\nNeuromancer\n' > books.txt
+  - git commit -qam "Add Neuromancer"
+  - git remote add origin ~/book-club.git
+  - git push -q -u origin main
+  - {qui: guifre, ordre: git clone -q /home/ermessenda/book-club.git}
+  - {qui: guifre, ordre: cd book-club}
+inici_parlat: Tenim el remot i la nostra còpia, igualades. Ara hi ha una altra persona, en Guifré, amb una altra còpia del mateix remot.
+
+passos:
+  - titol: Algú puja un commit
+    objectiu: Git no sap què ha passat al remot fins que hi parlem.
+    parlat: "Pas u: un company puja un commit."
+    accions:
+      - fora: printf 'Dune\nSolaris\nKindred\nNeuromancer\nPiranesi\n' > books.txt && git commit -qam "Add Piranesi" && git push -q
+        qui: guifre
+        diu: En Guifré afegeix un llibre i puja el commit. A dalt, el remot ja en té un més.
+      - ordre: git status
+        presenta: Preguntem a Git com estem.
+        resultat: "Escriu [[up to date]], i no és cert. La veritat és que [[git status]] mai parla amb el remot: compara amb [[origin/main]]."
+        estat: {ressalta: ['origin/main']}
+
+  - titol: Portem els commits
+    objectiu: git fetch mou origin/main, però no toca ni main ni la carpeta.
+    parlat: "Pas dos: portem-los amb git fetch."
+    accions:
+      - ordre: git fetch
+        presenta: Demanem al remot què hi ha de nou.
+        parts:
+          - [git fetch, porta els commits, "[[git fetch]] porta els commits que ens falten."]
+        abans: {moviment: {flux: {de: remot, a: local}}}
+        espera: .8
+        resultat: A sota hi ha el commit nou, i [[origin/main]] hi ha saltat, però main no s’ha mogut.
+        estat: {ressalta: ['origin/main', main]}
+      - ordre: git status
+        presenta: Tornem a preguntar.
+        resultat: "Ara diu [[behind origin/main by 1 commit]]: anem un commit enrere."
+      - ordre: cat books.txt
+        presenta: I la carpeta.
+        resultat: El llibre d’en Guifré no hi és. [[git fetch]] no toca cap fitxer.
+
+  - titol: Mirem i portem
+    objectiu: Primer mirem què ha arribat, i després ho fusionem.
+    parlat: "Pas tres: mirem què ha arribat i ho fusionem."
+    accions:
+      - ordre: git log --oneline main..origin/main
+        presenta: Mirem què té [[origin/main]] de més.
+        parts:
+          - [main..origin/main, el que ens falta, "Aquests dos punts volen dir el que hi ha a [[origin/main]] i no hi ha a main."]
+        resultat: Només hi ha un commit, el d’en Guifré.
+      - ordre: git merge origin/main
+        presenta: Ens agrada, i el portem a main.
+        parts:
+          - [origin/main, és una branca més, "[[origin/main]] es fusiona com qualsevol altra branca."]
+        resultat: "[[Fast-forward]]: main ha avançat fins a [[origin/main]], en línia recta."
+        estat: {ressalta: [main, 'origin/main']}
+      - ordre: cat books.txt
+        presenta: Ho comprovem.
+        resultat: Ara sí, [[Piranesi]] és a la carpeta.
+
+  - titol: Tot d’una vegada
+    objectiu: git pull fa un git fetch i, tot seguit, un git merge.
+    parlat: "Pas quatre: git pull ho fa tot d’una vegada."
+    accions:
+      - fora: printf 'Dune\nSolaris\nKindred\nNeuromancer\nPiranesi\nBeloved\n' > books.txt && git commit -qam "Add Beloved" && git push -q
+        qui: guifre
+        diu: En Guifré puja un altre llibre.
+      - ordre: git pull
+        presenta: Aquest cop ho fem tot amb una sola ordre.
+        parts:
+          - [git pull, fetch i merge, "[[git pull]] fa un [[fetch]], i després un [[merge]]."]
+        abans: {moviment: {flux: {de: remot, a: local}}}
+        espera: .8
+        resultat: La sortida té les dues parts. Primer, [[origin/main]] avança, i després, [[Fast-forward]].
+      - ordre: git status
+        presenta: Ho comprovem.
+        resultat: "Escriu [[up to date]], i aquest cop és cert, perquè acabem de parlar amb el remot."
+
+  - titol: Dos camins
+    objectiu: Si tots dos hem fet commits, cal dir a git pull com ajuntar-los.
+    parlat: "Pas cinc: tots dos fem commits alhora."
+    accions:
+      - edita: README.md
+        linies: ['# Book Club', One book a month]
+        diu: Mentre en Guifré treballa, nosaltres canviem el README.
+      - ordre: git commit -am "Describe the club"
+        presenta: En fem un commit, sense pujar-lo.
+      - fora: 'printf ''Dune: a classic\n'' > reviews.txt && git add reviews.txt && git commit -qm "Add the first review" && git push -q'
+        qui: guifre
+        diu: Al mateix temps, en Guifré puja un fitxer nou.
+      - ordre: git pull
+        mostra: {terminal: []}
+        presenta: Portem els seus canvis.
+        resultat: "Falla, amb [[Need to specify how to reconcile divergent branches]]. Hi ha dos camins, i Git no tria per nosaltres."
+        estat: {ressalta: [main, 'origin/main']}
+      - ordre: git config pull.rebase false
+        mostra: {terminal: []}
+        presenta: Ho decidim una vegada.
+        parts:
+          - [pull.rebase false, fusiona, "Amb aquest valor, [[git pull]] fusiona els dos camins amb un commit de fusió."]
+      - ordre: git pull --no-edit
+        presenta: Tornem-hi.
+        parts:
+          - [--no-edit, accepta el missatge, "--no-edit accepta el missatge que proposa Git, sense obrir l’editor."]
+        abans: {moviment: {flux: {de: remot, a: local}}}
+        espera: .8
+        resultat: Ara funciona. Els dos camins s’ajunten en un commit de fusió, com a la lliçó vint-i-quatre.
+
+resum:
+  - git fetch porta els commits i mou origin/main.
+  - git fetch no toca ni la branca main ni la carpeta.
+  - git pull fa un git fetch i, tot seguit, un git merge.
+practica: fes un git fetch, mira git status i porta els canvis amb git merge.

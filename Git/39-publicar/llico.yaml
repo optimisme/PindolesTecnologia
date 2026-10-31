@@ -1,0 +1,133 @@
+titol: Publicar
+capcalera: [Publicar, GitHub Pages amb book-club]
+presentacio: Publicar amb [[GitHub Pages]]
+estat: {vista: grafic}
+preparacio:
+  - llibres 3
+  - 'printf "Dune: a classic\n" > reviews.txt'
+  - git add reviews.txt
+  - git commit -qm "Add the first review"
+  - github
+inici_parlat: "[[GitHub Pages]] publica els fitxers d’un repositori com una pàgina web. Farem una pàgina per a book-club, seguint el mateix cicle de sempre."
+
+passos:
+  - titol: La pàgina
+    objectiu: index.html és la pàgina que s’obre primer.
+    parlat: "Pas u: creem la pàgina."
+    accions:
+      - ordre: git switch -c add-page
+        presenta: Una branca per a la pàgina.
+      - edita: index.html
+        linies:
+          - <!doctype html>
+          - <title>Book Club</title>
+          - <h1>Book Club</h1>
+          - <ul>
+          - '  <li>Dune</li>'
+          - '  <li>Solaris</li>'
+          - '  <li>Kindred</li>'
+          - </ul>
+        diu: Creem [[index.html]], amb un títol i una llista. El nom és important, perquè és el fitxer que s’obre primer.
+      - ordre: git add index.html
+        presenta: El preparem.
+      - ordre: git commit -m "Add the web page"
+        presenta: I en fem un commit.
+        resultat: La pàgina ja és a la branca.
+
+  - titol: La portem a main
+    objectiu: Es publica el que hi ha a GitHub, no el que tenim a casa.
+    parlat: "Pas dos: la portem a main."
+    accions:
+      - ordre: git push -u origin add-page
+        presenta: Pugem la branca.
+        resultat: Ja tenim l’adreça per obrir la proposta.
+      - fora: 'gh_fusiona add-page "Merge pull request #5 from ermessenda/add-page"'
+        diu: Obrim la proposta, i GitHub la fusiona.
+        estat:
+          pr: {numero: 5, titol: Add the web page, de: add-page, a: main, estat: fusionat, commits: 1}
+      - ordre: git switch main
+        presenta: Tornem a main.
+        estat: {pr: null}
+      - ordre: git pull
+        presenta: Portem la fusió.
+      - ordre: ls
+        presenta: Ho comprovem.
+        resultat: "[[index.html]] ja és a main, aquí i a GitHub."
+
+  - titol: Activem Pages
+    objectiu: La publicació es configura a la web de GitHub.
+    parlat: "Pas tres: activem [[Pages]]."
+    accions:
+      - diu: Això es fa a la web, i no hi ha cap ordre. Ho veiem en un esquema.
+        estat:
+          taula:
+            titol: Settings · Pages
+            cap: [Lloc, Què triem]
+            files:
+              - [Settings, la pestanya del repositori]
+              - [Pages, al menú de l’esquerra]
+              - [Source, Deploy from a branch]
+              - [Branch, main i la carpeta arrel]
+              - [Save, desem]
+            visibles: 2
+      - diu: Al camp [[Source]] triem [[Deploy from a branch]], i a sota, la branca main.
+        estat:
+          taula:
+            titol: Settings · Pages
+            cap: [Lloc, Què triem]
+            files:
+              - [Settings, la pestanya del repositori]
+              - [Pages, al menú de l’esquerra]
+              - [Source, Deploy from a branch]
+              - [Branch, main i la carpeta arrel]
+              - [Save, desem]
+            visibles: 4
+      - diu: Per acabar, premem [[Save]]. A partir d’aquí, GitHub publica el que hi ha a main.
+        estat:
+          taula:
+            titol: Settings · Pages
+            cap: [Lloc, Què triem]
+            files:
+              - [Settings, la pestanya del repositori]
+              - [Pages, al menú de l’esquerra]
+              - [Source, Deploy from a branch]
+              - [Branch, main i la carpeta arrel]
+              - [Save, desem]
+            visibles: 5
+
+  - titol: L’adreça
+    objectiu: L’adreça surt del nom d’usuari i del repositori.
+    parlat: "Pas quatre: l’adreça de la pàgina."
+    accions:
+      - diu: L’adreça segueix sempre el mateix patró, amb el nom d’usuari i el del repositori.
+        estat:
+          taula:
+            titol: L’adreça de la pàgina
+            cap: [Tros, Què és]
+            files:
+              - [ermessenda, l’usuari de GitHub]
+              - [github.io, el servei de Pages]
+              - [book-club, el repositori]
+      - diu: La nostra és [[ermessenda.github.io/book-club]].
+        estat:
+          taula:
+            titol: L’adreça de la pàgina
+            cap: [Tros, Què és]
+            files:
+              - [ermessenda, l’usuari de GitHub]
+              - [github.io, el servei de Pages]
+              - [book-club, el repositori]
+              - [Adreça, ermessenda.github.io/book-club]
+            actiu: 3
+      - diu: GitHub tarda una estona a publicar-la. Pot ser un minut o dos.
+      - diu: Quan un canvi arriba a main, la pàgina es torna a publicar sola. Amb el cicle de sempre, cada canvi es revisa abans de sortir a la web.
+      - ordre: git log --oneline -2
+        presenta: Mirem què hi ha ara a main.
+        resultat: El que es publica és això, l’últim commit que ha arribat a main.
+        estat: {taula: null}
+
+resum:
+  - "[[GitHub Pages]] publica els fitxers d’una branca."
+  - "[[index.html]] és la pàgina que s’obre primer."
+  - L’adreça porta el nom d’usuari i el del repositori.
+practica: "publica una pàgina amb el teu nom, i canvia-la amb una [[pull request]]."

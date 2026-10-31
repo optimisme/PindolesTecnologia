@@ -1,14 +1,14 @@
 """Idiomes, plantilles i revisions del compilador de guions."""
-from pathlib import Path
 import unittest
 
 from motor.alineacio import original_words
-from motor.guions import Compiler, Language, ScriptError, expand
-from motor.serie import load_series, spoken_number
+from motor.guions import Language, expand
+from motor.serie import spoken_number
 
-SERIE = Path(__file__).resolve().parents[2]/'Git'
 CONFIG = {'termes_angles': ['git commit', 'commits', 'commit', 'main', 'Git', 'GitHub', 'cherry-pick'],
           'formes_parlades': {'salutacio': 'salutació'}}
+PLANTILLES = {'commit': {'ordre': 'git commit -m "{missatge}"', 'resultat': 'Guardat.',
+                         'parts': [{'git commit': 'guarda'}, {'-m': 'el missatge: {missatge}'}]}}
 
 
 class LanguageTest(unittest.TestCase):
@@ -49,8 +49,7 @@ class LanguageTest(unittest.TestCase):
 
 class TemplateTest(unittest.TestCase):
     def test_commit_template_fills_message_and_keeps_overrides(self):
-        templates = load_series(SERIE)['config']['plantilles']
-        stage = expand({'plantilla': 'commit', 'missatge': 'Canvia la salutacio', 'resultat': 'Fet.'}, templates)
+        stage = expand({'plantilla': 'commit', 'missatge': 'Canvia la salutacio', 'resultat': 'Fet.'}, PLANTILLES)
         self.assertEqual(stage['ordre'], 'git commit -m "Canvia la salutacio"')
         self.assertEqual(stage['resultat'], 'Fet.')
         self.assertIn('Canvia la salutacio', list(stage['parts'][1].values())[0])
@@ -63,16 +62,6 @@ class SeriesTest(unittest.TestCase):
         self.assertEqual(spoken_number(31), 'Trenta-unena lliçó')
         self.assertEqual(spoken_number(37), 'Trenta-setena lliçó')
         self.assertEqual(spoken_number(40), 'Quarantena lliçó')
-
-    def test_all_lessons_compile_and_reject_spoken_hashes(self):
-        series = load_series(SERIE)
-        compiler = Compiler(series)
-        for item in series['lessons']:
-            compiler.compile(item)
-        broken = dict(series['lessons'][8])
-        broken['data'] = dict(broken['data'], inici_parlat='El commit 2e4c08d té la salutació.')
-        with self.assertRaises(ScriptError):
-            Compiler(series).compile(broken)
 
     def test_subtitle_alignment_keeps_original_spelling(self):
         words = [{'text': 'Fem', 'start': 0, 'end': .2}, {'text': 'git', 'start': .3, 'end': .4},

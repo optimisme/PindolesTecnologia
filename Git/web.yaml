@@ -1,0 +1,42 @@
+# La sèrie a la web (vegeu web/genera.py): el que els `llico.yaml` no diuen.
+titol: Git
+ordre: 1.5
+prompt: carpeta
+esquema: git
+descripcio: Guardar la història d’un projecte, treballar amb branques, i compartir-lo amb GitHub i amb altres persones.
+cerca: commit, branques, rebase…
+
+codi:
+  - git
+  - git add
+  - git commit
+  - git status
+  - git log
+  - git branch
+  - git switch
+  - git diff
+  - git push
+  - git pull
+  - git fetch
+  - git merge
+  - git rebase
+  - git reset
+  - git stash
+  - git tag
+  - git show
+  - git clone
+  - git remote
+  - git restore
+  - git revert
+  - git init
+  - HEAD
+  - main
+  - origin
+  - book-club
+
+# Noms propis: van com el text.
+noms: [GitHub, GitHub Pages, Pages, Git, SSH, Homebrew, macOS, PowerShell, Beloved, Dune, Emma, Ficciones, Foundation,
+       Frankenstein, Hyperion, Kindred, Neuromancer, Piranesi, Solaris, Twilight, Ubik]
+
+# Paraules angleses que no són codi.
+normal: [fork, Fork, pull request, Pull request, draft, blob, blobs]

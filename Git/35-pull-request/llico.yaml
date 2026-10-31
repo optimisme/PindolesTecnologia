@@ -1,0 +1,126 @@
+titol: Pull request
+capcalera: [Pull request, "Branca, proposta, revisió i fusió"]
+presentacio: "[[Pull request]]"
+estat: {vista: remot}
+preparacio:
+  - llibres 3
+  - github
+inici_parlat: El projecte book-club ja és a GitHub, amb tres commits. Fins ara hem pujat directament a main. En un equip, cada canvi passa abans per una proposta que algú pot llegir.
+
+passos:
+  - titol: Una branca per al canvi
+    objectiu: El canvi es fa en una branca, no a main.
+    parlat: "Pas u: fem el canvi en una branca."
+    accions:
+      - ordre: git switch -c add-reviews
+        presenta: Creem la branca [[add-reviews]] i hi entrem.
+        resultat: El prompt ja diu [[add-reviews]].
+      - edita: reviews.txt
+        linies: ['Dune: a classic']
+        diu: Creem el fitxer reviews.txt, amb una primera opinió.
+      - ordre: git add reviews.txt
+        presenta: El preparem.
+      - ordre: git commit -m "Add the first review"
+        presenta: I en fem un commit.
+        resultat: La branca ha avançat, però a GitHub encara no hi ha res de nou.
+
+  - titol: Pugem la branca
+    objectiu: GitHub ens dona l’adreça per obrir la proposta.
+    parlat: "Pas dos: pugem la branca."
+    accions:
+      - ordre: git push -u origin add-reviews
+        presenta: Pugem la branca, no main.
+        parts:
+          - ['-u', recorda on és, "Amb -u, la branca local recorda la seva parella de GitHub."]
+          - [add-reviews, la branca que pugem, "[[add-reviews]] és la branca que pugem."]
+        abans: {moviment: {flux: {de: local, a: remot}}}
+        resultat: "Les línies [[remote]] les escriu GitHub. Ens avisa amb [[Create a pull request]], i ens dona una adreça."
+        estat: {destaca: {text: pull/new/add-reviews, nota: l’adreça per obrir la proposta}}
+      - diu: Aquesta adreça s’obre al navegador. La branca ja és a GitHub, però main no ha canviat.
+
+  - titol: Obrim la pull request
+    objectiu: Una pull request demana fusionar una branca amb main.
+    parlat: "Pas tres: obrim la [[pull request]]."
+    accions:
+      - diu: Anomenem [[pull request]] una proposta. Volem portar els commits d’una branca a main.
+        estat:
+          pr: {numero: 1, titol: Add the first review, de: add-reviews, a: main, estat: obert, commits: 1}
+      - diu: A la pàgina, escrivim un títol, una descripció si cal, i premem [[Create pull request]]. Això és un esquema del que es veu a GitHub.
+        estat:
+          pr:
+            numero: 1
+            titol: Add the first review
+            de: add-reviews
+            a: main
+            estat: obert
+            commits: 1
+            boto: Create pull request
+      - diu: La proposta ja té un número, l’u. Si fem més commits a la branca, s’hi afegeixen sols.
+        estat:
+          pr: {numero: 1, titol: Add the first review, de: add-reviews, a: main, estat: obert, commits: 1}
+
+  - titol: La fusionem
+    objectiu: GitHub fa la fusió, amb un commit a main.
+    parlat: "Pas quatre: revisió i fusió."
+    accions:
+      - diu: Algú de l’equip llegeix els canvis i hi deixa un comentari. La revisió la veurem a la lliçó següent.
+        estat:
+          pr:
+            numero: 1
+            titol: Add the first review
+            de: add-reviews
+            a: main
+            estat: aprovat
+            commits: 1
+            comentaris: [[guifre, Looks good to me]]
+      - diu: Quan tot és a punt, es prem [[Merge pull request]].
+        estat:
+          pr:
+            numero: 1
+            titol: Add the first review
+            de: add-reviews
+            a: main
+            estat: aprovat
+            commits: 1
+            comentaris: [[guifre, Looks good to me]]
+            boto: Merge pull request
+      - fora: 'gh_fusiona add-reviews "Merge pull request #1 from ermessenda/add-reviews"'
+        diu: Ja està. La proposta queda fusionada.
+        estat:
+          pr:
+            numero: 1
+            titol: Add the first review
+            de: add-reviews
+            a: main
+            estat: fusionat
+            commits: 1
+            comentaris: [[guifre, Looks good to me]]
+      - diu: A dalt, GitHub té dos commits nous, el nostre i el de la fusió. A sota, el nostre main encara no en sap res.
+        estat: {pr: null}
+
+  - titol: Portem la fusió
+    objectiu: El main local es posa al dia amb git pull.
+    parlat: "Pas cinc: portem la fusió a casa."
+    accions:
+      - ordre: git switch main
+        presenta: Tornem a main.
+        resultat: reviews.txt ha desaparegut de la carpeta. A main encara no hi és.
+      - ordre: git pull
+        presenta: I portem el que ha fet GitHub.
+        abans: {moviment: {flux: {de: remot, a: local}}}
+        resultat: Els dos main tornen a coincidir.
+      - ordre: ls
+        presenta: Ho comprovem.
+        resultat: reviews.txt ja és a main.
+      - ordre: git branch -d add-reviews
+        presenta: La branca ja ha fet la feina. L’esborrem.
+        resultat: Git la deixa esborrar perquè ja està fusionada.
+      - ordre: git push origin --delete add-reviews
+        presenta: I també l’esborrem de GitHub.
+        resultat: L’historial es queda, només marxa el nom de la branca.
+
+resum:
+  - Proposem canvis amb una [[pull request]], d’una branca cap a main.
+  - "[[Git push]] ens dona l’adreça per obrir-la."
+  - GitHub fusiona, i git pull porta la fusió a casa.
+practica: "fes un canvi en una branca, puja-la i obre l’adreça que et dona [[Git push]]."

@@ -1,0 +1,267 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda/book-club",
+  "repo": {
+   "branca": "main",
+   "cap": null,
+   "operacio": null,
+   "commits": [],
+   "fitxers": [
+    {
+     "nom": "books.txt",
+     "carpeta": "v1"
+    }
+   ],
+   "stash": []
+  }
+ },
+ "accions": [
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "",
+    "No commits yet",
+    "",
+    "Untracked files:",
+    "  (use \"git add <file>...\" to include in what will be committed)",
+    {
+     "text": "        books.txt",
+     "tipus": "error"
+    },
+    "",
+    "nothing added to commit but untracked files present (use \"git add\" to track)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": null,
+    "operacio": null,
+    "commits": [],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -m \"Add the book list\"",
+   "sortida": [
+    "On branch main",
+    "",
+    "Initial commit",
+    "",
+    "Untracked files:",
+    "  (use \"git add <file>...\" to include in what will be committed)",
+    {
+     "text": "        books.txt",
+     "tipus": "error"
+    },
+    "",
+    "nothing added to commit but untracked files present (use \"git add\" to track)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": null,
+    "operacio": null,
+    "commits": [],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git add books.txt",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": null,
+    "operacio": null,
+    "commits": [],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "",
+    "No commits yet",
+    "",
+    "Changes to be committed:",
+    "  (use \"git rm --cached <file>...\" to unstage)",
+    {
+     "text": "        new file:   books.txt",
+     "tipus": "ok"
+    },
+    ""
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": null,
+    "operacio": null,
+    "commits": [],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -m \"Add the book list\"",
+   "sortida": [
+    "[main (root-commit) da8fe64] Add the book list",
+    " 1 file changed, 2 insertions(+)",
+    " create mode 100644 books.txt"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "da8fe64",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "da8fe64",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "nothing to commit, working tree clean"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "da8fe64",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "da8fe64",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log",
+   "sortida": [
+    "commit da8fe64444007dc676e2f608bc769f6282d54741 (HEAD -> main)",
+    "Author: Ermessenda <ermessenda@example.com>",
+    "Date:   Mon Jan 5 09:09:00 2026 +0100",
+    "",
+    "    Add the book list"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "da8fe64",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "da8fe64",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git log --oneline",
+   "sortida": [
+    "da8fe64 (HEAD -> main) Add the book list"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "da8fe64",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "da8fe64",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  }
+ ]
+}

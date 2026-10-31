@@ -1,0 +1,1315 @@
+{
+ "inici": {
+  "aqui": "/home/ermessenda/book-club",
+  "repo": {
+   "branca": "main",
+   "cap": "b0705e9",
+   "operacio": null,
+   "commits": [
+    {
+     "hash": "b0705e9",
+     "pares": [
+      "abbf66d"
+     ],
+     "missatge": "Add a to-do list",
+     "refs": [
+      "main"
+     ],
+     "tags": []
+    },
+    {
+     "hash": "abbf66d",
+     "pares": [
+      "56a53d7"
+     ],
+     "missatge": "Add Kindred",
+     "refs": [],
+     "tags": []
+    },
+    {
+     "hash": "56a53d7",
+     "pares": [],
+     "missatge": "Add the book list",
+     "refs": [],
+     "tags": []
+    }
+   ],
+   "fitxers": [
+    {
+     "nom": "books.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    },
+    {
+     "nom": "todo.txt",
+     "repo": "v1",
+     "stage": "v1",
+     "carpeta": "v1"
+    }
+   ],
+   "stash": []
+  }
+ },
+ "accions": [
+  {
+   "accio": "edita debug.log",
+   "noves": [
+    1,
+    2
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "b0705e9",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "debug.log",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "Untracked files:",
+    "  (use \"git add <file>...\" to include in what will be committed)",
+    {
+     "text": "        debug.log",
+     "tipus": "error"
+    },
+    "",
+    "nothing added to commit but untracked files present (use \"git add\" to track)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "b0705e9",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "debug.log",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "edita .gitignore",
+   "noves": [
+    1
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "b0705e9",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "Untracked files:",
+    "  (use \"git add <file>...\" to include in what will be committed)",
+    {
+     "text": "        .gitignore",
+     "tipus": "error"
+    },
+    "",
+    "nothing added to commit but untracked files present (use \"git add\" to track)"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "b0705e9",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "ls",
+   "sortida": [
+    "books.txt",
+    "debug.log",
+    "todo.txt"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "b0705e9",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git add .gitignore",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "b0705e9",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -m \"Ignore log files\"",
+   "sortida": [
+    "[main 3baa403] Ignore log files",
+    " 1 file changed, 1 insertion(+)",
+    " create mode 100644 .gitignore"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "3baa403",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "3baa403",
+      "pares": [
+       "b0705e9"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git check-ignore -v debug.log",
+   "sortida": [
+    ".gitignore:1:*.log      debug.log"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "3baa403",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "3baa403",
+      "pares": [
+       "b0705e9"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git check-ignore -v books.txt",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "3baa403",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "3baa403",
+      "pares": [
+       "b0705e9"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "edita .gitignore",
+   "noves": [
+    2
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "3baa403",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "3baa403",
+      "pares": [
+       "b0705e9"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "edita todo.txt",
+   "noves": [
+    2
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "3baa403",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "3baa403",
+      "pares": [
+       "b0705e9"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "Changes not staged for commit:",
+    "  (use \"git add <file>...\" to update what will be committed)",
+    "  (use \"git restore <file>...\" to discard changes in working directory)",
+    {
+     "text": "        modified:   .gitignore",
+     "tipus": "error"
+    },
+    {
+     "text": "        modified:   todo.txt",
+     "tipus": "error"
+    },
+    "",
+    "no changes added to commit (use \"git add\" and/or \"git commit -a\")"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "3baa403",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "3baa403",
+      "pares": [
+       "b0705e9"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git rm --cached todo.txt",
+   "sortida": [
+    "rm 'todo.txt'"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "3baa403",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "3baa403",
+      "pares": [
+       "b0705e9"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "Changes to be committed:",
+    "  (use \"git restore --staged <file>...\" to unstage)",
+    {
+     "text": "        deleted:    todo.txt",
+     "tipus": "ok"
+    },
+    "",
+    "Changes not staged for commit:",
+    "  (use \"git add <file>...\" to update what will be committed)",
+    "  (use \"git restore <file>...\" to discard changes in working directory)",
+    {
+     "text": "        modified:   .gitignore",
+     "tipus": "error"
+    },
+    ""
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "3baa403",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "3baa403",
+      "pares": [
+       "b0705e9"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "ls",
+   "sortida": [
+    "books.txt",
+    "debug.log",
+    "todo.txt"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "3baa403",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "3baa403",
+      "pares": [
+       "b0705e9"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git add .gitignore",
+   "sortida": [],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "3baa403",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "3baa403",
+      "pares": [
+       "b0705e9"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v1",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     },
+     {
+      "nom": "todo.txt",
+      "repo": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git commit -m \"Stop tracking todo.txt\"",
+   "sortida": [
+    "[main 21d4f91] Stop tracking todo.txt",
+    " 2 files changed, 1 insertion(+), 1 deletion(-)",
+    " delete mode 100644 todo.txt"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "21d4f91",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "21d4f91",
+      "pares": [
+       "3baa403"
+      ],
+      "missatge": "Stop tracking todo.txt",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "3baa403",
+      "pares": [
+       "b0705e9"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  },
+  {
+   "accio": "git status",
+   "sortida": [
+    "On branch main",
+    "nothing to commit, working tree clean"
+   ],
+   "aqui": "/home/ermessenda/book-club",
+   "repo": {
+    "branca": "main",
+    "cap": "21d4f91",
+    "operacio": null,
+    "commits": [
+     {
+      "hash": "21d4f91",
+      "pares": [
+       "3baa403"
+      ],
+      "missatge": "Stop tracking todo.txt",
+      "refs": [
+       "main"
+      ],
+      "tags": []
+     },
+     {
+      "hash": "3baa403",
+      "pares": [
+       "b0705e9"
+      ],
+      "missatge": "Ignore log files",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "b0705e9",
+      "pares": [
+       "abbf66d"
+      ],
+      "missatge": "Add a to-do list",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "abbf66d",
+      "pares": [
+       "56a53d7"
+      ],
+      "missatge": "Add Kindred",
+      "refs": [],
+      "tags": []
+     },
+     {
+      "hash": "56a53d7",
+      "pares": [],
+      "missatge": "Add the book list",
+      "refs": [],
+      "tags": []
+     }
+    ],
+    "fitxers": [
+     {
+      "nom": ".gitignore",
+      "repo": "v2",
+      "stage": "v2",
+      "carpeta": "v2"
+     },
+     {
+      "nom": "books.txt",
+      "repo": "v1",
+      "stage": "v1",
+      "carpeta": "v1"
+     }
+    ],
+    "stash": []
+   }
+  }
+ ]
+}
