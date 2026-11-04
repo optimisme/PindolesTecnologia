@@ -13,6 +13,7 @@ que en produeix la veu, les animacions i els subtítols.
 | [SQL](SQL/README.md) | Pla de 61 lliçons: SQL amb SQLite i blocs de MySQL i PostgreSQL; de la 0 a la 60 produïdes (la 3 amb veu, les altres sense) |
 | [SSH](SSH/README.md) | Pla de 36 lliçons: connexió, claus i protecció del servidor en un laboratori de Docker; 0 a 35 produïdes amb veu |
 | [Xarxes](Xarxes/README.md) | Pla de 32 lliçons: adreces, rutes, DNS, NAT i tallafocs en un laboratori de Docker amb dues xarxes; de la 0 a la 31 produïdes amb veu |
+| [Disseny](Disseny/README.md) | Pla de 46 lliçons de disseny d’interfícies, sense codi: maquetació, color, tipografia, plataformes i accessibilitat; cap de produïda |
 
 ## Guia d’estil comuna
 
@@ -27,6 +28,11 @@ Cada sèrie té la seva guia d’estil al seu README, a partir de la de
   una xifra es diu en català (`-9`, «guionet nou»). Una lectura diferent va a
   `formes_parlades` (`--csv: "doble guionet [[C S V]]"`). No s’escriu mai «guionet ve» al
   text, perquè els subtítols el mostrarien així.
+- **Què aprendràs:** una lliçó pot portar `apren`, una llista de tres frases curtes amb el que
+  ensenyarà. Just després de la capçalera surt una pantalla «QUÈ APRENDRÀS» amb els punts
+  numerats, que la veu llegeix un a un, i a la web, un requadre al principi de la lliçó. Les
+  lliçons sense `apren` es produeixen igual que abans. Ho fa [motor/apren.py](motor/apren.py)
+  a totes les sèries; la de [Disseny](Disseny/README.md) el porta a totes les lliçons.
 
 ## Organització
 
@@ -37,6 +43,7 @@ motor/                 Motor comú de totes les sèries
   veu.py, credencials.py, alineacio.py   Veu Azure amb SSML, marques temporals
   subtitols.py, dibuix.py, capcalera.py, obertura.py, muntatge.py
   tema.py              Tema de cada sèrie (mida, paleta i fonts); si no en té, el fosc
+  apren.py             Pantalla «Què aprendràs», si el llico.yaml porta `apren`
   animacio.py          Escenes d’objectes amb transicions automàtiques entre moments
   youtube.py           Fitxes de publicació (títol, descripció, capítols)
   proves/              Proves unitàries
@@ -48,6 +55,7 @@ Terminal/              Sèrie de Terminal, amb la mateixa estructura que Docker
 SSH/                   Sèrie d’SSH: pla de lliçons i guia d’estil a README.md
 Xarxes/                Sèrie de Xarxes: pla, laboratori de dues xarxes i guia d’estil a README.md
 Desenvolupament Web/   Sèrie de Web (HTML, CSS i JavaScript): pla de lliçons a README.md
+Disseny/               Sèrie de Disseny d’interfícies: pla, guia d’estil i política de captures
 Summary/               Resum d’introducció a Docker (README.md) i les seves imatges (assets/)
 assets/                Imatges de marca
 web/                   Web de les lliçons escrites (genera.py) per a GitHub Pages

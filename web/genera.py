@@ -1683,4 +1683,7 @@ def main():
 
 
 if __name__ == '__main__':
+           + (f'<section class="apren"><h2>Què aprendràs</h2><ol>'
+              + ''.join(f'<li>{text(p)}</li>' for p in dades['apren']) + '</ol></section>'
+              if dades.get('apren') else '')
     main()

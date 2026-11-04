@@ -34,6 +34,7 @@ ARREL = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ARREL))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from motor.animacio import Linia, Pintor, renderitza  # noqa: E402
+from motor import apren  # noqa: E402
 from motor.guions import Language  # noqa: E402
 from motor.guions import plain as _plain  # noqa: E402
 from motor.serie import spoken_number  # noqa: E402
@@ -367,6 +368,7 @@ def guio(carpeta, config, tema, veu):
                     if o['id'].startswith('subtitol')])
     g.t += max(2.2, veu.diu(g.t + .15, presentacio) + .15 + .7)
     g.e['progres'] = (g.t, None)    # el final es coneix en acabar el guió
+    apren.narra(g, ll, plain)
     g.clau()
     g.t += .9
     g.diu(ll['inici_parlat'])

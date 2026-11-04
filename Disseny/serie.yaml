@@ -1,0 +1,117 @@
+# Sèrie «Píndoles de Disseny». L’ordre de `llicons` determina la numeració dels vídeos,
+# la capçalera i la presentació parlada. Pla de la sèrie i guia d’estil: vegeu README.md.
+nom: Píndoles de Disseny
+etiqueta_curta: Disseny
+fps: 30
+veu:
+  nom: en-US-AndrewMultilingualNeural
+  velocitats: {ca-ES: "+5%", en-US: "+0%"}
+  pausa_canvi_idioma_ms: 250
+  endpoint: https://optimisme-6938-resource.cognitiveservices.azure.com/
+videos: output
+web: ""
+# Aspecte «Paper»: clar, com una taula de dibuix, amb un taronja fosc per a l’acció.
+# Una sèrie que ensenya contrast ha de complir-lo: tots els textos passen el 4,5:1.
+tema:
+  nom: paper
+  resolucio: [1920, 1080]
+  colors:
+    fons: "#F7F5F2"          # fons general, blanc trencat
+    panell: "#FFFFFF"        # zona «Què passa» i marc de la pantalla
+    vora: "#E4DFD8"
+    ombra: "#2B1D0E14"       # ombra suau de les targetes (amb transparència)
+    text: "#1F1B16"
+    secundari: "#665E55"
+    accent: "#B4410F"        # taronja fosc: pas actiu, mesures i notes (5,6:1 amb el blanc)
+    accent_suau: "#FBE9DF"
+    sobre_accent: "#FFFFFF"  # text damunt de l’accent
+    en_marxa: "#1E7B47"      # ✓ la versió bona
+    aturat: "#776F66"
+    error: "#C62828"         # ✕ la versió que no funciona
+    error_suau: "#FCE4E4"
+    avis: "#A15C00"          # notes d’atenció
+    avis_suau: "#FDF0D8"
+    destacat: "#5B4BC4"      # guies i mesures damunt de la pantalla (quadrícula, línia base)
+    destacat_suau: "#ECE9FB"
+  fonts: {text: Inter, codi: JetBrains Mono}
+youtube:
+  llista: Píndoles de Disseny
+  etiquetes: [disseny, disseny d’interfícies, UI, UX, accessibilitat, color, tipografia, català, tutorial]
+
+llicons:
+  # Fonaments
+  - introduccio
+  - ux-ui
+  - historia
+  - guies
+  - principis
+  - temps
+  - design-thinking
+  - prototip
+  # Maquetació
+  - planificar
+  - alinear
+  - espaiar
+  - sistema-espais
+  - agrupar
+  # Color
+  - rgb
+  - cercle-cromatic
+  - paleta
+  - contrast
+  - mode-fosc
+  # Tipografia
+  - fonts
+  - pes-mida
+  - linia-base
+  - jerarquia
+  # Imatges
+  - pixels
+  - densitat
+  - vectors
+  # Escriptori
+  - escriptori
+  - finestra
+  - pestanyes-sidebar
+  - dialegs
+  # Mòbil
+  - mobil
+  - llistes
+  - navegacio
+  - capes
+  - avisos
+  # Adaptar
+  - formats
+  - responsive-adaptive
+  - tres-pantalles
+  # Moviment
+  - animacio
+  - animacions-utils
+  # Accessibilitat
+  - accessibilitat
+  - veure-hi
+  - teclat
+  - lectors-pantalla
+  - formularis
+  - comprovar
+  # Repàs
+  - revisar
+
+# Els termes de disseny que no tenen una forma catalana estesa es diuen en anglès.
+# Els termes propis d’una sola lliçó es marquen a la frase amb [[...]].
+termes_angles:
+  - UX
+  - UI
+  - design thinking
+  - responsive
+  - adaptive
+  - popover
+  - snackbar
+  - action sheet
+  - drawer
+  - glassmorphism
+  - Liquid Glass
+  - Material Design
+  - Human Interface Guidelines
+  - WCAG
+  - HelloRecipes

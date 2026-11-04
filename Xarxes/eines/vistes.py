@@ -55,6 +55,7 @@ from PIL import Image, ImageChops, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from motor.animacio import clamp, obj, suau  # noqa: E402
+from motor import apren  # noqa: E402
 
 M = 64
 DIAGRAMA = (M, 96, 760, 830)             # x, y, amplada, alçada: el mapa a l’esquerra
@@ -164,7 +165,7 @@ def objectes(e, tema):
     terminal(o, e, tema, text, rect)
     mapa(o, e, tema, text, rect, pastilla)
 
-    if e.get('targeta') or e.get('resum') or e.get('quadre') or e.get('sequencia') or e.get('rajoles'):
+    if e.get('targeta') or e.get('resum') or e.get('apren') or e.get('quadre') or e.get('sequencia') or e.get('rajoles'):
         o[:] = [x for x in o if x['id'].startswith(('subtitol', 'serie', 'llico', 'progres'))]
         estil = dict(corba='rebot', durada=.9, retard=.55, entra={'escala': .92, 'dy': 50})
     if e.get('targeta'):
@@ -175,6 +176,8 @@ def objectes(e, tema):
         text('pas:etiqueta', W / 2, 328, etiqueta, 26, 'sobre_accent', pes='negreta', ancora='mm', z=1, **estil)
         text('pas:titol', W / 2, 452, t['titol'], 84, pes='negreta', ancora='mm', **{**estil, 'retard': .7})
         text('pas:objectiu', W / 2, 566, t['objectiu'], 36, 'secundari', ancora='mm', **{**estil, 'retard': .85})
+    if e.get('apren'):
+        apren.dibuixa(e['apren'], tema, text, rect, estil)
     if e.get('resum'):
         r = e['resum']
         amplada = tema.font(26, 'negreta').getlength('EN RESUM') + 56

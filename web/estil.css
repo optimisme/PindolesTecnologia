@@ -247,6 +247,10 @@ iframe.video { display: block; width: 100%; background: var(--codi-fons); aspect
 /* Final de la lliçó */
 .resum, .practica { margin-top: 56px; padding: 18px 20px; border-radius: 12px; }
 .resum { background: var(--panell); border: 1px solid var(--vora); border-top: 4px solid var(--accent); }
+.apren { margin: 20px 0; padding: 14px 20px; border-radius: 12px; background: var(--panell);
+         border: 1px solid var(--vora); border-left: 4px solid var(--accent); }
+.apren h2 { margin: 0; font-size: 1rem; color: var(--accent); }
+.apren ol { margin: 8px 0 0; padding-left: 22px; }
 .resum h2, .practica h2 { color: var(--accent); }
 .resum ul { margin: 8px 0 0; padding-left: 20px; }
 .practica { margin-top: 14px; background: var(--accent-suau); }
