@@ -12,12 +12,23 @@ dins de les lliçons anteriors (el contrast a Color, la mida dels tocs a Mòbil)
 
 ## Estat
 
-- **Pla de 46 lliçons**, numerades del 0 al 45. Encara no n’hi ha cap de produïda.
-- Les eines (`eines/llico.py`, `eines/vistes.py`, `eines/capcalera.py`) encara no hi són.
-  Fins que no hi siguin, `serie.yaml` no es pot produir: el motor demana una carpeta
-  `NN-nom` per a cada lliçó de la llista.
-- El `web.yaml` s’afegirà amb les primeres lliçons, perquè [web/genera.py](../web/genera.py)
+- **Pla de 46 lliçons**, numerades del 0 al 45.
+- **Lliçó 16 escrita i produïda sense veu**: [16-contrast/llico.yaml](16-contrast/llico.yaml). És
+  el model de la sèrie, com la 5 de Docker i la 4 de Terminal. Li falta la captura de
+  Digital Color Meter (pas 5), que surt com a «Captura pendent».
+- Les eines són a `eines/`: [llico.py](eines/llico.py) (el format del `llico.yaml` és al
+  principi del fitxer), [vistes.py](eines/vistes.py) (el mòbil i «Què passa») i
+  [capcalera.py](eines/capcalera.py) (sintonia i targeta pròpies).
+- El `web.yaml` s’afegirà quan hi hagi totes les carpetes, perquè [web/genera.py](../web/genera.py)
   comprova que hi hagi tantes carpetes com lliçons a `serie.yaml`.
+
+```bash
+.venv/bin/python Disseny/eines/llico.py Disseny/16-contrast          # revisió: subtítols, sense veu
+.venv/bin/python Disseny/eines/llico.py Disseny/16-contrast --fotos  # només el full de contacte
+.venv/bin/python Disseny/eines/llico.py Disseny/16-contrast --veu    # versió final amb la veu d’Azure
+```
+
+Les captures reals van a `NN-nom/captures/`.
 
 ## Què canvia respecte de les lliçons de DAM
 
@@ -149,7 +160,7 @@ què farem.
 ### 3. Pantalla
 
 ```text
- Disseny: Lliçó 16 · Contrast                            Pas 2 de 4  ━━━━━━━──────
+ Disseny: Lliçó 16 · Contrast                            Pas 2 de 5  ━━━━━━━──────
 ┌───────────────────────────────┐ ┌──────────────────────────────────────────────┐
 │ QUÈ PASSA                     │ │            ┌──────────────────┐              │
 │                               │ │            │ HelloRecipes     │              │

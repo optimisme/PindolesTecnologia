@@ -1,0 +1,160 @@
+titol: Contrast
+capcalera: [Contrast, Mesura si el text es llegeix]
+# Lliçó model de la sèrie, com la 5 de Docker i la 4 de Terminal. Les eines encara no hi són:
+# el format de `estat` és el que proposa la guia d’estil (README.md, apartat «Pantalla»).
+#   pantalla   la zona de la dreta: un mòbil amb HelloRecipes, o una captura real (`captura`)
+#   elements   les peces de la pantalla, amb el seu color i el del fons
+#   marca      un requadre damunt d’un element, amb ✕ (no passa) o ✓ (passa)
+#   mesura     la zona «Què passa»: dos colors, la seva ràtio i el mínim que ha de passar
+#   escala     la regla de l’1:1 al 21:1, amb els mínims marcats
+#   informe    la taula final: cada element, la seva ràtio i el mínim que passa
+# Totes les ràtios són reals, calculades amb la fórmula de la WCAG 2.2 a partir dels colors.
+apren:
+  - Què mesura la ràtio de contrast.
+  - Quins mínims ha de passar el text i les icones.
+  - Com es mesura el contrast d’una pantalla.
+estat:
+  pantalla:
+    aparell: mobil
+    vista: recipe-list
+    elements:
+      titol: {text: Truita de patates, color: "#1F1B16", fons: "#FFFFFF", mida: 22, pes: negreta}
+      detall: {text: 25 min · 4 persones, color: "#B5ADA4", fons: "#FFFFFF", mida: 15}
+      preferit: {icona: cor, color: "#D9D3CC", fons: "#FFFFFF", mida: 24}
+      boto: {text: Desa la recepta, color: "#FFFFFF", fons: "#E07A3A", mida: 17, pes: mitja}
+inici_parlat: Aquesta és la targeta d’una recepta de HelloRecipes, amb la paleta de la lliçó anterior. Té bona pinta, però hi ha coses que costen de llegir.
+
+passos:
+  - titol: Mirem què és el contrast
+    objectiu: El contrast és la diferència de lluminositat entre un text i el seu fons.
+    parlat: "Pas u: què vol dir contrast."
+    accions:
+      - diu: Per llegir, l’ull necessita que el text sigui prou més clar o més fosc que el fons.
+        estat:
+          mesura: {text: "#FFFFFF", fons: "#FFFFFF", ratio: "1:1"}
+          escala: {valor: 1}
+      - diu: El contrast es mesura amb una ràtio. Blanc sobre blanc és u a u. No es veu res.
+      - diu: Negre sobre blanc és vint-i-u a u, el màxim que hi pot haver.
+        estat:
+          mesura: {text: "#000000", fons: "#FFFFFF", ratio: "21:1"}
+          escala: {valor: 21}
+      - diu: La ràtio només mira la lluminositat. El vermell i el verd poden ser colors molt diferents i tenir-ne una de molt baixa.
+      - diu: Ara mesurem el títol de la targeta.
+        estat:
+          mesura: {text: "#1F1B16", fons: "#FFFFFF", ratio: "17,1:1"}
+          escala: {valor: 17.1}
+          marca: {element: titol, resultat: passa}
+        resultat: Disset a u. El títol es llegeix sense esforç.
+
+  - titol: Mesurem el text petit
+    objectiu: Un gris clar sembla elegant, però molta gent no el pot llegir.
+    parlat: "Pas dos: mesurem el detall de la recepta."
+    accions:
+      - diu: Sota el títol hi ha el temps i les persones, en un gris clar.
+        estat:
+          mesura: {text: "#B5ADA4", fons: "#FFFFFF", ratio: "2,2:1"}
+          escala: {valor: 2.2}
+          marca: {element: detall, resultat: no_passa}
+      - diu: Dona dos coma dos a u. Amb el sol a la pantalla, o amb la vista cansada, aquest text desapareix.
+      - diu: La WCAG, la guia d’accessibilitat de la web, demana com a mínim quatre i mig a u per al text normal.
+        estat:
+          escala: {valor: 2.2, minims: [{valor: 4.5, nom: text normal}]}
+      - diu: Enfosquim el gris fins al límit.
+        estat:
+          pantalla: {elements: {detall: {color: "#857D74"}}}
+          mesura: {text: "#857D74", fons: "#FFFFFF", ratio: "4,05:1"}
+          escala: {valor: 4.05, minims: [{valor: 4.5, nom: text normal}]}
+          marca: {element: detall, resultat: no_passa}
+        resultat: Quatre coma zero cinc. S’hi acosta, però encara no passa.
+      - diu: Un pas més fosc, i ja hi som.
+        estat:
+          pantalla: {elements: {detall: {color: "#6B635A"}}}
+          mesura: {text: "#6B635A", fons: "#FFFFFF", ratio: "5,9:1"}
+          escala: {valor: 5.9, minims: [{valor: 4.5, nom: text normal}]}
+          marca: {element: detall, resultat: passa}
+        resultat: Cinc coma nou a u. Continua sent gris, i ara es llegeix.
+
+  - titol: Coneguem els mínims
+    objectiu: El text gran i les icones tenen un mínim més baix que el text normal.
+    parlat: "Pas tres: no tot ha de passar el mateix mínim."
+    accions:
+      - diu: El text gran es llegeix millor, i n’hi ha prou amb tres a u.
+        estat:
+          mesura: {text: "#857D74", fons: "#FFFFFF", ratio: "4,05:1"}
+          escala:
+            valor: 4.05
+            minims: [{valor: 3, nom: text gran i icones}, {valor: 4.5, nom: text normal}, {valor: 7, nom: nivell màxim}]
+      - diu: Text gran vol dir uns vint-i-quatre píxels, o uns dinou si és en negreta.
+      - diu: El gris de quatre coma zero cinc que no servia per al detall, sí que serviria per a un títol gran.
+      - diu: Les icones i les vores dels botons també han de passar el tres a u, perquè també s’han de veure.
+      - diu: I si volem el nivell més alt de la WCAG, el text normal ha d’arribar a set a u.
+
+  - titol: Arreglem la icona i el botó
+    objectiu: Hi ha dues maneres d’arreglar un contrast baix, enfosquir el fons o canviar el color del text.
+    parlat: "Pas quatre: la icona de preferit i el botó."
+    accions:
+      - diu: La icona de preferit és d’un gris molt clar. Fa un u coma cinc a u.
+        estat:
+          mesura: {text: "#D9D3CC", fons: "#FFFFFF", ratio: "1,5:1"}
+          escala: {valor: 1.5, minims: [{valor: 3, nom: text gran i icones}]}
+          marca: {element: preferit, resultat: no_passa}
+      - diu: Com que és una icona, li demanem tres a u. L’enfosquim una mica.
+        estat:
+          pantalla: {elements: {preferit: {color: "#8C847B"}}}
+          mesura: {text: "#8C847B", fons: "#FFFFFF", ratio: "3,7:1"}
+          escala: {valor: 3.7, minims: [{valor: 3, nom: text gran i icones}]}
+          marca: {element: preferit, resultat: passa}
+        resultat: Tres coma set a u. Ara la icona es veu.
+      - diu: El botó té el text blanc sobre el taronja de la paleta.
+        estat:
+          mesura: {text: "#FFFFFF", fons: "#E07A3A", ratio: "2,99:1"}
+          escala: {valor: 2.99, minims: [{valor: 4.5, nom: text normal}]}
+          marca: {element: boto, resultat: no_passa}
+        resultat: Dos coma noranta-nou a u. És el color de la marca, però el text del botó no es llegeix bé.
+      - diu: Una manera d’arreglar-ho és enfosquir el taronja fins que el blanc hi passi.
+        estat:
+          pantalla: {elements: {boto: {color: "#FFFFFF", fons: "#C2551E"}}}
+          mesura: {text: "#FFFFFF", fons: "#C2551E", ratio: "4,55:1"}
+          escala: {valor: 4.55, minims: [{valor: 4.5, nom: text normal}]}
+          marca: {element: boto, resultat: passa}
+        resultat: Quatre coma cinquanta-cinc a u. Passa, just.
+      - diu: L’altra manera és deixar el taronja clar i posar-hi el text fosc.
+        estat:
+          pantalla: {elements: {boto: {color: "#1F1B16", fons: "#F4A261"}}}
+          mesura: {text: "#1F1B16", fons: "#F4A261", ratio: "8,3:1"}
+          escala: {valor: 8.3, minims: [{valor: 4.5, nom: text normal}]}
+          marca: {element: boto, resultat: passa}
+        resultat: Vuit coma tres a u. Totes dues passen; quina triem és una decisió de disseny.
+
+  - titol: Mesurem amb una eina
+    objectiu: El contrast es mesura amb una eina, no a ull.
+    parlat: "Pas cinc: com es mesura de debò."
+    accions:
+      - diu: A ull, no ho podem saber. La pantalla, la llum i la nostra vista ens enganyen.
+        estat: {mesura: null, escala: null, marca: null}
+      # Captura pendent: una sola finestra de Digital Color Meter, des de l’usuari de proves,
+      # amb el comptagotes damunt del botó. Vegeu «Captures i drets d’autor» al README.
+      - diu: Primer, llegim el color de cada píxel. A macOS ho fa l’aplicació [[Digital Color Meter]].
+        estat:
+          captura: {fitxer: digital-color-meter.png, font: Captura de macOS © Apple Inc.}
+      - diu: Després posem els dos colors en un comprovador de contrast, com el de [[WebAIM]], que ens dona la ràtio i si passa.
+        estat:
+          captura: null
+          mesura: {text: "#1F1B16", fons: "#F4A261", ratio: "8,3:1"}
+          escala: {valor: 8.3, minims: [{valor: 3, nom: text gran i icones}, {valor: 4.5, nom: text normal}]}
+      - diu: Ho comprovem amb la targeta sencera. Ara tot passa, i la targeta no ha perdut el seu estil.
+        estat:
+          mesura: null
+          escala: null
+          marca: {element: targeta, resultat: passa}
+          informe:
+            - {element: Títol, text: "#1F1B16", fons: "#FFFFFF", ratio: "17,1:1", minim: "4,5:1"}
+            - {element: Detall, text: "#6B635A", fons: "#FFFFFF", ratio: "5,9:1", minim: "4,5:1"}
+            - {element: Icona, text: "#8C847B", fons: "#FFFFFF", ratio: "3,7:1", minim: "3:1"}
+            - {element: Botó, text: "#1F1B16", fons: "#F4A261", ratio: "8,3:1", minim: "4,5:1"}
+
+resum:
+  - La ràtio de contrast va de l’u a u al vint-i-u a u, i només mira la lluminositat.
+  - El text normal demana quatre i mig a u; el text gran i les icones, tres a u.
+  - El contrast es mesura amb una eina, no a ull.
+practica: mesura el contrast del text gris i dels botons d’una aplicació que facis servir cada dia.

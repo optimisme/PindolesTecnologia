@@ -13,7 +13,7 @@ que en produeix la veu, les animacions i els subtítols.
 | [SQL](SQL/README.md) | Pla de 61 lliçons: SQL amb SQLite i blocs de MySQL i PostgreSQL; de la 0 a la 60 produïdes (la 3 amb veu, les altres sense) |
 | [SSH](SSH/README.md) | Pla de 36 lliçons: connexió, claus i protecció del servidor en un laboratori de Docker; 0 a 35 produïdes amb veu |
 | [Xarxes](Xarxes/README.md) | Pla de 32 lliçons: adreces, rutes, DNS, NAT i tallafocs en un laboratori de Docker amb dues xarxes; de la 0 a la 31 produïdes amb veu |
-| [Disseny](Disseny/README.md) | Pla de 46 lliçons de disseny d’interfícies, sense codi: maquetació, color, tipografia, plataformes i accessibilitat; cap de produïda |
+| [Disseny](Disseny/README.md) | Pla de 46 lliçons de disseny d’interfícies, sense codi: maquetació, color, tipografia, plataformes i accessibilitat; la 16 (model) produïda sense veu |
 
 ## Guia d’estil comuna
 
