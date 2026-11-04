@@ -1,0 +1,382 @@
+titol: Bucle de joc
+capcalera: [Bucle de joc, Tot ha de cabre en un fotograma]
+presentacio: Bucle de joc
+inici_parlat: Comencem un domini nou, els videojocs. Aquí hi ha una restricció que mana per sobre de tot, el temps que té cada imatge.
+
+passos:
+  - titol: La restricció
+    objectiu: Cada fotograma té un temps fix, i això decideix quins patrons serveixen.
+    parlat: "Pas u: la restricció."
+    accions:
+      - codi: budget.py
+        linies: |
+          for fps in [30, 60, 120]:
+              budget = 1000 / fps
+              print(fps, "fps:", round(budget, 1), "ms")
+        marca: [2]
+        diu: Un joc dibuixa moltes imatges per segon. Cada imatge és un fotograma, i aquest càlcul reparteix un segon entre tots.
+        escena:
+          caixes:
+            segon: {pos: [50, 20], text: un segon, sub: mil mil·lisegons, tipus: dades, ample: 640}
+            f1: {pos: [14, 58], text: "1", tipus: objecte, ample: 110}
+            f2: {pos: [32, 58], text: "2", tipus: objecte, ample: 110}
+            f3: {pos: [50, 58], text: "3", tipus: objecte, ample: 110}
+            f4: {pos: [68, 58], text: "4", tipus: objecte, ample: 110}
+            fn: {pos: [86, 58], text: "…", tipus: objecte, ample: 110}
+          fletxes:
+            - {de: segon, a: f1}
+            - {de: segon, a: f2}
+            - {de: segon, a: f3}
+            - {de: segon, a: f4}
+            - {de: segon, a: fn}
+      - executa: true
+        diu: A seixanta fotogrames per segon, cada un té menys de disset mil·lisegons. Aquest és el pressupost, i no es pot allargar.
+        escena:
+          caixes:
+            f1: {sub: "16,7 ms", ample: 120}
+            f2: {sub: "16,7 ms", ample: 120}
+            f3: {sub: "16,7 ms", ample: 120}
+            f4: {sub: "16,7 ms", ample: 120}
+            fn: {sub: "16,7 ms", ample: 120}
+            nota: {pos: [50, 84], text: seixanta vegades cada segon, tipus: nota, color: accent}
+      - tanca: true
+        diu: Dins d’aquest temps hi ha de cabre tot, llegir els controls, moure el món i dibuixar la imatge.
+        escena:
+          neteja: true
+          caixes:
+            control: {pos: [17, 36], text: controls, tipus: funcio, ample: 180}
+            mon: {pos: [50, 36], text: món, tipus: funcio, ample: 180}
+            imatge: {pos: [83, 36], text: imatge, tipus: funcio, ample: 180}
+            limit: {pos: [50, 70], text: pressupost, sub: "16,7 ms", tipus: dades, ample: 640}
+          fletxes:
+            - {de: control, a: mon}
+            - {de: mon, a: imatge}
+        envia:
+          - {de: control, a: mon, text: tecla}
+          - {de: mon, a: imatge, text: posicions}
+      - diu: Si la feina es passa de temps, no hi ha imatge nova a punt. La pantalla repeteix l’anterior i el jugador nota una sacsejada.
+        escena:
+          caixes:
+            mon: {text: món lent, tipus: error}
+            limit: {text: pressupost superat, sub: imatge repetida, tipus: error}
+          fletxes:
+            - {de: control, a: mon}
+            - {de: mon, a: imatge, trencada: true}
+      - diu: Per això, aquí un patró es jutja pel temps que gasta. Si fa el codi més net però alenteix un fotograma, no serveix.
+        escena:
+          neteja: true
+          caixes:
+            net: {pos: [27, 34], text: codi net, sub: però fa una pausa, tipus: error, ample: 300}
+            previsible: {pos: [73, 34], text: codi previsible, sub: cada fotograma igual, tipus: funcio, ample: 300}
+            r1: {pos: [27, 70], text: no serveix, tipus: nota, color: error}
+            r2: {pos: [73, 70], text: serveix, tipus: nota, color: en_marxa}
+      - diu: I no compta la mitjana. Un sol fotograma lent ja es veu, encara que tots els altres vagin sobrats.
+        escena:
+          neteja: true
+          caixes:
+            f1: {pos: [14, 45], text: "ok", tipus: funcio, ample: 110}
+            f2: {pos: [32, 45], text: "ok", tipus: funcio, ample: 110}
+            f3: {pos: [50, 45], text: lent, tipus: error, ample: 110}
+            f4: {pos: [68, 45], text: "ok", tipus: funcio, ample: 110}
+            f5: {pos: [86, 45], text: "ok", tipus: funcio, ample: 110}
+            nota: {pos: [50, 72], text: el jugador nota aquest, tipus: nota, color: error}
+          fletxes:
+            - {de: nota, a: f3, color: error}
+
+  - titol: El problema
+    objectiu: Sense rellotge, el joc va tan de pressa com la màquina.
+    parlat: "Pas dos: el problema."
+    accions:
+      - codi: game.py
+        linies: |
+          def run(frames):
+              x = 0
+              for _ in range(frames):
+                  x += 2
+              return x
+
+          print("fast machine:", run(60))
+          print("slow machine:", run(30))
+        marca: [4]
+        diu: Aquest és el bucle més senzill. A cada volta, el personatge avança dos píxels, sense mirar quant temps ha passat.
+        escena:
+          neteja: true
+          caixes:
+            rapid: {pos: [28, 22], text: màquina ràpida, sub: 60 voltes per segon, tipus: extern, ample: 330}
+            lent: {pos: [28, 62], text: màquina lenta, sub: 30 voltes per segon, tipus: extern, ample: 330}
+            pr: {pos: [80, 22], text: jugador, camps: ["x = 0"], tipus: dades, ample: 220}
+            pl: {pos: [80, 62], text: jugador, camps: ["x = 0"], tipus: dades, ample: 220}
+          fletxes:
+            - {de: rapid, a: pr}
+            - {de: lent, a: pl}
+      - executa: true
+        marca: [7, 8]
+        diu: En un segon, a la màquina ràpida el personatge fa el doble de camí. El mateix joc va més de pressa o més a poc a poc.
+        escena:
+          caixes:
+            pr: {camps: ["x = 120"], tipus: objecte}
+            pl: {camps: ["x = 60"], tipus: error}
+        envia:
+          - {de: rapid, a: pr, text: "+2 x 60"}
+          - {de: lent, a: pl, text: "+2 x 30"}
+      - diu: En una partida contra un altre jugador, tenir un ordinador ràpid donaria avantatge. La velocitat del joc no pot dependre de la màquina.
+        escena:
+          caixes:
+            nota: {pos: [50, 88], text: mateix segon, resultat diferent, tipus: nota, color: error}
+
+  - titol: La idea
+    objectiu: Un bucle amb tres fases i una simulació que avança a passos fixos.
+    parlat: "Pas tres: la idea."
+    accions:
+      - tanca: true
+        codi: loop.pseudo
+        linies: |
+          while running
+            read_input()
+            update()
+            render()
+        marca: [2, 3, 4]
+        diu: Primer ordenem la feina en tres fases que es repeteixen sempre, llegir l’entrada, actualitzar el món i dibuixar.
+        escena:
+          neteja: true
+          caixes:
+            entrada: {pos: [50, 16], text: read_input, sub: què ha premut, tipus: funcio, ample: 280}
+            mon: {pos: [78, 62], text: update, sub: mou el món, tipus: funcio, ample: 240}
+            pinta: {pos: [22, 62], text: render, sub: dibuixa, tipus: funcio, ample: 240}
+          fletxes:
+            - {de: entrada, a: mon}
+            - {de: mon, a: pinta}
+            - {de: pinta, a: entrada}
+        envia:
+          - {de: entrada, a: mon, text: tecla}
+          - {de: mon, a: pinta, text: estat}
+          - {de: pinta, a: entrada, text: volta}
+      - diu: Això és el patró [[Game Loop]], el bucle de joc. El joc no espera que passi res, sempre està donant voltes.
+        escena:
+          caixes:
+            entrada: {tipus: objecte}
+            nota: {pos: [50, 88], text: gira encara que no premis res, tipus: nota, color: accent}
+      - codi: loop.pseudo
+        linies: |
+          STEP = 16
+          lag = 0
+          while running
+            lag = lag + elapsed()
+            read_input()
+            while lag >= STEP
+              update(STEP)
+              lag = lag - STEP
+            render()
+        marca: [1, 2, 4]
+        diu: Ara afegim el rellotge. La variable lag acumula el temps real que el món encara no ha simulat.
+        escena:
+          neteja: true
+          caixes:
+            rellotge: {pos: [50, 16], text: elapsed, sub: temps real d’aquesta volta, tipus: extern, ample: 340}
+            lag: {pos: [50, 52], text: lag, camps: ["0 ms"], tipus: dades, ample: 260}
+            mon: {pos: [50, 84], text: update, sub: "avança 16 ms", tipus: funcio, ample: 260}
+          fletxes:
+            - {de: rellotge, a: lag}
+            - {de: lag, a: mon}
+        envia:
+          - {de: rellotge, a: lag, text: "+40 ms"}
+      - marca: [6, 7, 8]
+        diu: Mentre hi hagi prou temps acumulat, el món avança un pas sempre igual, de setze mil·lisegons.
+        escena:
+          caixes:
+            lag: {camps: ["40 ms"]}
+        envia:
+          - {de: lag, a: mon, text: "pas 1"}
+      - diu: Quaranta menys setze en deixa vint-i-quatre, i encara hi cap un altre pas.
+        escena:
+          caixes:
+            lag: {camps: ["24 ms"]}
+        envia:
+          - {de: lag, a: mon, text: "pas 2"}
+      - diu: En queden vuit, que no arriben a un pas. Es guarden per a la volta següent, i no es perd temps.
+        escena:
+          caixes:
+            lag: {camps: ["8 ms"], tipus: objecte}
+            mon: {sub: espera, tipus: extern}
+          fletxes:
+            - {de: rellotge, a: lag}
+      - marca: [6, 7, 8]
+        diu: Això és el pas de temps fix. Una volta lenta fa més passos, i una de ràpida en pot no fer cap.
+        escena:
+          caixes:
+            mon: {sub: "avança 16 ms", tipus: funcio}
+            lag: {tipus: dades}
+          fletxes:
+            - {de: rellotge, a: lag}
+            - {de: lag, a: mon}
+
+  - titol: Codi real
+    objectiu: Màquines diferents arriben exactament al mateix lloc.
+    parlat: "Pas quatre: codi real."
+    accions:
+      - codi: fixed.py
+        linies: |
+          STEP = 16
+
+          def run(frame_times):
+              x = lag = 0
+              for elapsed in frame_times:
+                  lag += elapsed
+                  while lag >= STEP:
+                      x += 2
+                      lag -= STEP
+              return x
+
+          print("fast:", run([16] * 60))
+          print("slow:", run([32] * 30))
+          print("uneven:", run([8, 56] * 15))
+        marca: [5, 6, 7, 8, 9]
+        diu: "[[Python]] ens serveix per provar-ho sense pantalla. Passem una llista amb el temps que ha tardat cada volta."
+        escena:
+          neteja: true
+          caixes:
+            rapid: {pos: [24, 18], text: fast, sub: "60 voltes de 16 ms", tipus: extern, ample: 280}
+            lent: {pos: [24, 50], text: slow, sub: "30 voltes de 32 ms", tipus: extern, ample: 280}
+            irregular: {pos: [24, 82], text: uneven, sub: "8 ms i 56 ms", tipus: extern, ample: 280}
+            mon: {pos: [78, 50], text: update, sub: pas de 16 ms, camps: ["x = 0"], tipus: funcio, ample: 240}
+          fletxes:
+            - {de: rapid, a: mon}
+            - {de: lent, a: mon}
+            - {de: irregular, a: mon}
+      - executa: true
+        diu: Les tres proves fan seixanta passos i acaben al mateix lloc. La velocitat de la volta ja no canvia el joc.
+        escena:
+          caixes:
+            mon: {camps: ["x = 120"], tipus: objecte}
+        envia:
+          - {de: rapid, a: mon, text: 60 passos}
+          - {de: lent, a: mon, text: 60 passos}
+          - {de: irregular, a: mon, text: 60 passos}
+      - codi: frame.js
+        linies: |
+          // Fake browser: it keeps one waiting callback.
+          let waiting = null;
+          const requestAnimationFrame = (f) => { waiting = f; };
+
+          function frame(now) {
+            console.log("frame at", now);
+            requestAnimationFrame(frame);
+          }
+
+          requestAnimationFrame(frame);
+          for (const now of [0, 16, 33]) waiting(now);
+        marca: [5, 6, 7, 8]
+        diu: "[[JavaScript]] al navegador és diferent. No escrivim el bucle, demanem que ens cridin abans de dibuixar el fotograma següent."
+        escena:
+          neteja: true
+          caixes:
+            nav: {pos: [50, 20], text: navegador, sub: és l’amo del bucle, tipus: extern, ample: 320}
+            frame: {pos: [50, 72], text: frame, sub: una volta, tipus: funcio, ample: 240}
+          fletxes:
+            - {de: nav, a: frame, desplaca: -44}
+            - {de: frame, a: nav, desplaca: -44, discontinua: true}
+        envia:
+          - {de: nav, a: frame, text: now, desplaca: -44}
+          - {de: frame, a: nav, text: la següent, desplaca: -44}
+      - executa: true
+        diu: Aquí falsifiquem el navegador amb les primeres línies, perquè [[Node]] no en té. La funció real es diu [[requestAnimationFrame]].
+        marca: [1, 2, 3]
+        escena:
+          caixes:
+            frame: {sub: "rep l’hora: 0, 16, 33"}
+      - marca: [7]
+        diu: La idea es manté. Cada fotograma demana el següent, i el temps real arriba com a argument.
+        envia:
+          - {de: frame, a: nav, text: la següent, desplaca: -44}
+          - {de: nav, a: frame, text: now, desplaca: -44}
+
+  - titol: Què hi guanyes
+    objectiu: La simulació no depèn de la màquina, i les fases es proven per separat.
+    parlat: "Pas cinc: què hi guanyes."
+    accions:
+      - tanca: true
+        diu: Amb passos fixos, la simulació és estable. La física no canvia quan una volta tarda més, perquè el pas sempre és igual.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [26, 30], text: màquina A, sub: mateixes tecles, tipus: extern, ample: 260}
+            b: {pos: [74, 30], text: màquina B, sub: mateixes tecles, tipus: extern, ample: 260}
+            mon: {pos: [50, 72], text: update, sub: mateix pas, camps: ["x = 120"], tipus: funcio, ample: 260}
+          fletxes:
+            - {de: a, a: mon}
+            - {de: b, a: mon}
+        envia:
+          - {de: a, a: mon, text: "60 passos"}
+          - {de: b, a: mon, text: "60 passos"}
+      - diu: I separar les fases ajuda a mantenir el codi. La lògica es prova sense pantalla, com acabem de fer.
+        escena:
+          neteja: true
+          caixes:
+            prova: {pos: [24, 34], text: prova, sub: sense pantalla, tipus: extern, ample: 230}
+            mon: {pos: [74, 34], text: update, tipus: funcio, ample: 220}
+            pinta: {pos: [74, 72], text: render, sub: no hi participa, tipus: extern, ample: 240}
+          fletxes:
+            - {de: prova, a: mon}
+        envia:
+          - {de: prova, a: mon, text: passos}
+      - diu: El preu és que la imatge i la simulació ja no van juntes. Si cal suavitat, es dibuixa una posició intermèdia entre dos passos.
+        escena:
+          neteja: true
+          caixes:
+            p1: {pos: [20, 40], text: pas anterior, tipus: dades, ample: 220}
+            p2: {pos: [80, 40], text: pas següent, tipus: dades, ample: 220}
+            imatge: {pos: [50, 74], text: imatge, sub: entremig, tipus: funcio, ample: 200}
+          fletxes:
+            - {de: p1, a: imatge}
+            - {de: p2, a: imatge}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Si res es mou sol, no cal cap bucle que gasti energia.
+    parlat: "Pas sis: quan no fer-lo servir."
+    accions:
+      - codi: chess.pseudo
+        linies: |
+          while game_is_open
+            move = wait_for_click()
+            apply(move)
+            render()
+        marca: [2]
+        diu: En un joc d’escacs no es mou res fins que algú juga. N’hi ha prou d’esperar el clic i dibuixar només quan canvia alguna cosa.
+        escena:
+          neteja: true
+          caixes:
+            clic: {pos: [50, 22], text: wait_for_click, sub: dorm fins al clic, tipus: extern, ample: 320}
+            pinta: {pos: [50, 62], text: render, sub: només si cal, tipus: funcio, ample: 260}
+            nota: {pos: [50, 88], text: no gasta temps de processador, tipus: nota, color: en_marxa}
+          fletxes:
+            - {de: clic, a: pinta}
+        envia:
+          - {de: clic, a: pinta, text: moviment}
+      - codi: loop.pseudo
+        linies: |
+          STEP = 16
+          while running
+            lag = lag + elapsed()
+            while lag >= STEP
+              update(STEP)
+              lag = lag - STEP
+        marca: [4, 5, 6]
+        diu: I compte amb el pas fix. Si un update tarda més que el pas, el temps pendent creix i el bucle no el recupera mai.
+        escena:
+          neteja: true
+          caixes:
+            lag: {pos: [28, 50], text: lag, camps: ["creix sempre"], tipus: error, ample: 240}
+            mon: {pos: [76, 50], text: update, sub: massa lent, tipus: error, ample: 220}
+            nota: {pos: [50, 82], text: cal posar un límit als passos per volta, tipus: nota, color: accent}
+          fletxes:
+            - {de: lag, a: mon, desplaca: -24}
+            - {de: mon, a: lag, desplaca: -24, discontinua: true}
+        envia:
+          - {de: lag, a: mon, text: pas, desplaca: -24}
+          - {de: mon, a: lag, text: més deute, desplaca: -24}
+
+resum:
+  - Cada fotograma té un pressupost fix, i un sol pic lent ja es nota.
+  - El bucle repeteix entrada, actualització i dibuix.
+  - El pas de temps fix fa que el joc no depengui de la màquina.
+practica: canvia el valor de STEP i els temps de les voltes, i mira quan canvia el resultat.

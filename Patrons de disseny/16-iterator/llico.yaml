@@ -1,0 +1,405 @@
+titol: Iterator
+capcalera: [Iterator, Recórrer sense saber què hi ha a dins]
+presentacio: Iterator
+inici_parlat: Una aplicació de música guarda una llista de cançons. Molts trossos del programa la recorren, i tots saben com està guardada per dins.
+escena:
+  caixes:
+    llista: {pos: [50, 25], text: cançons, sub: guardades d’alguna manera, tipus: dades, ample: 340}
+    a: {pos: [18, 75], text: reproductor, tipus: funcio}
+    b: {pos: [50, 75], text: cerca, tipus: funcio}
+    c: {pos: [82, 75], text: exportar, tipus: funcio}
+  fletxes:
+    - {de: a, a: llista}
+    - {de: b, a: llista}
+    - {de: c, a: llista}
+
+passos:
+  - titol: El problema
+    objectiu: Si canvia com es guarda la llista, canvien tots els bucles.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: player.pseudo
+        linies: |
+          i = 0
+          while i < songs.length
+            play(songs[i])
+            i = i + 1
+        diu: Aquest bucle fa servir una posició i demana cada cançó pel seu número. Sap que les cançons són en una taula.
+        escena:
+          neteja: true
+          caixes:
+            s0: {pos: [18, 30], text: intro, sub: "[0]", tipus: dades}
+            s1: {pos: [50, 30], text: verse, sub: "[1]", tipus: dades}
+            s2: {pos: [82, 30], text: outro, sub: "[2]", tipus: dades}
+            i: {pos: [18, 75], text: "i = 0", tipus: funcio}
+          fletxes:
+            - {de: i, a: s0}
+      - marca: [3, 4]
+        diu: A cada volta suma u i llegeix la casella següent.
+        escena:
+          caixes:
+            i: {pos: [50, 75], text: "i = 1"}
+          fletxes:
+            - {de: i, a: s1}
+        envia:
+          - {de: s1, a: i, text: verse}
+      - codi: player.pseudo
+        linies: |
+          node = songs.first
+          while node != null
+            play(node.song)
+            node = node.next
+        marca: [1, 2, 3, 4]
+        diu: Ara canviem la taula per una llista enllaçada, on cada cançó apunta a la següent. El bucle ja no serveix i s’ha de reescriure.
+        escena:
+          caixes:
+            s0: {sub: first}
+            s1: {sub: node}
+            s2: {sub: node}
+            i: {pos: [50, 75], text: reescriure, sub: tots els bucles, tipus: error}
+          fletxes:
+            - {de: s0, a: s1, text: next}
+            - {de: s1, a: s2, text: next}
+      - marca: [3, 4]
+        diu: I aquest no és l’únic bucle. Cada tros de codi que recorria les cançons sabia el mateix secret, i tots s’han de tocar.
+        escena:
+          caixes:
+            i: null
+            p: {pos: [18, 75], text: player, tipus: error}
+            q: {pos: [50, 75], text: search, tipus: error}
+            r: {pos: [82, 75], text: export, tipus: error}
+
+  - titol: La idea
+    objectiu: Un objecte petit recorda per on vas i dona l’element següent.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: player.pseudo
+        linies: |
+          it = songs.iterator()
+          while it.has_next()
+            play(it.next())
+        marca: [1]
+        diu: Traiem el secret del bucle. Demanem a la col·lecció un objecte petit, que només recorda per on anem.
+        escena:
+          neteja: true
+          caixes:
+            s0: {pos: [18, 30], text: intro, tipus: dades}
+            s1: {pos: [50, 30], text: verse, tipus: dades}
+            s2: {pos: [82, 30], text: outro, tipus: dades}
+            it: {pos: [18, 75], text: it, sub: posició actual, tipus: funcio}
+          fletxes:
+            - {de: it, a: s0}
+      - marca: [3]
+        diu: Cada vegada que cridem [[next]], ens dona un element i avança una posició. El bucle no sap com ho ha fet.
+        envia:
+          - {de: s0, a: it, text: intro}
+      - marca: [3]
+        escena:
+          caixes:
+            it: {pos: [50, 75]}
+          fletxes:
+            - {de: it, a: s1}
+        diu: Després ve la segona cançó, i el bucle continua igual, cridant el mateix mètode.
+        envia:
+          - {de: s1, a: it, text: verse}
+      - marca: [2]
+        escena:
+          caixes:
+            it: {pos: [82, 75], sub: última}
+          fletxes:
+            - {de: it, a: s2}
+        diu: Quan ja no en queden, [[has_next]] diu que no i el bucle s’acaba. Aquí ningú compta caselles.
+        envia:
+          - {de: s2, a: it, text: outro}
+      - marca: [1, 2, 3]
+        diu: Això és el patró Iterator. Recórrer una col·lecció element a element, sense saber com està feta per dins.
+        escena:
+          caixes:
+            it: {sub: amaga l’interior}
+          actiu: [it]
+      - marca: [1]
+        diu: Si la col·lecció passa a ser una llista enllaçada, canvia el seu [[iterator]]. Aquestes tres línies no es toquen.
+        escena:
+          caixes:
+            s0: {pos: [18, 30], sub: node}
+            s1: {pos: [50, 30], sub: node}
+            s2: {pos: [82, 30], sub: node}
+            it: {pos: [50, 75], sub: mateixes tres línies}
+          fletxes:
+            - {de: s0, a: s1, text: next}
+            - {de: s1, a: s2, text: next}
+            - {de: it, a: s1}
+          actiu: []
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: El for, els generadors, les llistes mandroses i les cadenes d’iteradors.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: walk.py
+        linies: |
+          songs = ["intro", "verse", "outro"]
+
+          it = iter(songs)
+          print(next(it))
+          print(next(it))
+
+          for song in it:
+              print(song)
+        marca: [3, 4, 5]
+        diu: "[[Python]] porta el patró a dins. La funció [[iter]] dona un [[iterator]], i amb [[next]] traiem el valor següent."
+        escena:
+          neteja: true
+          caixes:
+            s0: {pos: [18, 30], text: intro, tipus: dades}
+            s1: {pos: [50, 30], text: verse, tipus: dades}
+            s2: {pos: [82, 30], text: outro, tipus: dades}
+            it: {pos: [50, 75], text: it, sub: ha fet dos passos, tipus: funcio}
+          fletxes:
+            - {de: it, a: s1}
+        envia:
+          - {de: s0, a: it, text: intro}
+          - {de: s1, a: it, text: verse}
+      - executa: true
+        marca: [7, 8]
+        diu: Cada bucle [[for]] fa això per dins. Com que aquest [[iterator]] recorda la posició, el bucle comença per la tercera cançó.
+        escena:
+          caixes:
+            it: {pos: [82, 75], text: it, sub: "for li demana next", tipus: funcio}
+          fletxes:
+            - {de: it, a: s2}
+        envia:
+          - {de: s2, a: it, text: outro}
+      - codi: gen.py
+        linies: |
+          def countdown(n):
+              print("start")
+              while n > 0:
+                  yield n
+                  n -= 1
+              print("end")
+
+          for x in countdown(2):
+              print("got", x)
+        marca: [4]
+        diu: Un generador és una funció que es pot aturar. La paraula [[yield]] dona un valor i deixa la funció en pausa.
+        escena:
+          neteja: true
+          caixes:
+            gen: {pos: [50, 22], text: countdown, sub: en pausa al yield, tipus: funcio, ample: 300}
+            bucle: {pos: [50, 75], text: for, sub: demana el següent, tipus: extern, ample: 300}
+          fletxes:
+            - {de: bucle, a: gen, desplaca: 40}
+            - {de: gen, a: bucle, desplaca: 40}
+      - executa: true
+        marca: [2, 4, 9]
+        diu: La sortida ho demostra. El codi de la funció i el del bucle s’alternen, i cada valor es calcula quan el bucle el demana.
+        envia:
+          - {de: bucle, a: gen, text: next, desplaca: 40}
+          - {de: gen, a: bucle, text: "2", color: en_marxa, desplaca: 40}
+          - {de: bucle, a: gen, text: next, desplaca: 40}
+          - {de: gen, a: bucle, text: "1", color: en_marxa, desplaca: 40}
+      - codi: lazy.hs
+        linies: |
+          main :: IO ()
+          main = do
+            let evens = filter even [1 ..]
+            print (take 3 evens)
+        marca: [3]
+        diu: "[[Haskell]] fa servir aquesta idea a tot arreu. La línia tres descriu els nombres parells, i la llista no té final."
+        escena:
+          neteja: true
+          caixes:
+            n1: {pos: [14, 24], text: "1", tipus: extern, ample: 120}
+            n2: {pos: [38, 24], text: "2", tipus: extern, ample: 120}
+            n3: {pos: [62, 24], text: "3", tipus: extern, ample: 120}
+            n4: {pos: [86, 24], text: "4", tipus: extern, ample: 120}
+            n5: {pos: [14, 52], text: "5", tipus: extern, ample: 120}
+            n6: {pos: [38, 52], text: "6", tipus: extern, ample: 120}
+            n7: {pos: [62, 52], text: "7", tipus: extern, ample: 120}
+            n8: {pos: [86, 52], text: "...", tipus: extern, ample: 120}
+            take: {pos: [50, 84], text: take 3, sub: encara no ha demanat res, tipus: objecte, ample: 300}
+      - executa: true
+        marca: [4]
+        diu: Una llista així es diu mandrosa, només calcula el que algú demana. Quan [[take]] en té tres, el set ja no es mira.
+        escena:
+          caixes:
+            n1: {tipus: extern}
+            n2: {tipus: funcio}
+            n4: {tipus: funcio}
+            n6: {tipus: funcio}
+            take: {sub: "[2,4,6]"}
+        envia:
+          - {de: n2, a: take, text: "2", color: en_marxa}
+          - {de: n4, a: take, text: "4", color: en_marxa}
+          - {de: n6, a: take, text: "6", color: en_marxa}
+      - codi: minutes.rs
+        linies: |
+          fn main() {
+              let seconds = [30, 240, 180];
+
+              let total: i32 = seconds
+                  .iter()
+                  .copied()
+                  .filter(|s| *s > 60)
+                  .map(|s| s / 60)
+                  .sum();
+
+              println!("{}", total);
+          }
+        marca: [5, 6, 7, 8, 9]
+        diu: "[[Rust]] encadena [[iterators]]. Cada mètode embolcalla l’anterior, i fins a l’última línia de la cadena no es fa cap feina."
+        escena:
+          neteja: true
+          caixes:
+            iter: {pos: [50, 12], text: iter, sub: "30, 240, 180", tipus: dades, ample: 280}
+            filter: {pos: [50, 38], text: filter, sub: més de seixanta, tipus: funcio, ample: 280}
+            map: {pos: [50, 64], text: map, sub: en minuts, tipus: funcio, ample: 280}
+            sum: {pos: [50, 90], text: sum, sub: demana els valors, tipus: objecte, ample: 280}
+          fletxes:
+            - {de: iter, a: filter}
+            - {de: filter, a: map}
+            - {de: map, a: sum}
+      - executa: true
+        diu: La funció [[sum]] demana els valors d’un en un. El trenta s’atura al filtre, i els altres dos fan tot el camí.
+        envia:
+          - {de: iter, a: filter, text: "30"}
+          - {de: filter, a: map, text: "30", ok: false, color: error}
+          - {de: iter, a: filter, text: "240"}
+          - {de: filter, a: map, text: "240"}
+          - {de: map, a: sum, text: "4", color: en_marxa}
+
+  - titol: Què hi guanyes
+    objectiu: Un sol bucle per a tot, i memòria només per a l’element que toca.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - codi: lines.py
+        linies: |
+          with open(__file__) as file:
+              for line in file:
+                  print(line.strip())
+                  break
+        marca: [2]
+        diu: Per mantenir el codi, un mateix [[for]] serveix per a llistes, diccionaris o fitxers. Aquí recorre un fitxer, línia a línia.
+        escena:
+          neteja: true
+          caixes:
+            for: {pos: [50, 20], text: for, tipus: objecte, ample: 240}
+            a: {pos: [18, 72], text: llista, tipus: dades}
+            b: {pos: [50, 72], text: diccionari, tipus: dades}
+            c: {pos: [82, 72], text: fitxer, tipus: dades}
+          fletxes:
+            - {de: for, a: a}
+            - {de: for, a: b}
+            - {de: for, a: c}
+          actiu: [c]
+      - executa: true
+        marca: [3, 4]
+        diu: Un fitxer enorme no s’ha de carregar sencer. Es llegeix un tros, i aquí el bucle s’atura a la primera línia.
+        escena:
+          actiu: []
+          caixes:
+            a: null
+            b: null
+            for: {pos: [25, 45]}
+            c: {pos: [75, 45], sub: la resta no es llegeix}
+          fletxes:
+            - {de: for, a: c}
+        envia:
+          - {de: c, a: for, text: línia u}
+      - codi: once.py
+        linies: |
+          def songs():
+              yield "intro"
+              yield "outro"
+
+          it = songs()
+          print(list(it))
+          print(list(it))
+        marca: [6, 7]
+        diu: Té un preu que sorprèn. Un generador només es pot recórrer una vegada, perquè no guarda res del que ja ha donat.
+        escena:
+          neteja: true
+          caixes:
+            it: {pos: [50, 22], text: it, sub: a l’última posició, tipus: error, ample: 280}
+            u: {pos: [26, 75], text: primer list, camps: ["intro, outro"], tipus: dades, ample: 230}
+            d: {pos: [74, 75], text: segon list, camps: [buit], tipus: extern, ample: 230}
+          fletxes:
+            - {de: it, a: u}
+            - {de: it, a: d}
+      - executa: true
+        diu: La segona vegada surt una llista buida, sense cap error. Si cal repetir, crea un generador nou o guarda els valors.
+        envia:
+          - {de: it, a: d, text: res, color: error}
+      - codi: change.py
+        linies: |
+          plays = {"intro": 3, "outro": 1}
+
+          try:
+              for song in plays:
+                  plays["verse"] = 0
+          except RuntimeError as error:
+              print(error)
+        marca: [4, 5]
+        diu: També cal anar amb compte si la col·lecció canvia mentre la recorres. Aquí el bucle afegeix un element al diccionari.
+        escena:
+          neteja: true
+          caixes:
+            it: {pos: [50, 22], text: for, sub: recorre plays, tipus: funcio, ample: 260}
+            plays: {pos: [50, 72], text: plays, camps: [intro, outro, verse], tipus: error, ample: 260}
+          fletxes:
+            - {de: it, a: plays}
+      - executa: true
+        diu: "[[Python]] se n’adona i atura el programa amb un error. Altres llenguatges o col·leccions no sempre ho detecten."
+        envia:
+          - {de: plays, a: it, text: RuntimeError, ok: false, color: error}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Si necessites anar a una posició concreta, fes servir l’índex.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: jump.pseudo
+        linies: |
+          middle = songs.length / 2
+          play(songs[middle])
+        marca: [2]
+        diu: Si vols anar a la cançó del mig, recórrer-les totes és perdre el temps. Una taula hi arriba directament amb l’índex.
+        escena:
+          neteja: true
+          caixes:
+            s0: {pos: [18, 30], text: intro, tipus: dades}
+            s1: {pos: [50, 30], text: verse, tipus: dades}
+            s2: {pos: [82, 30], text: outro, tipus: dades}
+            mig: {pos: [50, 75], text: "songs[1]", tipus: funcio}
+          fletxes:
+            - {de: mig, a: s1}
+        envia:
+          - {de: s1, a: mig, text: verse}
+      - codi: lazy.pseudo
+        linies: |
+          evens = filter(even, numbers_from(1))
+          print(length(evens))
+        marca: [2]
+        diu: Les llistes mandroses tenen una trampa. Si demanes la llargada d’una llista sense final, el programa no acaba mai.
+        escena:
+          neteja: true
+          caixes:
+            n: {pos: [50, 25], text: evens, sub: no té final, tipus: dades, ample: 260}
+            l: {pos: [50, 72], text: length, sub: encara compta, tipus: error, ample: 260}
+          fletxes:
+            - {de: l, a: n}
+        envia:
+          - {de: n, a: l, text: "2"}
+          - {de: n, a: l, text: "4"}
+          - {de: n, a: l, text: "6"}
+      - diu: Fes servir [[iterators]] per recórrer de principi a final. Si saltes d’un lloc a l’altre, l’índex és l’eina bona.
+        escena:
+          neteja: true
+          caixes:
+            it: {pos: [28, 45], text: iterator, sub: l’un darrere l’altre, tipus: funcio, ample: 280}
+            idx: {pos: [72, 45], text: índex, sub: salt directe, tipus: dades, ample: 240}
+
+resum:
+  - Iterator dona els elements d’un en un i amaga com estan guardats.
+  - Els generadors i les llistes mandroses calculen quan se’ls demana.
+  - Si vols saltar a una posició, un índex és millor.
+practica: escriu un generador que doni les línies d’un fitxer que contenen una paraula.

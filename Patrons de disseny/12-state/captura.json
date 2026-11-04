@@ -1,0 +1,16 @@
+{
+ "b2d9a778fa18": {
+  "ordre": "rustc order.rs && ./order",
+  "sortida": [
+   "Ok(Shipped(7))",
+   "Err(\"not paid: Pending\")"
+  ]
+ },
+ "4fd424a55033": {
+  "ordre": "python3 order.py",
+  "sortida": [
+   "Shipped",
+   "cannot pay now"
+  ]
+ }
+}

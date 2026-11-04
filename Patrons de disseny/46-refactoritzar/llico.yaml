@@ -1,0 +1,292 @@
+titol: Refactoritzar
+capcalera: [Refactoritzar, Canviar la forma del codi sense canviar el que fa]
+presentacio: Refactoritzar
+inici_parlat: Refactoritzar vol dir canviar la forma del codi sense canviar el que fa. Avui agafem un programa desordenat i hi posem tres patrons, un pas darrere l’altre.
+
+passos:
+  - titol: El punt de partida
+    objectiu: Abans de tocar res, cal saber què fa el programa ara.
+    parlat: "Pas u: el punt de partida."
+    accions:
+      - codi: checkout.py
+        linies: |
+          def checkout(kind, amount):
+              if kind == "student":
+                  amount = amount * 0.9
+              elif kind == "member":
+                  amount = amount * 0.8
+              print("mail", amount, end=" ")
+              print("stock", amount)
+
+          checkout("student", 100)
+          checkout("member", 100)
+          checkout("guest", 100)
+        diu: Una caixa d’una botiga. Aquesta funció calcula el descompte, envia el correu i actualitza el magatzem.
+        escena:
+          caixes:
+            c: {pos: [50, 40], text: checkout, camps: [regles, correu, magatzem], tipus: objecte, ample: 300}
+      - marca: [2, 3, 4, 5]
+        diu: Decidir el preu i avisar els altres són dues feines barrejades. Cada descompte nou o cada avís nou obre la mateixa funció.
+        escena:
+          caixes:
+            c: {tipus: error}
+            x: {pos: [14, 40], text: descompte, tipus: extern, ample: 130}
+            y: {pos: [86, 40], text: avís, tipus: extern, ample: 130}
+          fletxes:
+            - {de: x, a: c}
+            - {de: y, a: c}
+      - executa: true
+        marca: [9, 10, 11]
+        diu: Primer executem el programa i desem la sortida. Les tres crides passen per les tres branques del codi.
+        escena:
+          caixes:
+            x: null
+            y: null
+            c: {pos: [50, 26], tipus: objecte}
+            s: {pos: [50, 76], text: sortida de referència, camps: ["mail 90.0 stock 90.0", "mail 80.0 stock 80.0", "mail 100 stock 100"], tipus: dades}
+          fletxes:
+            - {de: c, a: s, text: es desa}
+      - diu: Aquesta és la nostra xarxa de seguretat. Després de cada pas, les tres línies han de ser idèntiques.
+
+  - titol: Treure les regles
+    objectiu: Primer patró, Strategy. Cada regla és una peça a part.
+    parlat: "Pas dos: treure les regles."
+    accions:
+      - tanca: true
+        codi: checkout.py
+        linies: |
+          def student(amount): return amount * 0.9
+          def member(amount): return amount * 0.8
+          def full(amount): return amount
+
+          def checkout(rule, amount):
+              amount = rule(amount)
+              print("mail", amount, end=" ")
+              print("stock", amount)
+
+          checkout(student, 100)
+          checkout(member, 100)
+          checkout(full, 100)
+        marca: [1, 2, 3]
+        diu: Cada branca del condicional es converteix en una funció. El preu ple també, perquè era el cas que no feia res.
+        escena:
+          neteja: true
+          caixes:
+            c: {pos: [50, 22], text: checkout, sub: no sap quina regla és, camps: [correu, magatzem], tipus: objecte, ample: 300}
+            a: {pos: [17, 78], text: student, tipus: dades}
+            b: {pos: [50, 78], text: member, tipus: dades}
+            d: {pos: [83, 78], text: full, tipus: dades}
+          fletxes:
+            - {de: a, a: c, discontinua: true}
+            - {de: b, a: c, discontinua: true}
+            - {de: d, a: c, discontinua: true}
+      - marca: [5, 6]
+        diu: La funció [[checkout]] rep la regla com a paràmetre, i només l’aplica. Això és Strategy.
+        envia:
+          - {de: a, a: c, text: student}
+      - executa: true
+        marca: [10, 11, 12]
+        diu: Les mateixes tres línies. La forma ha canviat, i el comportament no.
+        escena:
+          caixes:
+            n: {pos: [50, 95], text: sortida idèntica, tipus: nota, color: en_marxa}
+      - marca: [5, 6]
+        tanca: true
+        diu: Fixa’t en la mida del pas. Hem fet un sol canvi, i si la sortida no coincidís, sabríem exactament on mirar.
+        envia:
+          - {de: b, a: c, text: member}
+          - {de: d, a: c, text: full}
+
+  - titol: Triar la regla
+    objectiu: Segon patró, una Factory petita tria la regla a partir d’un nom.
+    parlat: "Pas tres: triar la regla."
+    accions:
+      - tanca: true
+        codi: checkout.py
+        linies: |
+          def student(amount): return amount * 0.9
+          def member(amount): return amount * 0.8
+          def full(amount): return amount
+
+          rules = {"student": student, "member": member}
+
+          def rule_for(kind):
+              return rules.get(kind, full)
+
+          def checkout(rule, amount):
+              amount = rule(amount)
+              print("mail", amount, end=" ")
+              print("stock", amount)
+
+          checkout(rule_for("student"), 100)
+          checkout(rule_for("member"), 100)
+          checkout(rule_for("guest"), 100)
+        marca: [5, 7, 8]
+        diu: Les comandes arriben amb un nom de tipus. La funció [[rule_for]] converteix aquest nom en una regla. És una Factory petita.
+        escena:
+          neteja: true
+          caixes:
+            n: {pos: [18, 20], text: '"student"', tipus: extern}
+            f: {pos: [60, 20], text: rule_for, sub: tria la peça, tipus: funcio, ample: 240}
+            r: {pos: [60, 76], text: student, sub: la regla, tipus: dades}
+          fletxes:
+            - {de: n, a: f}
+            - {de: f, a: r}
+        envia:
+          - {de: n, a: f, text: nom}
+          - {de: f, a: r, text: busca}
+      - marca: [8]
+        diu: La paraula [[get]] és important. El codi original cobrava el preu ple si no coneixia el tipus, i això s’ha de mantenir.
+        escena:
+          caixes:
+            n: {text: '"guest"'}
+            r: {text: full, sub: si no hi és}
+        envia:
+          - {de: n, a: f, text: nom}
+          - {de: f, a: r, text: full}
+      - executa: true
+        marca: [15, 16, 17]
+        diu: La crida amb [[guest]] és la que ho comprova. La sortida continua sent idèntica.
+        escena:
+          caixes:
+            s: {pos: [50, 94], text: sortida idèntica, tipus: nota, color: en_marxa}
+      - tanca: true
+        marca: [5]
+        diu: A més, totes les regles conegudes són ara en una sola línia. Quan vulguem saber quins descomptes hi ha, mirarem aquí.
+        escena:
+          caixes:
+            n: {text: '"member"'}
+            r: {text: member, sub: és a la taula}
+        envia:
+          - {de: n, a: f, text: nom}
+          - {de: f, a: r, text: busca}
+
+  - titol: Avisar sense conèixer
+    objectiu: Tercer patró, Observer. Qui compra no coneix qui rep l’avís.
+    parlat: "Pas quatre: avisar sense conèixer."
+    accions:
+      - tanca: true
+        codi: checkout.py
+        linies: |
+          def student(amount): return amount * 0.9
+          def member(amount): return amount * 0.8
+          def full(amount): return amount
+
+          rules = {"student": student, "member": member}
+
+          def rule_for(kind):
+              return rules.get(kind, full)
+
+          def mail(amount): print("mail", amount, end=" ")
+          def stock(amount): print("stock", amount)
+
+          listeners = [mail, stock]
+
+          def checkout(rule, amount):
+              amount = rule(amount)
+              for listener in listeners:
+                  listener(amount)
+
+          checkout(rule_for("student"), 100)
+          checkout(rule_for("member"), 100)
+          checkout(rule_for("guest"), 100)
+        marca: [10, 11, 13]
+        diu: El correu i el magatzem passen a ser funcions, apuntades en una llista. L’ordre de la llista manté l’ordre de la sortida.
+        escena:
+          neteja: true
+          caixes:
+            c: {pos: [50, 22], text: checkout, sub: no sap qui escolta, tipus: funcio, ample: 300}
+            a: {pos: [26, 76], text: mail, tipus: dades}
+            b: {pos: [74, 76], text: stock, tipus: dades}
+          fletxes:
+            - {de: a, a: c, discontinua: true}
+            - {de: b, a: c, discontinua: true}
+      - marca: [15, 16, 17, 18]
+        diu: La funció [[checkout]] ara només calcula el preu i recorre la llista. Això és Observer.
+        escena:
+          fletxes:
+            - {de: c, a: a}
+            - {de: c, a: b}
+        envia:
+          - {de: c, a: a, text: "90.0"}
+          - {de: c, a: b, text: "90.0"}
+      - executa: true
+        marca: [20, 21, 22]
+        diu: Tercer patró, i les línies tornen a coincidir. En cap moment el programa ha deixat de funcionar.
+        escena:
+          caixes:
+            n: {pos: [50, 94], text: sortida idèntica, tipus: nota, color: en_marxa}
+      - tanca: true
+        marca: [18]
+        diu: Mira la línia divuit. La funció principal ja no anomena el correu ni el magatzem, i per això no depèn de cap dels dos.
+        escena:
+          actiu: [c]
+
+  - titol: Què hi guanyes
+    objectiu: Ara els canvis nous no toquen la funció principal.
+    parlat: "Pas cinc: què hi guanyes."
+    accions:
+      - tanca: true
+        codi: checkout.py
+        linies: |
+          def student(amount): return amount * 0.9
+          def member(amount): return amount * 0.8
+          def full(amount): return amount
+          def senior(amount): return amount * 0.7
+
+          rules = {"student": student, "member": member,
+                   "senior": senior}
+
+          def rule_for(kind):
+              return rules.get(kind, full)
+
+          def log(amount): print("log", amount, end=" ")
+          def mail(amount): print("mail", amount, end=" ")
+          def stock(amount): print("stock", amount)
+
+          listeners = [log, mail, stock]
+
+          def checkout(rule, amount):
+              amount = rule(amount)
+              for listener in listeners:
+                  listener(amount)
+
+          checkout(rule_for("senior"), 100)
+        marca: [4, 6, 7, 12, 16]
+        diu: Ara sí que afegim coses noves. Un descompte per a la gent gran i un registre són poques línies, i cap no és dins de [[checkout]].
+        escena:
+          neteja: true
+          caixes:
+            c: {pos: [50, 40], text: checkout, sub: no s’ha tocat, tipus: funcio, ample: 300}
+            r: {pos: [18, 14], text: senior, sub: regla nova, tipus: dades}
+            l: {pos: [82, 14], text: log, sub: avís nou, tipus: dades}
+            n: {pos: [50, 76], text: "abans: dins de checkout · ara: al costat", tipus: nota, color: en_marxa}
+          fletxes:
+            - {de: r, a: c, discontinua: true}
+            - {de: l, a: c, discontinua: true}
+        envia:
+          - {de: r, a: c, text: senior}
+          - {de: l, a: c, text: log}
+      - executa: true
+        marca: [18, 19, 20, 21]
+        diu: Aquest canvi ja no és una refactorització, perquè la sortida és nova a propòsit. Per això s’ha fet en un pas a part.
+      - tanca: true
+        marca: []
+        diu: El cost és real. Hi ha més noms, i per seguir el que passa a una compra cal saltar entre peces.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [28, 40], text: abans, sub: 7 línies · tot junt, tipus: extern, ample: 260}
+            b: {pos: [72, 40], text: ara, sub: més peces · més noms, tipus: dades, ample: 260}
+          fletxes:
+            - {de: a, a: b}
+      - diu: Per això cal parar quan el dolor marxa. Si no hi hagués descomptes ni avisos nous, el codi original ja estaria bé.
+        escena:
+          caixes:
+            n: {pos: [50, 76], text: refactoritza quan un canvi ho demani, tipus: nota, color: en_marxa}
+
+resum:
+  - Refactoritzar canvia la forma del codi, no el que fa.
+  - Executa’l després de cada pas i compara la sortida.
+  - Fes un sol canvi a cada pas, i els canvis nous a part.
+practica: desa la sortida d’un programa teu i refactoritza’n una funció sense que canviï.

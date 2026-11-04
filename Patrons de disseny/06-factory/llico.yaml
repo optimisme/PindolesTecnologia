@@ -1,0 +1,356 @@
+titol: Factory
+capcalera: [Factory, Crear objectes sense dir-ne el tipus]
+presentacio: Factory
+inici_parlat: Un joc llegeix d’un fitxer quins enemics surten a cada nivell. El fitxer només té noms, i el codi els ha de convertir en objectes.
+
+passos:
+  - titol: El problema
+    objectiu: Crear objectes a tot arreu escampa una decisió que hauria de ser a un sol lloc.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: level.pseudo
+        linies: |
+          function load_level(names)
+            for name in names
+              if name == "orc"
+                add(new Orc())
+              if name == "troll"
+                add(new Troll())
+
+          function spawn_wave()
+            add(new Orc())
+            add(new Orc())
+        diu: Aquest codi crea enemics en dos llocs. Cada lloc escriu new i diu quina classe exacta vol.
+        escena:
+          caixes:
+            carrega: {pos: [27, 22], text: load_level, sub: llegeix noms, tipus: funcio}
+            onada: {pos: [73, 22], text: spawn_wave, sub: crea una onada, tipus: funcio}
+            orc: {pos: [27, 72], text: Orc, sub: classe, tipus: dades}
+            troll: {pos: [73, 72], text: Troll, sub: classe, tipus: dades}
+          fletxes:
+            - {de: carrega, a: orc}
+            - {de: carrega, a: troll}
+            - {de: onada, a: orc}
+      - marca: [3, 4, 5, 6]
+        diu: Aquesta classe exacta és el tipus concret. Aquí, el codi que només vol un enemic ha de conèixer tots els tipus.
+        envia:
+          - {de: carrega, a: orc, text: new Orc()}
+          - {de: carrega, a: troll, text: new Troll()}
+      - codi: level.pseudo
+        linies: |
+          function load_level(names)
+            for name in names
+              if name == "orc"
+                add(new Orc(100))
+              if name == "troll"
+                add(new Troll())
+
+          function spawn_wave()
+            add(new Orc(100))
+            add(new Orc())
+        marca: [10]
+        diu: Ara un orc necessita una vida inicial de cent punts. Hem de buscar cada new, i aquí ens n’hem deixat un.
+        escena:
+          caixes:
+            orc: {tipus: error, sub: "cal vida: 100"}
+            onada: {tipus: error, sub: se n’ha oblidat un}
+          fletxes:
+            - {de: carrega, a: orc}
+            - {de: carrega, a: troll}
+            - {de: onada, a: orc, trencada: true}
+        envia:
+          - {de: carrega, a: orc, text: new Orc(100)}
+          - {de: onada, a: orc, text: new Orc(), ok: false}
+
+  - titol: La idea
+    objectiu: Una sola peça decideix què es crea, i els altres només en demanen un.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: level.pseudo
+        linies: |
+          function create_enemy(name)
+            if name == "orc"
+              return new Orc(100)
+            if name == "troll"
+              return new Troll(300)
+            fail("unknown enemy")
+
+          function load_level(names)
+            for name in names
+              add(create_enemy(name))
+
+          function spawn_wave()
+            add(create_enemy("orc"))
+            add(create_enemy("orc"))
+        marca: [1, 2, 3, 4, 5, 6]
+        diu: Posem la creació en un sol lloc. Una funció rep un nom i retorna l’enemic ja preparat.
+        escena:
+          neteja: true
+          caixes:
+            carrega: {pos: [27, 16], text: load_level, tipus: funcio}
+            onada: {pos: [73, 16], text: spawn_wave, tipus: funcio}
+            fabrica: {pos: [50, 48], text: create_enemy, sub: l’únic lloc amb new, tipus: objecte, ample: 300}
+            orc: {pos: [27, 82], text: Orc, sub: vida 100, tipus: dades}
+            troll: {pos: [73, 82], text: Troll, sub: vida 300, tipus: dades}
+          fletxes:
+            - {de: carrega, a: fabrica}
+            - {de: onada, a: fabrica}
+            - {de: fabrica, a: orc}
+            - {de: fabrica, a: troll}
+      - marca: [10]
+        diu: Qui la crida ja no diu new. Dona un nom i rep alguna cosa que es comporta com un enemic.
+        envia:
+          - {de: carrega, a: fabrica, text: '"troll"'}
+          - {de: fabrica, a: troll, text: new Troll(300)}
+      - marca: [3, 13, 14]
+        diu: Això és el patró Factory, que vol dir fàbrica. Una peça crea els objectes perquè la resta no hagi de saber el tipus concret.
+        escena:
+          caixes:
+            fabrica: {sub: «Factory»}
+        envia:
+          - {de: onada, a: fabrica, text: '"orc"'}
+          - {de: fabrica, a: orc, text: new Orc(100)}
+      - marca: [6]
+        diu: La fàbrica també és el lloc per dir que no. Si el nom no és a la llista, s’atura i ho explica.
+        escena:
+          caixes:
+            desconegut: {pos: [50, 82], text: '"dragon"', tipus: error}
+          fletxes:
+            - {de: carrega, a: fabrica}
+            - {de: onada, a: fabrica}
+            - {de: fabrica, a: orc}
+            - {de: fabrica, a: troll}
+        envia:
+          - {de: fabrica, a: desconegut, text: unknown enemy, ok: false}
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: Sovint n’hi ha prou amb una funció, sense cap classe de més.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: enemies.py
+        linies: |
+          class Orc:
+              def attack(self):
+                  return "orc hits for 5"
+
+          class Troll:
+              def attack(self):
+                  return "troll hits for 9"
+
+          ENEMIES = {"orc": Orc, "troll": Troll}
+
+          def create_enemy(name):
+              return ENEMIES[name]()
+
+          for name in ["orc", "troll", "orc"]:
+              print(create_enemy(name).attack())
+        marca: [9]
+        diu: "[[Python]] pot guardar les classes en un diccionari, perquè una classe també és un valor."
+        escena:
+          neteja: true
+          caixes:
+            nom: {pos: [20, 20], text: '"orc"', sub: del fitxer, tipus: extern}
+            fabrica: {pos: [68, 20], text: create_enemy, sub: dues línies, tipus: funcio}
+            taula: {pos: [68, 56], text: ENEMIES, camps: ['"orc": Orc', '"troll": Troll'], tipus: dades, ample: 300}
+          fletxes:
+            - {de: nom, a: fabrica}
+            - {de: fabrica, a: taula}
+      - marca: [11, 12]
+        diu: La fàbrica són dues línies. Busca la classe pel nom, i els parèntesis del final creen l’objecte.
+        escena:
+          caixes:
+            objecte: {pos: [20, 84], text: Orc, sub: objecte nou, tipus: objecte}
+          fletxes:
+            - {de: nom, a: fabrica}
+            - {de: fabrica, a: taula}
+            - {de: taula, a: objecte, text: "Orc()"}
+        envia:
+          - {de: nom, a: fabrica, text: '"orc"'}
+          - {de: fabrica, a: taula, text: 'ENEMIES[name]'}
+          - {de: taula, a: objecte, text: "Orc()"}
+      - executa: true
+        marca: [14, 15]
+        diu: El bucle només crida attack. No sap quin enemic té davant, i cadascun respon a la seva manera.
+      - codi: Factory.java
+        linies: |
+          interface Enemy { int damage(); }
+
+          class Orc implements Enemy {
+            public int damage() { return 5; }
+          }
+
+          class Troll implements Enemy {
+            public int damage() { return 9; }
+          }
+
+          public class Factory {
+            static Enemy create(String name) {
+              return switch (name) {
+                case "orc" -> new Orc();
+                case "troll" -> new Troll();
+                default -> throw new RuntimeException(name);
+              };
+            }
+
+            public static void main(String[] args) {
+              Enemy enemy = create("troll");
+              System.out.println(enemy.damage());
+            }
+          }
+        marca: [1]
+        diu: "[[Java]] descriu què és un enemic amb una interfície, una llista de mètodes que tots els enemics han de tenir."
+        escena:
+          neteja: true
+          caixes:
+            interficie: {pos: [50, 20], text: Enemy, sub: interfície, tipus: objecte, ample: 260}
+            orc: {pos: [27, 56], text: Orc, sub: damage = 5, tipus: dades}
+            troll: {pos: [73, 56], text: Troll, sub: damage = 9, tipus: dades}
+          fletxes:
+            - {de: orc, a: interficie, discontinua: true}
+            - {de: troll, a: interficie, discontinua: true}
+      - marca: [12, 13, 14, 15, 16, 17]
+        diu: El mètode create tria la classe, però diu que retorna un Enemy. Aquest és tot el que veu qui el crida.
+        escena:
+          caixes:
+            crida: {pos: [50, 86], text: main, sub: només coneix Enemy, tipus: funcio, ample: 280}
+          fletxes:
+            - {de: orc, a: interficie, discontinua: true}
+            - {de: troll, a: interficie, discontinua: true}
+            - {de: crida, a: troll, text: create}
+        envia:
+          - {de: crida, a: troll, text: '"troll"'}
+          - {de: troll, a: interficie, text: Enemy}
+      - executa: true
+        marca: [21, 22]
+        diu: La variable enemy és de tipus Enemy. El nou que surt a la consola és el que ha respost el [[troll]].
+      - codi: Hidden.java
+        linies: |
+          import java.util.List;
+
+          public class Hidden {
+            public static void main(String[] args) {
+              List<Integer> items = List.of(1, 2);
+              System.out.println(items.getClass().getName());
+            }
+          }
+        marca: [5]
+        diu: La biblioteca de [[Java]] també ho fa. [[List.of]] promet una llista i no diu quina classe farà servir.
+        escena:
+          neteja: true
+          caixes:
+            crida: {pos: [50, 22], text: List.of, sub: fàbrica de la biblioteca, tipus: funcio}
+            llista: {pos: [50, 50], text: List, sub: el que promet, tipus: objecte, ample: 240}
+            amagada: {pos: [50, 80], text: ImmutableCollections.List12, sub: el que hi ha, tipus: dades}
+          fletxes:
+            - {de: crida, a: llista}
+            - {de: llista, a: amagada, discontinua: true}
+      - executa: true
+        marca: [6]
+        diu: Aquí preguntem el nom de la classe real. És una classe interna, i per això la biblioteca la pot canviar quan vulgui.
+        envia:
+          - {de: llista, a: amagada, text: getClass()}
+      - codi: enemies.rs
+        linies: |
+          #[derive(Debug)]
+          enum Enemy { Orc, Troll }
+
+          fn create(name: &str) -> Option<Enemy> {
+              match name {
+                  "orc" => Some(Enemy::Orc),
+                  "troll" => Some(Enemy::Troll),
+                  _ => None,
+              }
+          }
+
+          fn main() {
+              println!("{:?}", create("orc"));
+              println!("{:?}", create("dragon"));
+          }
+        marca: [4]
+        diu: "[[Rust]] no té constructors al llenguatge. Crear amb una funció normal és la manera habitual de treballar."
+        escena:
+          neteja: true
+          caixes:
+            crea: {pos: [50, 20], text: create, sub: una funció normal, tipus: funcio, ample: 280}
+            alguna: {pos: [27, 66], text: Some, sub: hi ha un enemic, tipus: dades}
+            cap: {pos: [73, 66], text: None, sub: no n’hi ha cap, tipus: error}
+          fletxes:
+            - {de: crea, a: alguna}
+            - {de: crea, a: cap}
+      - executa: true
+        marca: [8, 13, 14]
+        diu: El tipus [[Option]] diu que potser no hi ha res. Així, qui crida la funció veu que un nom desconegut és un cas possible.
+        envia:
+          - {de: crea, a: alguna, text: '"orc"'}
+          - {de: crea, a: cap, text: '"dragon"', ok: false}
+
+  - titol: Què hi guanyes
+    objectiu: Els canvis de creació toquen un sol lloc, i els noms de fora passen per un filtre.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - tanca: true
+        diu: Per mantenir el codi, canviar com es crea un enemic vol dir tocar una sola funció.
+        escena:
+          neteja: true
+          caixes:
+            carrega: {pos: [18, 24], text: load_level, tipus: funcio}
+            onada: {pos: [50, 24], text: spawn_wave, tipus: funcio}
+            altra: {pos: [82, 24], text: boss_room, tipus: funcio}
+            fabrica: {pos: [50, 70], text: create_enemy, sub: un sol canvi, tipus: objecte, ample: 300}
+          fletxes:
+            - {de: carrega, a: fabrica}
+            - {de: onada, a: fabrica}
+            - {de: altra, a: fabrica}
+        envia:
+          - {de: altra, a: fabrica, text: '"orc"'}
+      - diu: Per a la seguretat, compte amb els noms que arriben d’un fitxer o de la xarxa. No els converteixis mai directament en codi.
+        escena:
+          caixes:
+            carrega: null
+            onada: null
+            altra: null
+            fora: {pos: [22, 24], text: fitxer, sub: text de fora, tipus: extern}
+            codi: {pos: [75, 24], text: eval(name), sub: executa el text, tipus: error}
+            fabrica: {pos: [50, 72], sub: només accepta la llista}
+          fletxes:
+            - {de: fora, a: codi, trencada: true}
+            - {de: fora, a: fabrica}
+        envia:
+          - {de: fora, a: codi, text: name, ok: false}
+      - diu: Una fàbrica amb una llista tancada només pot crear el que tu has previst. El preu és una peça més per llegir.
+        envia:
+          - {de: fora, a: fabrica, text: '"orc"'}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Si només hi ha un tipus i ningú no tria, crear-lo directament és més clar.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: hero.pseudo
+        linies: |
+          function start_game()
+            hero = new Hero()
+            play(hero)
+        marca: [2]
+        diu: Aquí hi ha un sol tipus i ningú no ha de triar res. Un new directe s’entén millor que una fàbrica.
+        escena:
+          neteja: true
+          caixes:
+            inici: {pos: [50, 30], text: start_game, tipus: funcio, ample: 300}
+            heroi: {pos: [50, 65], text: Hero, sub: un sol tipus, tipus: dades}
+            ok: {pos: [50, 88], text: un new n’hi ha prou, tipus: nota, color: en_marxa}
+          fletxes:
+            - {de: inici, a: heroi, text: new}
+      - diu: Tampoc no cal cap jerarquia de classes per fabricar. Comença amb una funció, i afegeix-hi més peces només si les necessites.
+        escena:
+          caixes:
+            inici: {text: create_enemy, sub: una funció}
+            heroi: {text: FactoryBase, sub: encara no cal, tipus: extern}
+            ok: {text: primer una funció}
+          fletxes:
+            - {de: inici, a: heroi, trencada: true}
+
+resum:
+  - Factory posa en un sol lloc la decisió de què es crea.
+  - Qui crida demana un objecte sense conèixer el tipus concret.
+  - Sovint n’hi ha prou amb una funció, i si no hi ha res a triar, no cal.
+practica: busca a un programa teu dos llocs que creïn el mateix objecte i porta’ls a una sola funció.

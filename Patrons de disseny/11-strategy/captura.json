@@ -1,0 +1,27 @@
+{
+ "2adafb1af416": {
+  "ordre": "python3 strategy.py",
+  "sortida": [
+   "90.0",
+   "95"
+  ]
+ },
+ "f73dedbad774": {
+  "ordre": "clang strategy.c -o strategy && ./strategy",
+  "sortida": [
+   "90.0"
+  ]
+ },
+ "a843f1a34034": {
+  "ordre": "java Strategy.java",
+  "sortida": [
+   "90.0"
+  ]
+ },
+ "9ecc8d1cf724": {
+  "ordre": "rustc strategy.rs && ./strategy",
+  "sortida": [
+   "80"
+  ]
+ }
+}

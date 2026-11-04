@@ -1,0 +1,417 @@
+titol: Adapter
+capcalera: [Adapter, Fer encaixar el que no encaixa]
+presentacio: Adapter
+inici_parlat: Una estació meteorològica espera temperatures en graus Celsius. Ara comprem una sonda nova, i la seva llibreria parla en Fahrenheit.
+escena:
+  caixes:
+    estacio: {pos: [50, 25], text: estació, sub: vol graus Celsius, tipus: objecte, ample: 280}
+    sonda: {pos: [50, 72], text: sonda nova, sub: dona Fahrenheit, tipus: extern, ample: 280}
+  fletxes:
+    - {de: estacio, a: sonda, trencada: true}
+
+passos:
+  - titol: El problema
+    objectiu: Una llibreria d’un altre no té la forma que el nostre codi espera.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: report.pseudo
+        linies: |
+          function report(sensor)
+            print(sensor.celsius())
+        marca: [2]
+        diu: El nostre codi només demana una cosa a un sensor, el mètode [[celsius]]. Aquesta és la forma que espera.
+        escena:
+          neteja: true
+          caixes:
+            report: {pos: [50, 22], text: report, tipus: funcio, ample: 260}
+            vell: {pos: [50, 72], text: OldSensor, sub: té celsius, tipus: dades, ample: 260}
+          fletxes:
+            - {de: report, a: vell}
+        envia:
+          - {de: report, a: vell, text: celsius()}
+          - {de: vell, a: report, text: "20", color: en_marxa, desplaca: 30}
+      - escena:
+          caixes:
+            vell: null
+            sonda: {pos: [50, 72], text: AcmeProbe, sub: només té read_f, tipus: extern, ample: 260}
+          fletxes:
+            - {de: report, a: sonda, trencada: true}
+        diu: La sonda nova ve d’una llibreria que no és nostra. No té [[celsius]], té [[read_f]], i no la podem canviar.
+        envia:
+          - {de: report, a: sonda, text: celsius(), ok: false, color: error}
+      - codi: report.pseudo
+        linies: |
+          function report(sensor)
+            if sensor is AcmeProbe
+              c = (sensor.read_f() - 32) / 1.8
+            else
+              c = sensor.celsius()
+            print(c)
+        marca: [2, 3]
+        diu: La solució ràpida és afegir un condicional. Funciona, però ara [[report]] sap com funciona la sonda.
+        escena:
+          caixes:
+            report: {tipus: error, sub: coneix cada marca}
+          fletxes:
+            - {de: report, a: sonda}
+      - marca: [2, 3, 4, 5]
+        diu: Cada marca nova afegeix una branca, i això passa a tots els llocs que llegeixen un sensor.
+        escena:
+          caixes:
+            report: {pos: [50, 22]}
+            sonda: {pos: [20, 72], sub: read_f}
+            altra: {pos: [50, 72], text: Zeta, sub: get_kelvin, tipus: extern}
+            tercera: {pos: [80, 72], text: Omni, sub: temp, tipus: extern}
+          fletxes:
+            - {de: report, a: sonda}
+            - {de: report, a: altra}
+            - {de: report, a: tercera}
+
+  - titol: La idea
+    objectiu: Una peça petita tradueix d’una forma a l’altra.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: adapter.pseudo
+        linies: |
+          class AcmeAdapter
+            probe
+
+            celsius()
+              return (probe.read_f() - 32) / 1.8
+
+          report(AcmeAdapter(AcmeProbe()))
+        marca: [1]
+        diu: Pensa en un endoll de viatge. L’aparell no canvia i la paret tampoc, només hi posem una peça al mig.
+        escena:
+          neteja: true
+          caixes:
+            report: {pos: [50, 12], text: report, tipus: funcio, ample: 260}
+            adapter: {pos: [50, 50], text: AcmeAdapter, sub: la peça del mig, tipus: objecte, ample: 300}
+            sonda: {pos: [50, 88], text: AcmeProbe, sub: no canvia, tipus: extern, ample: 260}
+          fletxes:
+            - {de: report, a: adapter, text: celsius, desplaca: -30}
+            - {de: adapter, a: sonda, text: read_f, desplaca: -30}
+      - marca: [4, 5]
+        diu: Aquesta classe nova té el mètode que [[report]] espera. Per dins crida la sonda i converteix el resultat.
+        envia:
+          - {de: report, a: adapter, text: celsius(), desplaca: -30}
+          - {de: adapter, a: sonda, text: read_f(), desplaca: -30}
+          - {de: sonda, a: adapter, text: 68 F, color: en_marxa, desplaca: -30}
+          - {de: adapter, a: report, text: 20 C, color: en_marxa, desplaca: -30}
+      - codi: report.pseudo
+        linies: |
+          function report(sensor)
+            print(sensor.celsius())
+        marca: [2]
+        diu: Tornem a la funció original, sense condicionals. Rep la mateixa forma de sempre i no sap que hi ha una sonda nova.
+        escena:
+          caixes:
+            report: {sub: no sap res de la sonda}
+      - marca: [2]
+        diu: Això és el patró Adapter. Una peça que fa encaixar dues interfícies, és a dir, dues llistes de mètodes diferents.
+        escena:
+          caixes:
+            adapter: {sub: tradueix}
+          actiu: [adapter]
+      - codi: adapter.pseudo
+        linies: |
+          class ZetaAdapter
+            probe
+
+            celsius()
+              return probe.get_kelvin() - 273.15
+        marca: [4, 5]
+        diu: Una altra marca només necessita un altre adaptador. La funció [[report]] i la resta del programa no es toquen.
+        escena:
+          caixes:
+            report: {pos: [50, 12], sub: no ha canviat}
+            adapter: {pos: [27, 50], ample: 300, text: AcmeAdapter, sub: tradueix}
+            sonda: {pos: [27, 88], ample: 260, sub: read_f}
+            zeta: {pos: [74, 50], text: ZetaAdapter, sub: tradueix, tipus: objecte, ample: 280}
+            sondaz: {pos: [74, 88], text: Zeta, sub: get_kelvin, tipus: extern, ample: 240}
+          fletxes:
+            - {de: report, a: adapter}
+            - {de: report, a: zeta}
+            - {de: adapter, a: sonda}
+            - {de: zeta, a: sondaz}
+          actiu: [zeta]
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: Un embolcall, una interfície comprovada, una implementació directa o una funció.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: adapter.py
+        linies: |
+          class AcmeProbe:
+              def read_f(self):
+                  return 68
+
+          class AcmeAdapter:
+              def __init__(self, probe):
+                  self.probe = probe
+
+              def celsius(self):
+                  return (self.probe.read_f() - 32) / 1.8
+
+          def report(sensor):
+              print(sensor.celsius())
+
+          report(AcmeAdapter(AcmeProbe()))
+        marca: [5, 6, 7]
+        diu: "[[Python]] embolcalla la sonda en un objecte nou. No hi ha cap interfície escrita, n’hi ha prou que el mètode existeixi."
+        escena:
+          neteja: true
+          caixes:
+            report: {pos: [50, 14], text: report, sub: només crida celsius, tipus: funcio, ample: 300}
+            adapter: {pos: [50, 50], text: AcmeAdapter, sub: té celsius, tipus: objecte, ample: 300}
+            sonda: {pos: [50, 86], text: AcmeProbe, sub: a dins, tipus: extern, ample: 260}
+          fletxes:
+            - {de: report, a: adapter}
+            - {de: adapter, a: sonda}
+      - executa: true
+        marca: [9, 10]
+        diu: Seixanta-vuit Fahrenheit són vint Celsius. Si el mètode faltés, l’error sortiria mentre s’executa el programa.
+        envia:
+          - {de: report, a: adapter, text: celsius()}
+          - {de: adapter, a: report, text: "20.0", color: en_marxa, desplaca: 30}
+      - codi: Station.java
+        linies: |
+          interface Thermometer {
+            double celsius();
+          }
+
+          class AcmeProbe {
+            double readF() { return 68; }
+          }
+
+          class AcmeAdapter implements Thermometer {
+            private final AcmeProbe probe;
+
+            AcmeAdapter(AcmeProbe probe) {
+              this.probe = probe;
+            }
+
+            public double celsius() {
+              return (probe.readF() - 32) / 1.8;
+            }
+          }
+
+          public class Station {
+            public static void main(String[] args) {
+              Thermometer t = new AcmeAdapter(new AcmeProbe());
+              System.out.println(t.celsius());
+            }
+          }
+        marca: [9, 16, 17, 18]
+        diu: "[[Java]] escriu la forma en una interfície. La classe adaptadora la declara, i el compilador comprova que no falta res."
+        escena:
+          neteja: true
+          caixes:
+            interficie: {pos: [50, 14], text: Thermometer, sub: la forma, tipus: objecte, ample: 300}
+            adapter: {pos: [50, 50], text: AcmeAdapter, sub: la compleix, tipus: funcio, ample: 300}
+            sonda: {pos: [50, 86], text: AcmeProbe, sub: no la coneix, tipus: extern, ample: 260}
+          fletxes:
+            - {de: adapter, a: interficie, discontinua: true, text: implements}
+            - {de: adapter, a: sonda}
+      - executa: true
+        marca: [23, 24]
+        diu: El mateix resultat, amb més línies. A canvi, si falta un mètode, el programa ni tan sols arrenca.
+        envia:
+          - {de: adapter, a: sonda, text: readF()}
+          - {de: sonda, a: adapter, text: "68.0", color: en_marxa, desplaca: 30}
+      - codi: probe.rs
+        linies: |
+          mod acme {
+              pub struct Probe;
+              impl Probe {
+                  pub fn read_f(&self) -> f64 { 68.0 }
+              }
+          }
+
+          trait Thermometer {
+              fn celsius(&self) -> f64;
+          }
+
+          impl Thermometer for acme::Probe {
+              fn celsius(&self) -> f64 {
+                  (self.read_f() - 32.0) / 1.8
+              }
+          }
+
+          fn main() {
+              println!("{}", acme::Probe.celsius());
+          }
+        marca: [12, 13, 14, 15, 16]
+        diu: "[[Rust]] pot estalviar-se l’embolcall. Podem afegir un [[trait]] nostre, una interfície, a un tipus d’una altra llibreria."
+        escena:
+          neteja: true
+          caixes:
+            trait: {pos: [50, 20], text: Thermometer, sub: és nostre, tipus: objecte, ample: 300}
+            sonda: {pos: [50, 72], text: acme::Probe, camps: [read_f, celsius], tipus: extern, ample: 300}
+          fletxes:
+            - {de: trait, a: sonda, text: impl}
+      - executa: true
+        marca: [19]
+        diu: Ara la sonda té [[celsius]] sense cap objecte al mig. Només es pot fer si el [[trait]] o el tipus són nostres.
+        escena:
+          caixes:
+            sonda: {tipus: funcio}
+        envia:
+          - {de: trait, a: sonda, text: celsius}
+      - codi: promise.js
+        linies: |
+          const { promisify } = require("node:util");
+
+          function readProbe(callback) {
+            callback(null, 68);
+          }
+
+          const read = promisify(readProbe);
+
+          read().then(f => console.log(f));
+        marca: [7]
+        diu: Un adaptador tampoc ha de ser una classe. [[Node]] porta [[promisify]], que canvia la forma d’una funció vella.
+        escena:
+          neteja: true
+          caixes:
+            vella: {pos: [50, 14], text: readProbe, sub: avisa amb un callback, tipus: extern, ample: 320}
+            adapter: {pos: [50, 50], text: promisify, sub: adaptador, tipus: funcio, ample: 320}
+            nova: {pos: [50, 86], text: read, sub: torna una promesa, tipus: dades, ample: 320}
+          fletxes:
+            - {de: vella, a: adapter}
+            - {de: adapter, a: nova}
+      - executa: true
+        marca: [9]
+        diu: La funció antiga crida un [[callback]], i la nova torna una promesa, un valor que arribarà més tard. La feina és la mateixa.
+        envia:
+          - {de: vella, a: adapter, text: "68"}
+          - {de: adapter, a: nova, text: "68"}
+
+  - titol: Què hi guanyes
+    objectiu: Una llibreria d’un altre queda tancada en un sol fitxer.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - codi: adapter.pseudo
+        linies: |
+          class AcmeAdapter
+            probe
+
+            celsius()
+              return (probe.read_f() - 32) / 1.8
+        marca: [5]
+        diu: Per mantenir el codi, només un fitxer coneix la llibreria. Si en canvia una versió, només es retoca aquest fitxer.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [18, 18], text: report, tipus: funcio}
+            b: {pos: [50, 18], text: chart, tipus: funcio}
+            c: {pos: [82, 18], text: alarm, tipus: funcio}
+            adapter: {pos: [50, 52], text: AcmeAdapter, sub: l’únic que canvia, tipus: objecte, ample: 300}
+            sonda: {pos: [50, 86], text: AcmeProbe, sub: versió nova, tipus: extern, ample: 260}
+          fletxes:
+            - {de: a, a: adapter}
+            - {de: b, a: adapter}
+            - {de: c, a: adapter}
+            - {de: adapter, a: sonda}
+          actiu: [adapter]
+      - codi: test.pseudo
+        linies: |
+          class FakeSensor
+            celsius()
+              return 20
+
+          report(FakeSensor())
+        marca: [1, 2, 3]
+        diu: També facilita les proves. Com que tot parla amb la mateixa forma, una prova pot fer servir un sensor de mentida.
+        escena:
+          neteja: true
+          caixes:
+            report: {pos: [50, 25], text: report, tipus: funcio, ample: 260}
+            fals: {pos: [50, 72], text: FakeSensor, sub: sense sonda, tipus: dades, ample: 260}
+          fletxes:
+            - {de: report, a: fals}
+        envia:
+          - {de: report, a: fals, text: celsius()}
+          - {de: fals, a: report, text: "20", color: en_marxa, desplaca: 30}
+      - codi: adapter.pseudo
+        linies: |
+          class AcmeAdapter
+            probe
+
+            celsius()
+              f = probe.read_f()
+              if f < -460
+                fail("impossible reading")
+              return (f - 32) / 1.8
+        marca: [6, 7]
+        diu: Per a la seguretat, l’adaptador és la frontera amb el codi dels altres. És un bon lloc per rebutjar dades impossibles.
+        escena:
+          neteja: true
+          caixes:
+            report: {pos: [50, 12], text: report, tipus: funcio, ample: 260}
+            adapter: {pos: [50, 50], text: AcmeAdapter, sub: frontera, tipus: objecte, ample: 300}
+            sonda: {pos: [50, 88], text: AcmeProbe, tipus: extern, ample: 260}
+          fletxes:
+            - {de: adapter, a: sonda}
+            - {de: report, a: adapter}
+        envia:
+          - {de: sonda, a: adapter, text: "-999 F", color: error}
+          - {de: adapter, a: report, text: fail, ok: false, color: error}
+      - diu: El límit és que només tradueix. Si la sonda no mesura la humitat, cap adaptador se la pot inventar.
+        escena:
+          caixes:
+            humitat: {pos: [14, 50], text: humidity, tipus: nota, color: error}
+          fletxes:
+            - {de: report, a: adapter}
+            - {de: adapter, a: sonda, trencada: true}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Si el codi és teu, canvia’l directament.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: sensor.pseudo
+        linies: |
+          class OurSensor
+            celsius()
+              return read_chip()
+        marca: [2]
+        diu: Si les dues bandes són teves, no calen adaptadors. Canvia el nom del mètode i s’ha acabat.
+        escena:
+          neteja: true
+          caixes:
+            report: {pos: [50, 25], text: report, tipus: funcio, ample: 260}
+            nostre: {pos: [50, 72], text: OurSensor, sub: codi nostre, tipus: dades, ample: 260}
+          fletxes:
+            - {de: report, a: nostre}
+        envia:
+          - {de: report, a: nostre, text: celsius()}
+      - codi: once.pseudo
+        linies: |
+          function main()
+            f = probe.read_f()
+            print((f - 32) / 1.8)
+        marca: [2, 3]
+        diu: Si només fas servir la llibreria en un lloc, dues línies poden ser suficients. Una classe nova seria una peça de més.
+        escena:
+          neteja: true
+          caixes:
+            main: {pos: [50, 25], text: main, sub: una sola crida, tipus: funcio, ample: 260}
+            sonda: {pos: [50, 72], text: AcmeProbe, tipus: extern, ample: 260}
+          fletxes:
+            - {de: main, a: sonda}
+      - diu: L’adaptador té sentit quan una forma externa entra a molts llocs, o quan vols poder canviar de proveïdor.
+        escena:
+          caixes:
+            ok: {pos: [50, 50], text: sí, tipus: nota, color: en_marxa}
+            main: {sub: molts llocs}
+            altra: {pos: [15, 72], text: Zeta, tipus: extern}
+            sonda: {pos: [50, 72]}
+          fletxes:
+            - {de: main, a: sonda}
+            - {de: main, a: altra, discontinua: true}
+
+resum:
+  - Adapter tradueix una interfície que no controles a la que el teu codi espera.
+  - La llibreria externa queda tancada en un sol lloc.
+  - Si el codi és teu, canvia’l en lloc d’adaptar-lo.
+practica: embolcalla una funció d’una llibreria que facis servir amb un nom que sigui teu.

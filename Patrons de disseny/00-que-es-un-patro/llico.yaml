@@ -1,0 +1,338 @@
+titol: Què és un patró
+capcalera: [Què és un patró, Una solució amb nom per a un problema que torna]
+presentacio: Què és un patró
+inici_parlat: Tres programes que no tenen res a veure topen amb el mateix problema. Cada equip el resol pel seu compte, i la solució acaba tenint la mateixa forma.
+
+passos:
+  - titol: El problema
+    objectiu: Programes molt diferents amaguen el mateix problema.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: reading.pseudo
+        linies: |
+          function onReading(value)
+            screen.show(value)
+            alarm.check(value)
+            log.write(value)
+        diu: Un sensor de temperatura fa una lectura. Aquesta funció avisa tres parts del programa, una darrere l’altra.
+        escena:
+          caixes:
+            emissor: {pos: [50, 22], text: onReading, sub: sensor, tipus: funcio, ample: 300}
+            a: {pos: [17, 72], text: screen, sub: pantalla, tipus: dades}
+            b: {pos: [50, 72], text: alarm, sub: alarma, tipus: dades}
+            c: {pos: [83, 72], text: log, sub: registre, tipus: dades}
+          fletxes:
+            - {de: emissor, a: a}
+            - {de: emissor, a: b}
+            - {de: emissor, a: c}
+        envia:
+          - {de: emissor, a: a, text: "21"}
+          - {de: emissor, a: b, text: "21"}
+          - {de: emissor, a: c, text: "21"}
+      - codi: reading.pseudo
+        linies: |
+          function onReading(value)
+            screen.show(value)
+            alarm.check(value)
+            log.write(value)
+            phone.send(value)
+        marca: [5]
+        diu: Ara també cal avisar el mòbil. Hem d’obrir la funció, i el sensor ha de conèixer una peça més.
+        escena:
+          caixes:
+            emissor: {tipus: error, sub: cal tornar-la a obrir}
+            a: {pos: [14, 72]}
+            b: {pos: [38, 72]}
+            c: {pos: [62, 72]}
+            d: {pos: [86, 72], text: phone, sub: mòbil, tipus: dades}
+          fletxes:
+            - {de: emissor, a: a}
+            - {de: emissor, a: b}
+            - {de: emissor, a: c}
+            - {de: emissor, a: d}
+      - codi: order.pseudo
+        linies: |
+          function onOrder(order)
+            email.send(order)
+            stock.remove(order)
+            invoice.create(order)
+        diu: Ara mirem una botiga. Quan entra una comanda, s’avisa el correu, el magatzem i la facturació.
+        escena:
+          caixes:
+            emissor: {text: onOrder, sub: botiga, tipus: funcio}
+            a: {pos: [17, 72], text: email, sub: correu}
+            b: {pos: [50, 72], text: stock, sub: magatzem}
+            c: {pos: [83, 72], text: invoice, sub: factura}
+            d: null
+          fletxes:
+            - {de: emissor, a: a}
+            - {de: emissor, a: b}
+            - {de: emissor, a: c}
+        envia:
+          - {de: emissor, a: a, text: order}
+          - {de: emissor, a: b, text: order}
+      - codi: hit.pseudo
+        linies: |
+          function onHit(player)
+            sound.play(player)
+            healthBar.update(player)
+            score.subtract(player)
+        diu: En un joc passa igual. Quan toquen el jugador, s’avisa el so, la barra de vida i el marcador.
+        escena:
+          caixes:
+            emissor: {text: onHit, sub: joc}
+            a: {text: sound, sub: so}
+            b: {text: healthBar, sub: barra de vida}
+            c: {text: score, sub: marcador}
+        envia:
+          - {de: emissor, a: b, text: player}
+          - {de: emissor, a: c, text: player}
+      - diu: Els noms canvien, però la forma és la mateixa. Una peça ha d’avisar altres peces, i les ha de conèixer totes.
+        escena:
+          caixes:
+            emissor: {text: qui avisa, sub: coneix tothom, tipus: error}
+            a: {text: peça, sub: ""}
+            b: {text: peça, sub: ""}
+            c: {text: peça, sub: ""}
+            forma: {pos: [50, 93], text: la mateixa forma als tres programes, tipus: nota, color: accent}
+
+  - titol: La idea
+    objectiu: Un patró és una solució amb nom, no un tros de codi.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: notify.pseudo
+        linies: |
+          function subscribe(listener)
+            listeners.add(listener)
+
+          function notify(value)
+            for listener in listeners
+              listener.update(value)
+        diu: La solució que tots acaben trobant és aquesta. Qui avisa guarda una llista, i no sap què hi ha a dins.
+        escena:
+          neteja: true
+          caixes:
+            emissor: {pos: [50, 20], text: emissor, camps: ["listeners: 3"], tipus: funcio, ample: 320}
+            a: {pos: [17, 76], text: screen, tipus: dades}
+            b: {pos: [50, 76], text: alarm, tipus: dades}
+            c: {pos: [83, 76], text: log, tipus: dades}
+          fletxes:
+            - {de: a, a: emissor, discontinua: true}
+            - {de: b, a: emissor, discontinua: true}
+            - {de: c, a: emissor, discontinua: true}
+      - marca: [1, 2]
+        diu: Qui vol rebre els avisos s’apunta a la llista. El mòbil hi entra sense tocar el codi de l’emissor.
+        escena:
+          caixes:
+            a: {pos: [14, 76]}
+            b: {pos: [38, 76]}
+            c: {pos: [62, 76]}
+            d: {pos: [86, 76], text: phone, tipus: dades}
+          fletxes:
+            - {de: a, a: emissor, discontinua: true}
+            - {de: b, a: emissor, discontinua: true}
+            - {de: c, a: emissor, discontinua: true}
+            - {de: d, a: emissor, discontinua: true}
+        envia:
+          - {de: d, a: emissor, text: subscribe}
+      - marca: [4, 5, 6]
+        diu: Quan arriba una lectura, l’emissor recorre la llista i avisa cadascú, sense saber qui és.
+        escena:
+          caixes:
+            emissor: {camps: ["listeners: 4"]}
+          fletxes:
+            - {de: emissor, a: a}
+            - {de: emissor, a: b}
+            - {de: emissor, a: c}
+            - {de: emissor, a: d}
+        envia:
+          - {de: emissor, a: a, text: "21"}
+          - {de: emissor, a: b, text: "21"}
+          - {de: emissor, a: c, text: "21"}
+          - {de: emissor, a: d, text: "21"}
+      - marca: []
+        diu: Aquesta forma es diu Observer. Un patró és això, una solució coneguda per a un problema que torna, amb un nom que tothom entén.
+        escena:
+          caixes:
+            nom: {pos: [50, 50], text: Observer, tipus: nota, color: accent}
+      - diu: La idea ve de l’arquitecte [[Christopher Alexander]]. L’any mil nou-cents setanta-set va publicar un llibre amb solucions repetides per fer cases i ciutats.
+        escena:
+          neteja: true
+          caixes:
+            alexander: {pos: [28, 25], text: A Pattern Language, sub: 1977 · cases i ciutats, tipus: extern, ample: 320}
+      - diu: L’any mil nou-cents noranta-quatre, quatre autors van portar la idea al programari, amb un llibre de vint-i-tres patrons, [[Design Patterns]].
+        escena:
+          caixes:
+            gof: {pos: [66, 52], text: Design Patterns, sub: 1994 · 23 patrons, tipus: objecte, ample: 320}
+          fletxes:
+            - {de: alexander, a: gof}
+        envia:
+          - {de: alexander, a: gof, text: la idea}
+      - diu: Aquest llibre descriu cada patró amb quatre coses. El nom, el problema, la solució i les conseqüències, és a dir, el que et costa.
+        escena:
+          neteja: true
+          caixes:
+            patro: {pos: [50, 50], text: un patró, tipus: objecte, ample: 200}
+            nom: {pos: [20, 16], text: nom, sub: per parlar-ne, tipus: dades}
+            problema: {pos: [80, 16], text: problema, sub: quan apareix, tipus: dades}
+            solucio: {pos: [20, 84], text: solució, sub: la forma, tipus: dades}
+            cost: {pos: [80, 84], text: conseqüències, sub: el que et costa, tipus: dades}
+          fletxes:
+            - {de: patro, a: nom}
+            - {de: patro, a: problema}
+            - {de: patro, a: solucio}
+            - {de: patro, a: cost}
+
+  - titol: No és codi per copiar
+    objectiu: La idea és la mateixa, i el codi pot no tenir res en comú.
+    parlat: "Pas tres: no és codi per copiar."
+    accions:
+      - codi: observer.py
+        linies: |
+          listeners = []
+
+          def on_reading(value):
+              for listener in listeners:
+                  listener(value)
+
+          listeners.append(lambda v: print("screen", v))
+          listeners.append(lambda v: print("log", v))
+          on_reading(21)
+        marca: [1, 7, 8]
+        diu: "[[Python]] pot guardar funcions en una llista. Apuntar-se vol dir afegir-n’hi una."
+        escena:
+          neteja: true
+          caixes:
+            emissor: {pos: [50, 20], text: on_reading, tipus: funcio, ample: 280}
+            llista: {pos: [50, 52], text: listeners, sub: una llista de funcions, tipus: dades, ample: 300}
+            a: {pos: [25, 84], text: screen, tipus: extern}
+            b: {pos: [75, 84], text: log, tipus: extern}
+          fletxes:
+            - {de: emissor, a: llista, text: recorre}
+            - {de: llista, a: a}
+            - {de: llista, a: b}
+      - marca: [4, 5]
+        executa: true
+        diu: En executar-lo, cada funció de la llista rep el valor, en l’ordre en què es van apuntar.
+        envia:
+          - {de: emissor, a: llista, text: "21"}
+          - {de: llista, a: a, text: "21"}
+          - {de: llista, a: b, text: "21"}
+      - codi: observer.c
+        linies: |
+          #include <stdio.h>
+
+          typedef void (*Listener)(int);
+
+          void screen(int v) { printf("screen %d\n", v); }
+          void logger(int v) { printf("log %d\n", v); }
+
+          Listener listeners[] = { screen, logger };
+
+          int main(void) {
+            for (int i = 0; i < 2; i++) {
+              listeners[i](21);
+            }
+            return 0;
+          }
+        marca: [3, 8]
+        diu: "[[C]] no té objectes. Aquí la llista és un vector d’adreces de funció, fixat des del moment de compilar."
+        escena:
+          neteja: true
+          caixes:
+            emissor: {pos: [50, 18], text: main, sub: bucle for, tipus: funcio, ample: 260}
+            llista: {pos: [50, 50], text: "listeners[]", camps: ["[0] adreça", "[1] adreça"], tipus: extern, ample: 300}
+            a: {pos: [25, 86], text: screen, tipus: dades}
+            b: {pos: [75, 86], text: logger, tipus: dades}
+          fletxes:
+            - {de: emissor, a: llista, text: "i"}
+            - {de: llista, a: a, text: salta}
+            - {de: llista, a: b, text: salta}
+      - marca: [11, 12, 13]
+        executa: true
+        diu: La sortida és idèntica, i aquest programa no té cap línia en comú amb l’anterior.
+        envia:
+          - {de: llista, a: a, text: "[0]"}
+          - {de: llista, a: b, text: "[1]"}
+      - tanca: true
+        marca: []
+        diu: Per això un patró no es copia. S’adapta a cada llenguatge i a cada programa, i el que es manté és la forma de la solució.
+        escena:
+          neteja: true
+          caixes:
+            py: {pos: [25, 28], text: Python, sub: llista de funcions, tipus: dades, ample: 280}
+            c: {pos: [75, 28], text: C, sub: vector d’adreces, tipus: dades, ample: 280}
+            idea: {pos: [50, 72], text: la mateixa idea, sub: qui avisa no sap qui escolta, tipus: objecte, ample: 400}
+          fletxes:
+            - {de: py, a: idea}
+            - {de: c, a: idea}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Sense un problema real, un patró només afegeix peces.
+    parlat: "Pas quatre: quan no fer-lo servir."
+    accions:
+      - codi: reading.pseudo
+        linies: |
+          function onReading(value)
+            screen.show(value)
+        diu: Si només cal avisar una peça, i no n’hi haurà més, una crida directa és molt més clara.
+        escena:
+          neteja: true
+          caixes:
+            emissor: {pos: [50, 25], text: onReading, tipus: funcio, ample: 280}
+            a: {pos: [50, 72], text: screen, tipus: dades}
+          fletxes:
+            - {de: emissor, a: a}
+        envia:
+          - {de: emissor, a: a, text: "21"}
+      - diu: Un patró té un preu. Afegeix peces i fa més difícil seguir el camí del codi. Només es paga quan resol un problema que tens de veritat.
+        escena:
+          caixes:
+            nota: {pos: [50, 92], text: cap patró també és una resposta, tipus: nota, color: en_marxa}
+
+  - titol: El mètode del curs
+    objectiu: Totes les lliçons fan el mateix camí, del problema al cost.
+    parlat: "Pas cinc: el mètode del curs."
+    accions:
+      - codi: method.pseudo
+        linies: |
+          for pattern in course
+            show(pattern.problem)
+            show(pattern.idea)
+            show(pattern.languages)
+            show(pattern.benefits)
+            show(pattern.limits)
+        marca: [2]
+        diu: Cada lliçó fa el mateix camí. Primer un problema real, amb codi curt que funciona però que costa de canviar.
+        escena:
+          neteja: true
+          caixes:
+            p: {pos: [50, 9], text: El problema, tipus: dades, ample: 340}
+            i: {pos: [50, 30], text: La idea, tipus: dades, ample: 340}
+            l: {pos: [50, 51], text: Cada llenguatge, tipus: dades, ample: 340}
+            g: {pos: [50, 72], text: Què hi guanyes, tipus: dades, ample: 340}
+            n: {pos: [50, 92], text: Quan no fer-lo servir, tipus: dades, ample: 340}
+          fletxes:
+            - {de: p, a: i}
+            - {de: i, a: l}
+            - {de: l, a: g}
+            - {de: g, a: n}
+          actiu: [p]
+      - marca: [3]
+        diu: Després la idea, en pseudocodi, i amb un esquema com aquest, que mostra què passa de veritat al programa.
+        escena: {actiu: [i]}
+      - marca: [4]
+        diu: Tot seguit, dos o tres llenguatges reals. Només surten si ensenyen alguna cosa nova, i tot el codi s’executa de debò.
+        escena: {actiu: [l]}
+      - marca: [5]
+        diu: Llavors mirem què hi guanyes en manteniment i en seguretat, i també què et costa.
+        escena: {actiu: [g]}
+      - marca: [6]
+        diu: I per acabar, quan no convé. Saber quan no fer servir un patró és tan important com conèixer-lo.
+        escena: {actiu: [n]}
+
+resum:
+  - Un patró és una solució amb nom per a un problema que torna.
+  - No és codi per copiar, és una forma que s’adapta a cada llenguatge.
+  - Sense un problema real, el millor és no fer-lo servir.
+practica: busca al teu codi una funció que hagi d’avisar moltes peces i compta quantes en coneix.

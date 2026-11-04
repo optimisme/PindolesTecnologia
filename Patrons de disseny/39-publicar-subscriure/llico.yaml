@@ -1,0 +1,417 @@
+titol: Publicar i subscriure
+capcalera: [Publicar i subscriure, Qui envia no sap qui escolta]
+presentacio: Publicar i subscriure
+inici_parlat: Comença un altre domini, el temps real. Un marcador en directe rep dades sense parar, i aquí la restricció és una altra, el ritme.
+
+passos:
+  - titol: La restricció
+    objectiu: Les dades arriben més de pressa del que es poden processar.
+    parlat: "Pas u: la restricció."
+    accions:
+      - codi: rate.py
+        linies: |
+          arrived = done = 0
+
+          for tick in range(1, 13):
+              arrived += 1
+              if tick % 3 == 0:
+                  done += 1
+
+          print("arrived:", arrived)
+          print("done:", done)
+        marca: [4, 5, 6]
+        diu: Imaginem dades que entren a cada instant, i un programa que en necessita tres per acabar-ne una.
+        escena:
+          caixes:
+            font: {pos: [20, 30], text: font, sub: una per instant, tipus: extern, ample: 220}
+            feina: {pos: [78, 30], text: programa, sub: una cada tres, tipus: funcio, ample: 220}
+          fletxes:
+            - {de: font, a: feina}
+        envia:
+          - {de: font, a: feina, text: dada}
+          - {de: font, a: feina, text: dada}
+      - executa: true
+        diu: En dotze instants n’han arribat dotze i se n’han acabat quatre. Les altres vuit encara esperen, i no paren d’arribar-ne.
+        escena:
+          caixes:
+            arriben: {pos: [28, 70], text: arribades, camps: ["12"], tipus: dades, ample: 200}
+            fetes: {pos: [72, 70], text: acabades, camps: ["4"], tipus: error, ample: 200}
+      - tanca: true
+        diu: Aquí no hi ha cap botó de pausa. Un gol, un preu o la lectura d’un sensor arriben quan arriben, i no es poden fer esperar.
+        escena:
+          neteja: true
+          caixes:
+            gol: {pos: [20, 20], text: gol, tipus: dades, ample: 170}
+            preu: {pos: [50, 20], text: preu, tipus: dades, ample: 170}
+            sensor: {pos: [80, 20], text: sensor, tipus: dades, ample: 170}
+            mon: {pos: [50, 66], text: el món no espera, sub: la font no s’atura, tipus: error, ample: 340}
+          fletxes:
+            - {de: gol, a: mon}
+            - {de: preu, a: mon}
+            - {de: sensor, a: mon}
+      - diu: I una dada vella ja no serveix. El resultat d’un partit que arriba tard és una notícia antiga.
+        escena:
+          caixes:
+            mon: {text: una dada tardana, sub: ja no val, tipus: extern}
+          fletxes:
+            - {de: gol, a: mon}
+            - {de: sensor, a: mon}
+      - diu: Per això aquí un patró es jutja per dues coses. Si aguanta el ritme, i si una peça lenta no atura les altres.
+        escena:
+          neteja: true
+          caixes:
+            ritme: {pos: [28, 44], text: aguanta el ritme, tipus: funcio, ample: 300}
+            aille: {pos: [72, 44], text: aïlla les peces, tipus: funcio, ample: 300}
+
+  - titol: El problema
+    objectiu: Si la font crida tothom, la peça més lenta ho atura tot.
+    parlat: "Pas dos: el problema."
+    accions:
+      - codi: scores.pseudo
+        linies: |
+          function on_goal(score)
+            website.update(score)
+            app.notify(score)
+            stats.save(score)
+        diu: Una font de gols avisa tres programes, un per un. Coneix cada destinatari pel seu nom.
+        escena:
+          neteja: true
+          caixes:
+            font: {pos: [20, 50], text: on_goal, sub: la font, tipus: funcio, ample: 220}
+            web: {pos: [78, 16], text: website, tipus: objecte, ample: 200}
+            app: {pos: [78, 50], text: app, tipus: objecte, ample: 200}
+            stats: {pos: [78, 84], text: stats, tipus: objecte, ample: 200}
+          fletxes:
+            - {de: font, a: web}
+            - {de: font, a: app}
+            - {de: font, a: stats}
+        envia:
+          - {de: font, a: web, text: "1-0"}
+          - {de: font, a: app, text: "1-0"}
+          - {de: font, a: stats, text: "1-0"}
+      - marca: [4]
+        diu: Si stats tarda, la funció no acaba, i el gol següent ha d’esperar. La peça més lenta marca el ritme de tothom.
+        escena:
+          caixes:
+            stats: {sub: lent, tipus: error}
+            font: {sub: bloquejada, tipus: error}
+          fletxes:
+            - {de: font, a: web}
+            - {de: font, a: app}
+            - {de: font, a: stats, trencada: true}
+        envia:
+          - {de: font, a: stats, text: "2-0", ok: false}
+      - codi: scores.pseudo
+        linies: |
+          function on_goal(score)
+            website.update(score)
+            app.notify(score)
+            stats.save(score)
+            tv.show(score)
+        marca: [5]
+        diu: I cada programa nou obliga a tocar la font. El que produeix les dades no hauria de saber qui les fa servir.
+        escena:
+          caixes:
+            stats: {sub: "", tipus: objecte, pos: [78, 62]}
+            app: {pos: [78, 38]}
+            web: {pos: [78, 14]}
+            tv: {pos: [78, 86], text: tv, tipus: dades, ample: 200}
+            font: {sub: s’ha de tornar a obrir, tipus: error, ample: 300, pos: [24, 50]}
+          fletxes:
+            - {de: font, a: web}
+            - {de: font, a: app}
+            - {de: font, a: stats}
+            - {de: font, a: tv}
+
+  - titol: La idea
+    objectiu: Un intermediari reparteix cada missatge per temes.
+    parlat: "Pas tres: la idea."
+    accions:
+      - codi: scores.pseudo
+        linies: |
+          broker.subscribe("goals", website.update)
+          broker.subscribe("goals", app.notify)
+
+          function on_goal(score)
+            broker.publish("goals", score)
+        marca: [5]
+        diu: Posem una peça al mig, un intermediari anomenat [[broker]]. La font només li entrega el missatge, i se’n desentén.
+        escena:
+          neteja: true
+          caixes:
+            font: {pos: [16, 50], text: font, tipus: funcio, ample: 170}
+            broker: {pos: [50, 50], text: broker, sub: reparteix, tipus: objecte, ample: 190}
+            web: {pos: [84, 25], text: website, tipus: dades, ample: 180}
+            app: {pos: [84, 75], text: app, tipus: dades, ample: 180}
+          fletxes:
+            - {de: font, a: broker}
+        envia:
+          - {de: font, a: broker, text: "1-0"}
+      - marca: [1, 2]
+        diu: Els que volen rebre es donen d’alta. Això és subscriure’s, com a una revista, sense parlar mai amb qui l’escriu.
+        escena:
+          fletxes:
+            - {de: font, a: broker}
+            - {de: web, a: broker, discontinua: true}
+            - {de: app, a: broker, discontinua: true}
+        envia:
+          - {de: web, a: broker, text: subscribe}
+          - {de: app, a: broker, text: subscribe}
+      - marca: [5]
+        diu: Quan arriba un missatge, el [[broker]] en fa arribar una còpia a cada subscriptor.
+        escena:
+          fletxes:
+            - {de: font, a: broker}
+            - {de: broker, a: web}
+            - {de: broker, a: app}
+        envia:
+          - {de: font, a: broker, text: "2-0"}
+          - {de: broker, a: web, text: "2-0"}
+          - {de: broker, a: app, text: "2-0"}
+      - codi: scores.pseudo
+        linies: |
+          broker.subscribe("goals", website.update)
+          broker.subscribe("goals", app.notify)
+          broker.subscribe("cards", stats.save)
+
+          function on_card(player)
+            broker.publish("cards", player)
+        marca: [3, 5, 6]
+        diu: Els missatges van per temes, com canals amb nom. Cada subscriptor rep només els temes que ha demanat.
+        escena:
+          caixes:
+            web: {pos: [84, 16]}
+            app: {pos: [84, 50]}
+            stats: {pos: [84, 84], text: stats, tipus: dades, ample: 180}
+            broker: {sub: "temes: goals, cards", ample: 240, pos: [48, 50]}
+          fletxes:
+            - {de: font, a: broker}
+            - {de: broker, a: stats, text: cards}
+        envia:
+          - {de: font, a: broker, text: targeta}
+          - {de: broker, a: stats, text: targeta}
+      - diu: Això és publicar i subscriure. Recorda [[Observer]], on qui avisa coneix la llista d’interessats. Aquí ni tan sols es coneixen.
+        escena:
+          caixes:
+            nota: {pos: [34, 84], text: no es coneixen entre ells, tipus: nota, color: accent}
+          fletxes:
+            - {de: font, a: broker}
+            - {de: broker, a: web}
+            - {de: broker, a: app}
+            - {de: broker, a: stats}
+
+  - titol: Codi real
+    objectiu: Un broker cap en poques línies, i una cua per subscriptor aïlla els lents.
+    parlat: "Pas quatre: codi real."
+    accions:
+      - codi: broker.py
+        linies: |
+          subs = {}
+
+          def subscribe(topic, callback):
+              subs.setdefault(topic, []).append(callback)
+
+          def publish(topic, message):
+              for callback in subs.get(topic, []):
+                  callback(message)
+
+          subscribe("goals", lambda m: print("web:", m))
+          subscribe("goals", lambda m: print("app:", m))
+          subscribe("cards", lambda m: print("stats:", m))
+          publish("goals", "1-0")
+          publish("cards", "yellow")
+        marca: [1, 3, 4, 6, 7, 8]
+        diu: "[[Python]] només necessita un diccionari, de tema a llista de funcions. Publicar és recórrer la llista del tema."
+        escena:
+          neteja: true
+          caixes:
+            subs: {pos: [50, 18], text: subs, camps: ["goals: web, app", "cards: stats"], tipus: objecte, ample: 300}
+            web: {pos: [18, 74], text: web, tipus: dades, ample: 170}
+            app: {pos: [50, 74], text: app, tipus: dades, ample: 170}
+            stats: {pos: [82, 74], text: stats, tipus: dades, ample: 170}
+          fletxes:
+            - {de: subs, a: web}
+            - {de: subs, a: app}
+            - {de: subs, a: stats}
+      - executa: true
+        diu: El gol arriba als dos subscriptors de goals, i la targeta només a stats.
+        marca: [13, 14]
+        envia:
+          - {de: subs, a: web, text: "1-0"}
+          - {de: subs, a: app, text: "1-0"}
+          - {de: subs, a: stats, text: yellow}
+      - marca: [7, 8]
+        diu: Però aquest [[broker]] encara crida les funcions una darrere l’altra. Si una tarda, publish també tarda.
+        escena:
+          caixes:
+            app: {sub: lenta, tipus: error}
+            subs: {tipus: error}
+      - codi: broker.go
+        linies: |
+          package main
+
+          import "fmt"
+
+          var subs = map[string][]chan string{}
+
+          func subscribe(topic string) chan string {
+            ch := make(chan string, 8)
+            subs[topic] = append(subs[topic], ch)
+            return ch
+          }
+
+          func publish(topic, msg string) {
+            for _, ch := range subs[topic] {
+              ch <- msg
+            }
+          }
+
+          func main() {
+            web := subscribe("goals")
+            stats := subscribe("goals")
+            publish("goals", "1-0")
+            publish("goals", "2-0")
+            fmt.Println("web:", <-web, <-web)
+            fmt.Println("stats:", <-stats)
+          }
+        marca: [7, 8, 9, 10, 11]
+        diu: "[[Go]] té canals, cues on un programa deixa dades i un altre les recull. Aquí cada subscriptor té el seu canal, amb lloc per a vuit."
+        escena:
+          neteja: true
+          caixes:
+            pub: {pos: [18, 50], text: publish, tipus: funcio, ample: 190}
+            cw: {pos: [55, 22], text: canal web, camps: ["buit"], tipus: objecte, ample: 200}
+            cs: {pos: [55, 78], text: canal stats, camps: ["buit"], tipus: objecte, ample: 200}
+            web: {pos: [87, 22], text: web, tipus: dades, ample: 130}
+            stats: {pos: [87, 78], text: stats, tipus: dades, ample: 130}
+          fletxes:
+            - {de: pub, a: cw}
+            - {de: pub, a: cs}
+            - {de: cw, a: web}
+            - {de: cs, a: stats}
+      - marca: [14, 15, 16]
+        diu: Publicar només és deixar el missatge a cada canal. La font no espera que ningú el llegeixi, sempre que hi hagi lloc.
+        escena:
+          caixes:
+            cw: {camps: ["1-0  2-0"]}
+            cs: {camps: ["1-0  2-0"]}
+        envia:
+          - {de: pub, a: cw, text: "1-0"}
+          - {de: pub, a: cs, text: "1-0"}
+      - executa: true
+        marca: [25, 26]
+        diu: Cada subscriptor llegeix al seu ritme. El web ja va pel segon gol, i stats, que va lent, n’ha llegit un de sol.
+        escena:
+          caixes:
+            cw: {camps: ["buit"]}
+            cs: {camps: ["2-0"]}
+            stats: {sub: lent, tipus: error}
+        envia:
+          - {de: cw, a: web, text: "1-0 2-0"}
+          - {de: cs, a: stats, text: "1-0"}
+      - tanca: true
+        diu: La cua separa la velocitat de la font de la de cada lector. Què passa quan una cua s’omple és el tema de la lliçó següent.
+        escena:
+          caixes:
+            cs: {camps: ["…  …  …"], tipus: error}
+            nota: {pos: [55, 50], text: una cua per lector, tipus: nota, color: accent}
+
+  - titol: Què hi guanyes
+    objectiu: Peces noves sense tocar la font, a canvi d’un flux més difícil de seguir.
+    parlat: "Pas cinc: què hi guanyes."
+    accions:
+      - diu: Per mantenir el codi, un subscriptor nou no toca la font. Una pantalla nova es dona d’alta i ja rep els gols.
+        escena:
+          neteja: true
+          caixes:
+            font: {pos: [16, 40], text: font, sub: sense tocar, tipus: funcio, ample: 180}
+            broker: {pos: [50, 40], text: broker, tipus: objecte, ample: 180}
+            tv: {pos: [84, 40], text: tv, sub: nou, tipus: dades, ample: 170}
+          fletxes:
+            - {de: font, a: broker}
+            - {de: broker, a: tv}
+        envia:
+          - {de: tv, a: broker, text: subscribe}
+          - {de: broker, a: tv, text: "3-0"}
+      - codi: late.py
+        linies: |
+          subs = []
+
+          def publish(message):
+              for callback in subs:
+                  callback(message)
+
+          publish("1-0")
+          subs.append(lambda m: print("late got:", m))
+          publish("2-0")
+        marca: [7, 8, 9]
+        diu: En un canal en directe, qui arriba tard es perd el que ja ha passat. Aquest subscriptor s’apunta després del primer gol.
+        escena:
+          neteja: true
+          caixes:
+            broker: {pos: [24, 44], text: broker, tipus: objecte, ample: 190}
+            tard: {pos: [76, 44], text: late, sub: arriba tard, tipus: dades, ample: 200}
+          fletxes:
+            - {de: broker, a: tard}
+        envia:
+          - {de: broker, a: tard, text: "1-0", ok: false}
+      - executa: true
+        diu: Només rep el segon gol. El primer no l’ha guardat ningú.
+        envia:
+          - {de: broker, a: tard, text: "2-0"}
+      - tanca: true
+        diu: Els sistemes reals trien aquí. [[Redis Pub/Sub]] no guarda els missatges, i [[Kafka]] els escriu a disc perquè es puguin tornar a llegir.
+        escena:
+          neteja: true
+          caixes:
+            redis: {pos: [28, 40], text: Redis Pub/Sub, sub: si no hi eres, no ho reps, tipus: objecte, ample: 300}
+            kafka: {pos: [74, 40], text: Kafka, sub: es torna a llegir, tipus: dades, ample: 260}
+            disc: {pos: [74, 76], text: disc, tipus: extern, ample: 170}
+          fletxes:
+            - {de: kafka, a: disc}
+        envia:
+          - {de: kafka, a: disc, text: guarda}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Si necessites una resposta o només hi ha un receptor, crida directament.
+    parlat: "Pas sis: quan no fer-lo servir."
+    accions:
+      - codi: payment.pseudo
+        linies: |
+          result = bank.charge(amount)
+          if result == "ok"
+            ship(order)
+        marca: [1, 2]
+        diu: Un cobrament necessita saber si ha anat bé abans de continuar. Aquí vols una crida directa, amb una resposta.
+        escena:
+          neteja: true
+          caixes:
+            botiga: {pos: [22, 40], text: botiga, tipus: funcio, ample: 190}
+            banc: {pos: [78, 40], text: bank, tipus: objecte, ample: 190}
+            nota: {pos: [50, 76], text: calia una resposta, tipus: nota, color: en_marxa}
+          fletxes:
+            - {de: botiga, a: banc, desplaca: -26}
+            - {de: banc, a: botiga, desplaca: -26}
+        envia:
+          - {de: botiga, a: banc, text: charge, desplaca: -26}
+          - {de: banc, a: botiga, text: ok, desplaca: -26}
+      - diu: Publicar no diu qui ho ha rebut, i el recorregut d’un missatge costa de seguir. Amb un sol receptor, això és un cost sense guany.
+        escena:
+          neteja: true
+          caixes:
+            font: {pos: [18, 40], text: font, tipus: funcio, ample: 170}
+            broker: {pos: [50, 40], text: broker, tipus: error, ample: 180}
+            sol: {pos: [82, 40], text: receptor, sub: un de sol, tipus: dades, ample: 180}
+            nota: {pos: [50, 76], text: si cau el broker, no passa res, tipus: nota, color: error}
+          fletxes:
+            - {de: font, a: broker}
+            - {de: broker, a: sol}
+        envia:
+          - {de: font, a: broker, text: dada}
+          - {de: broker, a: sol, text: dada}
+
+resum:
+  - En temps real les dades marquen el ritme, i la font no s’atura.
+  - El broker reparteix per temes, i font i receptors no es coneixen.
+  - Una cua per subscriptor evita que el més lent aturi els altres.
+practica: afegeix un tema nou al broker i un subscriptor que escolti dos temes.

@@ -1,0 +1,430 @@
+titol: Actors
+capcalera: [Actors, Res de compartit, només missatges]
+presentacio: Actors
+inici_parlat: Un joc porta un marcador, i dos fils hi sumen punts alhora. De vegades es perd un punt, i ningú no sap per què.
+
+passos:
+  - titol: El problema
+    objectiu: Dos fils que toquen la mateixa dada es trepitgen.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: score.pseudo
+        linies: |
+          score = 10
+
+          function add_point()
+            value = score
+            value = value + 1
+            score = value
+        marca: [4]
+        diu: Sumar un punt són tres passos, llegir, sumar i escriure. Dos fils poden llegir el mateix valor abans que l’altre escrigui.
+        escena:
+          caixes:
+            marcador: {pos: [50, 25], text: score, sub: memòria compartida, tipus: dades, camps: ["10"], ample: 280}
+            a: {pos: [20, 72], text: fil A, sub: "value = ?", tipus: funcio}
+            b: {pos: [80, 72], text: fil B, sub: "value = ?", tipus: funcio}
+          fletxes:
+            - {de: a, a: marcador}
+            - {de: b, a: marcador}
+        envia:
+          - {de: marcador, a: a, text: "10"}
+          - {de: marcador, a: b, text: "10"}
+      - marca: [5, 6]
+        diu: Tots dos sumen u i escriuen onze. Han fet dues sumes, però només en queda una.
+        escena:
+          caixes:
+            a: {sub: "value = 11"}
+            b: {sub: "value = 11"}
+        envia:
+          - {de: a, a: marcador, text: "11"}
+          - {de: b, a: marcador, text: "11"}
+      - marca: [6]
+        diu: El marcador hauria de dir dotze. Aquest error es diu condició de carrera, perquè el resultat depèn de qui arriba primer.
+        escena:
+          caixes:
+            marcador: {tipus: error, sub: "s’ha perdut un punt", camps: ["11"]}
+      - codi: score.pseudo
+        linies: |
+          score = 10
+
+          function add_point()
+            lock(mutex)
+            score = score + 1
+            unlock(mutex)
+        marca: [4, 6]
+        diu: "La solució clàssica és un pany, en anglès [[lock]]. Només un fil pot passar, i l’altre espera a la porta."
+        escena:
+          caixes:
+            marcador: {tipus: dades, sub: protegit, camps: ["11"]}
+            pany: {pos: [50, 58], text: mutex, sub: un sol fil, tipus: extern}
+            a: {sub: passa}
+            b: {sub: espera, tipus: error}
+          fletxes:
+            - {de: a, a: pany}
+            - {de: b, a: pany, trencada: true}
+            - {de: pany, a: marcador}
+        envia:
+          - {de: a, a: pany, text: lock}
+          - {de: pany, a: marcador, text: "+1"}
+      - diu: Funciona, però depèn de la disciplina. Un sol lloc del programa que toqui la dada sense pany torna a portar l’error.
+        escena:
+          caixes:
+            oblit: {pos: [50, 86], text: "fil C: sense pany", tipus: error, ample: 260}
+          fletxes:
+            - {de: a, a: pany}
+            - {de: b, a: pany, trencada: true}
+            - {de: pany, a: marcador}
+      - codi: deadlock.pseudo
+        linies: |
+          // fil A
+          lock(score_mutex)
+          lock(players_mutex)
+
+          // fil B
+          lock(players_mutex)
+          lock(score_mutex)
+        marca: [2, 6]
+        diu: Amb dos panys és pitjor. Si cada fil en té un i espera l’altre, cap dels dos no avança mai. Això és un interbloqueig.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [22, 25], text: fil A, sub: té score, tipus: error}
+            b: {pos: [78, 25], text: fil B, sub: té players, tipus: error}
+            p1: {pos: [22, 72], text: score_mutex, tipus: extern}
+            p2: {pos: [78, 72], text: players_mutex, tipus: extern}
+          fletxes:
+            - {de: p1, a: a}
+            - {de: p2, a: b}
+            - {de: a, a: p2, trencada: true, desplaca: 14}
+            - {de: b, a: p1, trencada: true, desplaca: 14}
+
+  - titol: La idea
+    objectiu: Cada dada té un sol amo, i els altres li escriuen.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: score.pseudo
+        linies: |
+          actor Score
+            points = 0
+
+            on "add"
+              points = points + 1
+
+            on "get" from sender
+              send(sender, points)
+        marca: [1, 2]
+        diu: Canviem la pregunta. En lloc de compartir el marcador, el posem dins d’un procés petit que és l’únic que el pot tocar.
+        escena:
+          neteja: true
+          caixes:
+            grup: {pos: [66, 50], mida: [62, 62], text: actor Score, tipus: grup, color: accent}
+            busties: {pos: [50, 50], text: bústia, sub: buida, tipus: extern}
+            actor: {pos: [82, 50], text: points, sub: només seu, tipus: dades, camps: ["0"]}
+            a: {pos: [14, 25], text: A, sub: jugador, tipus: funcio}
+            b: {pos: [14, 75], text: B, sub: jugador, tipus: funcio}
+          fletxes:
+            - {de: a, a: busties}
+            - {de: b, a: busties}
+            - {de: busties, a: actor}
+      - marca: [4]
+        diu: "Els altres no toquen la dada. Li envien un missatge, que es queda a la seva bústia, en anglès [[mailbox]]."
+        escena:
+          caixes:
+            busties: {sub: dos missatges}
+        envia:
+          - {de: a, a: busties, text: add}
+          - {de: b, a: busties, text: add}
+      - marca: [5]
+        diu: L’actor treu els missatges d’un en un. Mentre fa una suma no en comença cap altra, i per això no es pot perdre cap punt.
+        escena:
+          caixes:
+            actor: {camps: ["1"]}
+            busties: {sub: un missatge}
+        envia:
+          - {de: busties, a: actor, text: add}
+      - marca: [5]
+        diu: Arriba el segon missatge i el comptador puja a dos. Els dos jugadors no han hagut d’esperar res.
+        escena:
+          caixes:
+            actor: {camps: ["2"]}
+            busties: {sub: buida}
+          actiu: [actor]
+        envia:
+          - {de: busties, a: actor, text: add}
+      - marca: [7, 8]
+        diu: Per saber el marcador, també es demana amb un missatge. L’actor contesta amb una còpia del valor.
+        escena:
+          actiu: []
+          fletxes:
+            - {de: a, a: busties}
+            - {de: b, a: busties}
+            - {de: busties, a: actor}
+            - {de: actor, a: a, discontinua: true}
+        envia:
+          - {de: a, a: busties, text: get}
+          - {de: actor, a: a, text: "2"}
+      - marca: [1]
+        diu: Això és el patró dels actors. Processos aïllats que no comparteixen res i que només es parlen amb missatges.
+        escena:
+          caixes:
+            nota: {pos: [66, 90], text: sense memòria compartida no cal pany, tipus: nota, color: en_marxa}
+          fletxes:
+            - {de: a, a: busties}
+            - {de: b, a: busties}
+            - {de: busties, a: actor}
+
+  - titol: Un exemple real amb Erlang
+    objectiu: Erlang fa d’aquesta idea la manera normal de programar.
+    parlat: "Pas tres: un exemple real amb Erlang."
+    accions:
+      - codi: score.erl
+        linies: |
+          main(_) ->
+              Score = spawn(fun() -> loop(0) end),
+              Score ! add,
+              Score ! add,
+              Score ! {get, self()},
+              receive
+                  Points -> io:format("punts: ~p~n", [Points])
+              end.
+
+          loop(Points) ->
+              receive
+                  add -> loop(Points + 1);
+                  {get, From} ->
+                      From ! Points,
+                      loop(Points)
+              end.
+        marca: [2]
+        diu: Erlang va néixer a Ericsson per a equips de telefonia, on passen moltes coses alhora. L’ordre [[spawn]] crea un procés nou.
+        escena:
+          neteja: true
+          caixes:
+            main: {pos: [18, 35], text: main, sub: procés, tipus: funcio}
+            bustia: {pos: [52, 35], text: mailbox, sub: de Score, tipus: extern}
+            score: {pos: [84, 35], text: loop(0), sub: procés Score, tipus: dades}
+          fletxes:
+            - {de: main, a: bustia}
+            - {de: bustia, a: score}
+      - marca: [3, 4]
+        diu: L’exclamació envia un missatge. Qui l’envia no espera resposta, i continua amb la línia següent.
+        envia:
+          - {de: main, a: bustia, text: add}
+          - {de: main, a: bustia, text: add}
+      - marca: [10, 11, 12]
+        diu: "L’ordre [[receive]] treu el missatge de la bústia. La línia dotze torna a cridar [[loop]] amb el valor sumat."
+        escena:
+          caixes:
+            score: {text: loop(2), sub: el valor és l’argument}
+        envia:
+          - {de: bustia, a: score, text: add}
+          - {de: bustia, a: score, text: add}
+      - marca: [12, 15]
+        diu: "Fixa’t que cap variable canvia. L’estat de l’actor és l’argument de la funció, i cada volta en rep un de nou."
+      - marca: [5, 6, 7]
+        diu: La línia cinc demana el valor i diu qui el demana. La línia sis es queda esperant la resposta.
+        escena:
+          fletxes:
+            - {de: main, a: bustia}
+            - {de: bustia, a: score}
+            - {de: score, a: main, discontinua: true, desplaca: 40}
+        envia:
+          - {de: main, a: bustia, text: "{get, self()}"}
+          - {de: bustia, a: score, text: get}
+          - {de: score, a: main, text: "2", desplaca: 40}
+      - executa: true
+        diu: Erlang garanteix que dos missatges d’un mateix emissor arriben en ordre. Per això aquí sempre surt un dos.
+      - codi: thousand.erl
+        linies: |
+          main(_) ->
+              Me = self(),
+              Score = spawn(fun() -> loop(0, Me) end),
+              [spawn(fun() -> Score ! add end)
+               || _ <- lists:seq(1, 1000)],
+              receive
+                  Total -> io:format("punts: ~p~n", [Total])
+              end.
+
+          loop(1000, Main) -> Main ! 1000;
+          loop(Points, Main) ->
+              receive
+                  add -> loop(Points + 1, Main)
+              end.
+        marca: [4, 5]
+        diu: Provem-ho amb mil processos que envien un punt cada un. Els processos d’Erlang són molt lleugers, i no són fils del sistema.
+        escena:
+          neteja: true
+          caixes:
+            grup: {pos: [24, 50], mida: [40, 66], text: mil processos, tipus: grup}
+            p1: {pos: [24, 32], text: p1, tipus: funcio}
+            p2: {pos: [24, 52], text: p2, tipus: funcio}
+            p3: {pos: [24, 72], text: p1000, tipus: funcio}
+            score: {pos: [78, 52], text: Score, sub: un sol amo, tipus: dades}
+          fletxes:
+            - {de: p1, a: score}
+            - {de: p2, a: score}
+            - {de: p3, a: score}
+        envia:
+          - {de: p1, a: score, text: add}
+          - {de: p3, a: score, text: add}
+      - executa: true
+        marca: [10]
+        diu: Quan compta mil, avisa el procés principal. Entre tots aquests processos no s’ha perdut cap punt.
+        escena:
+          caixes:
+            score: {camps: ["1000"]}
+      - codi: score_lock.py
+        linies: |
+          import threading
+
+          lock = threading.Lock()
+          score = 0
+
+          def add_point():
+              global score
+              with lock:
+                  score += 1
+
+          threads = [threading.Thread(target=add_point)
+                     for _ in range(1000)]
+          for t in threads: t.start()
+          for t in threads: t.join()
+          print("punts:", score)
+        marca: [8, 9]
+        diu: "Comparem-ho amb memòria compartida a [[Python]]. Aquí tots els fils toquen la mateixa variable, i el pany els posa en fila."
+        escena:
+          neteja: true
+          caixes:
+            grup: {pos: [24, 50], mida: [40, 66], text: mil fils, tipus: grup}
+            p1: {pos: [24, 32], text: fil 1, tipus: funcio}
+            p2: {pos: [24, 52], text: fil 2, tipus: funcio}
+            p3: {pos: [24, 72], text: fil 1000, tipus: funcio}
+            pany: {pos: [60, 52], text: lock, tipus: extern}
+            score: {pos: [86, 52], text: score, sub: compartit, tipus: dades}
+          fletxes:
+            - {de: p1, a: pany}
+            - {de: p2, a: pany}
+            - {de: p3, a: pany}
+            - {de: pany, a: score}
+        envia:
+          - {de: p2, a: pany, text: lock}
+          - {de: pany, a: score, text: "+1"}
+      - executa: true
+        marca: [14]
+        diu: El resultat és el mateix. La diferència és qui en té la responsabilitat, tu a cada accés o el disseny des del principi.
+        escena:
+          caixes:
+            nota: {pos: [50, 90], text: si oblides el pany - cap avís, tipus: nota, color: error}
+
+  - titol: Què hi guanyes
+    objectiu: L’estat té un sol amo, i una fallada queda tancada dins d’un procés.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - tanca: true
+        marca: []
+        diu: Per mantenir el codi, per saber qui canvia una dada només cal llegir un actor. No cal buscar pel programa sencer.
+        escena:
+          neteja: true
+          caixes:
+            actor: {pos: [50, 30], text: Score, sub: únic amo de points, tipus: dades, ample: 280}
+            a: {pos: [20, 72], text: A, tipus: funcio}
+            b: {pos: [50, 72], text: B, tipus: funcio}
+            c: {pos: [80, 72], text: C, tipus: funcio}
+          fletxes:
+            - {de: a, a: actor}
+            - {de: b, a: actor}
+            - {de: c, a: actor}
+        envia:
+          - {de: c, a: actor, text: add}
+      - diu: Una fallada queda aïllada. Si un actor cau, les dades dels altres no es fan malbé, perquè mai no les ha tocat.
+        escena:
+          caixes:
+            b: {tipus: error, sub: ha caigut}
+            actor: {sub: continua sencer}
+          fletxes:
+            - {de: a, a: actor}
+            - {de: b, a: actor, trencada: true}
+            - {de: c, a: actor}
+        envia:
+          - {de: a, a: actor, text: add}
+      - diu: Un missatge també pot anar a un altre ordinador. Erlang fa servir la mateixa exclamació per enviar a un altre node.
+        escena:
+          neteja: true
+          caixes:
+            m1: {pos: [24, 35], mida: [40, 50], text: ordinador 1, tipus: grup}
+            m2: {pos: [76, 35], mida: [40, 50], text: ordinador 2, tipus: grup}
+            a: {pos: [24, 38], text: main, tipus: funcio}
+            b: {pos: [76, 38], text: Score, tipus: dades}
+          fletxes:
+            - {de: a, a: b}
+        envia:
+          - {de: a, a: b, text: add}
+      - diu: Per a la seguretat, cada dada té una sola porta d’entrada. Els missatges es poden comprovar tots en aquell punt.
+        escena:
+          neteja: true
+          caixes:
+            porta: {pos: [50, 35], text: receive, sub: una sola porta, tipus: funcio, ample: 260}
+            dada: {pos: [86, 35], text: points, tipus: dades}
+            bo: {pos: [14, 22], text: add, tipus: extern}
+            dolent: {pos: [14, 58], text: rar, tipus: error}
+          fletxes:
+            - {de: bo, a: porta}
+            - {de: dolent, a: porta, trencada: true}
+            - {de: porta, a: dada}
+        envia:
+          - {de: bo, a: porta, text: add}
+          - {de: dolent, a: porta, text: "?", ok: false}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Els missatges també tenen un preu, i no tot necessita actors.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: simple.pseudo
+        linies: |
+          score = score + 1
+        diu: Si el programa té un sol fil, no cal res de tot això. Una variable és més simple i més ràpida.
+        escena:
+          neteja: true
+          caixes:
+            fil: {pos: [28, 40], text: main, sub: un sol fil, tipus: funcio}
+            dada: {pos: [72, 40], text: score, tipus: dades}
+            ok: {pos: [50, 75], text: sense concurrència no cal actor, tipus: nota, color: en_marxa}
+          fletxes:
+            - {de: fil, a: dada}
+      - diu: Una bústia d’Erlang no té límit. Si arriben més missatges dels que l’actor pot processar, va creixent i ocupa memòria.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [16, 40], text: molts, sub: envien de pressa, tipus: funcio}
+            bustia: {pos: [52, 40], text: mailbox, sub: creix, tipus: error, camps: ["add add add", "add add add"]}
+            actor: {pos: [85, 40], text: Score, sub: lent, tipus: dades}
+          fletxes:
+            - {de: a, a: bustia}
+            - {de: bustia, a: actor}
+        envia:
+          - {de: a, a: bustia, text: add}
+      - diu: Les dades grans també costen, perquè un missatge normalment es copia. Compartir memòria és més ràpid si només es llegeix.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [20, 40], text: A, sub: una còpia, tipus: funcio, camps: ["[dades]"]}
+            b: {pos: [80, 40], text: B, sub: una altra còpia, tipus: funcio, camps: ["[dades]"]}
+          fletxes:
+            - {de: a, a: b}
+        envia:
+          - {de: a, a: b, text: dades}
+      - diu: I els actors no eliminen tots els encallaments. Si dos actors esperen la resposta de l’altre, tots dos es queden aturats.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [24, 40], text: actor A, sub: esperant B, tipus: error}
+            b: {pos: [76, 40], text: actor B, sub: esperant A, tipus: error}
+          fletxes:
+            - {de: a, a: b, trencada: true, desplaca: 18}
+            - {de: b, a: a, trencada: true, desplaca: 18}
+
+resum:
+  - Un actor és l’únic amo de les seves dades.
+  - Els actors no comparteixen memòria, només s’envien missatges.
+  - Els missatges treuen els panys, però tenen un cost en còpies i en cua.
+practica: fes un actor comptador en Erlang i envia-li tres missatges des de tres processos.

@@ -1,0 +1,448 @@
+titol: Observer
+capcalera: [Observer, Avisar sense saber a qui]
+presentacio: Observer
+inici_parlat: Un partit de futbol canvia de resultat. El marcador de l’estadi, el mòbil i les estadístiques ho han de saber de seguida.
+escena:
+  caixes:
+    partit: {pos: [50, 25], text: partit, sub: "1 - 0", tipus: objecte, ample: 240}
+    marcador: {pos: [18, 75], text: marcador, tipus: dades}
+    mobil: {pos: [50, 75], text: mòbil, tipus: dades}
+    estadistiques: {pos: [82, 75], text: estadístiques, tipus: dades}
+  fletxes:
+    - {de: partit, a: marcador}
+    - {de: partit, a: mobil}
+    - {de: partit, a: estadistiques}
+
+passos:
+  - titol: El problema
+    objectiu: El codi que canvia ha de conèixer tothom que vol saber-ho.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: goal.pseudo
+        linies: |
+          function goal(game)
+            game.score += 1
+            scoreboard.show(game.score)
+            phone.notify(game.score)
+            stats.save(game.score)
+        diu: Aquesta funció suma un gol. Després avisa, un per un, tots els que han de saber el resultat.
+        escena:
+          neteja: true
+          caixes:
+            goal: {pos: [50, 22], text: goal, sub: suma i avisa, tipus: funcio, ample: 280}
+            scoreboard: {pos: [18, 75], text: scoreboard, tipus: dades}
+            phone: {pos: [50, 75], text: phone, tipus: dades}
+            stats: {pos: [82, 75], text: stats, tipus: dades}
+          fletxes:
+            - {de: goal, a: scoreboard}
+            - {de: goal, a: phone}
+            - {de: goal, a: stats}
+        envia:
+          - {de: goal, a: scoreboard, text: "1"}
+          - {de: goal, a: phone, text: "1"}
+          - {de: goal, a: stats, text: "1"}
+      - marca: [3, 4, 5]
+        diu: Sumar un gol és una sola línia. Les altres tres lliguen el partit a tres programes que no hi tenen res a veure.
+        escena:
+          caixes:
+            goal: {tipus: error, sub: ho coneix tot}
+      - codi: goal.pseudo
+        linies: |
+          function goal(game)
+            game.score += 1
+            scoreboard.show(game.score)
+            phone.notify(game.score)
+            stats.save(game.score)
+            radio.announce(game.score)
+        marca: [6]
+        diu: Ara arriba una ràdio que vol el resultat. Hem d’obrir la funció del gol, encara que el gol no hagi canviat gens.
+        escena:
+          caixes:
+            scoreboard: {pos: [14, 75]}
+            phone: {pos: [38, 75]}
+            stats: {pos: [62, 75]}
+            radio: {pos: [86, 75], text: radio, tipus: error}
+          fletxes:
+            - {de: goal, a: scoreboard}
+            - {de: goal, a: phone}
+            - {de: goal, a: stats}
+            - {de: goal, a: radio}
+
+  - titol: La idea
+    objectiu: Qui vol saber-ho es dona d’alta, i l’objecte només recorre una llista.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: game.pseudo
+        linies: |
+          class Game
+            score = 0
+            listeners = []
+
+            subscribe(fn)
+              listeners.add(fn)
+
+            goal()
+              score += 1
+              for fn in listeners
+                fn(score)
+        marca: [3]
+        diu: Canviem el repartiment. El partit només guarda una llista, i de moment és buida. No sap qui hi haurà.
+        escena:
+          neteja: true
+          caixes:
+            game: {pos: [50, 20], text: Game, camps: ["score = 0", "listeners = 0"], ample: 300}
+            screen: {pos: [18, 78], text: screen, tipus: dades}
+            phone: {pos: [50, 78], text: phone, tipus: dades}
+            stats: {pos: [82, 78], text: stats, tipus: dades}
+      - marca: [5, 6]
+        diu: Qui vol saber-ho es dona d’alta. Dona al partit una funció perquè la cridi més tard, i això es diu [[callback]].
+        envia:
+          - {de: screen, a: game, text: subscribe}
+          - {de: phone, a: game, text: subscribe}
+      - marca: [3]
+        diu: La llista ja té dues funcions. Són dos subscriptors, i el partit no sap què fa cap d’ells.
+        escena:
+          caixes:
+            game: {camps: ["score = 0", "listeners = 2"]}
+          fletxes:
+            - {de: screen, a: game, discontinua: true}
+            - {de: phone, a: game, discontinua: true}
+      - marca: [8, 9, 10, 11]
+        diu: Quan hi ha un gol, el partit suma un punt i recorre la llista. Crida cada funció amb el resultat nou.
+        escena:
+          caixes:
+            game: {camps: ["score = 1", "listeners = 2"]}
+        envia:
+          - {de: game, a: screen, text: "1"}
+          - {de: game, a: phone, text: "1"}
+      - marca: [10, 11]
+        diu: Això és el patró Observer. Un objecte canvia, i tots els que l’observen reben l’avís sense que ell els conegui.
+        escena:
+          caixes:
+            nota: {pos: [82, 50], text: cap nom, tipus: nota, color: accent}
+      - codi: game.pseudo
+        linies: |
+          class Game
+            score = 0
+            listeners = []
+
+            subscribe(fn)
+              listeners.add(fn)
+
+            unsubscribe(fn)
+              listeners.remove(fn)
+
+            goal()
+              score += 1
+              for fn in listeners
+                fn(score)
+        marca: [8, 9]
+        diu: Si arriba un subscriptor nou, Game no canvia. I qui ja no vol avisos es dona de baixa i surt de la llista.
+        escena:
+          caixes:
+            nota: null
+            game: {camps: ["score = 1", "listeners = 2"]}
+          fletxes:
+            - {de: screen, a: game, discontinua: true}
+            - {de: stats, a: game, discontinua: true}
+        envia:
+          - {de: stats, a: game, text: subscribe}
+          - {de: phone, a: game, text: unsubscribe}
+      - marca: [13, 14]
+        diu: Al gol següent només reben l’avís els que són a la llista. El mòbil ja no hi és.
+        escena:
+          caixes:
+            game: {camps: ["score = 2", "listeners = 2"]}
+            phone: null
+        envia:
+          - {de: game, a: screen, text: "2"}
+          - {de: game, a: stats, text: "2"}
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: Una llista feta a mà, un sistema d’esdeveniments o una cua per a cada subscriptor.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: observer.py
+        linies: |
+          class Game:
+              def __init__(self):
+                  self.score = 0
+                  self.listeners = []
+
+              def subscribe(self, fn):
+                  self.listeners.append(fn)
+
+              def goal(self):
+                  self.score += 1
+                  for fn in self.listeners:
+                      fn(self.score)
+
+          game = Game()
+          game.subscribe(lambda s: print("screen:", s))
+          game.subscribe(lambda s: print("phone:", s))
+          game.goal()
+        marca: [15, 16]
+        diu: "[[Python]] ho fa amb una llista normal, perquè una funció és un valor. Cada [[lambda]] és una funció sense nom."
+        escena:
+          neteja: true
+          caixes:
+            game: {pos: [50, 20], text: game, sub: list, tipus: objecte, ample: 240}
+            screen: {pos: [28, 75], text: lambda, sub: screen, tipus: dades}
+            phone: {pos: [72, 75], text: lambda, sub: phone, tipus: dades}
+          fletxes:
+            - {de: game, a: screen}
+            - {de: game, a: phone}
+      - executa: true
+        marca: [11, 12]
+        diu: Tot passa dins de la crida a [[goal]]. El partit no continua fins que cada funció ha acabat.
+        envia:
+          - {de: game, a: screen, text: "1"}
+          - {de: game, a: phone, text: "1"}
+      - codi: events.js
+        linies: |
+          const EventEmitter = require("node:events");
+
+          const game = new EventEmitter();
+
+          const screen = s => console.log("screen:", s);
+          game.on("goal", screen);
+          game.on("goal", s => console.log("phone:", s));
+
+          game.emit("goal", 1);
+          game.off("goal", screen);
+          game.emit("goal", 2);
+        marca: [1, 3]
+        diu: "[[Node]], que executa [[JavaScript]] fora del navegador, ja porta aquesta peça feta. Es diu [[EventEmitter]], i la llista és a dins."
+        escena:
+          neteja: true
+          caixes:
+            game: {pos: [50, 18], text: game, sub: EventEmitter, tipus: objecte, ample: 280}
+            goal: {pos: [50, 48], text: "\"goal\"", sub: nom de l’esdeveniment, tipus: extern, ample: 280}
+            screen: {pos: [26, 82], text: screen, tipus: dades}
+            phone: {pos: [74, 82], text: phone, tipus: dades}
+          fletxes:
+            - {de: game, a: goal, text: emit}
+            - {de: goal, a: screen}
+            - {de: goal, a: phone}
+      - marca: [6, 7]
+        diu: Cada avís té un nom, que aquí és un text. La funció [[on]] apunta un subscriptor a aquest nom.
+        escena:
+          actiu: [goal]
+      - executa: true
+        marca: [10]
+        diu: Primer avisa tots dos. Després, la línia deu dona de baixa [[screen]], i al segon gol només respon [[phone]].
+        escena:
+          actiu: []
+        envia:
+          - {de: goal, a: screen, text: "1"}
+          - {de: goal, a: phone, text: "1"}
+          - {de: goal, a: phone, text: "2"}
+      - codi: channels.go
+        linies: |
+          package main
+
+          import "fmt"
+
+          func main() {
+            screen := make(chan int, 1)
+            phone := make(chan int, 1)
+            listeners := []chan int{screen, phone}
+
+            for _, ch := range listeners {
+              ch <- 1
+            }
+            fmt.Println("screen:", <-screen)
+            fmt.Println("phone:", <-phone)
+          }
+        marca: [6, 7]
+        diu: "[[Go]] pot fer-ho d’una altra manera. Cada subscriptor té un canal, que és una cua per passar valors."
+        escena:
+          neteja: true
+          caixes:
+            game: {pos: [50, 16], text: main, sub: envia i continua, tipus: funcio, ample: 280}
+            cua1: {pos: [26, 50], text: screen, sub: canal, tipus: extern}
+            cua2: {pos: [74, 50], text: phone, sub: canal, tipus: extern}
+            lector1: {pos: [26, 84], text: lector, tipus: dades}
+            lector2: {pos: [74, 84], text: lector, tipus: dades}
+          fletxes:
+            - {de: game, a: cua1}
+            - {de: game, a: cua2}
+            - {de: cua1, a: lector1}
+            - {de: cua2, a: lector2}
+      - executa: true
+        marca: [10, 11]
+        diu: Aquí no es crida cap funció. El valor es deixa a la cua, i qui l’espera el recull quan pot.
+        envia:
+          - {de: game, a: cua1, text: "1"}
+          - {de: game, a: cua2, text: "1"}
+          - {de: cua1, a: lector1, text: "1"}
+          - {de: cua2, a: lector2, text: "1"}
+
+  - titol: Què hi guanyes
+    objectiu: Peces separades, amb un perill clar, la llista recorda massa coses.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - codi: game.pseudo
+        linies: |
+          game.subscribe(scoreboard.show)
+          game.subscribe(radio.announce)
+          game.goal()
+        marca: [2]
+        diu: Per mantenir el codi, el partit i les pantalles poden canviar per separat. Afegir la ràdio és una línia més.
+        escena:
+          neteja: true
+          caixes:
+            game: {pos: [50, 22], text: Game, sub: no ha canviat, tipus: objecte, ample: 280}
+            scoreboard: {pos: [26, 75], text: scoreboard, tipus: dades}
+            radio: {pos: [74, 75], text: radio, sub: nova, tipus: dades}
+          fletxes:
+            - {de: scoreboard, a: game, discontinua: true}
+            - {de: radio, a: game, discontinua: true}
+        envia:
+          - {de: radio, a: game, text: subscribe}
+      - codi: leak.py
+        linies: |
+          listeners = []
+
+          class Screen:
+              alive = 0
+
+              def __init__(self):
+                  Screen.alive += 1
+                  listeners.append(self.show)
+
+              def show(self, score):
+                  print(score)
+
+              def __del__(self):
+                  Screen.alive -= 1
+
+          for _ in range(3):
+              Screen()
+
+          print("alive:", Screen.alive)
+          listeners.clear()
+          print("alive:", Screen.alive)
+        marca: [8]
+        diu: El preu és aquest. La llista guarda una referència a cada pantalla, i això la manté a la memòria.
+        escena:
+          neteja: true
+          caixes:
+            llista: {pos: [50, 18], text: listeners, sub: viu tot el programa, tipus: objecte, ample: 300}
+            a: {pos: [18, 72], text: Screen, sub: tancada, tipus: dades}
+            b: {pos: [50, 72], text: Screen, sub: tancada, tipus: dades}
+            c: {pos: [82, 72], text: Screen, sub: tancada, tipus: dades}
+          fletxes:
+            - {de: llista, a: a}
+            - {de: llista, a: b}
+            - {de: llista, a: c}
+      - marca: [16, 17]
+        diu: Aquest bucle crea tres pantalles i ningú més les fa servir. Normalment, [[Python]] les esborraria de seguida.
+        escena:
+          actiu: [a, b, c]
+      - executa: true
+        marca: [19, 20, 21]
+        diu: Però continuen vives, perquè la llista hi apunta. Això és una fuita de memòria, memòria que no es torna mai.
+        escena:
+          actiu: []
+          caixes:
+            a: {tipus: error, sub: encara viva}
+            b: {tipus: error, sub: encara viva}
+            c: {tipus: error, sub: encara viva}
+      - marca: [20, 21]
+        diu: Quan es buida la llista, ja ningú no hi apunta i les tres desapareixen. Per això cal donar-se de baixa sempre.
+        escena:
+          caixes:
+            a: null
+            b: null
+            c: null
+            buida: {pos: [50, 72], text: "alive: 0", tipus: nota, color: en_marxa}
+      - codi: leak.js
+        linies: |
+          const EventEmitter = require("node:events");
+
+          const game = new EventEmitter();
+          process.on("warning", w => console.log(w.name));
+
+          for (let i = 0; i < 11; i++) {
+            game.on("goal", () => {});
+          }
+          console.log(game.listenerCount("goal"));
+        marca: [6, 7, 8]
+        diu: Aquest error és tan habitual que [[Node]] avisa. Si un esdeveniment passa de deu subscriptors, escriu un avís.
+        escena:
+          neteja: true
+          caixes:
+            game: {pos: [50, 22], text: game, camps: ["goal: 11"], tipus: error, ample: 260}
+            avis: {pos: [50, 72], text: avís de Node, sub: possible fuita, tipus: extern, ample: 280}
+          fletxes:
+            - {de: game, a: avis}
+      - executa: true
+        diu: Només és un avís, i el programa continua. Pot ser que necessitis onze subscriptors, però val la pena mirar-ho.
+        envia:
+          - {de: game, a: avis, text: MaxListeners, color: avis}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Si només hi ha un destinatari fix, una crida directa s’entén millor.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: goal.pseudo
+        linies: |
+          function goal(game)
+            game.score += 1
+            scoreboard.show(game.score)
+        marca: [3]
+        diu: Si només hi ha un destinatari i no canvia, crida’l directament. Llegint la funció, ja saps què passa després.
+        escena:
+          neteja: true
+          caixes:
+            goal: {pos: [50, 25], text: goal, tipus: funcio, ample: 240}
+            scoreboard: {pos: [50, 72], text: scoreboard, tipus: dades}
+          fletxes:
+            - {de: goal, a: scoreboard}
+        envia:
+          - {de: goal, a: scoreboard, text: "1"}
+      - codi: game.pseudo
+        linies: |
+          goal()
+            score += 1
+            for fn in listeners
+              fn(score)
+        marca: [3, 4]
+        diu: En canvi, amb [[Observer]], llegir el codi no diu qui rep l’avís. Això només es veu mentre el programa s’executa.
+        escena:
+          neteja: true
+          caixes:
+            game: {pos: [50, 25], text: Game, sub: qui hi ha a la llista, tipus: objecte, ample: 300}
+            a: {pos: [18, 75], text: "...", tipus: extern}
+            b: {pos: [50, 75], text: "...", tipus: extern}
+            c: {pos: [82, 75], text: "...", tipus: extern}
+          fletxes:
+            - {de: game, a: a, discontinua: true}
+            - {de: game, a: b, discontinua: true}
+            - {de: game, a: c, discontinua: true}
+      - marca: [4]
+        diu: Una llista feta a mà té un altre perill. Si una funció falla i ningú no ho controla, les següents no reben res.
+        escena:
+          caixes:
+            a: {text: screen, tipus: dades}
+            b: {text: phone, tipus: error}
+            c: {text: stats, tipus: extern}
+        envia:
+          - {de: game, a: a, text: "1"}
+          - {de: game, a: b, text: "1"}
+          - {de: game, a: c, text: "1", ok: false, color: error}
+      - diu: Fes-lo servir quan diverses parts volen saber el mateix i canvien sense avisar. I cada alta ha de tenir la seva baixa.
+        escena:
+          neteja: true
+          caixes:
+            alta: {pos: [28, 45], text: subscribe, tipus: funcio, ample: 240}
+            baixa: {pos: [72, 45], text: unsubscribe, tipus: funcio, ample: 240}
+          fletxes:
+            - {de: alta, a: baixa, text: sempre}
+
+resum:
+  - Observer avisa una llista de subscriptors sense conèixer-los.
+  - Un subscriptor nou no canvia l’objecte que observa.
+  - Qui es dona d’alta s’ha de donar de baixa, o queda a la memòria.
+practica: afegeix unsubscribe a una llista de callbacks i comprova qui rep l’avís.

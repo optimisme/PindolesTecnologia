@@ -1,0 +1,402 @@
+titol: Repository
+capcalera: [Repository, Amagar on es guarden les dades]
+presentacio: Repository
+inici_parlat: Una botiga guarda els seus usuaris en una base de dades. Les consultes estan repartides per tot el programa.
+
+passos:
+  - titol: El problema
+    objectiu: El programa sap massa coses de com es guarden les dades.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: scattered.pseudo
+        linies: |
+          function login(name)
+            q = "SELECT role FROM users WHERE name = ?"
+            row = db.query(q, name)
+
+          function invoice(name)
+            q = "SELECT role FROM users WHERE name = ?"
+            row = db.query(q, name)
+
+          function report()
+            q = "SELECT name, role FROM users"
+            rows = db.query(q)
+        marca: [2, 6, 10]
+        diu: Aquestes tres funcions fan feines diferents, però cada una escriu la seva consulta. Una consulta és una pregunta a la base de dades.
+        escena:
+          caixes:
+            login: {pos: [18, 18], text: login, tipus: funcio}
+            invoice: {pos: [50, 18], text: invoice, tipus: funcio}
+            report: {pos: [82, 18], text: report, tipus: funcio}
+            bd: {pos: [50, 76], text: base de dades, camps: [users], tipus: extern, ample: 300}
+          fletxes:
+            - {de: login, a: bd}
+            - {de: invoice, a: bd}
+            - {de: report, a: bd}
+        envia:
+          - {de: login, a: bd, text: SELECT}
+      - diu: Si la columna [[role]] canvia de nom, cal buscar-la per tot el programa. Cada consulta que oblidis fallarà quan s’executi.
+        escena:
+          caixes:
+            login: {tipus: error}
+            invoice: {tipus: error}
+            report: {tipus: error}
+            bd: {camps: ["role -> level"]}
+      - diu: Per provar [[login]], ara ens cal una base de dades en marxa, encara que només vulguem provar una regla.
+        escena:
+          caixes:
+            login: {tipus: funcio}
+            invoice: null
+            report: null
+            prova: {pos: [76, 18], text: prova, sub: només login, tipus: extern}
+          fletxes:
+            - {de: prova, a: login}
+            - {de: login, a: bd}
+        envia:
+          - {de: prova, a: login, text: login("ada")}
+          - {de: login, a: bd, text: SELECT}
+
+  - titol: La idea
+    objectiu: Les dades es veuen com una col·lecció, i el com queda amagat.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: repository.pseudo
+        linies: |
+          interface Users
+            add(name, role)
+            find(name)
+
+          function login(users, name)
+            role = users.find(name)
+        marca: [1, 2, 3]
+        diu: Fem que els usuaris semblin una col·lecció, com una llista. Es pot afegir i es pot buscar, i ningú no diu on són.
+        escena:
+          neteja: true
+          caixes:
+            login: {pos: [26, 12], text: login, tipus: funcio}
+            invoice: {pos: [74, 12], text: invoice, tipus: funcio}
+            users: {pos: [50, 48], text: Users, camps: ["add()", "find()"], tipus: objecte, ample: 300}
+          fletxes:
+            - {de: login, a: users}
+            - {de: invoice, a: users}
+      - marca: [6]
+        diu: La funció [[login]] ja no parla de taules ni de consultes. Demana un usuari pel nom, i això és tot el que sap.
+        envia:
+          - {de: login, a: users, text: find("ada")}
+      - diu: Darrere de la interfície hi pot haver una base de dades. Tot el codi de consultes viu en aquesta peça, i només aquí.
+        escena:
+          caixes:
+            sql: {pos: [50, 86], text: SqlUsers, sub: base de dades, tipus: dades, ample: 300}
+          fletxes:
+            - {de: login, a: users}
+            - {de: invoice, a: users}
+            - {de: sql, a: users, discontinua: true}
+        envia:
+          - {de: users, a: sql, text: find("ada")}
+          - {de: sql, a: users, text: admin}
+      - diu: També hi pot haver un diccionari a la memòria, que és ràpid i no necessita res més. El codi de dalt no nota el canvi.
+        escena:
+          caixes:
+            sql: {pos: [26, 86], sub: per al programa}
+            mem: {pos: [74, 86], text: MemoryUsers, sub: per a les proves, tipus: funcio, ample: 280}
+          fletxes:
+            - {de: login, a: users}
+            - {de: invoice, a: users}
+            - {de: sql, a: users, discontinua: true}
+            - {de: mem, a: users, discontinua: true}
+        envia:
+          - {de: users, a: mem, text: find("ada")}
+          - {de: mem, a: users, text: admin}
+      - diu: Això és el patró Repository. Un magatzem que té la forma d’una col·lecció i amaga com es guarden les dades.
+        escena:
+          actiu: [users]
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: El mateix codi funciona amb la memòria i amb la base de dades.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: memory_users.py
+        linies: |
+          class MemoryUsers:
+              def __init__(self):
+                  self.rows = {}
+              def add(self, name, role):
+                  self.rows[name] = role
+              def find(self, name):
+                  return self.rows.get(name)
+
+          def greet(users, name):
+              return f"{name} is {users.find(name)}"
+
+          users = MemoryUsers()
+          users.add("ada", "admin")
+          print(greet(users, "ada"))
+        marca: [1, 3]
+        diu: "[[Python]]: aquesta classe guarda els usuaris en un diccionari. Té les dues funcions de la interfície."
+        escena:
+          neteja: true
+          caixes:
+            greet: {pos: [50, 16], text: greet, tipus: funcio, ample: 240}
+            mem: {pos: [50, 66], text: MemoryUsers, camps: ['rows = {}'], tipus: dades, ample: 300}
+          fletxes:
+            - {de: greet, a: mem}
+      - executa: true
+        marca: [9, 10]
+        diu: La funció [[greet]] rep el repositori i li demana un nom. No sap que les dades són en un diccionari.
+        escena:
+          caixes:
+            mem: {camps: ["rows = {ada: admin}"]}
+        envia:
+          - {de: greet, a: mem, text: find("ada")}
+          - {de: mem, a: greet, text: admin}
+      - codi: sql_users.py
+        linies: |
+          import sqlite3
+
+          class SqlUsers:
+              def __init__(self):
+                  self.db = sqlite3.connect(":memory:")
+                  self.db.execute("CREATE TABLE users(name, role)")
+              def add(self, name, role):
+                  sql = "INSERT INTO users VALUES (?, ?)"
+                  self.db.execute(sql, (name, role))
+              def find(self, name):
+                  sql = "SELECT role FROM users WHERE name = ?"
+                  row = self.db.execute(sql, (name,)).fetchone()
+                  return row[0] if row else None
+
+          def greet(users, name):
+              return f"{name} is {users.find(name)}"
+
+          users = SqlUsers()
+          users.add("ada", "admin")
+          print(greet(users, "ada"))
+        marca: [5, 6]
+        diu: Ara fem servir [[SQLite]], una base de dades real que va dins del programa. Per a l’exemple, la guardem a la memòria.
+        escena:
+          neteja: true
+          caixes:
+            greet: {pos: [50, 12], text: greet, sub: no ha canviat, tipus: funcio, ample: 260}
+            sql: {pos: [50, 48], text: SqlUsers, sub: "add(), find()", tipus: objecte, ample: 300}
+            bd: {pos: [50, 84], text: SQLite, sub: taula users, tipus: dades, ample: 300}
+          fletxes:
+            - {de: greet, a: sql}
+            - {de: sql, a: bd}
+      - executa: true
+        marca: [15, 16]
+        diu: La funció [[greet]] és idèntica i la sortida també. Hem canviat el magatzem sense tocar qui el fa servir.
+        envia:
+          - {de: greet, a: sql, text: find("ada")}
+          - {de: sql, a: bd, text: SELECT}
+          - {de: bd, a: sql, text: admin}
+          - {de: sql, a: greet, text: admin}
+      - codi: users.go
+        linies: |
+          package main
+
+          import "fmt"
+
+          type Users interface {
+              Find(name string) string
+          }
+
+          type MemoryUsers map[string]string
+
+          func (m MemoryUsers) Find(name string) string {
+              return m[name]
+          }
+
+          func greet(users Users, name string) {
+              fmt.Println(name, "is", users.Find(name))
+          }
+
+          func main() {
+              greet(MemoryUsers{"ada": "admin"}, "ada")
+          }
+        marca: [5, 6, 7]
+        diu: "[[Go]] escriu el contracte amb una interfície. Així queda clar què ha de saber fer qualsevol magatzem."
+        escena:
+          neteja: true
+          caixes:
+            greet: {pos: [50, 14], text: greet, tipus: funcio, ample: 240}
+            users: {pos: [50, 48], text: Users, sub: interfície, tipus: objecte, ample: 280}
+            mem: {pos: [50, 84], text: MemoryUsers, sub: Find, tipus: dades, ample: 280}
+          fletxes:
+            - {de: greet, a: users}
+            - {de: mem, a: users, discontinua: true}
+      - executa: true
+        marca: [11, 12, 13]
+        diu: Aquí, un tipus compleix la interfície només per tenir la funció [[Find]]. El compilador ho comprova a la línia vint.
+        envia:
+          - {de: greet, a: users, text: Find("ada")}
+          - {de: users, a: mem, text: Find("ada")}
+          - {de: mem, a: greet, text: admin}
+
+  - titol: La consulta amb paràmetres
+    objectiu: Un text de fora no ha de poder canviar la consulta.
+    parlat: "Pas quatre: la consulta amb paràmetres."
+    accions:
+      - codi: inject.py
+        linies: |
+          import sqlite3
+
+          db = sqlite3.connect(":memory:")
+          db.execute("CREATE TABLE users(name, role)")
+          rows = [("ada", "admin"), ("bob", "guest")]
+          db.executemany("INSERT INTO users VALUES (?,?)", rows)
+
+          def find(name):
+              q = f"SELECT role FROM users WHERE name='{name}'"
+              return db.execute(q).fetchall()
+
+          print(find("bob"))
+          print(find("x' OR '1'='1"))
+        marca: [9]
+        diu: Tenir un sol lloc per a les consultes té un avantatge de seguretat. Mirem primer un error clàssic, a la línia nou.
+        escena:
+          neteja: true
+          caixes:
+            usuari: {pos: [50, 12], text: formulari, sub: "bob", tipus: extern, ample: 280}
+            consulta: {pos: [50, 48], text: consulta, camps: ["WHERE name='bob'"], tipus: objecte, ample: 340}
+            bd: {pos: [50, 84], text: base de dades, tipus: dades, ample: 280}
+          fletxes:
+            - {de: usuari, a: consulta}
+            - {de: consulta, a: bd}
+      - marca: [12]
+        diu: La consulta és un text, i el nom que arriba de fora s’hi enganxa enmig. Amb un nom normal, tot va bé.
+        envia:
+          - {de: usuari, a: consulta, text: bob}
+          - {de: consulta, a: bd, text: SELECT}
+          - {de: bd, a: consulta, text: guest}
+      - executa: true
+        marca: [13]
+        diu: Ara algú escriu un nom amb una cometa i un tros de [[SQL]]. El text canvia el significat de la consulta i surten tots els usuaris.
+        escena:
+          caixes:
+            usuari: {sub: "x' OR '1'='1", tipus: error}
+            consulta: {camps: ["WHERE name='x' OR '1'='1'"], tipus: error}
+        envia:
+          - {de: usuari, a: consulta, text: "x' OR '1'='1", color: error}
+          - {de: bd, a: consulta, text: "admin, guest", color: error}
+      - codi: inject.py
+        linies: |
+          import sqlite3
+
+          db = sqlite3.connect(":memory:")
+          db.execute("CREATE TABLE users(name, role)")
+          rows = [("ada", "admin"), ("bob", "guest")]
+          db.executemany("INSERT INTO users VALUES (?,?)", rows)
+
+          def find(name):
+              q = "SELECT role FROM users WHERE name=?"
+              return db.execute(q, (name,)).fetchall()
+
+          print(find("bob"))
+          print(find("x' OR '1'='1"))
+        marca: [9, 10]
+        diu: Això es diu injecció [[SQL]]. La solució és una consulta amb paràmetres. El text porta un interrogant i el valor viatja a part.
+        escena:
+          caixes:
+            usuari: {pos: [76, 12], sub: valor}
+            plantilla: {pos: [24, 12], text: plantilla, sub: "name=?", tipus: funcio, ample: 240}
+            consulta: {text: base de dades, camps: ["name = \"x' OR '1'='1\""], tipus: objecte, ample: 340, pos: [50, 52]}
+            bd: {text: "taula users", tipus: dades, pos: [50, 86]}
+          fletxes:
+            - {de: plantilla, a: consulta}
+            - {de: usuari, a: consulta}
+            - {de: consulta, a: bd}
+        envia:
+          - {de: plantilla, a: consulta, text: "name=?"}
+          - {de: usuari, a: consulta, text: valor}
+      - executa: true
+        marca: [13]
+        diu: La base de dades tracta el valor com una dada, mai com a codi. Cerca algú que es digui exactament així, i no hi ha ningú.
+        escena:
+          caixes:
+            consulta: {tipus: funcio}
+            usuari: {tipus: extern}
+        envia:
+          - {de: consulta, a: bd, text: cerca}
+          - {de: bd, a: consulta, text: "[]"}
+      - tanca: true
+        marca: [9]
+        diu: Compte, el patró sol no protegeix. Ajuda perquè tot el [[SQL]] és en un sol lloc, i només has de revisar aquest lloc.
+        escena:
+          neteja: true
+          caixes:
+            repo: {pos: [50, 40], text: SqlUsers, sub: l’únic amb SQL, tipus: funcio, ample: 300}
+            nota: {pos: [50, 72], text: "sempre amb paràmetres", tipus: nota, color: en_marxa}
+
+  - titol: Què hi guanyes
+    objectiu: Canvis en un sol lloc i proves sense base de dades.
+    parlat: "Pas cinc: què hi guanyes."
+    accions:
+      - diu: Per mantenir el codi, si canvia una columna només toques el repositori. Les regles de la botiga no se n’assabenten.
+        escena:
+          neteja: true
+          caixes:
+            login: {pos: [26, 15], text: login, sub: no canvia, tipus: funcio}
+            report: {pos: [74, 15], text: report, sub: no canvia, tipus: funcio}
+            repo: {pos: [50, 50], text: SqlUsers, sub: canvia aquí, tipus: error, ample: 300}
+            bd: {pos: [50, 86], text: base de dades, camps: ["role -> level"], tipus: extern, ample: 300}
+          fletxes:
+            - {de: login, a: repo}
+            - {de: report, a: repo}
+            - {de: repo, a: bd}
+      - diu: Les proves són més ràpides, perquè fan servir la versió de memòria. Només unes poques proves han de tocar la base de dades real.
+        escena:
+          neteja: true
+          caixes:
+            prova: {pos: [50, 15], text: prova, sub: login, tipus: extern, ample: 240}
+            mem: {pos: [50, 60], text: MemoryUsers, sub: sense base de dades, tipus: funcio, ample: 300}
+          fletxes:
+            - {de: prova, a: mem}
+        envia:
+          - {de: prova, a: mem, text: find("ada")}
+          - {de: mem, a: prova, text: admin}
+      - diu: El cost és una capa més per escriure, i dues versions que s’han de comportar igual. Si difereixen, les proves t’enganyen.
+        escena:
+          caixes:
+            prova: {pos: [50, 15]}
+            mem: {pos: [26, 62], sub: distingeix majúscules}
+            sql: {pos: [74, 62], text: SqlUsers, sub: potser no, tipus: error, ample: 280}
+          fletxes:
+            - {de: prova, a: mem}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Consultes grans i programes petits no el necessiten.
+    parlat: "Pas sis: quan no fer-lo servir."
+    accions:
+      - codi: report.pseudo
+        linies: |
+          SELECT city, SUM(amount)
+          FROM orders JOIN users ON orders.user = users.id
+          GROUP BY city
+          HAVING SUM(amount) > 1000
+        marca: [2, 3, 4]
+        diu: Un informe que creua taules és una consulta pensada per a la base de dades. Amagar-la darrere d’una col·lecció no ajuda.
+        escena:
+          neteja: true
+          caixes:
+            informe: {pos: [50, 22], text: informe, sub: consulta directa, tipus: funcio, ample: 300}
+            bd: {pos: [50, 72], text: base de dades, sub: "orders + users", tipus: extern, ample: 300}
+          fletxes:
+            - {de: informe, a: bd}
+        envia:
+          - {de: informe, a: bd, text: SELECT}
+      - codi: script.pseudo
+        linies: |
+          rows = db.query("SELECT count(*) FROM users")
+          print(rows[0])
+        diu: Un programa de poques línies amb una consulta tampoc el necessita. Quan no hi ha res per canviar, una capa només fa nosa.
+        escena:
+          neteja: true
+          caixes:
+            guio: {pos: [50, 30], text: script, sub: una consulta, tipus: funcio, ample: 300}
+            ok: {pos: [50, 66], text: sense capes, tipus: nota, color: en_marxa}
+
+resum:
+  - Repository fa que les dades semblin una col·lecció.
+  - Pots canviar el magatzem sense tocar qui el fa servir.
+  - Les consultes amb paràmetres eviten la injecció SQL.
+practica: escriu un repositori de notes en memòria i un altre amb SQLite.

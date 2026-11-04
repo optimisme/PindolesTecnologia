@@ -1,0 +1,360 @@
+titol: Composite
+capcalera: [Composite, Tractar una fulla i un arbre de la mateixa manera]
+presentacio: Composite
+inici_parlat: Un programa vol saber quant ocupa una carpeta. Una carpeta té fitxers i altres carpetes, i aquestes en poden tenir més a dins.
+
+passos:
+  - titol: El problema
+    objectiu: Cada nivell de carpetes demana un altre bucle.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: total.pseudo
+        linies: |
+          function total(items)
+            sum = 0
+            for item in items
+              if item.type == "file"
+                sum = sum + item.kb
+              if item.type == "folder"
+                for child in item.children
+                  sum = sum + child.kb
+            return sum
+        marca: [4, 6]
+        diu: Aquesta funció suma el que ocupa una llista d’elements. Per a cada element, pregunta si és un fitxer o una carpeta.
+        escena:
+          caixes:
+            total: {pos: [50, 12], text: total, sub: pregunta el tipus, tipus: funcio, ample: 300}
+            notes: {pos: [24, 45], text: notes.txt, sub: fitxer, tipus: dades}
+            photos: {pos: [72, 45], text: photos/, sub: carpeta, tipus: objecte}
+          fletxes:
+            - {de: total, a: notes}
+            - {de: total, a: photos}
+      - marca: [7, 8]
+        diu: Si és una carpeta, un segon bucle en recorre els fills. Un fill és cada element que hi ha a dins.
+        escena:
+          caixes:
+            a: {pos: [50, 86], text: a.jpg, sub: fitxer, tipus: dades}
+            b: {pos: [84, 86], text: b.jpg, sub: fitxer, tipus: dades}
+          fletxes:
+            - {de: total, a: notes}
+            - {de: total, a: photos}
+            - {de: photos, a: a}
+            - {de: photos, a: b}
+        envia:
+          - {de: total, a: photos, text: children}
+      - marca: [8]
+        diu: Però una carpeta també pot contenir una altra carpeta. La línia vuit demana els quilobytes d’una carpeta, i una carpeta no en té.
+        escena:
+          caixes:
+            notes: {pos: [20, 45]}
+            a: {pos: [20, 86]}
+            b: {pos: [50, 86]}
+            raw: {pos: [80, 86], text: raw/, sub: carpeta, tipus: error}
+          fletxes:
+            - {de: total, a: notes}
+            - {de: total, a: photos}
+            - {de: photos, a: a}
+            - {de: photos, a: b}
+            - {de: photos, a: raw, trencada: true}
+        envia:
+          - {de: photos, a: raw, text: child.kb, ok: false}
+      - diu: Podem afegir un altre bucle, però només arribaria un nivell més avall. No sabem quants nivells hi haurà.
+        escena:
+          caixes:
+            total: {tipus: error, sub: un bucle per nivell}
+
+  - titol: La idea
+    objectiu: Fulles i carpetes responen a la mateixa pregunta.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: composite.pseudo
+        linies: |
+          class File
+            function size()
+              return kb
+
+          class Folder
+            function size()
+              sum = 0
+              for child in children
+                sum = sum + child.size()
+              return sum
+        marca: [2, 6]
+        diu: Canviem la pregunta. Ara no mirem el tipus, sinó que demanem a cada element quant ocupa, amb una funció que tots tenen.
+        escena:
+          neteja: true
+          caixes:
+            programa: {pos: [50, 7], text: programa, tipus: extern}
+            docs: {pos: [50, 29], text: docs/, camps: ["sum = 0"], tipus: objecte}
+            notes: {pos: [20, 58], text: notes.txt, sub: 100 KB, tipus: dades}
+            photos: {pos: [70, 58], text: photos/, camps: ["sum = 0"], tipus: objecte}
+            a: {pos: [48, 88], text: a.jpg, sub: 300 KB, tipus: dades}
+            b: {pos: [86, 88], text: b.jpg, sub: 200 KB, tipus: dades}
+          fletxes:
+            - {de: programa, a: docs}
+            - {de: docs, a: notes}
+            - {de: docs, a: photos}
+            - {de: photos, a: a}
+            - {de: photos, a: b}
+      - diu: El programa només pregunta a la carpeta de dalt. No sap què hi ha a dins ni quants nivells té.
+        envia:
+          - {de: programa, a: docs, text: size()}
+      - marca: [8, 9]
+        diu: La carpeta fa la mateixa pregunta a cada fill. El primer és un fitxer, i respon de seguida.
+        envia:
+          - {de: docs, a: notes, text: size()}
+          - {de: notes, a: docs, text: "100"}
+      - marca: [2, 3]
+        diu: El segon fill és una carpeta, però per a qui pregunta no hi ha cap diferència. Aquesta carpeta també pregunta als seus fills.
+        escena:
+          caixes:
+            docs: {camps: ["sum = 100"]}
+        envia:
+          - {de: docs, a: photos, text: size()}
+          - {de: photos, a: a, text: size()}
+          - {de: a, a: photos, text: "300"}
+          - {de: photos, a: b, text: size()}
+          - {de: b, a: photos, text: "200"}
+      - marca: [10]
+        diu: Quan tots han respost, la carpeta torna la seva suma a qui li ha preguntat.
+        escena:
+          caixes:
+            photos: {camps: ["sum = 500"]}
+        envia:
+          - {de: photos, a: docs, text: "500"}
+      - diu: La carpeta de dalt ja té la resposta, sis-cents quilobytes. El programa ha fet una sola pregunta.
+        escena:
+          caixes:
+            docs: {camps: ["sum = 600"]}
+        envia:
+          - {de: docs, a: programa, text: "600"}
+      - marca: [3, 9]
+        diu: La línia nou crida la mateixa funció sobre una part més petita. Això és la recursió, i s’atura quan arriba a un fitxer.
+        escena:
+          actiu: [notes, a, b]
+      - diu: En un arbre, una fulla és un element sense fills, com un fitxer. Composite vol dir tractar una fulla i una branca de la mateixa manera.
+        escena:
+          actiu: [docs, photos, notes, a, b]
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: Amb classes, cada peça respon sola. Amb tipus suma, una funció tria el cas.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: composite.py
+        linies: |
+          class File:
+              def __init__(self, kb):
+                  self.kb = kb
+              def size(self):
+                  return self.kb
+
+          class Folder:
+              def __init__(self, *children):
+                  self.children = children
+              def size(self):
+                  return sum(c.size() for c in self.children)
+
+          docs = Folder(File(100), Folder(File(300), File(200)))
+          print(docs.size())
+        marca: [4, 10]
+        diu: "[[Python]] només demana que cada objecte tingui una funció [[size]]. Les dues classes no comparteixen cap declaració."
+        escena:
+          neteja: true
+          caixes:
+            folder: {pos: [50, 20], text: Folder, sub: "size(): suma els fills", tipus: objecte, ample: 300}
+            file: {pos: [24, 72], text: File, sub: "size(): kb", tipus: dades}
+            altre: {pos: [74, 72], text: Folder, sub: "size(): suma els fills", tipus: objecte}
+          fletxes:
+            - {de: folder, a: file, text: "c.size()"}
+            - {de: folder, a: altre, text: "c.size()"}
+      - executa: true
+        marca: [11]
+        diu: La línia onze no mira què és cada fill. Només li demana la mida, i el resultat és sis-cents.
+        envia:
+          - {de: folder, a: file, text: size()}
+          - {de: file, a: folder, text: "100"}
+          - {de: folder, a: altre, text: size()}
+          - {de: altre, a: folder, text: "500"}
+      - diu: Un tipus nou, com un enllaç, és una classe nova amb [[size]]. Les classes que ja hi havia no es toquen.
+        tanca: true
+        escena:
+          caixes:
+            folder: {pos: [50, 20]}
+            file: {pos: [18, 72]}
+            altre: {pos: [50, 72], sub: "size(): suma"}
+            nou: {pos: [83, 72], text: Link, sub: "size()", tipus: funcio, ample: 180}
+          fletxes:
+            - {de: folder, a: file}
+            - {de: folder, a: altre}
+            - {de: folder, a: nou, text: tipus nou}
+      - codi: composite.rs
+        linies: |
+          use Node::*;
+
+          enum Node {
+              File(u32),
+              Folder(Vec<Node>),
+          }
+
+          fn size(node: &Node) -> u32 {
+              match node {
+                  File(kb) => *kb,
+                  Folder(kids) => kids.iter().map(size).sum(),
+              }
+          }
+
+          fn main() {
+              let photos = Folder(vec![File(300), File(200)]);
+              let docs = Folder(vec![File(100), photos]);
+              println!("{}", size(&docs));
+          }
+        marca: [3, 4, 5, 6]
+        diu: "[[Rust]] ho pot dir amb un [[enum]]. Un node és un fitxer o bé una carpeta amb més nodes, i res més. Això es diu tipus suma."
+        escena:
+          neteja: true
+          caixes:
+            node: {pos: [50, 16], text: Node, sub: un dels dos casos, tipus: objecte, ample: 300}
+            file: {pos: [26, 56], text: File, sub: "u32", tipus: dades}
+            folder: {pos: [74, 56], text: Folder, sub: "Vec<Node>", tipus: dades}
+          fletxes:
+            - {de: node, a: file}
+            - {de: node, a: folder}
+      - executa: true
+        marca: [9, 10, 11, 12]
+        diu: Ara una sola funció tria el cas amb [[match]]. La carpeta torna a cridar [[size]] per a cada fill, i si falta un cas no compila.
+        escena:
+          caixes:
+            node: {text: size, sub: match, tipus: funcio}
+            nota: {pos: [50, 86], text: "Folder torna a cridar size", tipus: nota, color: accent}
+          fletxes:
+            - {de: node, a: file}
+            - {de: node, a: folder}
+            - {de: folder, a: node, text: recursió, desplaca: 26}
+        envia:
+          - {de: node, a: folder, text: docs}
+          - {de: folder, a: node, text: photos, desplaca: 26}
+          - {de: node, a: file, text: "300"}
+      - codi: composite.hs
+        linies: |
+          data Node = File Int | Folder [Node]
+
+          size :: Node -> Int
+          size (File kb) = kb
+          size (Folder children) = sum (map size children)
+
+          main :: IO ()
+          main = print (size docs)
+            where
+              photos = Folder [File 300, File 200]
+              docs = Folder [File 100, photos]
+        marca: [1]
+        diu: "[[Haskell]] escriu el mateix tipus en una línia. La barra vertical vol dir o bé, i una carpeta conté una llista de nodes."
+        escena:
+          neteja: true
+          caixes:
+            calcul: {pos: [50, 40], text: size docs, camps: ["= sum [size notes, size photos]"], tipus: objecte}
+      - marca: [4, 5]
+        diu: Cada cas és una línia de la funció. Si el valor és una carpeta, es calcula la mida de cada fill i se sumen.
+        escena:
+          caixes:
+            calcul: {camps: ["= sum [size notes, size photos]", "= sum [100, sum [300, 200]]"]}
+      - executa: true
+        diu: Les crides es van resolent de dins cap a fora, fins que queda un sol número.
+        escena:
+          caixes:
+            calcul: {camps: ["= sum [size notes, size photos]", "= sum [100, sum [300, 200]]", "= sum [100, 500]", "= 600"]}
+            nota: {pos: [50, 75], text: "de les fulles cap a l’arrel", tipus: nota, color: en_marxa}
+      - tanca: true
+        diu: Les dues formes tenen un cost diferent. Amb classes és fàcil afegir un tipus, i amb tipus suma és fàcil afegir una operació.
+        escena:
+          neteja: true
+          caixes:
+            classes: {pos: [28, 30], text: Classes, camps: [tipus nou fàcil, operació a cada classe], tipus: objecte}
+            suma: {pos: [72, 30], text: Tipus suma, camps: [operació fàcil, tipus a cada match], tipus: dades}
+            nota: {pos: [50, 72], text: "cap de les dues és millor sempre", tipus: nota, color: accent}
+
+  - titol: Què hi guanyes
+    objectiu: El codi no depèn de la forma de l’arbre.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - diu: Per mantenir el codi, qui fa servir l’arbre no ha de saber quants nivells té. L’arbre pot créixer i aquest codi no canvia.
+        escena:
+          neteja: true
+          caixes:
+            programa: {pos: [50, 12], text: programa, sub: una sola crida, tipus: extern, ample: 240}
+            arrel: {pos: [50, 48], text: docs/, sub: tants nivells com calgui, tipus: objecte}
+            mida: {pos: [24, 84], text: size(), tipus: funcio}
+            cerca: {pos: [76, 84], text: count(), sub: operació nova, tipus: funcio}
+          fletxes:
+            - {de: programa, a: arrel}
+            - {de: arrel, a: mida}
+            - {de: arrel, a: cerca}
+        envia:
+          - {de: programa, a: arrel, text: size()}
+      - diu: Per a la seguretat, compte amb un arbre que ve de fora. Un enllaç que apunta a una carpeta de dalt crea un cicle.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [50, 18], text: uploads/, tipus: objecte, ample: 240}
+            b: {pos: [50, 50], text: user/, tipus: objecte, ample: 240}
+            c: {pos: [50, 82], text: link, sub: apunta a uploads/, tipus: error, ample: 240}
+          fletxes:
+            - {de: a, a: b}
+            - {de: b, a: c}
+            - {de: c, a: a, trencada: true, desplaca: -150}
+        envia:
+          - {de: a, a: b, text: size()}
+          - {de: b, a: c, text: size()}
+      - diu: La recursió no acabaria mai, i el programa es quedaria sense memòria o sense pila. Per això cal limitar la profunditat o recordar per on has passat.
+        escena:
+          caixes:
+            limit: {pos: [84, 50], text: límit, sub: màxim de nivells, tipus: funcio}
+        envia:
+          - {de: c, a: a, text: size(), ok: false, desplaca: -150}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Sense niar, una llista és més clara que un arbre.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: invoices.pseudo
+        linies: |
+          function total(invoices)
+            sum = 0
+            for invoice in invoices
+              sum = sum + invoice.amount
+            return sum
+        marca: [3, 4]
+        diu: Aquestes factures no contenen altres factures. Una llista i un bucle ho resolen, i un arbre només afegiria peces.
+        escena:
+          neteja: true
+          caixes:
+            total: {pos: [50, 30], text: total, sub: un sol nivell, tipus: funcio, ample: 300}
+            f1: {pos: [18, 72], text: factura, tipus: dades}
+            f2: {pos: [50, 72], text: factura, tipus: dades}
+            f3: {pos: [82, 72], text: factura, tipus: dades}
+          fletxes:
+            - {de: total, a: f1}
+            - {de: total, a: f2}
+            - {de: total, a: f3}
+      - codi: file.pseudo
+        linies: |
+          class File
+            function add(child)
+              error "a file has no children"
+        marca: [2, 3]
+        diu: Tampoc forcis una interfície comuna si no ho és. Un fitxer no pot tenir fills, i aquesta funció només hi és per fallar.
+        escena:
+          neteja: true
+          caixes:
+            programa: {pos: [50, 25], text: programa, tipus: extern}
+            fitxer: {pos: [50, 72], text: File, sub: no té fills, tipus: error}
+          fletxes:
+            - {de: programa, a: fitxer, trencada: true}
+        envia:
+          - {de: programa, a: fitxer, text: add(child), ok: false}
+
+resum:
+  - Composite tracta una fulla i una branca amb la mateixa pregunta.
+  - La recursió recorre l’arbre sense saber quants nivells té.
+  - Si les dades són planes, n’hi ha prou amb una llista.
+practica: escriu una funció recursiva que compti els fitxers d’un arbre de carpetes.

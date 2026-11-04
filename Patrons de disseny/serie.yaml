@@ -1,0 +1,131 @@
+# Sèrie «Píndoles de Patrons de disseny». L’ordre de `llicons` determina la numeració dels vídeos,
+# la capçalera i la presentació parlada. Pla de la sèrie i guia d’estil: vegeu README.md.
+nom: Píndoles de Patrons de disseny
+etiqueta_curta: Patrons
+fps: 30
+veu:
+  nom: en-US-AndrewMultilingualNeural
+  velocitats: {ca-ES: "+5%", en-US: "+0%"}
+  pausa_canvi_idioma_ms: 250
+  endpoint: https://optimisme-6938-resource.cognitiveservices.azure.com/
+videos: output
+web: ""
+# Aspecte «Plànol»: fons indi com un plànol de delineant, amb groc d’ambre per a l’acció.
+tema:
+  nom: planol
+  resolucio: [1920, 1080]
+  colors:
+    fons: "#10122B"
+    panell: "#171A3A"
+    panell_alt: "#1E2247"
+    vora: "#2F3566"
+    ombra: "#00000000"
+    text: "#EEF0FA"
+    secundari: "#A3A9CC"
+    accent: "#FFC857"
+    accent_suau: "#3B3218"
+    sobre_accent: "#2A1E00"
+    en_marxa: "#6EE7B7"
+    en_marxa_suau: "#14362F"
+    aturat: "#A3A9CC"
+    error: "#FB7185"
+    error_suau: "#431C2C"
+    avis: "#FDBA74"
+    destacat: "#B9A5FF"
+    destacat_suau: "#2A2455"
+    info: "#7DD3FC"
+    terminal_fons: "#0B0D22"
+    terminal_capcalera: "#171A3A"
+    consola: "#070818"
+  fonts: {text: Inter, codi: JetBrains Mono}
+youtube:
+  llista: Píndoles de Patrons de disseny
+  etiquetes: [patrons de disseny, design patterns, programació, arquitectura, català, tutorial]
+
+llicons:
+  # Fonaments
+  - que-es-un-patro
+  - acoblament-cohesio
+  - estructures-objectes-funcions
+  - funcio-o-missatge
+  - heretar-compondre-interficies
+  - llenguatge-fa-desapareixer
+  # Crear i connectar
+  - factory
+  - builder
+  - singleton
+  - injeccio-dependencies
+  - recursos
+  # Variar el comportament
+  - strategy
+  - state
+  - command
+  - pipelines
+  - observer
+  - iterator
+  # Embolcallar i combinar
+  - adapter
+  - decorator
+  - proxy
+  - facade
+  - composite
+  - moduls-capes
+  # Dades
+  - immutabilitat
+  - tipus-suma
+  - repository
+  - event-sourcing
+  - memoria-cau
+  # Concurrència i errors
+  - productor-consumidor
+  - actors
+  - errors
+  - reintents
+  # Seguretat
+  - validar-frontera
+  - minim-privilegi
+  - fallar-segur
+  - estats-invalids
+  # Videojocs
+  - bucle-joc
+  - entitats-components
+  - object-pool
+  # Temps real
+  - publicar-subscriure
+  - contrapressio
+  - sincronitzar
+  # Sistemes operatius
+  - controladors
+  - mecanisme-politica
+  - interrupcions
+  # Tancament
+  - antipatrons
+  - refactoritzar
+  - triar-patro
+
+# Els noms de patrons, llenguatges i identificadors són en anglès perquè la veu anglesa els llegeixi.
+# Els termes propis d’una sola lliçó es marquen a la frase amb [[...]].
+termes_angles:
+  - Strategy
+  - Factory
+  - Builder
+  - Singleton
+  - State
+  - Command
+  - Observer
+  - Iterator
+  - Adapter
+  - Decorator
+  - Proxy
+  - Facade
+  - Composite
+  - Repository
+  - Objective-C
+  - Haskell
+  - Python
+  - JavaScript
+  - Java
+  - Rust
+  - Erlang
+  - Smalltalk
+  - Linux

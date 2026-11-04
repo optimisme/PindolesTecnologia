@@ -1,0 +1,447 @@
+titol: Entitats i components
+capcalera: [Entitats i components, Compondre en lloc d’heretar]
+presentacio: Entitats i components
+inici_parlat: Un joc té enemics, bales i torretes. Classificar-los amb herència sembla natural, fins que arriba una peça que no encaixa a l’arbre.
+
+passos:
+  - titol: El problema
+    objectiu: Un arbre d’herència profund no admet les combinacions noves.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: game.pseudo
+        linies: |
+          class Entity
+            position
+
+          class Mover extends Entity
+            velocity
+
+          class Enemy extends Mover
+            gun
+        diu: Cada classe afegeix una cosa a l’anterior. Una entitat té posició, un [[Mover]] es mou i un [[Enemy]] dispara.
+        escena:
+          caixes:
+            entity: {pos: [50, 12], text: Entity, sub: position, tipus: objecte, ample: 240}
+            mover: {pos: [50, 42], text: Mover, sub: velocity, tipus: objecte, ample: 240}
+            enemy: {pos: [50, 72], text: Enemy, sub: gun, tipus: objecte, ample: 240}
+          fletxes:
+            - {de: mover, a: entity, text: hereta}
+            - {de: enemy, a: mover, text: hereta}
+      - codi: game.pseudo
+        linies: |
+          class Entity
+            position
+
+          class Mover extends Entity
+            velocity
+
+          class Enemy extends Mover
+            gun
+
+          class Turret extends Enemy
+            velocity = 0   // it must not move
+        marca: [10, 11]
+        diu: Ara volem una torreta, que dispara però no es mou. L’arma és a [[Enemy]], i per tenir-la cal heretar també el moviment.
+        escena:
+          caixes:
+            entity: {pos: [50, 10]}
+            mover: {pos: [50, 34]}
+            enemy: {pos: [50, 58]}
+            turret: {pos: [50, 84], text: Turret, sub: hereta el que no vol, tipus: error, ample: 280}
+          fletxes:
+            - {de: mover, a: entity, text: hereta}
+            - {de: enemy, a: mover, text: hereta}
+            - {de: turret, a: enemy, trencada: true}
+      - codi: game.pseudo
+        linies: |
+          class Entity
+            position
+
+          class Mover extends Entity
+            velocity
+
+          class Enemy extends Mover
+            gun
+
+          class Turret extends Entity
+            gun            // copied from Enemy
+        marca: [10, 11]
+        diu: L’altra sortida és copiar l’arma a la torreta. Ara el mateix codi viu a dos llocs, i cada combinació nova empitjora l’arbre.
+        escena:
+          caixes:
+            entity: {pos: [28, 14]}
+            mover: {pos: [28, 46]}
+            enemy: {pos: [28, 78], sub: gun}
+            turret: {pos: [76, 46], sub: gun copiat}
+          fletxes:
+            - {de: mover, a: entity}
+            - {de: enemy, a: mover}
+            - {de: turret, a: entity}
+        envia:
+          - {de: enemy, a: turret, text: copia gun}
+
+  - titol: La idea
+    objectiu: Una entitat és un número, i les seves peces es combinen lliurement.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: world.pseudo
+        linies: |
+          entity 1: Position, Velocity, Gun   // enemy
+          entity 2: Position, Gun             // turret
+          entity 3: Position, Velocity        // bullet
+        diu: Trenquem l’arbre. Una entitat només és un número, i el que sap fer depèn de les peces que porta.
+        escena:
+          neteja: true
+          caixes:
+            e1: {pos: [13, 18], text: "1", sub: enemic, tipus: objecte, ample: 150}
+            e2: {pos: [13, 50], text: "2", sub: torreta, tipus: objecte, ample: 150}
+            e3: {pos: [13, 82], text: "3", sub: bala, tipus: objecte, ample: 150}
+            p1: {pos: [40, 18], text: Position, tipus: dades, ample: 170}
+            v1: {pos: [63, 18], text: Velocity, tipus: dades, ample: 160}
+            g1: {pos: [86, 18], text: Gun, tipus: dades, ample: 150}
+            p2: {pos: [40, 50], text: Position, tipus: dades, ample: 170}
+            g2: {pos: [86, 50], text: Gun, tipus: dades, ample: 150}
+            p3: {pos: [40, 82], text: Position, tipus: dades, ample: 170}
+            v3: {pos: [63, 82], text: Velocity, tipus: dades, ample: 160}
+      - marca: [2]
+        diu: Cada peça és un component, unes dades sense lògica. La torreta porta arma i no porta moviment, sense heretar res.
+        escena:
+          actiu: [e2, p2, g2]
+      - codi: world.pseudo
+        linies: |
+          entity 1: Position, Velocity, Gun   // enemy
+          entity 2: Position, Gun             // turret
+          entity 3: Position, Velocity        // bullet
+
+          system move
+            for each entity with Position, Velocity
+              position = position + velocity
+        marca: [5, 6, 7]
+        diu: La lògica va a part, en funcions anomenades sistemes. Un sistema recorre les entitats que tenen els components que necessita.
+        escena:
+          actiu: []
+          caixes:
+            e1: {pos: [13, 14]}
+            e2: {pos: [13, 40]}
+            e3: {pos: [13, 66]}
+            p1: {pos: [40, 14]}
+            v1: {pos: [63, 14]}
+            g1: {pos: [86, 14]}
+            p2: {pos: [40, 40]}
+            g2: {pos: [86, 40]}
+            p3: {pos: [40, 66]}
+            v3: {pos: [63, 66]}
+            move: {pos: [63, 90], text: move, tipus: funcio, ample: 200}
+      - diu: El sistema move toca la primera i la tercera. La torreta no té velocitat, i per això ni tan sols la mira.
+        escena:
+          fletxes:
+            - {de: move, a: v1}
+            - {de: move, a: v3}
+          actiu: [v1, v3]
+        envia:
+          - {de: move, a: v3, text: mou}
+      - diu: Això és el patró [[Entity Component System]]. Entitats per identificar, components per guardar i sistemes per actuar.
+        escena:
+          neteja: true
+          caixes:
+            ent: {pos: [18, 50], text: entitat, sub: un número, tipus: objecte, ample: 200}
+            comp: {pos: [50, 50], text: component, sub: dades, tipus: dades, ample: 200}
+            sist: {pos: [82, 50], text: sistema, sub: lògica, tipus: funcio, ample: 200}
+          fletxes:
+            - {de: ent, a: comp, text: té}
+            - {de: sist, a: comp, text: llegeix}
+
+  - titol: Codi real
+    objectiu: Una taula per component i una funció per sistema.
+    parlat: "Pas tres: codi real."
+    accions:
+      - codi: world.py
+        linies: |
+          position = {1: 10, 2: 5, 3: 20}
+          velocity = {1: 2, 3: 3}
+          gun = {1: "laser", 2: "cannon"}
+
+          def move():
+              for entity, speed in velocity.items():
+                  position[entity] += speed
+
+          move()
+          print(position)
+        marca: [1, 2, 3]
+        diu: "[[Python]] ho fa amb un diccionari per component. La clau és el número de l’entitat, i la torreta no apareix a velocity."
+        escena:
+          neteja: true
+          caixes:
+            pos: {pos: [27, 22], text: position, camps: ["1: 10", "2: 5", "3: 20"], tipus: dades, ample: 230}
+            vel: {pos: [73, 22], text: velocity, camps: ["1: 2", "3: 3"], tipus: dades, ample: 230}
+            move: {pos: [50, 76], text: move, sub: un sistema, tipus: funcio, ample: 240}
+          fletxes:
+            - {de: vel, a: move}
+            - {de: move, a: pos}
+      - executa: true
+        marca: [5, 6, 7]
+        diu: El sistema recorre només velocity. La torreta es queda a cinc, i les altres dues avancen.
+        escena:
+          caixes:
+            pos: {camps: ["1: 12", "2: 5", "3: 23"]}
+        envia:
+          - {de: vel, a: move, text: "1 i 3"}
+          - {de: move, a: pos, text: suma}
+      - codi: world.py
+        linies: |
+          position = {1: 10, 2: 5, 3: 20}
+          velocity = {1: 2, 3: 3}
+          gun = {1: "laser", 2: "cannon"}
+
+          def move():
+              for entity, speed in velocity.items():
+                  position[entity] += speed
+
+          def shoot():
+              for entity, kind in gun.items():
+                  print(entity, "fires", kind)
+
+          move()
+          shoot()
+        marca: [9, 10, 11]
+        diu: Un comportament nou és un sistema nou. El sistema shoot recorre gun, i no hem tocat cap classe perquè no n’hi ha.
+        escena:
+          caixes:
+            arma: {pos: [80, 22], text: gun, camps: ["1: laser", "2: cannon"], tipus: dades, ample: 210}
+            pos: {pos: [18, 22], ample: 210}
+            vel: {pos: [49, 22]}
+            move: {pos: [30, 76]}
+            shoot: {pos: [76, 76], text: shoot, sub: sistema nou, tipus: funcio, ample: 240}
+          fletxes:
+            - {de: vel, a: move}
+            - {de: move, a: pos}
+            - {de: arma, a: shoot}
+        envia:
+          - {de: arma, a: shoot, text: "1 i 2"}
+      - executa: true
+        diu: L’enemic i la torreta disparen, i la bala no. Només ha calgut decidir quins components porta cada entitat.
+        escena:
+          actiu: [shoot]
+      - tanca: true
+        diu: Motors com [[Bevy]], escrit en [[Rust]], organitzen tot el joc d’aquesta manera.
+        escena:
+          actiu: []
+
+  - titol: Les dades a la memòria
+    objectiu: Si les dades que fas servir són juntes, el processador les llegeix molt més de pressa.
+    parlat: "Pas quatre: les dades a la memòria."
+    accions:
+      - codi: layout.c
+        linies: |
+          #include <stdio.h>
+
+          struct Particle { float x, y, vx, vy, hp, age; };
+
+          int main(void) {
+            struct Particle ps[100] = {0};
+            ps[0].vx = 2;
+            for (int i = 0; i < 100; i++) {
+              ps[i].x += ps[i].vx;
+            }
+            printf("%.1f\n", ps[0].x);
+            return 0;
+          }
+        marca: [3, 8, 9, 10]
+        diu: Aquí hi ha una llista d’estructures, amb cent partícules. El bucle només vol x i vx, però a la memòria van barrejades amb la resta.
+        escena:
+          neteja: true
+          caixes:
+            n1: {pos: [50, 12], text: "array of structs: cada partícula sencera", tipus: nota, color: accent}
+            c0: {pos: [7, 34], text: x, tipus: funcio, ample: 84}
+            c1: {pos: [19.2, 34], text: y, tipus: extern, ample: 84}
+            c2: {pos: [31.4, 34], text: vx, tipus: funcio, ample: 84}
+            c3: {pos: [43.6, 34], text: vy, tipus: extern, ample: 84}
+            c4: {pos: [55.8, 34], text: hp, tipus: extern, ample: 84}
+            c5: {pos: [68, 34], text: age, tipus: extern, ample: 84}
+            c6: {pos: [80.2, 34], text: x, tipus: funcio, ample: 84}
+            c7: {pos: [92.4, 34], text: y, tipus: extern, ample: 84}
+            c8: {pos: [7, 47], text: vx, tipus: funcio, ample: 84}
+            c9: {pos: [19.2, 47], text: vy, tipus: extern, ample: 84}
+            c10: {pos: [31.4, 47], text: hp, tipus: extern, ample: 84}
+            c11: {pos: [43.6, 47], text: age, tipus: extern, ample: 84}
+            c12: {pos: [55.8, 47], text: x, tipus: funcio, ample: 84}
+            c13: {pos: [68, 47], text: y, tipus: extern, ample: 84}
+            c14: {pos: [80.2, 47], text: vx, tipus: funcio, ample: 84}
+            c15: {pos: [92.4, 47], text: vy, tipus: extern, ample: 84}
+      - diu: El processador no llegeix la memòria d’un en un. Porta un tros sencer, una línia, a la memòria cau, que és petita i molt ràpida.
+        escena:
+          caixes:
+            cpu: {pos: [50, 80], text: memòria cau, sub: una línia sencera d’un cop, tipus: objecte, ample: 340}
+            n2: {pos: [50, 59], text: una línia de 64 bytes (mida habitual), tipus: nota, color: secundari}
+          fletxes:
+            - {de: n2, a: cpu}
+        envia:
+          - {de: n2, a: cpu, text: línia}
+      - executa: true
+        diu: Aquesta línia porta x i vx, però també molts valors que el bucle no vol. Omplim la memòria cau de coses inútils.
+        escena:
+          caixes:
+            cpu: {sub: moltes dades sobren, tipus: error}
+      - codi: layout.c
+        linies: |
+          #include <stdio.h>
+
+          struct Particles {
+            float x[100], y[100], vx[100];
+            float vy[100], hp[100], age[100];
+          };
+
+          int main(void) {
+            static struct Particles ps;
+            ps.vx[0] = 2;
+            for (int i = 0; i < 100; i++) {
+              ps.x[i] += ps.vx[i];
+            }
+            printf("%.1f\n", ps.x[0]);
+            return 0;
+          }
+        marca: [3, 4, 5, 6, 12]
+        diu: La mateixa dada es pot guardar girada, una estructura de llistes. Totes les x juntes, totes les vx juntes, i així cada camp.
+        escena:
+          caixes:
+            n1: {text: "struct of arrays: cada camp junt", color: en_marxa}
+            c0: {text: x, tipus: funcio}
+            c1: {text: x, tipus: funcio}
+            c2: {text: x, tipus: funcio}
+            c3: {text: x, tipus: funcio}
+            c4: {text: x, tipus: funcio}
+            c5: {text: x, tipus: funcio}
+            c6: {text: x, tipus: funcio}
+            c7: {text: x, tipus: funcio}
+            c8: {text: x, tipus: funcio}
+            c9: {text: x, tipus: funcio}
+            c10: {text: x, tipus: funcio}
+            c11: {text: x, tipus: funcio}
+            c12: {text: x, tipus: funcio}
+            c13: {text: x, tipus: funcio}
+            c14: {text: x, tipus: funcio}
+            c15: {text: x, tipus: funcio}
+            cpu: {sub: tot el que porta es fa servir, tipus: funcio}
+        envia:
+          - {de: n2, a: cpu, text: línia}
+      - diu: Ara la línia només porta el que el bucle vol, i l’accés següent ja és a la memòria cau. Això és la localitat de les dades.
+        marca: [11, 12, 13]
+        escena:
+          actiu: [c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15]
+      - codi: line.c
+        linies: |
+          #include <stdio.h>
+
+          #define LINE 64
+
+          struct Particle { float x, y, vx, vy, hp, age; };
+
+          int main(void) {
+            printf("structs: %zu whole per line\n",
+                   LINE / sizeof(struct Particle));
+            printf("x values: %zu per line\n",
+                   LINE / sizeof(float));
+            return 0;
+          }
+        marca: [8, 9, 10, 11]
+        diu: Comptem-ho amb sizeof, que diu quants bytes ocupa un tipus. Fem servir una línia de seixanta-quatre bytes.
+        escena:
+          neteja: true
+          caixes:
+            aos: {pos: [27, 34], text: array of structs, sub: quantes hi caben, tipus: extern, ample: 310}
+            soa: {pos: [73, 34], text: struct of arrays, sub: quantes hi caben, tipus: extern, ample: 310}
+            linia: {pos: [50, 72], text: una línia, sub: 64 bytes, tipus: dades, ample: 240}
+          fletxes:
+            - {de: linia, a: aos}
+            - {de: linia, a: soa}
+      - executa: true
+        diu: Hi caben dues partícules senceres, o setze valors de x. Són més dades útils a cada lectura, sense canviar l’algorisme.
+        escena:
+          caixes:
+            aos: {sub: 2 partícules, tipus: error}
+            soa: {sub: 16 valors de x, tipus: funcio}
+      - tanca: true
+        diu: "[[Python]] no dona aquest control. Una llista d’objectes guarda referències, i no decidim on queda cada objecte a la memòria."
+        escena:
+          neteja: true
+          caixes:
+            llista: {pos: [50, 18], text: llista de Python, sub: referències, tipus: funcio, ample: 330}
+            o1: {pos: [18, 74], text: objecte, tipus: extern, ample: 170}
+            o2: {pos: [50, 56], text: objecte, tipus: extern, ample: 170}
+            o3: {pos: [82, 84], text: objecte, tipus: extern, ample: 170}
+          fletxes:
+            - {de: llista, a: o1}
+            - {de: llista, a: o2}
+            - {de: llista, a: o3}
+
+  - titol: Què hi guanyes
+    objectiu: Combinacions noves sense classes noves, i bucles més ràpids.
+    parlat: "Pas cinc: què hi guanyes."
+    accions:
+      - diu: Per mantenir el codi, una entitat nova és una combinació de components. Crear un dron que vola i dispara no toca res del que ja hi ha.
+        escena:
+          neteja: true
+          caixes:
+            dron: {pos: [50, 20], text: dron, sub: entitat nova, tipus: objecte, ample: 240}
+            p: {pos: [18, 68], text: Position, tipus: dades, ample: 180}
+            v: {pos: [50, 68], text: Velocity, tipus: dades, ample: 180}
+            g: {pos: [82, 68], text: Gun, tipus: dades, ample: 180}
+          fletxes:
+            - {de: dron, a: p}
+            - {de: dron, a: v}
+            - {de: dron, a: g}
+        envia:
+          - {de: g, a: dron, text: arma}
+      - diu: Per al rendiment, cada sistema recorre només les dades que fa servir, i això ajuda a complir el pressupost del fotograma.
+        escena:
+          neteja: true
+          caixes:
+            sist: {pos: [50, 22], text: move, sub: només x i vx, tipus: funcio, ample: 240}
+            x: {pos: [32, 68], text: x, tipus: dades, ample: 170}
+            vx: {pos: [68, 68], text: vx, tipus: dades, ample: 170}
+          fletxes:
+            - {de: sist, a: x}
+            - {de: sist, a: vx}
+        envia:
+          - {de: vx, a: sist, text: dades}
+      - diu: El preu és seguir el programa. Ja no hi ha un objecte on mirar-ho tot, i el comportament queda repartit entre molts sistemes.
+        escena:
+          caixes:
+            sist: {sub: un de molts, tipus: error}
+            nota: {pos: [50, 90], text: on passa això, costa de trobar, tipus: nota, color: error}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Amb poques entitats i pocs tipus, una classe s’entén millor.
+    parlat: "Pas sis: quan no fer-lo servir."
+    accions:
+      - codi: pong.pseudo
+        linies: |
+          class Ball
+            position, velocity
+
+          class Paddle
+            position
+
+          ball = new Ball()
+          left = new Paddle()
+          right = new Paddle()
+        diu: Un joc amb una pilota i dues pales no té cap combinació estranya. Aquí dues classes petites són més clares.
+        escena:
+          neteja: true
+          caixes:
+            pilota: {pos: [28, 40], text: Ball, tipus: objecte, ample: 180}
+            pala: {pos: [72, 40], text: Paddle, tipus: objecte, ample: 180}
+            ok: {pos: [50, 76], text: dues classes n’hi ha prou, tipus: nota, color: en_marxa}
+      - diu: I la disposició girada no és sempre millor. Si cada accés vol tots els camps d’una partícula, tenir-los junts és el que convé.
+        marca: [2]
+        escena:
+          caixes:
+            pilota: {text: tots els camps, sub: junts, ample: 240}
+            pala: {text: un sol camp, sub: per columnes, tipus: dades, ample: 240}
+            ok: {text: mira quins camps llegeix el bucle, color: accent}
+
+resum:
+  - Una entitat és un número amb components, sense arbre d’herència.
+  - Els sistemes recorren només les entitats que tenen el que necessiten.
+  - Guardar junt el que es llegeix junt aprofita la memòria cau.
+practica: afegeix un component Shield al programa i escriu el sistema que el fa servir.

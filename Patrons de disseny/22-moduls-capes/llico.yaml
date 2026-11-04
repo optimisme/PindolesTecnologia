@@ -1,0 +1,358 @@
+titol: Mòduls i capes
+capcalera: [Mòduls i capes, Amagar els detalls i apuntar en una sola direcció]
+presentacio: Mòduls i capes
+inici_parlat: El programa d’una biblioteca presta llibres. Tot és en una sola funció, i cada canvi petit obliga a llegir-la sencera.
+
+passos:
+  - titol: El problema
+    objectiu: Pantalla, regles i dades estan barrejades.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: lend.pseudo
+        linies: |
+          function lend(request)
+            id = request.params["id"]
+            book = sql("SELECT * FROM books WHERE id = ?", id)
+            if book.copies == 0
+              return html("<p>No copies left</p>")
+            book.copies = book.copies - 1
+            sql("UPDATE books ...", book)
+            return html("<p>Enjoy the book</p>")
+        diu: Aquesta funció presta un llibre i funciona. Però fa tres feines molt diferents.
+        escena:
+          caixes:
+            lend: {pos: [50, 45], text: lend, camps: [web, regla, SQL], tipus: funcio, ample: 300}
+            navegador: {pos: [50, 10], text: navegador, tipus: extern, ample: 240}
+            bd: {pos: [50, 88], text: base de dades, tipus: extern, ample: 240}
+          fletxes:
+            - {de: navegador, a: lend}
+            - {de: lend, a: bd}
+      - marca: [2, 5, 8]
+        diu: Aquestes línies parlen amb el navegador. Llegeixen la petició i escriuen la pàgina.
+        escena:
+          caixes:
+            lend: {camps: ["web  <--", regla, SQL]}
+        envia:
+          - {de: navegador, a: lend, text: "id=7"}
+      - marca: [3, 7]
+        diu: Aquestes altres parlen amb la base de dades. Si la canviem, hem de tocar la funció que presta.
+        escena:
+          caixes:
+            lend: {camps: [web, regla, "SQL  <--"]}
+        envia:
+          - {de: lend, a: bd, text: SELECT}
+      - marca: [4, 6]
+        diu: La regla important són dues línies enmig de tot això. Per provar-la, ara ens cal un navegador i una base de dades.
+        escena:
+          caixes:
+            lend: {camps: [web, "regla  <--", SQL], tipus: error}
+
+  - titol: La idea
+    objectiu: Cada capa amaga els detalls i només coneix la de sota.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: layers.pseudo
+        linies: |
+          module web
+            function lend_page(request)
+              ok = loans.lend(request.id)
+              return html(ok)
+
+          module loans
+            function lend(id)
+              if store.copies(id) == 0
+                return false
+              store.take(id)
+              return true
+
+          module store
+            function copies(id) ...
+            function take(id) ...
+        diu: Separem les tres feines. Cada una va a un mòdul, que és un tros de programa amb un nom i una feina clara.
+        escena:
+          neteja: true
+          caixes:
+            web: {pos: [50, 9], text: web, sub: mostra, tipus: objecte, ample: 300}
+            loans: {pos: [50, 36], text: loans, sub: decideix, tipus: funcio, ample: 300}
+            store: {pos: [50, 63], text: store, sub: guarda, tipus: dades, ample: 300}
+            bd: {pos: [50, 90], text: base de dades, tipus: extern, ample: 300}
+          fletxes:
+            - {de: web, a: loans}
+            - {de: loans, a: store}
+            - {de: store, a: bd}
+      - marca: [14, 15]
+        diu: Un mòdul té una part pública, el que els altres poden cridar, i una part amagada. Aquí només es veuen dues funcions.
+        escena:
+          caixes:
+            secret: {pos: [15, 63], text: SQL, sub: amagat, tipus: extern}
+          fletxes:
+            - {de: web, a: loans}
+            - {de: loans, a: store}
+            - {de: store, a: bd}
+            - {de: store, a: secret, discontinua: true}
+      - marca: [3]
+        diu: Quan arriba una petició, la capa de dalt no decideix res. Passa la feina a la capa de sota.
+        envia:
+          - {de: web, a: loans, text: lend(7)}
+      - marca: [8, 10]
+        diu: La regla es queda al mig. No sap què és una pàgina web ni què és una consulta, només demana i decideix.
+        envia:
+          - {de: loans, a: store, text: copies(7)}
+          - {de: store, a: bd, text: SELECT}
+          - {de: bd, a: store, text: "1"}
+          - {de: store, a: loans, text: "1"}
+          - {de: loans, a: store, text: take(7)}
+      - marca: [11, 4]
+        diu: La resposta torna capa a capa. Cada capa només ha parlat amb la del costat.
+        envia:
+          - {de: loans, a: web, text: "true"}
+      - diu: Una capa és un grup de mòduls amb el mateix tipus de feina. Les dependències, és a dir, qui necessita qui, van només cap avall.
+        escena:
+          caixes:
+            secret: null
+            regla: {pos: [15, 36], text: de dalt a baix, tipus: nota, color: en_marxa}
+          actiu: [web, loans, store]
+      - diu: La capa de baix no pot cridar la de dalt. Si ho fes, la base de dades dependria de com és la pàgina.
+        escena:
+          caixes:
+            regla: {pos: [16, 56], text: mai de baix a dalt, color: error}
+          actiu: []
+          fletxes:
+            - {de: web, a: loans}
+            - {de: loans, a: store}
+            - {de: store, a: bd}
+            - {de: store, a: web, trencada: true, desplaca: -150}
+        envia:
+          - {de: store, a: web, text: refresh(), ok: false, desplaca: -150}
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: Uns llenguatges t’ho imposen, i altres confien en tu.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: layers.rs
+        linies: |
+          mod store {
+              const BOOKS: [u32; 3] = [2, 0, 5];
+
+              pub fn copies(id: usize) -> u32 {
+                  BOOKS[id]
+              }
+          }
+
+          mod loans {
+              use crate::store;
+
+              pub fn can_lend(id: usize) -> bool {
+                  store::copies(id) > 0
+              }
+          }
+
+          fn main() {
+              println!("{}", loans::can_lend(0));
+              println!("{}", loans::can_lend(1));
+          }
+        marca: [2, 4]
+        diu: "[[Rust]] permet escriure un mòdul amb [[mod]]. Tot és privat si no hi escrius [[pub]], i aquí només [[copies]] és públic."
+        escena:
+          neteja: true
+          caixes:
+            main: {pos: [50, 12], text: main, tipus: extern, ample: 240}
+            loans: {pos: [50, 42], text: loans, sub: pub can_lend, tipus: funcio, ample: 300}
+            store: {pos: [50, 76], text: store, camps: [pub copies, "BOOKS (privat)"], tipus: dades, ample: 300}
+          fletxes:
+            - {de: main, a: loans}
+            - {de: loans, a: store}
+      - executa: true
+        marca: [13, 18]
+        diu: El programa pregunta per la capa de regles, i aquesta pregunta al magatzem. El primer llibre té còpies, i el segon no.
+        envia:
+          - {de: main, a: loans, text: can_lend(1)}
+          - {de: loans, a: store, text: copies(1)}
+          - {de: store, a: loans, text: "0"}
+          - {de: loans, a: main, text: "false"}
+      - tanca: true
+        marca: [2]
+        diu: Si des de [[main]] escrivim una lectura de [[BOOKS]], no compila. El compilador diu que aquesta constant és privada.
+        escena:
+          fletxes:
+            - {de: main, a: loans}
+            - {de: loans, a: store}
+            - {de: main, a: store, trencada: true, desplaca: 190}
+        envia:
+          - {de: main, a: store, text: store::BOOKS, ok: false, desplaca: 190}
+      - codi: layers.py
+        linies: |
+          class Store:
+              def __init__(self):
+                  self._books = {7: 1}
+
+              def copies(self, id):
+                  return self._books.get(id, 0)
+
+          store = Store()
+          print(store.copies(7))
+          store._books[7] = 99
+          print(store.copies(7))
+        marca: [3]
+        diu: "[[Python]] no té una paraula per a això. Hi ha un costum: un nom que comença amb guió baix no s’ha de tocar des de fora."
+        escena:
+          neteja: true
+          caixes:
+            codi: {pos: [50, 18], text: codi de fora, tipus: extern, ample: 260}
+            store: {pos: [50, 62], text: Store, camps: ["_books = {7: 1}"], tipus: dades, ample: 300}
+          fletxes:
+            - {de: codi, a: store, text: copies(7)}
+      - executa: true
+        marca: [10]
+        diu: La línia deu toca el camp igualment, i el programa funciona. El costum avisa, però no impedeix res.
+        escena:
+          caixes:
+            store: {camps: ["_books = {7: 99}"], tipus: error}
+        envia:
+          - {de: codi, a: store, text: "_books[7] = 99"}
+      - codi: layers.js
+        linies: |
+          function createStore() {
+            const books = new Map([[7, 1]]);
+            return {
+              copies: (id) => books.get(id),
+            };
+          }
+
+          const store = createStore();
+          console.log(store.copies(7));
+          console.log(store.books);
+        marca: [2, 4]
+        diu: "[[JavaScript]] pot amagar una dada amb una clausura, una funció que recorda les variables del lloc on s’ha creat."
+        escena:
+          neteja: true
+          caixes:
+            fora: {pos: [50, 18], text: codi de fora, tipus: extern, ample: 260}
+            copies: {pos: [50, 52], text: copies, sub: l’única porta, tipus: funcio, ample: 260}
+            books: {pos: [50, 84], text: books, sub: variable local, tipus: dades, ample: 260}
+          fletxes:
+            - {de: fora, a: copies}
+            - {de: copies, a: books}
+      - executa: true
+        marca: [10]
+        diu: Des de fora, [[copies]] funciona i dona un. En canvi, [[store.books]] no existeix, i per això surt [[undefined]].
+        escena:
+          fletxes:
+            - {de: fora, a: copies}
+            - {de: copies, a: books}
+            - {de: fora, a: books, trencada: true, desplaca: 190}
+        envia:
+          - {de: fora, a: copies, text: copies(7)}
+          - {de: fora, a: books, text: store.books, ok: false, desplaca: 190}
+      - tanca: true
+        diu: Avui cada fitxer de [[JavaScript]] pot ser un mòdul amb [[export]]. Fora d’aquest exemple, això és el més habitual.
+        marca: []
+        escena:
+          caixes:
+            nota: {pos: [18, 84], text: export, tipus: nota, color: en_marxa}
+          fletxes:
+            - {de: fora, a: copies}
+            - {de: copies, a: books}
+
+  - titol: Què hi guanyes
+    objectiu: Els canvis es queden dins d’una capa.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - diu: Per mantenir el codi, canviar la base de dades només toca el mòdul [[store]]. Les regles no se n’assabenten.
+        escena:
+          neteja: true
+          caixes:
+            web: {pos: [50, 10], text: web, tipus: objecte, ample: 300}
+            loans: {pos: [50, 37], text: loans, sub: no canvia, tipus: funcio, ample: 300}
+            store: {pos: [50, 64], text: store, sub: canvia per dins, tipus: dades, ample: 300}
+            bd: {pos: [26, 90], text: SQL, tipus: extern}
+            fitxer: {pos: [74, 90], text: fitxer, sub: nou, tipus: funcio}
+          fletxes:
+            - {de: web, a: loans}
+            - {de: loans, a: store}
+            - {de: store, a: fitxer}
+      - diu: També pots canviar la capa de dalt. Una ordre de terminal pot cridar les mateixes regles que la web.
+        escena:
+          caixes:
+            web: {pos: [26, 10], sub: pàgina}
+            terminal: {pos: [74, 10], text: terminal, sub: ordre nova, tipus: funcio, ample: 240}
+          fletxes:
+            - {de: web, a: loans}
+            - {de: terminal, a: loans}
+            - {de: loans, a: store}
+            - {de: store, a: fitxer}
+        envia:
+          - {de: terminal, a: loans, text: lend(7)}
+      - diu: Si dos mòduls es necessiten l’un a l’altre, no els pots entendre per separat. En [[Go]], dos paquets que s’importen en cercle no compilen.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [24, 35], text: orders, sub: paquet, tipus: objecte}
+            b: {pos: [76, 35], text: users, sub: paquet, tipus: objecte}
+            nota: {pos: [50, 72], text: import cycle not allowed, tipus: nota, color: error}
+          fletxes:
+            - {de: a, a: b, desplaca: 22}
+            - {de: b, a: a, trencada: true, desplaca: 22}
+      - diu: Per a la seguretat, si tot l’accés a les dades passa per una capa, els permisos es comproven en un sol lloc.
+        escena:
+          neteja: true
+          caixes:
+            web: {pos: [24, 15], text: web, tipus: objecte}
+            cli: {pos: [76, 15], text: terminal, tipus: objecte}
+            control: {pos: [50, 50], text: loans, sub: comprova els permisos, tipus: funcio, ample: 300}
+            store: {pos: [50, 84], text: store, tipus: dades, ample: 300}
+          fletxes:
+            - {de: web, a: control}
+            - {de: cli, a: control}
+            - {de: control, a: store}
+        envia:
+          - {de: web, a: control, text: lend(7)}
+      - diu: Però amagar no és protegir. Una dada privada en un mòdul és una norma per als programadors, no una barrera dins del programa.
+        escena:
+          caixes:
+            control: {sub: norma de codi}
+            store: {tipus: error, sub: mateix procés}
+            nota: {pos: [50, 66], text: "private no vol dir secret", tipus: nota, color: error}
+          fletxes:
+            - {de: web, a: control}
+            - {de: cli, a: control}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Una capa que només passa la crida no aporta res.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: forward.pseudo
+        linies: |
+          module loans
+            function copies(id)
+              return store.copies(id)
+        marca: [2, 3]
+        diu: Aquesta funció només passa la crida a la capa de sota. Si moltes són així, tens més fitxers per llegir i cap decisió nova.
+        escena:
+          neteja: true
+          caixes:
+            web: {pos: [50, 15], text: web, tipus: objecte, ample: 240}
+            buit: {pos: [50, 50], text: loans, sub: no decideix res, tipus: error, ample: 240}
+            store: {pos: [50, 85], text: store, tipus: dades, ample: 240}
+          fletxes:
+            - {de: web, a: buit}
+            - {de: buit, a: store}
+        envia:
+          - {de: web, a: buit, text: copies(7)}
+          - {de: buit, a: store, text: copies(7)}
+      - codi: backup.pseudo
+        linies: |
+          for file in list("photos")
+            copy(file, "backup/" + file)
+        diu: Un programa de poques línies no necessita tres capes. Separa quan hi hagi feines diferents que canvien per motius diferents.
+        escena:
+          neteja: true
+          caixes:
+            guio: {pos: [50, 40], text: backup, sub: dues línies, tipus: funcio, ample: 300}
+            ok: {pos: [50, 72], text: un sol fitxer n’hi ha prou, tipus: nota, color: en_marxa}
+
+resum:
+  - Un mòdul mostra una part pública i amaga la resta.
+  - Les dependències entre capes van en una sola direcció.
+  - Una capa que no decideix res només afegeix feina.
+practica: separa en dues funcions la part de pantalla i la regla d’un programa teu.

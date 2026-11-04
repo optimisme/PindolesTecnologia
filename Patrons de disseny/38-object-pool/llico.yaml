@@ -1,0 +1,393 @@
+titol: Object Pool
+capcalera: [Object Pool, Reutilitzar en lloc de crear]
+presentacio: "[[Object Pool]]"
+inici_parlat: Una nau dispara mil bales per partida. Cada bala és un objecte nou, i crear objectes en ple fotograma pot sortir car.
+
+passos:
+  - titol: El problema
+    objectiu: Crear objectes durant un fotograma fa el temps imprevisible.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: Shots.java
+        linies: |
+          public class Shots {
+            static class Bullet { int x; }
+
+            public static void main(String[] args) {
+              int created = 0;
+              for (int shot = 0; shot < 1000; shot++) {
+                Bullet b = new Bullet();
+                created++;
+              }
+              System.out.println("created: " + created);
+            }
+          }
+        marca: [7]
+        diu: Cada tret fa un new. L’objecte viu una estona curta i després ja no serveix a ningú.
+        escena:
+          caixes:
+            joc: {pos: [24, 22], text: joc, sub: dispara, tipus: funcio, ample: 200}
+            b1: {pos: [72, 22], text: Bullet, tipus: dades, ample: 170}
+          fletxes:
+            - {de: joc, a: b1, text: new}
+        envia:
+          - {de: joc, a: b1, text: new}
+      - executa: true
+        diu: Mil trets, mil objectes. El programa ha demanat memòria mil vegades.
+        escena:
+          caixes:
+            b2: {pos: [72, 38], text: Bullet, tipus: dades, ample: 170}
+            b3: {pos: [72, 54], text: Bullet, tipus: dades, ample: 170}
+            nota: {pos: [72, 70], text: mil objectes, tipus: nota, color: accent}
+      - diu: "[[Java]] allibera els objectes morts amb el recol·lector d’escombraries, un procés automàtic. El moment en què treballa no el tries tu."
+        tanca: true
+        escena:
+          caixes:
+            gc: {pos: [24, 70], text: recol·lector, sub: passa quan vol, tipus: error, ample: 240}
+            b1: {tipus: extern}
+            b2: {tipus: extern}
+            b3: {tipus: extern}
+          fletxes:
+            - {de: joc, a: b1, text: new}
+            - {de: gc, a: b3}
+        envia:
+          - {de: gc, a: b3, text: allibera}
+      - diu: En un programa normal no passa res. En un joc, una feina que no controlem pot caure dins del fotograma i fer-lo tard.
+        escena:
+          neteja: true
+          caixes:
+            f1: {pos: [18, 42], text: fotograma, sub: a temps, tipus: funcio, ample: 200}
+            f2: {pos: [50, 42], text: fotograma, sub: a temps, tipus: funcio, ample: 200}
+            f3: {pos: [82, 42], text: fotograma, sub: tard, tipus: error, ample: 200}
+            feina: {pos: [70, 76], text: feina no prevista, tipus: nota, color: error}
+          fletxes:
+            - {de: feina, a: f3, color: error}
+      - diu: "[[C]] tampoc se’n salva. Una crida a [[malloc]] ha de buscar espai lliure, i el que tarda pot canviar d’una vegada a l’altra."
+        escena:
+          caixes:
+            feina: {text: "malloc: temps variable"}
+
+  - titol: La idea
+    objectiu: Es crea tot al principi i les peces es tornen a fer servir.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: pool.pseudo
+        linies: |
+          bullets = create 3 bullets
+
+          function acquire()
+            for each bullet in bullets
+              if not bullet.alive
+                bullet.alive = true
+                return bullet
+            return nothing
+        marca: [1]
+        diu: Creem totes les bales abans de començar la partida. Durant el joc, cap bala es crea i cap bala es destrueix.
+        escena:
+          neteja: true
+          caixes:
+            joc: {pos: [50, 16], text: joc, sub: demana una bala, tipus: funcio, ample: 240}
+            b0: {pos: [18, 66], text: bala 0, camps: ["lliure"], tipus: extern, ample: 180}
+            b1: {pos: [50, 66], text: bala 1, camps: ["lliure"], tipus: extern, ample: 180}
+            b2: {pos: [82, 66], text: bala 2, camps: ["lliure"], tipus: extern, ample: 180}
+      - marca: [3, 4, 5, 6, 7]
+        diu: Disparar és buscar una bala lliure i marcar-la com a viva. No es demana memòria, només es canvia un camp.
+        escena:
+          caixes:
+            b0: {camps: ["viva"], tipus: dades}
+          fletxes:
+            - {de: joc, a: b0}
+        envia:
+          - {de: b0, a: joc, text: bala 0}
+      - diu: Un altre tret pren la bala següent. El joc no sap ni vol saber quina li toca.
+        escena:
+          caixes:
+            b1: {camps: ["viva"], tipus: dades}
+          fletxes:
+            - {de: joc, a: b0}
+            - {de: joc, a: b1}
+        envia:
+          - {de: b1, a: joc, text: bala 1}
+      - diu: Quan la bala surt de la pantalla, no es destrueix. Es marca lliure i queda a punt per al tret següent.
+        escena:
+          caixes:
+            b0: {camps: ["lliure"], tipus: extern}
+          fletxes:
+            - {de: joc, a: b1}
+        envia:
+          - {de: joc, a: b0, text: release}
+      - diu: Això és el patró [[Object Pool]], un magatzem d’objectes. Agafes una peça, la fas servir i la tornes.
+        escena:
+          caixes:
+            nota: {pos: [50, 90], text: "pool: tres objectes per sempre", tipus: nota, color: accent}
+      - marca: [8]
+        diu: La mida és fixa, i per això el magatzem es pot acabar. Si no queda cap bala, la funció no en dona cap i el tret es perd.
+        escena:
+          caixes:
+            b0: {camps: ["viva"], tipus: dades}
+            b2: {camps: ["viva"], tipus: dades}
+            res: {pos: [82, 16], text: tret nou, tipus: error, ample: 170}
+            nota: null
+          fletxes:
+            - {de: res, a: joc, trencada: true}
+        envia:
+          - {de: res, a: joc, text: acquire, ok: false}
+
+  - titol: Codi real
+    objectiu: Reutilitzar funciona, però una peça tornada conserva el que portava.
+    parlat: "Pas tres: codi real."
+    accions:
+      - codi: Pool.java
+        linies: |
+          public class Pool {
+            static class Bullet { boolean alive; }
+            static Bullet[] bullets = {
+              new Bullet(), new Bullet(), new Bullet()
+            };
+
+            static Bullet acquire() {
+              for (Bullet b : bullets)
+                if (!b.alive) { b.alive = true; return b; }
+              return null;
+            }
+
+            public static void main(String[] args) {
+              for (int shot = 0; shot < 1000; shot++) {
+                Bullet b = acquire();
+                b.alive = false;
+              }
+              System.out.println("objects: " + bullets.length);
+            }
+          }
+        marca: [3, 4, 5]
+        diu: "[[Java]] crea la llista de bales una sola vegada. Són els únics new de tot el programa."
+        escena:
+          neteja: true
+          caixes:
+            joc: {pos: [50, 18], text: main, sub: mil trets, tipus: funcio, ample: 240}
+            b0: {pos: [18, 68], text: Bullet, sub: "0", tipus: dades, ample: 170}
+            b1: {pos: [50, 68], text: Bullet, sub: "1", tipus: dades, ample: 170}
+            b2: {pos: [82, 68], text: Bullet, sub: "2", tipus: dades, ample: 170}
+          fletxes:
+            - {de: joc, a: b0}
+      - executa: true
+        marca: [14, 15, 16, 17]
+        diu: Mil trets amb tres objectes. Cada tret agafa la primera bala lliure i la torna de seguida.
+        escena:
+          actiu: [b0]
+        envia:
+          - {de: b0, a: joc, text: acquire}
+          - {de: joc, a: b0, text: release}
+      - codi: Pool.java
+        linies: |
+          public class Pool {
+            static class Bullet { boolean alive, homing; }
+            static Bullet[] bullets = {
+              new Bullet(), new Bullet(), new Bullet()
+            };
+
+            static Bullet acquire() {
+              for (Bullet b : bullets)
+                if (!b.alive) { b.alive = true; return b; }
+              return null;
+            }
+
+            public static void main(String[] args) {
+              Bullet a = acquire();
+              a.homing = true;
+              a.alive = false;
+              Bullet b = acquire();
+              System.out.println("homing: " + b.homing);
+            }
+          }
+        marca: [14, 15, 16]
+        diu: Ara el perill. Una millora fa que aquesta bala persegueixi l’enemic, amb homing. La bala s’acaba i torna al magatzem.
+        escena:
+          neteja: true
+          caixes:
+            joc: {pos: [50, 18], text: main, tipus: funcio, ample: 200}
+            b0: {pos: [50, 68], text: Bullet, camps: ["alive = false", "homing = true"], tipus: dades, ample: 280}
+          fletxes:
+            - {de: joc, a: b0}
+        envia:
+          - {de: joc, a: b0, text: release}
+      - executa: true
+        marca: [17, 18]
+        diu: El tret següent és normal, però rep la mateixa bala amb l’homing encara posat. Això és l’estat vell, restes de l’ús anterior.
+        escena:
+          caixes:
+            b0: {camps: ["alive = true", "homing = true"], tipus: error}
+            nota: {pos: [50, 90], text: un tret normal que persegueix, tipus: nota, color: error}
+        envia:
+          - {de: b0, a: joc, text: homing!, ok: false}
+      - codi: Pool.java
+        linies: |
+          public class Pool {
+            static class Bullet { boolean alive, homing; }
+            static Bullet[] bullets = {
+              new Bullet(), new Bullet(), new Bullet()
+            };
+
+            static Bullet acquire() {
+              for (Bullet b : bullets)
+                if (!b.alive) {
+                  b.alive = true;
+                  b.homing = false;
+                  return b;
+                }
+              return null;
+            }
+
+            public static void main(String[] args) {
+              Bullet a = acquire();
+              a.homing = true;
+              a.alive = false;
+              Bullet b = acquire();
+              System.out.println("homing: " + b.homing);
+            }
+          }
+        marca: [10, 11]
+        diu: La solució és deixar la peça com nova en agafar-la. Tots els camps s’han de tornar a posar, i aquesta llista s’ha de mantenir.
+        escena:
+          caixes:
+            b0: {camps: ["alive = true", "homing = false"], tipus: funcio}
+            nota: {text: cada acquire deixa la peça neta, color: en_marxa}
+      - executa: true
+        marca: [21, 22]
+        diu: Ara surt false. Els errors d’estat vell són difícils de trobar, perquè només apareixen quan una peça es reutilitza.
+        envia:
+          - {de: b0, a: joc, text: neta}
+
+  - titol: Entrada i repeticions
+    objectiu: Si cada acció és una dada, la partida es pot gravar i tornar a jugar.
+    parlat: "Pas quatre: entrada i repeticions."
+    accions:
+      - tanca: true
+        codi: replay.py
+        linies: |
+          moves = {"left": -1, "right": 1}
+          keys = {"a": "left", "d": "right"}
+
+          def play(commands):
+              x = 0
+              for command in commands:
+                  x += moves[command]
+              return x
+
+          recording = [keys[k] for k in "ddad"]
+          print("commands:", recording)
+          print("game:", play(recording))
+          print("replay:", play(recording))
+        marca: [1, 2]
+        diu: Un altre patró hi encaixa, [[Command]], que converteix una acció en una dada. Aquí una tecla no mou el jugador, produeix una ordre.
+        escena:
+          neteja: true
+          caixes:
+            tecla: {pos: [20, 20], text: tecla d, tipus: extern, ample: 180}
+            ordre: {pos: [76, 20], text: right, sub: una ordre, tipus: dades, ample: 200}
+            mon: {pos: [76, 70], text: play, sub: x = 0, tipus: funcio, ample: 200}
+          fletxes:
+            - {de: tecla, a: ordre}
+            - {de: ordre, a: mon}
+        envia:
+          - {de: tecla, a: ordre, text: d}
+      - marca: [2]
+        diu: Això té una primera utilitat, canviar quina tecla fa què. Només cal tocar la taula de la línia dos.
+        escena:
+          caixes:
+            tecla: {text: tecla fletxa}
+      - marca: [10]
+        diu: La segona utilitat és guardar les ordres en una llista. Aquesta llista és la gravació de la partida.
+        escena:
+          caixes:
+            tecla: {text: gravació, sub: right right left right, ample: 300, pos: [25, 45]}
+            ordre: {pos: [80, 20]}
+            mon: {pos: [80, 70]}
+          fletxes:
+            - {de: tecla, a: mon}
+        envia:
+          - {de: tecla, a: mon, text: right}
+          - {de: tecla, a: mon, text: right}
+      - executa: true
+        marca: [12, 13]
+        diu: Reproduir la llista dona el mateix resultat. La partida es repeteix sense guardar cap imatge, només les ordres.
+        escena:
+          caixes:
+            mon: {sub: x = 2}
+      - tanca: true
+        diu: Això només funciona si el joc és determinista, si les mateixes ordres donen sempre el mateix. Per això ajuda el pas de temps fix.
+        escena:
+          caixes:
+            nota: {pos: [50, 90], text: el pas fix fa el joc repetible, tipus: nota, color: en_marxa}
+      - diu: Si el joc fa servir nombres aleatoris, també cal gravar la llavor, el valor inicial que els genera.
+        escena:
+          caixes:
+            llavor: {pos: [25, 18], text: llavor, tipus: dades, ample: 180}
+            ordre: null
+            nota: {text: gravació = llavor + ordres, color: accent}
+          fletxes:
+            - {de: tecla, a: mon}
+            - {de: llavor, a: mon}
+        envia:
+          - {de: llavor, a: mon, text: llavor}
+
+  - titol: Què hi guanyes
+    objectiu: Temps previsible a canvi de vigilar l’estat de cada peça.
+    parlat: "Pas cinc: què hi guanyes."
+    accions:
+      - diu: El pool fa previsible el fotograma. Tota la memòria es demana a l’inici, durant la pantalla de càrrega, i no en ple joc.
+        escena:
+          neteja: true
+          caixes:
+            carrega: {pos: [24, 40], text: càrrega, sub: crea les bales, tipus: extern, ample: 240}
+            joc: {pos: [74, 40], text: partida, sub: només reutilitza, tipus: funcio, ample: 250}
+          fletxes:
+            - {de: carrega, a: joc}
+        envia:
+          - {de: carrega, a: joc, text: bales}
+      - diu: El preu és l’estat vell i una mida que has de decidir tu. Un magatzem massa petit perd trets, i un de massa gran gasta memòria.
+        escena:
+          neteja: true
+          caixes:
+            petit: {pos: [28, 40], text: massa petit, sub: es perden trets, tipus: error, ample: 260}
+            gran: {pos: [72, 40], text: massa gran, sub: memòria parada, tipus: error, ample: 260}
+      - diu: Fora dels jocs, compte amb la seguretat. Si una memòria reutilitzada guardava dades d’un usuari, un altre les podria veure si no es neteja.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [20, 26], text: usuari A, tipus: extern, ample: 180}
+            peca: {pos: [50, 66], text: peça reutilitzada, sub: dades d’A, tipus: error, ample: 280}
+            b: {pos: [80, 26], text: usuari B, tipus: extern, ample: 180}
+          fletxes:
+            - {de: a, a: peca}
+            - {de: peca, a: b, trencada: true}
+        envia:
+          - {de: peca, a: b, text: dades d’A, ok: false}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Si crear és barat o rar, un pool només afegeix risc.
+    parlat: "Pas sis: quan no fer-lo servir."
+    accions:
+      - codi: menu.pseudo
+        linies: |
+          function open_menu()
+            menu = new Menu()
+            show(menu)
+        marca: [2]
+        diu: Un menú s’obre de tant en tant, i ningú nota si tarda una mica. Crear-lo amb un new és més senzill i no deixa cap estat vell.
+        escena:
+          neteja: true
+          caixes:
+            menu: {pos: [50, 36], text: Menu, sub: es crea poques vegades, tipus: dades, ample: 300}
+            ok: {pos: [50, 70], text: un new n’hi ha prou, tipus: nota, color: en_marxa}
+      - diu: Els recol·lectors moderns treballen bé amb objectes de vida curta. Primer mesura si hi ha problema, i només després fes el pool.
+        escena:
+          caixes:
+            menu: {text: mesura primer, sub: el problema ha de ser real, tipus: objecte}
+            ok: {text: sense mesures no hi ha pool, color: accent}
+
+resum:
+  - Un pool crea els objectes al principi i els reutilitza durant el joc.
+  - Cada peça s’ha de netejar en agafar-la, o arrossega l’estat vell.
+  - Si cada acció és un Command, la partida es pot gravar i repetir.
+practica: afegeix un camp damage a Bullet i comprova que acquire el deixa net.

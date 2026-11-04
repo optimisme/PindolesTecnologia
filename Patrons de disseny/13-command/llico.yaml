@@ -1,0 +1,365 @@
+titol: Command
+capcalera: [Command, Una acció que es pot guardar]
+presentacio: Command
+inici_parlat: Un editor de text escriu lletres quan prems una tecla. Funciona bé, fins que algú vol desfer l’última acció.
+
+passos:
+  - titol: El problema
+    objectiu: Una crida directa passa i desapareix, i no en queda res per desfer.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: editor.pseudo
+        linies: |
+          function on_key(letter)
+            text.append(letter)
+        marca: [2]
+        diu: Cada tecla crida directament el codi que modifica el text. La crida es fa, i s’ha acabat.
+        escena:
+          caixes:
+            tecla: {pos: [22, 30], text: on_key, tipus: funcio}
+            text: {pos: [74, 30], text: text, camps: ['"a"'], tipus: dades, ample: 220}
+          fletxes:
+            - {de: tecla, a: text}
+        envia:
+          - {de: tecla, a: text, text: '"a"'}
+      - diu: La lletra hi és, però l’acció d’escriure-la ja no existeix. No hi ha enlloc on trobar què s’ha fet ni com desfer-ho.
+        escena:
+          caixes:
+            text: {camps: ['"ab"']}
+            desfer: {pos: [22, 74], text: undo, sub: què va passar, tipus: error}
+          fletxes:
+            - {de: tecla, a: text}
+            - {de: desfer, a: text, trencada: true}
+        envia:
+          - {de: tecla, a: text, text: '"b"'}
+          - {de: desfer, a: text, text: undo, ok: false}
+      - codi: editor.pseudo
+        linies: |
+          function on_key(letter)
+            text.append(letter)
+            log.write("append " + letter)
+            undo_stack.push(letter)
+            autosave.schedule()
+        marca: [3, 4, 5]
+        diu: I si volem un registre, desfer o desar després, tot acaba barrejat a la mateixa funció.
+        escena:
+          caixes:
+            tecla: {tipus: error, sub: fa massa coses}
+            desfer: null
+            registre: {pos: [22, 74], text: log, tipus: extern}
+            pila: {pos: [74, 74], text: undo_stack, tipus: extern}
+          fletxes:
+            - {de: tecla, a: text}
+            - {de: tecla, a: registre}
+            - {de: tecla, a: pila}
+
+  - titol: La idea
+    objectiu: L’acció es converteix en un valor que es pot guardar, passar i executar més tard.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: editor.pseudo
+        linies: |
+          class Insert
+            constructor(letter)
+              this.letter = letter
+
+            function run(text)
+              text.append(this.letter)
+
+            function undo(text)
+              text.remove_last()
+        marca: [1, 2, 3]
+        diu: Convertim l’acció en un objecte. Encara no ha fet res, només recorda què s’ha de fer i amb quines dades.
+        escena:
+          neteja: true
+          caixes:
+            ordre: {pos: [24, 24], text: Insert, camps: ['letter: "c"'], tipus: objecte, ample: 240}
+            text: {pos: [74, 24], text: text, camps: ['"ab"'], tipus: dades, ample: 220}
+            grup: {pos: [50, 74], mida: [90, 36], text: history, tipus: grup}
+      - marca: [5, 6]
+        diu: Quan volem, l’executem amb [[run]], i modifica el text. Aquesta acció guardada és el que el patró Command anomena una ordre.
+        escena:
+          caixes:
+            text: {camps: ['"abc"']}
+          fletxes:
+            - {de: ordre, a: text, text: run}
+        envia:
+          - {de: ordre, a: text, text: run()}
+      - codi: editor.pseudo
+        linies: |
+          class Insert
+            constructor(letter)
+              this.letter = letter
+
+            function run(text)
+              text.append(this.letter)
+
+            function undo(text)
+              text.remove_last()
+
+          function execute(command)
+            command.run(text)
+            history.push(command)
+        marca: [11, 12, 13]
+        diu: Després, l’ordre no es perd. Va a parar a una llista, l’historial, amb totes les que s’han executat.
+        escena:
+          caixes:
+            ordre: {pos: [24, 76]}
+            segona: {pos: [70, 76], text: Insert, camps: ['letter: "d"'], tipus: objecte, ample: 240}
+            text: {camps: ['"abcd"']}
+          fletxes:
+            - {de: segona, a: text, text: run}
+        envia:
+          - {de: segona, a: text, text: run()}
+      - marca: [8, 9]
+        diu: Per desfer, agafem l’última ordre de l’historial i li demanem [[undo]]. Ella sap com tornar enrere.
+        escena:
+          caixes:
+            segona: {pos: [24, 24]}
+            text: {camps: ['"abc"']}
+          fletxes:
+            - {de: segona, a: text, text: undo}
+        envia:
+          - {de: segona, a: text, text: undo()}
+      - diu: Com que és un valor, també es pot posar en una cua, una llista on es treballa per ordre d’arribada, i executar-la més tard.
+        escena:
+          neteja: true
+          caixes:
+            tecla: {pos: [15, 28], text: on_key, tipus: funcio, ample: 130}
+            cua: {pos: [52, 28], text: cua, camps: ['Insert "e"', 'Insert "f"'], tipus: dades, ample: 230}
+            feina: {pos: [52, 76], text: executor, sub: quan pot, tipus: objecte, ample: 240}
+            text: {pos: [15, 76], text: text, camps: ['"abcef"'], tipus: dades, ample: 200}
+          fletxes:
+            - {de: tecla, a: cua}
+            - {de: cua, a: feina}
+            - {de: feina, a: text}
+        envia:
+          - {de: tecla, a: cua, text: Insert}
+          - {de: cua, a: feina, text: següent}
+          - {de: feina, a: text, text: run()}
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: Una funció que recorda, una interfície de la biblioteca o un missatge guardat.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: editor.py
+        linies: |
+          text = []
+          history = []
+
+          def insert(letter):
+              def run():
+                  text.append(letter)
+              def undo():
+                  text.pop()
+              return run, undo
+
+          for letter in "abc":
+              run, undo = insert(letter)
+              run()
+              history.append(undo)
+
+          last_undo = history.pop()
+          last_undo()
+          print("".join(text), len(history))
+        marca: [4, 5, 6, 7, 8, 9]
+        diu: "[[Python]] no necessita cap classe. Una [[closure]] és una funció que recorda les variables del lloc on s’ha creat."
+        escena:
+          neteja: true
+          caixes:
+            ordre: {pos: [50, 22], text: 'insert("c")', sub: recorda la lletra, tipus: funcio, ample: 280}
+            run: {pos: [26, 56], text: run, tipus: objecte}
+            undo: {pos: [74, 56], text: undo, tipus: objecte}
+            text: {pos: [50, 86], text: text, camps: ['a b c'], tipus: dades, ample: 240}
+          fletxes:
+            - {de: ordre, a: run}
+            - {de: ordre, a: undo}
+        envia:
+          - {de: ordre, a: run, text: run}
+      - marca: [11, 12, 13, 14]
+        diu: El parell de funcions és l’ordre. Una fa l’acció, i l’altra es guarda a l’historial per desfer-la.
+        escena:
+          fletxes:
+            - {de: ordre, a: run}
+            - {de: ordre, a: undo}
+            - {de: run, a: text}
+        envia:
+          - {de: run, a: text, text: '"c"'}
+      - executa: true
+        marca: [16, 17, 18]
+        diu: Traiem l’última funció de l’historial i la cridem. La lletra c marxa, i a l’historial en queden dues.
+        escena:
+          caixes:
+            text: {camps: ['a b']}
+          fletxes:
+            - {de: ordre, a: run}
+            - {de: ordre, a: undo}
+            - {de: undo, a: text}
+        envia:
+          - {de: undo, a: text, text: pop}
+      - codi: Jobs.java
+        linies: |
+          import java.util.ArrayDeque;
+
+          public class Jobs {
+            public static void main(String[] args) {
+              var queue = new ArrayDeque<Runnable>();
+              queue.add(() -> System.out.println("save"));
+              queue.add(() -> System.out.println("send"));
+              System.out.println("waiting: " + queue.size());
+              while (!queue.isEmpty()) {
+                queue.poll().run();
+              }
+            }
+          }
+        marca: [5, 6, 7]
+        diu: "[[Java]] porta aquesta idea a la biblioteca. [[Runnable]] és una interfície amb un sol mètode, una acció sense res més."
+        escena:
+          neteja: true
+          caixes:
+            main: {pos: [18, 24], text: main, tipus: funcio}
+            cua: {pos: [68, 24], text: queue, camps: ['save', 'send'], tipus: dades, ample: 260}
+            feina: {pos: [68, 76], text: bucle, sub: treu i executa, tipus: objecte, ample: 260}
+          fletxes:
+            - {de: main, a: cua}
+            - {de: cua, a: feina}
+        envia:
+          - {de: main, a: cua, text: add}
+          - {de: main, a: cua, text: add}
+      - executa: true
+        marca: [8, 9, 10, 11]
+        diu: Primer es veu que n’hi ha dues esperant, i no ha passat res. Les accions s’executen després, una darrere l’altra.
+        escena:
+          caixes:
+            cua: {camps: ['(buida)']}
+        envia:
+          - {de: cua, a: feina, text: save}
+          - {de: cua, a: feina, text: send}
+      - codi: target.m
+        linies: |
+          #import <Foundation/Foundation.h>
+          #include <stdio.h>
+
+          @interface Editor : NSObject
+          - (void)save;
+          @end
+
+          @implementation Editor
+          - (void)save { printf("saved\n"); }
+          @end
+
+          int main(void) {
+            id target = [Editor new];
+            SEL action = @selector(save);
+            [target performSelector:action];
+            return 0;
+          }
+        marca: [13, 14]
+        diu: "[[Objective-C]] té una versió petita d’aquesta idea. Un botó de [[Cocoa]] guarda dos valors, [[target]], l’objecte, i [[action]], el missatge."
+        escena:
+          neteja: true
+          caixes:
+            boto: {pos: [24, 30], text: botó, camps: ['target', 'action'], tipus: objecte, ample: 200}
+            editor: {pos: [76, 30], text: Editor, sub: el target, tipus: dades}
+            selector: {pos: [50, 76], text: "@selector(save)", sub: el missatge com a valor, tipus: funcio, ample: 320}
+          fletxes:
+            - {de: boto, a: editor}
+            - {de: selector, a: boto, discontinua: true}
+      - executa: true
+        marca: [15]
+        diu: El valor [[action]] és el nom d’un mètode guardat en una variable. En prémer el botó, el missatge s’envia al [[target]].
+        envia:
+          - {de: selector, a: boto, text: action}
+          - {de: boto, a: editor, text: save}
+
+  - titol: Què hi guanyes
+    objectiu: Desfer, cues i registres, separats de qui demana l’acció.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - tanca: true
+        diu: Qui demana una acció ja no sap qui la farà ni quan. Un botó, una tecla i un menú poden crear la mateixa ordre.
+        escena:
+          neteja: true
+          caixes:
+            boto: {pos: [18, 22], text: botó, tipus: funcio}
+            tecla: {pos: [50, 22], text: tecla, tipus: funcio}
+            menu: {pos: [82, 22], text: menú, tipus: funcio}
+            ordre: {pos: [50, 70], text: Insert, sub: una sola ordre, tipus: objecte, ample: 280}
+          fletxes:
+            - {de: boto, a: ordre}
+            - {de: tecla, a: ordre}
+            - {de: menu, a: ordre}
+        envia:
+          - {de: tecla, a: ordre, text: Insert}
+      - diu: Per mantenir el codi, un historial, un registre o una cua s’escriuen una vegada, i valen per a totes les ordres.
+        escena:
+          neteja: true
+          caixes:
+            executor: {pos: [50, 22], text: execute, sub: un sol punt de pas, tipus: objecte, ample: 300}
+            historial: {pos: [18, 72], text: history, tipus: dades}
+            registre: {pos: [50, 72], text: log, tipus: dades}
+            cua: {pos: [82, 72], text: cua, tipus: dades}
+          fletxes:
+            - {de: executor, a: historial}
+            - {de: executor, a: registre}
+            - {de: executor, a: cua}
+        envia:
+          - {de: executor, a: historial, text: Insert}
+          - {de: executor, a: registre, text: Insert}
+      - diu: Per a la seguretat, compte quan una ordre arriba de fora. Ha de ser una dada que es comprova, mai codi per executar.
+        escena:
+          neteja: true
+          caixes:
+            fora: {pos: [20, 26], text: xarxa, sub: ordre de fora, tipus: extern}
+            filtre: {pos: [72, 26], text: 'ordre: "insert"', sub: llista coneguda, tipus: funcio, ample: 280}
+            dolent: {pos: [72, 74], text: pickle.loads, sub: pot executar codi, tipus: error, ample: 280}
+          fletxes:
+            - {de: fora, a: filtre}
+            - {de: fora, a: dolent, trencada: true}
+        envia:
+          - {de: fora, a: filtre, text: dada}
+          - {de: fora, a: dolent, text: bytes, ok: false}
+      - diu: El cost és que cada acció necessita el seu [[undo]], i desfer una acció no sempre és possible. Un correu enviat no torna.
+        escena:
+          neteja: true
+          caixes:
+            ordre: {pos: [50, 30], text: SendEmail, sub: ja ha sortit, tipus: error, ample: 280}
+            desfer: {pos: [50, 72], text: undo, sub: no n’hi ha, tipus: extern, ample: 240}
+          fletxes:
+            - {de: desfer, a: ordre, trencada: true}
+        envia:
+          - {de: desfer, a: ordre, text: undo, ok: false}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Si l’acció no s’ha de guardar, una crida directa és el millor.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: quit.pseudo
+        linies: |
+          function on_quit_click()
+            app.quit()
+        marca: [2]
+        diu: Aquest botó tanca el programa. No es desfà, no s’espera a cap cua i no cal registrar-lo.
+        escena:
+          neteja: true
+          caixes:
+            boto: {pos: [50, 30], text: on_quit_click, tipus: funcio, ample: 300}
+            app: {pos: [50, 62], text: app.quit, tipus: dades, ample: 260}
+            ok: {pos: [50, 84], text: una crida n’hi ha prou, tipus: nota, color: en_marxa}
+          fletxes:
+            - {de: boto, a: app}
+        envia:
+          - {de: boto, a: app, text: quit()}
+      - diu: Fes-lo servir quan l’acció s’ha de guardar, desfer o enviar a un altre moment. I si tens funcions com a valors, comença amb una funció.
+        escena:
+          caixes:
+            app: {text: history, sub: guardar i desfer, tipus: objecte}
+            ok: {text: aquí sí que paga la pena}
+          fletxes:
+            - {de: boto, a: app, text: Command}
+
+resum:
+  - Command converteix una acció en un valor que es pot guardar.
+  - Amb això arriben l’historial per desfer i les cues.
+  - Si l’acció només s’ha de fer ara, una crida directa és millor.
+practica: fes una llista de funcions amb tres accions d’un programa teu i executa-les una a una.

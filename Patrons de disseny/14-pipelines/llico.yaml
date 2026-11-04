@@ -1,0 +1,375 @@
+titol: Pipelines
+capcalera: [Pipelines, Una petició que passa per peces petites]
+presentacio: "[[Pipelines]]"
+inici_parlat: Un servidor rep una petició. Abans de respondre, ha d’apuntar la visita i comprovar qui la fa. Si tot això és dins de cada pàgina, el codi es repeteix.
+escena:
+  caixes:
+    client: {pos: [50, 25], text: navegador, sub: demana una pàgina, tipus: extern}
+    servidor: {pos: [50, 72], text: servidor, sub: apunta i comprova, tipus: objecte}
+  fletxes:
+    - {de: client, a: servidor}
+
+passos:
+  - titol: El problema
+    objectiu: La mateixa feina es copia a cada pàgina del servidor.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: pages.pseudo
+        linies: |
+          function home(request)
+            log(request.path)
+            if request.token != "secret"
+              return 401
+            return "welcome"
+
+          function profile(request)
+            log(request.path)
+            if request.token != "secret"
+              return 401
+            return "your data"
+        diu: Cada funció respon una pàgina. Primer apunta la visita, després mira la clau de qui demana, i al final respon.
+        escena:
+          neteja: true
+          caixes:
+            home: {pos: [27, 45], text: home, camps: [log, token, welcome], tipus: funcio, ample: 240}
+            profile: {pos: [73, 45], text: profile, camps: [log, token, your data], tipus: funcio, ample: 240}
+      - marca: [2, 3, 4, 8, 9, 10]
+        diu: Les línies marcades són idèntiques. Només l’última línia de cada funció és la feina pròpia de la pàgina.
+        escena:
+          caixes:
+            home: {tipus: error}
+            profile: {tipus: error}
+            copia: {pos: [50, 80], text: tres línies copiades, tipus: nota, color: error}
+      - codi: pages.pseudo
+        linies: |
+          function home(request)
+            log(request.path)
+            if request.token != "secret"
+              return 401
+            return "welcome"
+
+          function profile(request)
+            log(request.path)
+            if request.token != "secret"
+              return 401
+            return "your data"
+
+          function admin(request)
+            log(request.path)
+            return "all the users"
+        marca: [13, 14, 15]
+        diu: Ara algú afegeix una pàgina nova i s’oblida de copiar la comprovació. Aquesta pàgina queda oberta per a tothom.
+        escena:
+          neteja: true
+          caixes:
+            anonim: {pos: [50, 18], text: sense clau, tipus: extern}
+            admin: {pos: [50, 62], text: admin, camps: [log, all the users], tipus: error, ample: 260}
+          fletxes:
+            - {de: anonim, a: admin}
+        envia:
+          - {de: anonim, a: admin, text: GET /admin}
+          - {de: admin, a: anonim, text: all the users, color: error, desplaca: 30}
+
+  - titol: La idea
+    objectiu: Cada feina és una peça, i la petició les travessa en ordre.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: chain.pseudo
+        linies: |
+          function logging(request, next)
+            log(request.path)
+            return next(request)
+
+          function auth(request, next)
+            if request.token != "secret"
+              return 401
+            return next(request)
+
+          function home(request)
+            return "welcome"
+
+          app = chain(logging, auth, home)
+        diu: Traiem les línies repetides. Cada feina és una peça, i totes tenen la mateixa forma, reben la petició i la peça següent.
+        escena:
+          neteja: true
+          caixes:
+            client: {pos: [50, 11], text: navegador, tipus: extern}
+            logging: {pos: [50, 37], text: logging, sub: apunta la visita, tipus: funcio, ample: 280}
+            auth: {pos: [50, 63], text: auth, sub: mira la clau, tipus: funcio, ample: 280}
+            home: {pos: [50, 89], text: home, tipus: dades, ample: 280}
+          fletxes:
+            - {de: client, a: logging, desplaca: -30}
+            - {de: logging, a: auth, desplaca: -30}
+            - {de: auth, a: home, desplaca: -30}
+      - marca: [1, 2, 3]
+        diu: La petició entra per la primera peça. Aquesta peça apunta la visita i la passa a [[next]], que és la peça següent.
+        envia:
+          - {de: client, a: logging, text: GET /, desplaca: -30}
+          - {de: logging, a: auth, text: GET /, desplaca: -30}
+      - marca: [5, 6, 7, 8]
+        diu: La peça [[auth]] mira la clau. Com que és bona, també passa la petició endavant.
+        envia:
+          - {de: auth, a: home, text: GET /, desplaca: -30}
+      - marca: [10, 11]
+        diu: La funció [[home]] només respon. La resposta torna pel mateix camí, peça a peça, fins al navegador.
+        envia:
+          - {de: home, a: auth, text: welcome, color: en_marxa, desplaca: -30}
+          - {de: auth, a: logging, text: welcome, color: en_marxa, desplaca: -30}
+          - {de: logging, a: client, text: welcome, color: en_marxa, desplaca: -30}
+      - marca: [6, 7]
+        diu: Ara arriba una petició sense clau. La peça [[auth]] respon ella mateixa, i la funció [[home]] no s’executa.
+        envia:
+          - {de: client, a: logging, text: sense clau, desplaca: -30}
+          - {de: logging, a: auth, text: sense clau, desplaca: -30}
+          - {de: auth, a: home, text: "stop", ok: false, color: error, desplaca: -30}
+          - {de: auth, a: logging, text: "401", color: error, desplaca: -30}
+      - marca: [13]
+        diu: Això és el patró [[Chain of Responsibility]], una cadena on cada peça decideix si respon o si passa la feina.
+        escena:
+          caixes:
+            client: {pos: [50, 11], text: navegador, tipus: extern}
+            logging: {sub: decideix i passa}
+            auth: {sub: decideix i passa}
+            home: {sub: respon}
+          actiu: [logging, auth, home]
+      - marca: [13]
+        diu: Als servidors web aquestes peces es diuen [[middleware]], programari del mig. Poden treballar a l’anada i també a la tornada.
+        escena:
+          caixes:
+            logging: {sub: anada i tornada, tipus: objecte}
+            auth: {sub: anada i tornada, tipus: objecte}
+            nom: {pos: [14, 50], text: middleware, tipus: nota, color: accent}
+          actiu: []
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: Funcions que n’embolcallen una altra, composició i programes connectats.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: middleware.js
+        linies: |
+          const logging = next => req => {
+            console.log("log:", req);
+            return next(req);
+          };
+
+          const auth = next => req =>
+            req === "secret" ? next(req) : 401;
+
+          const home = req => 200;
+
+          const app = logging(auth(home));
+          console.log(app("secret"));
+          console.log(app("guest"));
+        marca: [1]
+        diu: "[[JavaScript]] pot escriure cada peça com una funció que rep la següent i en torna una de nova. Així cada peça embolcalla l’altra."
+        escena:
+          neteja: true
+          caixes:
+            client: {pos: [50, 12], text: app, sub: el que es crida, tipus: extern}
+            logging: {pos: [50, 38], text: logging, sub: rep next i torna una funció, tipus: funcio, ample: 480}
+            auth: {pos: [50, 64], text: auth, sub: rep next i torna una funció, tipus: funcio, ample: 360}
+            home: {pos: [50, 90], text: home, sub: no rep cap peça, tipus: dades, ample: 240}
+      - marca: [11]
+        diu: La línia onze ho munta. La funció [[home]] queda dins d’[[auth]], que al seu torn queda dins de [[logging]].
+        escena:
+          fletxes:
+            - {de: client, a: logging, desplaca: -30}
+            - {de: logging, a: auth, text: next, desplaca: -30}
+            - {de: auth, a: home, text: next, desplaca: -30}
+      - executa: true
+        diu: Amb la clau bona, la crida arriba al centre i torna. Amb una altra clau, [[auth]] respon quatre-cents u i no entra.
+        envia:
+          - {de: logging, a: auth, text: secret, desplaca: -30}
+          - {de: auth, a: home, text: secret, desplaca: -30}
+          - {de: home, a: auth, text: "200", color: en_marxa, desplaca: -30}
+          - {de: logging, a: auth, text: guest, desplaca: -30}
+          - {de: auth, a: home, text: guest, ok: false, color: error, desplaca: -30}
+      - codi: shout.hs
+        linies: |
+          import Data.Char (toUpper)
+
+          shout :: String -> String
+          shout = map toUpper
+
+          exclaim :: String -> String
+          exclaim text = text ++ "!"
+
+          greet :: String -> String
+          greet = exclaim . shout
+
+          main :: IO ()
+          main = putStrLn (greet "hola")
+        marca: [10]
+        diu: "[[Haskell]] té un operador per a això, el punt. La línia deu crea una funció nova unint-ne dues, i això es diu composició."
+        escena:
+          neteja: true
+          caixes:
+            entrada: {pos: [50, 12], text: "\"hola\"", tipus: dades}
+            shout: {pos: [50, 38], text: shout, tipus: funcio, ample: 220}
+            exclaim: {pos: [50, 64], text: exclaim, tipus: funcio, ample: 220}
+            sortida: {pos: [50, 90], text: "?", tipus: dades}
+          fletxes:
+            - {de: entrada, a: shout}
+            - {de: shout, a: exclaim}
+            - {de: exclaim, a: sortida}
+      - executa: true
+        diu: Es llegeix de dreta a esquerra. La sortida d’una funció és l’entrada de la següent, i aquí cap peça pot aturar la cadena.
+        escena:
+          caixes:
+            sortida: {text: "\"HOLA!\""}
+        envia:
+          - {de: entrada, a: shout, text: hola}
+          - {de: shout, a: exclaim, text: HOLA}
+          - {de: exclaim, a: sortida, text: HOLA!}
+      - codi: pipes.py
+        linies: |
+          import subprocess
+
+          command = r"""
+          printf '/home\n/login\n/home\n' |
+            sort |
+            uniq -c |
+            sort -rn
+          """
+
+          print(subprocess.getoutput(command))
+        marca: [4, 5, 6, 7]
+        diu: La idea és molt més antiga que tot això. Les canonades de [[Unix]] connecten programes amb la barra vertical. Python aquí només llança l’ordre.
+        escena:
+          neteja: true
+          caixes:
+            printf: {pos: [50, 12], text: printf, sub: escriu tres línies, tipus: extern, ample: 280}
+            sort: {pos: [50, 38], text: sort, sub: les ordena, tipus: extern, ample: 280}
+            uniq: {pos: [50, 64], text: uniq -c, sub: compta les iguals, tipus: extern, ample: 280}
+            rn: {pos: [50, 90], text: sort -rn, sub: la més gran primer, tipus: extern, ample: 280}
+          fletxes:
+            - {de: printf, a: sort, text: "|"}
+            - {de: sort, a: uniq, text: "|"}
+            - {de: uniq, a: rn, text: "|"}
+      - executa: true
+        diu: Cada ordre és un programa a part. Cap coneix l’altra, només llegeixen text i n’escriuen, i per això es poden combinar.
+        envia:
+          - {de: printf, a: sort, text: 3 línies, desplaca: -90}
+          - {de: sort, a: uniq, text: ordenades, desplaca: -90}
+          - {de: uniq, a: rn, text: comptades, desplaca: -90}
+
+  - titol: Què hi guanyes
+    objectiu: Peces que es proven soles, i una sola porta per a les comprovacions.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - codi: auth_test.pseudo
+        linies: |
+          test "without a token"
+            response = auth(no_token, fail)
+            expect response == 401
+        marca: [2]
+        diu: Per mantenir el codi, cada peça es prova sola. Una feina nova és una peça nova, i afegir-la no toca cap pàgina.
+        escena:
+          neteja: true
+          caixes:
+            logging: {pos: [20, 25], text: logging, tipus: funcio}
+            auth: {pos: [50, 25], text: auth, tipus: funcio}
+            home: {pos: [80, 25], text: home, tipus: dades}
+            prova: {pos: [50, 75], text: prova, sub: només auth, tipus: extern}
+          fletxes:
+            - {de: logging, a: auth}
+            - {de: auth, a: home}
+            - {de: prova, a: auth}
+        envia:
+          - {de: prova, a: auth, text: sense clau}
+          - {de: auth, a: prova, text: "401", color: en_marxa, desplaca: 40}
+      - codi: app.pseudo
+        linies: |
+          app = chain(logging, auth, router)
+        marca: [1]
+        diu: Per a la seguretat, la comprovació viu en un sol lloc. Si totes les pàgines passen per la cadena, cap no se la pot descuidar.
+        escena:
+          caixes:
+            home: {pos: [85, 16], ample: 150}
+            profile: {pos: [85, 42], text: profile, tipus: dades}
+            admin: {pos: [85, 68], text: admin, tipus: dades}
+            logging: {pos: [15, 42]}
+            auth: {pos: [48, 42]}
+            prova: null
+          fletxes:
+            - {de: logging, a: auth}
+            - {de: auth, a: home}
+            - {de: auth, a: profile}
+            - {de: auth, a: admin}
+      - codi: app.pseudo
+        linies: |
+          app = chain(logging, admin, auth)
+        marca: [1]
+        diu: L’ordre importa de veritat. Si [[admin]] queda abans d’[[auth]], la pàgina respon sense que ningú hagi mirat la clau.
+        escena:
+          neteja: true
+          caixes:
+            client: {pos: [50, 12], text: sense clau, tipus: extern}
+            admin: {pos: [50, 42], text: admin, tipus: error, ample: 220}
+            auth: {pos: [50, 72], text: auth, sub: arriba tard, tipus: funcio, ample: 220}
+          fletxes:
+            - {de: client, a: admin}
+            - {de: admin, a: auth}
+        envia:
+          - {de: client, a: admin, text: GET /admin}
+          - {de: admin, a: client, text: all the users, color: error, desplaca: 30}
+      - codi: chain.pseudo
+        linies: |
+          function logging(request, next)
+            log(request)
+            return next(request)
+        marca: [2]
+        diu: També cal vigilar què s’apunta. Si la peça [[logging]] escriu la petició sencera, les claus acaben guardades als registres.
+        escena:
+          neteja: true
+          caixes:
+            logging: {pos: [50, 25], text: logging, tipus: funcio}
+            fitxer: {pos: [50, 72], text: registre, camps: ["GET /", "token=secret"], tipus: error, ample: 300}
+          fletxes:
+            - {de: logging, a: fitxer}
+        envia:
+          - {de: logging, a: fitxer, text: token=secret, color: error}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Dos passos fixos no necessiten cap cadena.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: total.pseudo
+        linies: |
+          function total(amount)
+            taxed = amount * 1.21
+            return round(taxed)
+        diu: Aquí hi ha dos passos que sempre van junts i en el mateix ordre. Dues línies seguides ho expliquen millor que una cadena.
+        escena:
+          neteja: true
+          caixes:
+            total: {pos: [50, 40], text: total, sub: dos passos fixos, tipus: funcio, ample: 300}
+            ok: {pos: [50, 75], text: una funció n’hi ha prou, tipus: nota, color: en_marxa}
+      - diu: Cada capa també té un cost. Quan una peça falla, l’error travessa totes les altres, i costa més de seguir.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [50, 12], text: logging, tipus: funcio, ample: 220}
+            b: {pos: [50, 38], text: auth, tipus: funcio, ample: 220}
+            c: {pos: [50, 64], text: limit, tipus: funcio, ample: 220}
+            d: {pos: [50, 90], text: home, tipus: error, ample: 220}
+          fletxes:
+            - {de: a, a: b}
+            - {de: b, a: c}
+            - {de: c, a: d}
+        envia:
+          - {de: d, a: c, text: error, color: error, desplaca: 40}
+          - {de: c, a: b, text: error, color: error, desplaca: 40}
+          - {de: b, a: a, text: error, color: error, desplaca: 40}
+      - diu: Fes servir una cadena quan diverses pàgines comparteixen feina, o quan les peces canvien d’ordre. Si no, escriu la funció.
+        escena:
+          neteja: true
+          caixes:
+            si: {pos: [27, 45], text: cadena, sub: feina compartida, tipus: funcio, ample: 260}
+            no: {pos: [73, 45], text: funció, sub: passos fixos, tipus: dades, ample: 260}
+
+resum:
+  - Una cadena reparteix la feina en peces que tenen la mateixa forma.
+  - Cada peça decideix si passa la petició a la següent o respon ella.
+  - L’ordre de les peces forma part del programa.
+practica: separa en dues peces el registre i la comprovació d’una funció que tinguis.

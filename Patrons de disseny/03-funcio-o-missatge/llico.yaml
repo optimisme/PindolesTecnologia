@@ -1,0 +1,375 @@
+titol: Funció o missatge
+capcalera: [Funció o missatge, Qui decideix quin codi s’executa i quan]
+presentacio: Funció o missatge
+inici_parlat: Una línia de codi demana desar un document. Segons el llenguatge, el codi que s’executarà es tria en compilar, o just en el moment d’executar aquesta línia.
+
+passos:
+  - titol: Cridar una funció
+    objectiu: El destí de la crida es decideix abans d’executar el programa.
+    parlat: "Pas u: cridar una funció."
+    accions:
+      - codi: save.c
+        linies: |
+          #include <stdio.h>
+
+          void save(const char *name) {
+            printf("saving %s\n", name);
+          }
+
+          int main(void) {
+            save("notes");
+            return 0;
+          }
+        marca: [8]
+        diu: "[[C]] crida una funció pel nom. El compilador ja sap quina funció és, i el programa hi salta sense preguntar res a ningú."
+        escena:
+          caixes:
+            m: {pos: [50, 20], text: main, tipus: funcio, ample: 240}
+            f: {pos: [50, 72], text: save, sub: codi fixat en compilar, tipus: dades, ample: 300}
+          fletxes:
+            - {de: m, a: f, text: salta}
+        envia:
+          - {de: m, a: f, text: '"notes"'}
+      - executa: true
+        marca: [4]
+        diu: Això és molt ràpid, i si la funció no existeix, el programa ni tan sols es construeix.
+      - diu: El preu és que aquesta línia sempre fa el mateix. Per desar una foto, cal escriure una altra crida.
+        escena:
+          caixes:
+            f: {pos: [28, 72], sub: només notes, ample: 220}
+            g: {pos: [72, 72], text: "?", sub: una foto, tipus: error}
+          fletxes:
+            - {de: m, a: f, text: salta}
+            - {de: m, a: g, trencada: true}
+
+  - titol: Triar segons l’objecte
+    objectiu: El nom de la crida és fix, però el codi depèn de l’objecte real.
+    parlat: "Pas dos: triar segons l’objecte."
+    accions:
+      - codi: Dispatch.java
+        linies: |
+          interface Document {
+            void save();
+          }
+
+          class Note implements Document {
+            public void save() {
+              System.out.println("saving note");
+            }
+          }
+
+          class Photo implements Document {
+            public void save() {
+              System.out.println("saving photo");
+            }
+          }
+
+          public class Dispatch {
+            public static void main(String[] args) {
+              Document[] docs = { new Note(), new Photo() };
+              for (Document doc : docs) {
+                doc.save();
+              }
+            }
+          }
+        marca: [1, 2, 3]
+        diu: "[[Java]] fa una cosa intermèdia. La interfície diu que tot document sap fer [[save]], i cada classe ho fa a la seva manera."
+        escena:
+          neteja: true
+          caixes:
+            m: {pos: [50, 16], text: doc.save(), sub: la mateixa línia, tipus: funcio, ample: 300}
+            n: {pos: [25, 72], text: Note, sub: save de Note, tipus: dades, ample: 230}
+            p: {pos: [75, 72], text: Photo, sub: save de Photo, tipus: dades, ample: 230}
+          fletxes:
+            - {de: m, a: n}
+            - {de: m, a: p}
+      - marca: [21]
+        diu: La línia vint-i-u és una sola. Durant l’execució es mira la classe real de cada objecte, i això tria el codi.
+        envia:
+          - {de: m, a: n, text: objecte Note}
+          - {de: m, a: p, text: objecte Photo}
+      - executa: true
+        diu: Una sola línia, dos comportaments. Això és el que fa possibles patrons com Strategy.
+        envia:
+          - {de: m, a: n, text: save}
+          - {de: m, a: p, text: save}
+      - tanca: true
+        marca: [2]
+        diu: El compilador comprova que [[save]] existeix a la interfície. Si escrivim un mètode que no hi és, no compila.
+        escena:
+          caixes:
+            i: {pos: [50, 42], text: Document, sub: comprovat en compilar, tipus: objecte, ample: 300}
+          fletxes:
+            - {de: m, a: i}
+            - {de: i, a: n}
+            - {de: i, a: p}
+
+  - titol: Enviar un missatge
+    objectiu: Objective-C busca el codi en el moment d’enviar el missatge.
+    parlat: "Pas tres: enviar un missatge."
+    accions:
+      - codi: save.m
+        linies: |
+          #import <Foundation/Foundation.h>
+
+          @interface Note : NSObject
+          - (void)save;
+          @end
+
+          @implementation Note
+          - (void)save { printf("saving note\n"); }
+          @end
+
+          int main(void) {
+            Note *note = [Note new];
+            [note save];
+            return 0;
+          }
+        marca: [13]
+        diu: Els claudàtors de la línia tretze no són una crida. Envien el missatge [[save]] a l’objecte [[note]].
+        escena:
+          neteja: true
+          caixes:
+            m: {pos: [50, 12], text: "[note save]", sub: envia un missatge, tipus: funcio, ample: 300}
+            r: {pos: [50, 42], text: objc_msgSend, sub: biblioteca d’execució, tipus: extern, ample: 300}
+            c: {pos: [50, 86], text: classe Note, camps: ["save → codi"], tipus: dades, ample: 300}
+          fletxes:
+            - {de: m, a: r}
+            - {de: r, a: c, text: busca}
+        envia:
+          - {de: m, a: r, text: "note, save"}
+      - diu: El compilador converteix aquesta línia en una crida a [[objc_msgSend]]. Aquesta funció rep l’objecte i el nom del missatge.
+        envia:
+          - {de: m, a: r, text: "note, save"}
+      - diu: Durant l’execució, busca aquest nom a la taula de mètodes de la classe de l’objecte, i salta al codi que hi troba.
+        marca: [8]
+        envia:
+          - {de: r, a: c, text: busca save}
+      - executa: true
+        diu: El resultat és el mateix que una crida. La diferència és que la decisió es pren en aquest moment.
+        escena: {actiu: [c]}
+      - codi: save.m
+        linies: |
+          #import <Foundation/Foundation.h>
+
+          @interface Note : NSObject
+          - (void)save;
+          @end
+
+          @implementation Note
+          - (void)save { printf("saving note\n"); }
+          @end
+
+          int main(void) {
+            Note *note = nil;
+            [note save];
+            printf("still running\n");
+            return 0;
+          }
+        marca: [12, 13]
+        diu: La variable [[note]] ara val [[nil]], és a dir, cap objecte. Enviar un missatge a ningú no fa res, i el programa continua.
+        escena:
+          caixes:
+            n: {pos: [50, 42], text: objc_msgSend, sub: rep nil i torna sense fer res, tipus: extern, ample: 340}
+            r: null
+            c: {tipus: extern}
+          fletxes:
+            - {de: m, a: n}
+        envia:
+          - {de: m, a: n, text: "nil, save"}
+      - executa: true
+        marca: [14]
+        diu: "No surt «saving note», però tampoc cap error. En canvi, [[Java]] llança una excepció si crides un mètode sobre [[null]]."
+      - codi: save.m
+        linies: |
+          #import <Foundation/Foundation.h>
+
+          @interface Note : NSObject
+          - (void)save;
+          @end
+
+          @implementation Note
+          - (void)save { printf("saving note\n"); }
+          @end
+
+          int main(void) {
+            Note *note = [Note new];
+            if ([note respondsToSelector:@selector(save)])
+              printf("knows save\n");
+            if (![note respondsToSelector:@selector(print)])
+              printf("no print\n");
+            return 0;
+          }
+        marca: [13, 15]
+        diu: Com que tot passa per noms, es pot preguntar a un objecte si entén un missatge. Això fa [[respondsToSelector]].
+        escena:
+          neteja: true
+          caixes:
+            m: {pos: [50, 16], text: note, sub: «entens això», tipus: funcio, ample: 300}
+            c: {pos: [50, 72], text: classe Note, camps: ["save → codi"], tipus: dades, ample: 300}
+          fletxes:
+            - {de: m, a: c, text: consulta}
+        envia:
+          - {de: m, a: c, text: save}
+          - {de: m, a: c, text: print, ok: false}
+      - executa: true
+        diu: "L’objecte coneix [[save]], i no coneix [[print]]. La resposta s’obté mentre el programa corre."
+      - codi: forward.m
+        linies: |
+          #import <Foundation/Foundation.h>
+
+          @interface Printer : NSObject
+          - (void)print;
+          @end
+
+          @implementation Printer
+          - (void)print { printf("printer prints\n"); }
+          @end
+
+          @interface Note : NSObject
+          @end
+
+          @implementation Note
+          - (id)forwardingTargetForSelector:(SEL)sel {
+            return [Printer new];
+          }
+          @end
+
+          int main(void) {
+            id note = [Note new];
+            [note print];
+            return 0;
+          }
+        marca: [15, 16, 17]
+        diu: Si la classe no té el mètode, l’objecte encara pot passar el missatge a un altre. Això es diu reenviament.
+        escena:
+          neteja: true
+          caixes:
+            m: {pos: [20, 16], text: "[note print]", tipus: funcio, ample: 240}
+            n: {pos: [72, 16], text: Note, sub: no té print, tipus: error, ample: 220}
+            p: {pos: [72, 76], text: Printer, sub: sí que té print, tipus: dades, ample: 220}
+          fletxes:
+            - {de: m, a: n}
+            - {de: n, a: p, text: reenvia}
+        envia:
+          - {de: m, a: n, text: print}
+          - {de: n, a: p, text: print}
+      - executa: true
+        marca: [22, 23]
+        diu: Sense aquest pas, el programa s’aturaria amb un error. Així es pot fer un intermediari sense escriure cada mètode.
+        escena: {actiu: [p]}
+
+  - titol: Els orígens
+    objectiu: En Smalltalk tot és un missatge, i en Erlang el missatge viatja de veritat.
+    parlat: "Pas quatre: els orígens."
+    accions:
+      - tanca: true
+        marca: []
+        diu: Aquesta idea ve de Smalltalk, creat als anys setanta a [[Xerox PARC]]. Objective-C n’hereta la manera d’enviar missatges.
+        escena:
+          neteja: true
+          caixes:
+            st: {pos: [28, 22], text: Smalltalk, sub: anys setanta, tipus: objecte, ample: 240}
+            oc: {pos: [72, 22], text: Objective-C, sub: C + missatges, tipus: dades, ample: 240}
+          fletxes:
+            - {de: st, a: oc}
+      - diu: Fins i tot sumar és un missatge dins de Smalltalk. El número tres rep el missatge més, amb el quatre com a argument.
+        escena:
+          caixes:
+            tres: {pos: [28, 72], text: "3", sub: un objecte, tipus: dades}
+            set: {pos: [72, 72], text: "7", sub: la resposta, tipus: dades}
+          fletxes:
+            - {de: st, a: oc}
+            - {de: tres, a: set}
+        envia:
+          - {de: st, a: tres, text: "+ 4"}
+          - {de: tres, a: set, text: "7"}
+      - codi: save.erl
+        linies: |
+          #!/usr/bin/env escript
+          main(_) ->
+              Saver = spawn(fun saver/0),
+              Saver ! {save, "notes", self()},
+              receive
+                  {saved, Name} ->
+                      io:format("saved ~s~n", [Name])
+              end.
+
+          saver() ->
+              receive
+                  {save, Name, From} ->
+                      io:format("saving ~s~n", [Name]),
+                      From ! {saved, Name}
+              end.
+        marca: [3, 4]
+        diu: "[[Erlang]] ho porta més lluny. La línia tres crea un procés, un programa petit amb la seva pròpia memòria."
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [24, 22], text: main, sub: un procés, camps: ["bústia"], tipus: funcio, ample: 240}
+            b: {pos: [76, 22], text: saver, sub: un altre procés, camps: ["bústia"], tipus: dades, ample: 240}
+      - diu: La línia quatre envia una còpia del missatge a la bústia de l’altre procés. Qui l’envia no s’atura a esperar.
+        envia:
+          - {de: a, a: b, text: save}
+        escena:
+          fletxes:
+            - {de: a, a: b, text: "!"}
+      - marca: [11, 12, 13]
+        diu: Aquest procés treu el missatge de la bústia quan pot, fa la feina i respon amb un altre missatge.
+        escena:
+          caixes:
+            a: {pos: [24, 72]}
+            b: {pos: [76, 22]}
+          fletxes:
+            - {de: b, a: a, text: "!"}
+        envia:
+          - {de: b, a: a, text: saved}
+      - executa: true
+        marca: [5, 6, 7]
+        diu: Cap procés no crida el codi de l’altre. Són dos processos que no comparteixen memòria i només es parlen amb missatges.
+
+  - titol: Què hi guanyes
+    objectiu: Com més tard es decideix, més flexible és, i menys es pot comprovar abans.
+    parlat: "Pas cinc: què hi guanyes."
+    accions:
+      - tanca: true
+        marca: []
+        diu: Una crida directa és la més ràpida, i el compilador en pot comprovar molt.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [50, 12], text: Crida directa, sub: es decideix en compilar, tipus: funcio, ample: 420}
+          actiu: [a]
+      - diu: L’elecció segons l’objecte permet canviar peces, i manté la comprovació de la interfície.
+        escena:
+          caixes:
+            b: {pos: [50, 37], text: Elecció per l’objecte, sub: un mateix nom · diverses classes, tipus: objecte, ample: 420}
+          fletxes:
+            - {de: a, a: b}
+          actiu: [b]
+      - diu: El missatge resolt en temps d’execució permet intermediaris i reenviaments. Alguns errors no apareixen fins que el programa corre.
+        escena:
+          caixes:
+            c: {pos: [50, 62], text: Missatge, sub: es busca en executar, tipus: dades, ample: 420}
+          fletxes:
+            - {de: a, a: b}
+            - {de: b, a: c}
+          actiu: [c]
+      - diu: Els missatges entre processos aïllen els errors i la memòria. Costa més, i la resposta arriba quan arriba.
+        escena:
+          caixes:
+            d: {pos: [50, 87], text: Missatge entre processos, sub: sense memòria compartida, tipus: extern, ample: 420}
+          fletxes:
+            - {de: a, a: b}
+            - {de: b, a: c}
+            - {de: c, a: d}
+          actiu: [d]
+      - diu: Molts patrons d’aquest curs s’aguanten en aquesta decisió. Tria el mecanisme més senzill que et doni la flexibilitat que necessites.
+        escena:
+          actiu: []
+
+resum:
+  - Una crida es decideix abans d’executar el programa.
+  - Un missatge es resol en el moment d’enviar-lo.
+  - Com més tard es decideix, més flexible és i menys es comprova.
+practica: troba al teu llenguatge una línia que executi codi diferent segons l’objecte que rep.

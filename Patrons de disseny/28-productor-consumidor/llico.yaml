@@ -1,0 +1,428 @@
+titol: Productor-consumidor
+capcalera: [Productor-consumidor, Un prestatge entre qui fa i qui gasta]
+presentacio: Productor-consumidor
+inici_parlat: Una fleca cou pa i el reparteix. El forn va de pressa, el repartidor va a poc a poc, i cap dels dos no hauria d’aturar l’altre més del compte.
+
+passos:
+  - titol: El problema
+    objectiu: Qui fa la feina i qui l’aprofita van a velocitats diferents.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: bakery.pseudo
+        linies: |
+          function oven()
+            loop
+              bread = bake()
+              deliver(bread)
+        marca: [3, 4]
+        diu: El forn cou una peça i la lliura ell mateix. Mentre lliura no cou, perquè una sola funció fa les dues feines.
+        escena:
+          caixes:
+            forn: {pos: [28, 40], text: oven, sub: cou i lliura, tipus: funcio, ample: 220}
+            client: {pos: [76, 40], text: client, sub: espera el pa, tipus: dades}
+          fletxes:
+            - {de: forn, a: client}
+        envia:
+          - {de: forn, a: client, text: pa}
+      - codi: bakery.pseudo
+        linies: |
+          queue = []
+
+          function oven()
+            loop
+              queue.append(bake())
+
+          function driver()
+            loop
+              deliver(queue.pop())
+        diu: Separem les feines en dos fils. Un fil és una seqüència d’instruccions que s’executa alhora que les altres.
+        escena:
+          neteja: true
+          caixes:
+            forn: {pos: [16, 40], text: oven, sub: un fil, tipus: funcio}
+            cua: {pos: [50, 40], text: queue, sub: una llista, tipus: dades, camps: ["pa"]}
+            repartidor: {pos: [84, 40], text: driver, sub: un altre fil, tipus: funcio}
+          fletxes:
+            - {de: forn, a: cua}
+            - {de: cua, a: repartidor}
+      - marca: [5]
+        diu: El forn va més de pressa que el repartidor. La cua creix sense límit, i tard o d’hora s’acaba la memòria.
+        escena:
+          caixes:
+            cua: {tipus: error, sub: creix sense límit, camps: ["pa pa pa", "pa pa pa", "pa pa pa"]}
+        envia:
+          - {de: forn, a: cua, text: pa}
+          - {de: forn, a: cua, text: pa}
+      - marca: [9]
+        diu: Al revés també falla. Amb la cua buida, el repartidor no té res per agafar i la crida acaba en error.
+        escena:
+          caixes:
+            cua: {tipus: dades, sub: buida, camps: ["..."]}
+        envia:
+          - {de: repartidor, a: cua, text: "pop()", ok: false}
+      - marca: [5, 9]
+        diu: Encara hi ha més. Dos fils que toquen la mateixa llista alhora la poden deixar en mal estat.
+        escena:
+          caixes:
+            cua: {tipus: error, sub: dos fils alhora, camps: ["???"]}
+            nota: {pos: [50, 78], text: cal protegir la llista, tipus: nota, color: error}
+          actiu: [forn, repartidor]
+
+  - titol: La idea
+    objectiu: Un prestatge amb lloc limitat fa esperar qui va massa de pressa.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: bakery.pseudo
+        linies: |
+          shelf = Buffer(capacity: 2)
+
+          function oven()
+            loop
+              shelf.put(bake())     // espera si és ple
+
+          function driver()
+            loop
+              deliver(shelf.take()) // espera si és buit
+        marca: [1]
+        diu: "Posem un prestatge amb lloc per a dues peces. És un magatzem de pas amb un límit, en anglès [[bounded buffer]]."
+        escena:
+          neteja: true
+          caixes:
+            forn: {pos: [16, 40], text: oven, sub: cou, tipus: funcio}
+            prestatge: {pos: [50, 40], text: shelf, sub: "capacitat: 2", tipus: dades, camps: ["buit", "buit"]}
+            repartidor: {pos: [84, 40], text: driver, sub: reparteix, tipus: funcio}
+          fletxes:
+            - {de: forn, a: prestatge}
+            - {de: prestatge, a: repartidor}
+      - marca: [5]
+        diu: El forn deixa una peça i torna a coure de seguida. No ha d’esperar el repartidor.
+        envia:
+          - {de: forn, a: prestatge, text: pa 1}
+      - marca: [5]
+        diu: La segona peça també hi cap, i el prestatge es queda sense lloc.
+        escena:
+          caixes:
+            prestatge: {camps: ["pa 1", "buit"]}
+        envia:
+          - {de: forn, a: prestatge, text: pa 2}
+      - marca: [5]
+        diu: "Amb el prestatge ple, la crida a [[put]] no torna. El fil del forn s’adorm i no gasta processador."
+        escena:
+          caixes:
+            prestatge: {camps: ["pa 1", "pa 2"], sub: ple}
+            forn: {tipus: error, sub: adormit}
+        envia:
+          - {de: forn, a: prestatge, text: pa 3, ok: false}
+      - marca: [9]
+        diu: El repartidor agafa la peça que va entrar primer. Acaba de quedar un lloc lliure.
+        envia:
+          - {de: prestatge, a: repartidor, text: pa 1}
+      - marca: [5]
+        diu: El forn es desperta sol i deixa la peça que tenia a les mans. Ningú no ha hagut de preguntar res.
+        escena:
+          caixes:
+            prestatge: {camps: ["pa 2", "buit"], sub: "capacitat: 2"}
+            forn: {tipus: funcio, sub: cou}
+        envia:
+          - {de: forn, a: prestatge, text: pa 3}
+      - marca: [9]
+        diu: Si el prestatge es buida, passa el contrari. Ara és el repartidor qui s’adorm fins que arriba una peça.
+        escena:
+          caixes:
+            prestatge: {camps: ["buit", "buit"], sub: buit}
+            repartidor: {tipus: error, sub: adormit}
+        envia:
+          - {de: repartidor, a: prestatge, text: "take()", ok: false}
+      - marca: [1]
+        diu: Això és el patró productor-consumidor. Qui fa i qui gasta no es coneixen, només comparteixen el prestatge.
+        escena:
+          caixes:
+            prestatge: {sub: "capacitat: 2", camps: ["pa 4", "buit"]}
+            forn: {text: oven, sub: productor}
+            repartidor: {tipus: funcio, sub: consumidor}
+            nota: {pos: [50, 78], text: cap dels dos no coneix l’altre, tipus: nota, color: en_marxa}
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: El prestatge ja ve fet, i és segur entre fils.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: bakery.py
+        linies: |
+          import queue
+          import threading
+
+          shelf = queue.Queue(maxsize=2)
+
+          def oven():
+              for bread in ["pa", "coca", "brioix"]:
+                  shelf.put(bread)
+              shelf.put(None)
+
+          threading.Thread(target=oven).start()
+          while (bread := shelf.get()) is not None:
+              print("lliuro", bread)
+        marca: [4]
+        diu: "[[Python]] porta aquest prestatge a la llibreria estàndard. La línia quatre en crea un amb lloc per a dues peces."
+        escena:
+          neteja: true
+          caixes:
+            forn: {pos: [16, 35], text: oven, sub: fil nou, tipus: funcio}
+            prestatge: {pos: [50, 35], text: Queue, sub: "maxsize=2", tipus: dades}
+            principal: {pos: [84, 35], text: main, sub: fil principal, tipus: funcio}
+          fletxes:
+            - {de: forn, a: prestatge, text: put}
+            - {de: prestatge, a: principal, text: get}
+        envia:
+          - {de: forn, a: prestatge, text: pa}
+          - {de: prestatge, a: principal, text: pa}
+      - marca: [9]
+        diu: "El consumidor no sap quan s’acaba la feina. Per això el forn deixa un valor especial al final, el [[None]] de la línia nou."
+        escena:
+          caixes:
+            fi: {pos: [50, 72], text: None, sub: no n’hi ha més, tipus: extern}
+          fletxes:
+            - {de: forn, a: prestatge, text: put}
+            - {de: prestatge, a: principal, text: get}
+            - {de: fi, a: principal, discontinua: true}
+        envia:
+          - {de: forn, a: prestatge, text: None}
+          - {de: prestatge, a: principal, text: None}
+      - executa: true
+        diu: Només escriu un fil, i per això la sortida no varia mai. Les peces surten en l’ordre en què han entrat.
+        escena:
+          caixes:
+            fi: null
+            nota: {pos: [50, 72], text: el primer que entra és el primer que surt, tipus: nota, color: en_marxa}
+      - codi: bakery.go
+        linies: |
+          package main
+
+          import "fmt"
+
+          func main() {
+              shelf := make(chan string, 2)
+              go func() {
+                  shelf <- "pa"
+                  shelf <- "coca"
+                  shelf <- "brioix"
+                  close(shelf)
+              }()
+              for bread := range shelf {
+                  fmt.Println("lliuro", bread)
+              }
+          }
+        marca: [6]
+        diu: "[[Go]] ho porta dins del llenguatge. Aquest prestatge es diu canal, i el dos de la línia sis n’és la capacitat."
+        escena:
+          neteja: true
+          caixes:
+            forn: {pos: [16, 35], text: goroutine, sub: productor, tipus: funcio}
+            canal: {pos: [50, 35], text: chan string, sub: "capacitat: 2", tipus: dades}
+            principal: {pos: [84, 35], text: main, sub: consumidor, tipus: funcio}
+          fletxes:
+            - {de: forn, a: canal}
+            - {de: canal, a: principal}
+      - marca: [7, 8, 9, 10]
+        diu: "La paraula [[go]] engega una funció que corre pel seu compte, una [[goroutine]]. La fletxa deixa un valor al canal."
+        envia:
+          - {de: forn, a: canal, text: pa}
+          - {de: forn, a: canal, text: coca}
+      - marca: [11, 13]
+        diu: "Aquí no cal cap valor especial. L’ordre [[close]] tanca el canal, i el bucle acaba quan l’ha buidat."
+        escena:
+          caixes:
+            canal: {sub: tancat}
+        envia:
+          - {de: canal, a: principal, text: brioix}
+      - executa: true
+        diu: La sortida és la mateixa que abans. El canal lliura els valors en l’ordre en què han entrat.
+      - codi: full.go
+        linies: |
+          package main
+
+          import "fmt"
+
+          func main() {
+              shelf := make(chan string, 2)
+              shelf <- "pa"
+              shelf <- "coca"
+              select {
+              case shelf <- "brioix":
+                  fmt.Println("hi ha lloc")
+              default:
+                  fmt.Println("ple: el forn esperaria")
+              }
+              fmt.Println("surt", <-shelf)
+          }
+        marca: [9, 10, 11, 12, 13, 14]
+        diu: "Podem veure el bloqueig sense quedar-nos encallats. L’ordre [[select]] prova d’enviar, i [[default]] diu què fer si no es pot."
+        escena:
+          neteja: true
+          caixes:
+            forn: {pos: [16, 35], text: main, sub: un sol fil, tipus: funcio}
+            canal: {pos: [58, 35], text: chan string, sub: ple, tipus: dades, camps: ["pa", "coca"], ample: 240}
+          fletxes:
+            - {de: forn, a: canal}
+        envia:
+          - {de: forn, a: canal, text: brioix, ok: false}
+      - executa: true
+        marca: [15]
+        diu: El canal és ple i entrem per la branca de reserva. Després surt la primera peça que va entrar.
+        escena:
+          caixes:
+            canal: {sub: queda un lloc, camps: ["coca", "buit"]}
+        envia:
+          - {de: canal, a: forn, text: pa}
+      - codi: order.pseudo
+        linies: |
+          // dos productors, un sol canal
+          oven_a: put("a1"), put("a2")
+          oven_b: put("b1"), put("b2")
+
+          // sempre: a1 abans que a2
+          // sempre: b1 abans que b2
+          // a1 i b1: qualsevol ordre
+        marca: [5, 6, 7]
+        diu: Amb dos productors, cada un manté el seu ordre. Entre tots dos, en canvi, l’ordre no està garantit.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [18, 25], text: oven_a, tipus: funcio}
+            b: {pos: [18, 65], text: oven_b, tipus: funcio}
+            canal: {pos: [58, 45], text: canal, tipus: dades}
+            consum: {pos: [86, 45], text: main, tipus: funcio}
+          fletxes:
+            - {de: a, a: canal}
+            - {de: b, a: canal}
+            - {de: canal, a: consum}
+        envia:
+          - {de: b, a: canal, text: b1}
+          - {de: a, a: canal, text: a1}
+          - {de: a, a: canal, text: a2}
+      - codi: put.pseudo
+        linies: |
+          function put(item)
+            lock(mutex)
+            while count == capacity
+              wait(not_full)
+            add(item)
+            signal(not_empty)
+            unlock(mutex)
+        marca: [2, 7]
+        diu: "Per dins hi ha un pany, en anglès [[mutex]]. Només deixa passar un fil cada vegada, i la llista no es fa malbé."
+        escena:
+          neteja: true
+          caixes:
+            fil: {pos: [20, 35], text: forn, sub: vol deixar pa, tipus: funcio}
+            pany: {pos: [50, 35], text: mutex, sub: un sol fil, tipus: extern}
+            dades: {pos: [82, 35], text: llista, sub: protegida, tipus: dades}
+          fletxes:
+            - {de: fil, a: pany}
+            - {de: pany, a: dades}
+        envia:
+          - {de: fil, a: pany, text: lock}
+          - {de: pany, a: dades, text: add}
+      - marca: [3, 4, 6]
+        diu: "L’ordre [[wait]] adorm el fil i obre el pany mentrestant. Quan un altre fil fa [[signal]], el que dormia es desperta."
+        escena:
+          caixes:
+            fil: {tipus: error, sub: adormit}
+            altre: {pos: [50, 72], text: repartidor, sub: acaba d’agafar pa, tipus: funcio}
+          fletxes:
+            - {de: fil, a: pany}
+            - {de: pany, a: dades}
+            - {de: altre, a: fil, discontinua: true}
+        envia:
+          - {de: altre, a: fil, text: signal}
+
+  - titol: Què hi guanyes
+    objectiu: Cada part va al seu ritme i el límit protegeix la memòria.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - tanca: true
+        marca: []
+        diu: Per mantenir el codi, el forn i el repartidor no es coneixen. Podem afegir un altre repartidor sense tocar el forn.
+        escena:
+          neteja: true
+          caixes:
+            forn: {pos: [16, 40], text: oven, tipus: funcio}
+            prestatge: {pos: [50, 40], text: shelf, tipus: dades}
+            r1: {pos: [84, 20], text: driver 1, tipus: funcio}
+            r2: {pos: [84, 60], text: driver 2, sub: nou, tipus: funcio}
+          fletxes:
+            - {de: forn, a: prestatge}
+            - {de: prestatge, a: r1}
+            - {de: prestatge, a: r2}
+        envia:
+          - {de: prestatge, a: r1, text: pa}
+          - {de: prestatge, a: r2, text: coca}
+      - diu: Cada peça va a un sol repartidor. El repartiment de la feina surt sol, i qui queda lliure agafa la següent.
+        envia:
+          - {de: forn, a: prestatge, text: brioix}
+          - {de: prestatge, a: r2, text: brioix}
+      - diu: El límit també frena el forn quan els repartidors no donen l’abast. Aquest fre es diu contrapressió.
+        escena:
+          caixes:
+            prestatge: {sub: ple}
+            forn: {tipus: error, sub: frenat}
+        envia:
+          - {de: forn, a: prestatge, text: pa, ok: false}
+      - diu: Per a la seguretat, el límit ajuda. Una allau de peticions no pot omplir tota la memòria, perquè el prestatge no creix.
+        escena:
+          neteja: true
+          caixes:
+            allau: {pos: [18, 40], text: allau, sub: mil peticions, tipus: error}
+            cua: {pos: [58, 40], text: buffer, sub: "capacitat fixa", tipus: dades, ample: 240}
+            memoria: {pos: [58, 76], text: memòria, sub: no es desborda, tipus: funcio, ample: 240}
+          fletxes:
+            - {de: allau, a: cua}
+            - {de: cua, a: memoria}
+        envia:
+          - {de: allau, a: cua, text: petició, ok: false}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Si tot va al mateix ritme, una crida normal ja n’hi ha prou.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: simple.pseudo
+        linies: |
+          for item in orders
+            print_ticket(item)
+        diu: Si la feina és curta i va en ordre, una crida normal és més clara. No cal cap fil ni cap prestatge.
+        escena:
+          neteja: true
+          caixes:
+            bucle: {pos: [30, 40], text: for, sub: un sol fil, tipus: funcio}
+            tiquet: {pos: [75, 40], text: print_ticket, tipus: dades}
+            ok: {pos: [50, 75], text: una crida n’hi ha prou, tipus: nota, color: en_marxa}
+          fletxes:
+            - {de: bucle, a: tiquet}
+        envia:
+          - {de: bucle, a: tiquet, text: item}
+      - diu: El patró té un risc. Si el consumidor mor, el productor es pot quedar esperant per sempre, i cal preveure com s’acaba tot.
+        escena:
+          neteja: true
+          caixes:
+            forn: {pos: [16, 40], text: oven, sub: esperant, tipus: error}
+            prestatge: {pos: [50, 40], text: shelf, sub: ple, tipus: dades}
+            repartidor: {pos: [84, 40], text: driver, sub: ha mort, tipus: extern}
+          fletxes:
+            - {de: forn, a: prestatge}
+            - {de: prestatge, a: repartidor, trencada: true}
+        envia:
+          - {de: forn, a: prestatge, text: pa, ok: false}
+      - diu: Un prestatge enorme tampoc no és la solució. Només amaga que el consumidor no dona l’abast, i les peces arriben tard.
+        escena:
+          caixes:
+            prestatge: {sub: "capacitat: un milió", tipus: error, ample: 250}
+            forn: {tipus: funcio, sub: no s’atura}
+            repartidor: {tipus: funcio, sub: lent}
+          fletxes:
+            - {de: forn, a: prestatge}
+            - {de: prestatge, a: repartidor}
+
+resum:
+  - Un buffer amb límit separa qui produeix de qui consumeix.
+  - Si és ple espera el productor, i si és buit espera el consumidor.
+  - Un canal lliura els valors en l’ordre en què hi han entrat.
+practica: fes un canal de capacitat u i mira en quin ordre en surten tres valors.

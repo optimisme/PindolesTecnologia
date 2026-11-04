@@ -1,0 +1,297 @@
+titol: Triar un patró
+capcalera: [Triar un patró, "Primer la força, després la solució"]
+presentacio: Triar un patró
+inici_parlat: Després de tot el curs, la temptació és obrir la llista de patrons i buscar-ne un que encaixi. El camí bo és el contrari, es comença pel que pressiona el codi.
+
+passos:
+  - titol: Comença per la força
+    objectiu: Una força és el que pressiona el codi, no el nom d’un patró.
+    parlat: "Pas u: comença per la força."
+    accions:
+      - codi: thermostat.py
+        linies: |
+          LIMIT = 30
+
+          def check(temp):
+              if temp > LIMIT:
+                  print("alarm", temp)
+
+          check(25)
+          check(35)
+        diu: Un termòstat avisa quan fa massa calor. Són vuit línies, i ara mateix no li cal res més.
+        escena:
+          caixes:
+            t: {pos: [50, 40], text: check, sub: compara i avisa, tipus: funcio, ample: 280}
+            s: {pos: [14, 40], text: sensor, tipus: extern, ample: 130}
+            a: {pos: [86, 40], text: alarm, tipus: dades, ample: 130}
+          fletxes:
+            - {de: s, a: t}
+            - {de: t, a: a}
+        envia:
+          - {de: s, a: t, text: "35"}
+          - {de: t, a: a, text: "35"}
+      - executa: true
+        marca: [8]
+        diu: Amb vint-i-cinc no passa res, i amb trenta-cinc salta l’alarma.
+      - tanca: true
+        marca: []
+        diu: Una força és una pressió real sobre aquest codi. Se’n miren tres, què canvia, què ha de ser segur i què ha de ser ràpid.
+        escena:
+          neteja: true
+          caixes:
+            t: {pos: [50, 18], text: el teu codi, tipus: funcio, ample: 280}
+            c: {pos: [17, 72], text: què canvia, tipus: dades}
+            g: {pos: [50, 72], text: què és segur, tipus: dades}
+            r: {pos: [83, 72], text: què és ràpid, tipus: dades}
+          fletxes:
+            - {de: c, a: t}
+            - {de: g, a: t}
+            - {de: r, a: t}
+      - diu: Si no trobes cap força, no hi ha cap problema per resoldre, encara que el codi s’assembli a un patró.
+        escena:
+          caixes:
+            n: {pos: [50, 93], text: sense força no cal patró, tipus: nota, color: accent}
+
+  - titol: Què canvia
+    objectiu: Busca la part que canviarà i separa-la de la que no canvia.
+    parlat: "Pas dos: què canvia."
+    accions:
+      - codi: thermostat.py
+        linies: |
+          LIMIT = 30
+
+          listeners = [
+              lambda t: print("alarm", t),
+              lambda t: print("phone", t),
+          ]
+
+          def check(temp):
+              if temp > LIMIT:
+                  for listener in listeners:
+                      listener(temp)
+
+          check(35)
+        marca: [3, 4, 5, 6]
+        diu: Arriba un requisit de veritat, també cal avisar el mòbil, i després vindran més avisos. El que canvia és qui escolta.
+        escena:
+          neteja: true
+          caixes:
+            t: {pos: [50, 20], text: check, sub: no sap qui escolta, tipus: funcio, ample: 300}
+            a: {pos: [28, 72], text: alarm, tipus: dades}
+            b: {pos: [72, 72], text: phone, tipus: dades}
+          fletxes:
+            - {de: t, a: a}
+            - {de: t, a: b}
+        envia:
+          - {de: t, a: a, text: "35"}
+          - {de: t, a: b, text: "35"}
+      - executa: true
+        marca: [10, 11]
+        diu: Aquesta força porta a Observer, i ara el patró ja es paga, perquè avisar una altra peça només és afegir una línia.
+      - tanca: true
+        marca: []
+        diu: Aquest és el mapa. Cada resposta a què canvia porta a una família de solucions.
+        escena:
+          neteja: true
+          caixes:
+            q: {pos: [20, 50], text: què canvia, tipus: funcio, ample: 200}
+            a: {pos: [75, 10], text: Strategy, sub: la regla, tipus: dades, ample: 240}
+            b: {pos: [75, 30], text: State, sub: el que pot fer segons l’estat, tipus: dades, ample: 300}
+            c: {pos: [75, 50], text: Observer, sub: qui escolta, tipus: dades, ample: 240}
+            d: {pos: [75, 70], text: Factory, sub: què es crea, tipus: dades, ample: 240}
+            e: {pos: [75, 90], text: Adapter, sub: un sistema de fora, tipus: dades, ample: 240}
+          fletxes:
+            - {de: q, a: a}
+            - {de: q, a: b}
+            - {de: q, a: c}
+            - {de: q, a: d}
+            - {de: q, a: e}
+      - diu: Si canvia la regla, Strategy. Si el que es pot fer depèn de l’estat, State. Si canvia qui escolta, Observer.
+        envia:
+          - {de: q, a: a, text: regla}
+          - {de: q, a: b, text: estat}
+          - {de: q, a: c, text: escolta}
+      - diu: Si canvia quina peça cal crear, Factory. Si canvia un sistema de fora que no controles, Adapter.
+        envia:
+          - {de: q, a: d, text: peça}
+          - {de: q, a: e, text: fora}
+
+  - titol: Què ha de ser segur
+    objectiu: Busca per on entra el perill i posa-hi la protecció.
+    parlat: "Pas tres: què ha de ser segur."
+    accions:
+      - codi: limit.pseudo
+        linies: |
+          function setLimit(text)
+            value = parseNumber(text)
+            if value == null or value > 60
+              reject
+            limit = value
+        marca: [2, 3, 4]
+        diu: El termòstat ara accepta un límit des d’una pàgina web. Qualsevol dada que arriba de fora es comprova a la porta d’entrada.
+        escena:
+          neteja: true
+          caixes:
+            w: {pos: [16, 28], text: web, sub: de fora, tipus: extern}
+            v: {pos: [50, 28], text: setLimit, sub: valida, tipus: funcio, ample: 200}
+            l: {pos: [84, 28], text: limit, sub: de dins, tipus: dades}
+          fletxes:
+            - {de: w, a: v}
+            - {de: v, a: l}
+        envia:
+          - {de: w, a: v, text: '"35"'}
+          - {de: v, a: l, text: "35"}
+      - diu: Un valor impossible es rebutja allà mateix, i no arriba mai a l’interior del programa. Això és validar a la frontera.
+        envia:
+          - {de: w, a: v, text: '"999"', ok: false}
+      - marca: []
+        diu: Si el perill és que una peça pugui fer massa coses, dona-li només els permisos que necessita.
+        escena:
+          caixes:
+            a: {pos: [50, 58], text: mínim privilegi, sub: només el permís que cal, tipus: objecte, ample: 340}
+      - diu: Si el perill és una fallada a mig fer, decideix en quin estat segur ha de quedar el sistema quan alguna cosa falli.
+        escena:
+          caixes:
+            b: {pos: [24, 86], text: fallar segur, sub: un estat previst, tipus: objecte, ample: 270}
+      - diu: Si el perill és una combinació de dades sense sentit, fes que els tipus no la puguin representar.
+        escena:
+          caixes:
+            c: {pos: [76, 86], text: estats invàlids, sub: que no es puguin escriure, tipus: objecte, ample: 290}
+
+  - titol: Què ha de ser ràpid
+    objectiu: Primer mesura, i només després optimitza.
+    parlat: "Pas quatre: què ha de ser ràpid."
+    accions:
+      - codi: weather.pseudo
+        linies: |
+          function weather(city)
+            if cache.has(city)
+              return cache.get(city)
+            value = slowRequest(city)
+            cache.set(city, value)
+            return value
+        marca: [2, 3]
+        diu: Quan una mesura diu que repetim una consulta lenta, guardem la resposta. És la memòria cau.
+        escena:
+          neteja: true
+          caixes:
+            f: {pos: [20, 30], text: weather, tipus: funcio}
+            c: {pos: [50, 30], text: cache, tipus: dades}
+            s: {pos: [82, 30], text: servidor, sub: lent, tipus: extern}
+          fletxes:
+            - {de: f, a: c}
+            - {de: c, a: s}
+        envia:
+          - {de: f, a: c, text: city}
+          - {de: c, a: s, text: city}
+          - {de: f, a: c, text: city}
+      - marca: []
+        diu: Quan crear i destruir objectes pren massa temps, es poden reciclar amb un [[Object Pool]].
+        escena:
+          caixes:
+            p: {pos: [28, 66], text: Object Pool, sub: crear costa massa, tipus: objecte, ample: 280}
+      - diu: Quan un productor va més de pressa que qui consumeix, cal contrapressió, que vol dir fer-lo anar més a poc a poc.
+        escena:
+          caixes:
+            q: {pos: [72, 66], text: contrapressió, sub: el productor corre massa, tipus: objecte, ample: 300}
+      - diu: Totes tres afegeixen complexitat, i la memòria cau, a més, pot donar dades velles. Sense una mesura, no saps si n’hi ha cap que t’ajudi.
+        escena:
+          caixes:
+            n: {pos: [50, 90], text: mesura abans d’optimitzar, tipus: nota, color: accent}
+
+  - titol: Cap patró
+    objectiu: No fer servir cap patró és una resposta vàlida.
+    parlat: "Pas cinc: cap patró."
+    accions:
+      - codi: thermostat.py
+        linies: |
+          LIMIT = 30
+
+          def check(temp):
+              if temp > LIMIT:
+                  print("alarm", temp)
+
+          check(25)
+          check(35)
+        marca: [3, 4, 5]
+        diu: Tornem al primer termòstat. Si només hi ha una alarma i ningú no en demana més, aquest codi és la resposta correcta.
+        escena:
+          neteja: true
+          caixes:
+            p: {pos: [50, 12], text: hi ha força, sub: canvia · segur · ràpid, tipus: funcio, ample: 320}
+            s: {pos: [24, 58], text: sí, sub: tria el patró més petit, tipus: dades, ample: 300}
+            n: {pos: [76, 58], text: "no", sub: codi senzill, tipus: dades, ample: 260}
+          fletxes:
+            - {de: p, a: s}
+            - {de: p, a: n}
+        envia:
+          - {de: p, a: n, text: "no"}
+      - executa: true
+        marca: [8]
+        diu: Funciona, s’entén, i es pot canviar quan calgui. Un disseny senzill és més fàcil de refactoritzar que un de complicat.
+        escena:
+          actiu: [n]
+      - tanca: true
+        marca: []
+        diu: Si la força apareix més endavant, el patró es pot afegir aquell dia, un pas darrere l’altre.
+        escena:
+          caixes:
+            d: {pos: [50, 88], text: quan apareix la força, sub: hi afegeixes el patró, tipus: objecte, ample: 340}
+          fletxes:
+            - {de: p, a: s}
+            - {de: p, a: n}
+            - {de: n, a: d}
+        envia:
+          - {de: n, a: d, text: demà}
+
+  - titol: El final del camí
+    objectiu: Del problema a la força, de la força a la peça, i el cost sempre a la vista.
+    parlat: "Pas sis: el final del camí."
+    accions:
+      - codi: choose.pseudo
+        linies: |
+          force = findForce(problem)
+          if force == none
+            return simpleCode
+          pattern = smallestFor(force)
+          if cost(pattern) > benefit(pattern)
+            return simpleCode
+          return pattern
+        marca: [1]
+        diu: Tot el curs cap en aquestes línies. Primer busca la força que hi ha darrere del problema.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [50, 10], text: problema real, tipus: dades, ample: 300}
+            b: {pos: [50, 37], text: força, tipus: funcio, ample: 300}
+            c: {pos: [50, 64], text: el patró més petit, tipus: objecte, ample: 300}
+            d: {pos: [50, 90], text: cost i benefici, tipus: extern, ample: 300}
+          fletxes:
+            - {de: a, a: b}
+            - {de: b, a: c}
+            - {de: c, a: d}
+        envia:
+          - {de: a, a: b, text: per què}
+      - marca: [2, 3]
+        diu: Si no n’hi ha cap, el codi senzill ja és la resposta.
+      - marca: [4]
+        diu: Si n’hi ha, tria la solució més petita que la resolgui, i recorda que el teu llenguatge potser ja la porta.
+        envia:
+          - {de: b, a: c, text: força}
+      - marca: [5, 6]
+        diu: I abans d’acabar, compara’n el cost amb el que hi guanyes. Si no surt a compte, torna al codi senzill.
+        envia:
+          - {de: c, a: d, text: compara}
+      - marca: []
+        diu: Els patrons són paraules per pensar i per parlar amb l’equip. No són una llista de coses per fer servir.
+        escena:
+          actiu: [b]
+      - diu: Aquí s’acaba el curs. Ara ja pots mirar el teu codi, trobar-hi les forces i decidir què cal, i què no cal.
+        escena:
+          actiu: []
+
+resum:
+  - Comença per la força, no per la llista de patrons.
+  - Mira què canvia, què ha de ser segur i què ha de ser ràpid.
+  - Si no hi ha cap força, cap patró és la resposta correcta.
+practica: tria un mòdul teu, escriu què hi canvia, què ha de ser segur i què ha de ser ràpid.

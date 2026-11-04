@@ -1,0 +1,364 @@
+titol: Acoblament i cohesió
+capcalera: [Acoblament i cohesió, Per què el codi costa cada cop més de canviar]
+presentacio: Acoblament i cohesió
+inici_parlat: Al principi, un programa es canvia en cinc minuts. Un temps després, el mateix canvi costa dies. La diferència és com estan connectades les seves peces.
+
+passos:
+  - titol: El problema
+    objectiu: Un canvi petit obliga a tocar molts llocs.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: library.py
+        linies: |
+          def lend(book):
+              print(book, "back in 14 days")
+
+          def renew(book):
+              print(book, "extended 14 days")
+
+          def overdue(days):
+              return days > 14
+
+          lend("Dune")
+          renew("Dune")
+          print(overdue(20))
+        marca: [2, 5, 8]
+        diu: Una biblioteca deixa els llibres catorze dies. Aquesta regla apareix a tres funcions diferents.
+        escena:
+          caixes:
+            a: {pos: [50, 16], text: lend, sub: 14 dies, tipus: funcio, ample: 300}
+            b: {pos: [50, 46], text: renew, sub: 14 dies, tipus: funcio, ample: 300}
+            c: {pos: [50, 76], text: overdue, sub: 14 dies, tipus: funcio, ample: 300}
+      - executa: true
+        marca: []
+        diu: El programa funciona. El problema no apareix quan l’executem, sinó quan l’hem de canviar.
+      - codi: library.py
+        linies: |
+          def lend(book):
+              print(book, "back in 21 days")
+
+          def renew(book):
+              print(book, "extended 21 days")
+
+          def overdue(days):
+              return days > 21
+
+          lend("Dune")
+          renew("Dune")
+          print(overdue(20))
+        marca: [2, 5, 8]
+        diu: Ara el préstec passa a vint-i-un dies. La regla és una, però el canvi toca tres llocs.
+        escena:
+          caixes:
+            a: {tipus: error, sub: 21 dies}
+            b: {tipus: error, sub: 21 dies}
+            c: {tipus: error, sub: 21 dies}
+            n: {pos: [50, 93], text: "un canvi: tres llocs tocats", tipus: nota, color: error}
+      - diu: Si n’oblidem un, el programa continua funcionant i s’equivoca sense avisar. Per això mesurarem cada canvi pels llocs que toca.
+        escena:
+          caixes:
+            c: {sub: si te l’oblides}
+
+  - titol: Acoblament
+    objectiu: L’acoblament és quant ha de saber una peça de les altres.
+    parlat: "Pas dos: acoblament."
+    accions:
+      - codi: reminder.py
+        linies: |
+          book = {"title": "Dune", "due": 14}
+
+          def show(book):
+              print(book["title"], book["due"])
+
+          def remind(book):
+              if book["due"] < 3:
+                  print("return", book["title"])
+
+          show(book)
+          remind(book)
+        marca: [4, 7]
+        diu: Aquestes dues funcions llegeixen directament dins del diccionari del llibre. Saben com està guardat per dins.
+        escena:
+          neteja: true
+          caixes:
+            dades: {pos: [50, 22], text: book, camps: ['"title"', '"due"'], tipus: dades, ample: 260}
+            a: {pos: [24, 76], text: show, tipus: funcio}
+            b: {pos: [76, 76], text: remind, tipus: funcio}
+          fletxes:
+            - {de: a, a: dades, text: '"due"'}
+            - {de: b, a: dades, text: '"due"'}
+        envia:
+          - {de: a, a: dades, text: llegeix}
+          - {de: b, a: dades, text: llegeix}
+      - marca: []
+        diu: Això es diu acoblament. Com més sap una peça de les altres, més fàcil és que un canvi la trenqui.
+        escena:
+          caixes:
+            n: {pos: [50, 49], text: saben com és per dins, tipus: nota, color: avis}
+      - codi: reminder.py
+        linies: |
+          book = {"title": "Dune", "days_left": 14}
+
+          def show(book):
+              print(book["title"], book["days_left"])
+
+          def remind(book):
+              if book["days_left"] < 3:
+                  print("return", book["title"])
+
+          show(book)
+          remind(book)
+        marca: [1, 4, 7]
+        diu: Canviem el nom d’un sol camp. Hem de tocar tres línies, i com més funcions el llegeixin, més línies tocarem.
+        escena:
+          caixes:
+            dades: {camps: ['"title"', '"days_left"']}
+            a: {tipus: error}
+            b: {tipus: error}
+            n: null
+          fletxes:
+            - {de: a, a: dades, text: '"days_left"'}
+            - {de: b, a: dades, text: '"days_left"'}
+      - codi: reminder.py
+        linies: |
+          class Book:
+              def __init__(self, title, due):
+                  self._title = title
+                  self._due = due
+
+              def days_left(self):
+                  return self._due
+
+          def remind(book):
+              if book.days_left() < 3:
+                  print("return soon")
+
+          book = Book("Dune", 14)
+          print(book.days_left())
+          remind(book)
+        marca: [6, 7, 10]
+        diu: Ara el llibre guarda les seves dades i ofereix una porta, el mètode [[days_left]]. Els altres només coneixen aquesta porta.
+        escena:
+          neteja: true
+          caixes:
+            grup: {pos: [50, 34], mida: [84, 58], text: "objecte Book", tipus: grup}
+            dades: {pos: [31, 40], text: "_due", camps: ["14"], tipus: dades}
+            porta: {pos: [71, 40], text: days_left, sub: la porta, tipus: funcio, ample: 220}
+            b: {pos: [71, 84], text: remind, tipus: funcio}
+          fletxes:
+            - {de: b, a: porta}
+            - {de: porta, a: dades}
+        envia:
+          - {de: b, a: porta, text: "days_left()"}
+          - {de: porta, a: dades, text: llegeix}
+      - marca: [3, 4]
+        diu: "[[Python]] només hi posa una convenció. El guió baix davant del nom vol dir que aquest camp no és per tocar-lo de fora."
+        escena:
+          caixes:
+            dades: {text: "_due"}
+      - codi: Library.java
+        linies: |
+          class Book {
+            private int due = 14;
+
+            int daysLeft() {
+              return due;
+            }
+          }
+
+          public class Library {
+            public static void main(String[] args) {
+              System.out.println(new Book().daysLeft());
+            }
+          }
+        marca: [2]
+        diu: "[[Java]] ho fa complir amb la paraula [[private]]. Si algú de fora toca el camp, el programa no compila."
+        escena:
+          caixes:
+            porta: {text: daysLeft}
+            dades: {text: due, sub: private}
+            b: {text: main}
+            f: {pos: [18, 84], text: codi de fora, tipus: error}
+          fletxes:
+            - {de: b, a: porta}
+            - {de: porta, a: dades}
+            - {de: f, a: dades, trencada: true}
+        envia:
+          - {de: f, a: dades, text: due, ok: false}
+      - executa: true
+        marca: [11]
+        diu: La porta sí que funciona. Si demà el camp canvia, la feina queda dins d’aquesta classe.
+        envia:
+          - {de: b, a: porta, text: "daysLeft()"}
+
+  - titol: Cohesió
+    objectiu: La cohesió és si tot el que hi ha dins d’una peça va junt.
+    parlat: "Pas tres: cohesió."
+    accions:
+      - tanca: true
+        codi: library.pseudo
+        linies: |
+          class Library
+            function lend(book)
+            function renew(book)
+            function printCard(member)
+            function sendEmail(member)
+            function exportCsv()
+        diu: Aquesta classe ho fa tot. Préstecs, carnets, correus i fitxers.
+        escena:
+          neteja: true
+          caixes:
+            tot: {pos: [50, 40], text: Library, camps: [lend, renew, printCard, sendEmail, exportCsv], tipus: objecte, ample: 320}
+      - marca: [2, 5]
+        diu: Té molts motius per canviar. Un canvi als correus i un canvi als préstecs obren el mateix fitxer.
+        escena:
+          caixes:
+            tot: {tipus: error}
+            x: {pos: [14, 40], text: correu, tipus: extern}
+            y: {pos: [86, 40], text: préstecs, tipus: extern}
+          fletxes:
+            - {de: x, a: tot}
+            - {de: y, a: tot}
+      - codi: library.pseudo
+        linies: |
+          class Loans
+            function lend(book)
+            function renew(book)
+
+          class Members
+            function printCard(member)
+
+          class Mailer
+            function sendEmail(member)
+
+          class Exporter
+            function exportCsv()
+        diu: Separem per motiu de canvi. Això és una cohesió alta, tot el que hi ha dins d’una peça treballa per a la mateixa cosa.
+        escena:
+          caixes:
+            tot: null
+            x: null
+            y: null
+            a: {pos: [28, 26], text: Loans, camps: [lend, renew], tipus: objecte, ample: 240}
+            b: {pos: [72, 26], text: Members, camps: [printCard], tipus: objecte, ample: 240}
+            c: {pos: [28, 72], text: Mailer, camps: [sendEmail], tipus: objecte, ample: 240}
+            d: {pos: [72, 72], text: Exporter, camps: [exportCsv], tipus: objecte, ample: 240}
+      - marca: [8, 9]
+        diu: Un canvi als correus ara només obre [[Mailer]]. Les altres classes no se n’assabenten.
+        escena:
+          actiu: [c]
+      - diu: Les dues idees van juntes. Peces amb una sola feina necessiten saber menys de les altres.
+
+  - titol: Mesurar un canvi
+    objectiu: Compta quants llocs toca cada canvi.
+    parlat: "Pas quatre: mesurar un canvi."
+    accions:
+      - codi: library.py
+        linies: |
+          LOAN_DAYS = 14
+
+          def lend(book):
+              print(book, "back in", LOAN_DAYS, "days")
+
+          def renew(book):
+              print(book, "extended", LOAN_DAYS, "days")
+
+          def overdue(days):
+              return days > LOAN_DAYS
+
+          lend("Dune")
+          renew("Dune")
+          print(overdue(20))
+        marca: [1]
+        diu: Tornem a la biblioteca. La regla ara viu en un sol lloc, amb un nom, i les tres funcions la fan servir.
+        escena:
+          neteja: true
+          caixes:
+            regla: {pos: [50, 20], text: LOAN_DAYS, sub: 14 dies, tipus: dades, ample: 280}
+            a: {pos: [17, 74], text: lend, tipus: funcio}
+            b: {pos: [50, 74], text: renew, tipus: funcio}
+            c: {pos: [83, 74], text: overdue, tipus: funcio}
+          fletxes:
+            - {de: a, a: regla}
+            - {de: b, a: regla}
+            - {de: c, a: regla}
+      - executa: true
+        marca: []
+        diu: La sortida és la mateixa que al principi. Hem canviat la forma del codi, no el que fa.
+      - codi: library.py
+        linies: |
+          LOAN_DAYS = 21
+
+          def lend(book):
+              print(book, "back in", LOAN_DAYS, "days")
+
+          def renew(book):
+              print(book, "extended", LOAN_DAYS, "days")
+
+          def overdue(days):
+              return days > LOAN_DAYS
+
+          lend("Dune")
+          renew("Dune")
+          print(overdue(20))
+        marca: [1]
+        diu: Ara, el canvi a vint-i-un dies toca una sola línia.
+        escena:
+          caixes:
+            regla: {sub: 21 dies}
+            n: {pos: [50, 93], text: "un canvi: un lloc tocat", tipus: nota, color: en_marxa}
+          fletxes:
+            - {de: regla, a: a}
+            - {de: regla, a: b}
+            - {de: regla, a: c}
+        envia:
+          - {de: regla, a: a, text: "21"}
+          - {de: regla, a: b, text: "21"}
+          - {de: regla, a: c, text: "21"}
+      - executa: true
+        marca: []
+        diu: Les tres funcions fan servir la regla nova, i cap no s’ha quedat enrere.
+      - tanca: true
+        diu: Quan dubtis entre dos dissenys, imagina el canvi més probable i compta quants llocs toca en cadascun.
+        escena:
+          neteja: true
+          caixes:
+            abans: {pos: [28, 40], text: abans, camps: ["3 llocs"], tipus: error, ample: 240}
+            ara: {pos: [72, 40], text: ara, camps: ["1 lloc"], tipus: funcio, ample: 240}
+          fletxes:
+            - {de: abans, a: ara}
+
+  - titol: Quan no fer-ho
+    objectiu: Separar també té un cost.
+    parlat: "Pas cinc: quan no fer-ho."
+    accions:
+      - codi: once.pseudo
+        linies: |
+          // runs once, then it is deleted
+          lines = read("data.txt")
+          print(count(lines))
+        diu: Un programa de poques línies que s’executarà una vegada no necessita capes. Tots els canvis hi són a prop.
+        escena:
+          neteja: true
+          caixes:
+            s: {pos: [50, 40], text: tot en un fitxer, sub: i està bé, tipus: funcio, ample: 340}
+      - diu: Tampoc no existeix l’acoblament zero. Dues peces que col·laboren s’han de conèixer en alguna cosa.
+        escena:
+          caixes:
+            s: null
+            a: {pos: [22, 45], text: remind, tipus: funcio}
+            b: {pos: [78, 45], text: Book, tipus: objecte}
+          fletxes:
+            - {de: a, a: b, text: "days_left()"}
+        envia:
+          - {de: a, a: b, text: "days_left()"}
+      - diu: El que busquem és que es coneguin per una porta petita i estable, i no per les seves interioritats.
+        escena:
+          caixes:
+            n: {pos: [50, 75], text: una porta petita que no canviï, tipus: nota, color: en_marxa}
+
+resum:
+  - L’acoblament és quant sap una peça de les altres.
+  - La cohesió és que el que hi ha dins d’una peça vagi junt.
+  - Un bon disseny fa que cada canvi toqui pocs llocs.
+practica: tria un canvi probable del teu programa i compta quants fitxers hauries de tocar.

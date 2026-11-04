@@ -1,0 +1,465 @@
+titol: Decorator
+capcalera: [Decorator, Afegir comportament embolcallant]
+presentacio: Decorator
+inici_parlat: Una cafeteria ven cafè amb llet, amb sucre, o amb totes dues coses. Cada combinació té el seu preu, i les combinacions no paren de créixer.
+escena:
+  caixes:
+    cafe: {pos: [50, 25], text: cafè, sub: dos euros, tipus: dades, ample: 240}
+    llet: {pos: [26, 72], text: llet, sub: mig euro, tipus: extern}
+    sucre: {pos: [74, 72], text: sucre, sub: deu cèntims, tipus: extern}
+  fletxes:
+    - {de: llet, a: cafe}
+    - {de: sucre, a: cafe}
+
+passos:
+  - titol: El problema
+    objectiu: Una classe per a cada combinació creix massa de pressa.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: drinks.pseudo
+        linies: |
+          class Coffee
+          class CoffeeWithMilk
+          class CoffeeWithSugar
+          class CoffeeWithMilkAndSugar
+        marca: [2, 3, 4]
+        diu: La manera directa és fer una classe per a cada beguda. Amb dos ingredients, ja en tenim quatre.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [28, 20], text: Coffee, tipus: dades, ample: 280}
+            b: {pos: [72, 20], text: WithMilk, tipus: dades, ample: 280}
+            c: {pos: [28, 45], text: WithSugar, tipus: dades, ample: 280}
+            d: {pos: [72, 45], text: MilkAndSugar, tipus: dades, ample: 280}
+      - codi: drinks.pseudo
+        linies: |
+          class Coffee
+          class CoffeeWithMilk
+          class CoffeeWithSugar
+          class CoffeeWithCream
+          class CoffeeWithMilkAndSugar
+          class CoffeeWithMilkAndCream
+          class CoffeeWithSugarAndCream
+          class CoffeeWithMilkAndSugarAndCream
+        marca: [4, 6, 7, 8]
+        diu: Arriba un tercer ingredient, la nata, i les classes passen de quatre a vuit. Cada ingredient nou les duplica.
+        escena:
+          caixes:
+            e: {pos: [28, 70], text: WithCream, tipus: error, ample: 280}
+            f: {pos: [72, 70], text: MilkAndCream, tipus: error, ample: 280}
+            g: {pos: [28, 90], text: SugarAndCream, tipus: error, ample: 280}
+            h: {pos: [72, 90], text: AllThree, tipus: error, ample: 280}
+      - codi: logs.pseudo
+        linies: |
+          function brew(size)
+            print("calling brew")
+            return size * 2
+
+          function grind(beans)
+            print("calling grind")
+            return beans / 2
+        marca: [2, 6]
+        diu: Amb les funcions passa el mateix. Si vols apuntar cada crida, has de tocar cada funció i copiar la mateixa línia.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [28, 40], text: brew, camps: [print, feina], tipus: error, ample: 240}
+            b: {pos: [72, 40], text: grind, camps: [print, feina], tipus: error, ample: 240}
+            nota: {pos: [50, 78], text: la mateixa línia copiada, tipus: nota, color: error}
+
+  - titol: La idea
+    objectiu: Un objecte embolcalla un altre, amb la mateixa forma, i hi afegeix alguna cosa.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: drink.pseudo
+        linies: |
+          class Coffee
+            price()
+              return 2
+
+          class WithMilk(inner)
+            price()
+              return inner.price() + 0.5
+
+          class WithSugar(inner)
+            price()
+              return inner.price() + 0.1
+        marca: [5, 6, 7]
+        diu: Cada ingredient és una peça que guarda una beguda a dins, i té el mateix mètode que una beguda.
+        escena:
+          neteja: true
+          caixes:
+            cafe: {pos: [50, 50], text: Coffee, sub: "2.0", tipus: dades, ample: 240}
+      - codi: drink.pseudo
+        linies: |
+          class Coffee
+            price()
+              return 2
+
+          class WithMilk(inner)
+            price()
+              return inner.price() + 0.5
+
+          class WithSugar(inner)
+            price()
+              return inner.price() + 0.1
+
+          drink = WithSugar(WithMilk(Coffee()))
+        marca: [13]
+        diu: Per fer una beguda, posem una peça dins d’una altra. El cafè queda dins de la llet, i la llet dins del sucre.
+        escena:
+          caixes:
+            sucre: {pos: [50, 14], text: WithSugar, sub: la de fora, tipus: objecte, ample: 480}
+            llet: {pos: [50, 50], text: WithMilk, sub: la del mig, tipus: objecte, ample: 360}
+            cafe: {pos: [50, 86], sub: la de dins}
+          fletxes:
+            - {de: sucre, a: llet, text: inner, desplaca: -30}
+            - {de: llet, a: cafe, text: inner, desplaca: -30}
+      - marca: [7, 11]
+        diu: Quan demanem el preu, la peça de fora el demana a la de dins, fins que arriba al cafè.
+        envia:
+          - {de: sucre, a: llet, text: price(), desplaca: -30}
+          - {de: llet, a: cafe, text: price(), desplaca: -30}
+      - marca: [3, 7, 11]
+        diu: La resposta torna enrere, i cada peça hi suma la seva part. Dos euros, més mig, més deu cèntims.
+        envia:
+          - {de: cafe, a: llet, text: "2.0", color: en_marxa, desplaca: 30}
+          - {de: llet, a: sucre, text: "2.5", color: en_marxa, desplaca: 30}
+        escena:
+          caixes:
+            sucre: {sub: "2.6"}
+      - marca: [5, 9]
+        diu: Això és el patró Decorator. Afegim comportament embolcallant un objecte, i el resultat es fa servir igual que l’original.
+        escena:
+          actiu: [sucre, llet]
+      - codi: drink.pseudo
+        linies: |
+          drink = WithCream(WithMilk(Coffee()))
+        marca: [1]
+        diu: Ara ja no hi ha una classe per a cada combinació. Tres ingredients són tres peces, i les muntem com volem.
+        escena:
+          actiu: []
+          caixes:
+            sucre: {text: WithCream, sub: peça nova}
+            llet: {sub: la mateixa}
+            cafe: {sub: el mateix}
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: Funcions que reben funcions, classes que embolcallen i anotacions que només etiqueten.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: logged.py
+        linies: |
+          def logged(fn):
+              def wrapper(*args):
+                  print("calling", fn.__name__)
+                  return fn(*args)
+              return wrapper
+
+          def brew(size):
+              return size * 2
+
+          brew = logged(brew)
+          print(brew(3))
+        marca: [1, 2, 3, 4, 5]
+        diu: "[[Python]] pot embolcallar funcions, no només objectes. La funció [[logged]] en rep una i en torna una altra de nova."
+        escena:
+          neteja: true
+          caixes:
+            logged: {pos: [50, 20], text: logged, sub: rep una funció, tipus: objecte, ample: 280}
+            wrapper: {pos: [50, 48], text: wrapper, sub: la funció nova, tipus: funcio, ample: 280}
+            brew: {pos: [50, 80], text: brew, sub: l’original, tipus: dades, ample: 280}
+          fletxes:
+            - {de: logged, a: wrapper, text: crea}
+            - {de: wrapper, a: brew, text: crida}
+      - executa: true
+        marca: [10]
+        diu: La línia deu canvia el nom [[brew]] perquè apunti a la funció nova. Qui la crida no nota res, i la crida queda apuntada.
+        escena:
+          caixes:
+            logged: {sub: ja ha fet la feina}
+        envia:
+          - {de: wrapper, a: brew, text: brew(3)}
+          - {de: brew, a: wrapper, text: "6", color: en_marxa, desplaca: 30}
+      - codi: logged.py
+        linies: |
+          def logged(fn):
+              def wrapper(*args):
+                  print("calling", fn.__name__)
+                  return fn(*args)
+              return wrapper
+
+          @logged
+          def brew(size):
+              return size * 2
+
+          print(brew(3))
+        marca: [7]
+        diu: Com que això es fa tant, [[Python]] té una drecera, l’arrova. Escriure [[logged]] a sobre fa el mateix que la línia d’abans.
+        escena:
+          caixes:
+            logged: {sub: "@logged", tipus: objecte}
+      - executa: true
+        diu: La sortida no canvia. Això és important, l’arrova s’executa de veritat i embolcalla la funció quan es defineix.
+        escena:
+          actiu: [wrapper]
+      - codi: logged.js
+        linies: |
+          const logged = fn => (...args) => {
+            console.log("calling", fn.name);
+            return fn(...args);
+          };
+
+          function brew(size) {
+            return size * 2;
+          }
+
+          const loud = logged(brew);
+          console.log(loud(3));
+        marca: [1]
+        diu: "[[JavaScript]] no té l’arrova per a funcions soltes. No cal, una funció d’ordre superior és una funció que rep o torna funcions."
+        escena:
+          neteja: true
+          caixes:
+            brew: {pos: [24, 30], text: brew, tipus: dades, ample: 200}
+            logged: {pos: [24, 75], text: logged, sub: ordre superior, tipus: objecte, ample: 240}
+            loud: {pos: [76, 75], text: loud, sub: funció nova, tipus: funcio, ample: 220}
+          fletxes:
+            - {de: brew, a: logged, text: rep}
+            - {de: logged, a: loud, text: torna}
+      - executa: true
+        marca: [10, 11]
+        diu: Aquí l’original continua existint amb el seu nom, i triem quina de les dues volem cridar.
+        envia:
+          - {de: brew, a: logged, text: brew}
+          - {de: logged, a: loud, text: loud}
+      - codi: Cafe.java
+        linies: |
+          interface Drink {
+            double price();
+          }
+
+          class Coffee implements Drink {
+            public double price() { return 2; }
+          }
+
+          class WithMilk implements Drink {
+            private final Drink inner;
+
+            WithMilk(Drink inner) { this.inner = inner; }
+
+            public double price() {
+              return inner.price() + 0.5;
+            }
+          }
+
+          public class Cafe {
+            public static void main(String[] args) {
+              Drink drink = new WithMilk(new Coffee());
+              System.out.println(drink.price());
+            }
+          }
+        marca: [9, 10, 14, 15, 16]
+        diu: "[[Java]] escriu el patró clàssic. La classe [[WithMilk]] és una beguda i alhora en guarda una altra a dins."
+        escena:
+          neteja: true
+          caixes:
+            drink: {pos: [50, 14], text: Drink, sub: interfície, tipus: objecte, ample: 280}
+            milk: {pos: [50, 50], text: WithMilk, sub: és un Drink, tipus: funcio, ample: 280}
+            cafe: {pos: [50, 86], text: Coffee, sub: és un Drink, tipus: dades, ample: 280}
+          fletxes:
+            - {de: milk, a: drink, discontinua: true}
+            - {de: milk, a: cafe, text: inner}
+      - executa: true
+        marca: [21, 22]
+        diu: Dos euros de cafè i mig de llet. És la mateixa idea de l’esquema d’abans.
+        envia:
+          - {de: milk, a: cafe, text: price()}
+          - {de: cafe, a: milk, text: "2.0", color: en_marxa, desplaca: 30}
+      - codi: Tag.java
+        linies: |
+          import java.lang.annotation.*;
+
+          @Retention(RetentionPolicy.RUNTIME)
+          @interface Logged {}
+
+          public class Tag {
+            @Logged
+            static int brew(int size) { return size * 2; }
+
+            public static void main(String[] args)
+                throws Exception {
+              System.out.println(brew(3));
+              var method = Tag.class
+                  .getDeclaredMethod("brew", int.class);
+              System.out.println(
+                  method.isAnnotationPresent(Logged.class));
+            }
+          }
+        marca: [7]
+        diu: Compte, això s’assembla a l’arrova de [[Python]] però no ho és. A [[Java]], això és una anotació, una etiqueta sobre el mètode.
+        escena:
+          neteja: true
+          caixes:
+            brew: {pos: [50, 22], text: brew, sub: porta l’etiqueta @Logged, tipus: dades, ample: 340}
+            res: {pos: [50, 72], text: cap embolcall, sub: ningú no fa res, tipus: extern, ample: 340}
+      - executa: true
+        marca: [12]
+        diu: No surt cap missatge de crida, perquè l’etiqueta no fa res sola. Només actua si un altre codi la busca i la llegeix.
+        escena:
+          caixes:
+            res: {text: reflexió, sub: el programa mira les etiquetes}
+          fletxes:
+            - {de: res, a: brew, text: la llegeix}
+        envia:
+          - {de: res, a: brew, text: "@Logged?"}
+          - {de: brew, a: res, text: "true", color: en_marxa, desplaca: 30}
+
+  - titol: Què hi guanyes
+    objectiu: Comportament que es combina sense tocar l’original, però amb l’ordre a vigilar.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - codi: guard.pseudo
+        linies: |
+          @logged
+          function brew(size)
+
+          @logged
+          function grind(beans)
+        marca: [1, 4]
+        diu: Per mantenir el codi, una sola peça fa una sola feina, i s’aplica a moltes funcions sense copiar-la.
+        escena:
+          neteja: true
+          caixes:
+            logged: {pos: [50, 22], text: logged, sub: escrita una vegada, tipus: objecte, ample: 300}
+            brew: {pos: [26, 72], text: brew, tipus: dades}
+            grind: {pos: [74, 72], text: grind, tipus: dades}
+          fletxes:
+            - {de: logged, a: brew}
+            - {de: logged, a: grind}
+      - codi: guard.pseudo
+        linies: |
+          @require_admin
+          function delete_menu()
+
+          function delete_prices()
+        marca: [1]
+        diu: Per a la seguretat, una comprovació pot anar en un decorador. Però una funció sense l’etiqueta queda sense protecció.
+        escena:
+          neteja: true
+          caixes:
+            client: {pos: [50, 14], text: client, sub: no és admin, tipus: extern, ample: 240}
+            guard: {pos: [26, 50], text: require_admin, tipus: objecte, ample: 260}
+            a: {pos: [26, 86], text: delete_menu, tipus: dades}
+            b: {pos: [74, 86], text: delete_prices, sub: sense protecció, tipus: error}
+          fletxes:
+            - {de: client, a: guard}
+            - {de: guard, a: a}
+            - {de: client, a: b}
+        envia:
+          - {de: client, a: guard, text: stop, ok: false, color: error}
+          - {de: client, a: b, text: delete, color: error}
+      - codi: order.py
+        linies: |
+          def half(fn):
+              return lambda: fn() / 2
+
+          def milk(fn):
+              return lambda: fn() + 1
+
+          def coffee():
+              return 2
+
+          print(half(milk(coffee))())
+          print(milk(half(coffee))())
+        marca: [10, 11]
+        diu: L’ordre importa. Aquí dues peces fan el mateix amb el mateix cafè, però una rebaixa el preu abans i l’altra després.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [27, 20], text: half, sub: fora, tipus: objecte, ample: 240}
+            b: {pos: [27, 50], text: milk, sub: al mig, tipus: objecte, ample: 240}
+            c: {pos: [27, 80], text: coffee, sub: "2", tipus: dades, ample: 240}
+            d: {pos: [73, 20], text: milk, sub: fora, tipus: objecte, ample: 240}
+            e: {pos: [73, 50], text: half, sub: al mig, tipus: objecte, ample: 240}
+            f: {pos: [73, 80], text: coffee, sub: "2", tipus: dades, ample: 240}
+          fletxes:
+            - {de: a, a: b}
+            - {de: b, a: c}
+            - {de: d, a: e}
+            - {de: e, a: f}
+      - executa: true
+        diu: Un dona un euro i mig, i l’altre dona dos euros. El muntatge forma part del programa, i s’ha de llegir de dins cap a fora.
+        escena:
+          caixes:
+            a: {sub: "1.5"}
+            d: {sub: "2.0"}
+        envia:
+          - {de: c, a: b, text: "2", color: en_marxa, desplaca: 30}
+          - {de: b, a: a, text: "3", color: en_marxa, desplaca: 30}
+          - {de: f, a: e, text: "2", color: en_marxa, desplaca: 30}
+          - {de: e, a: d, text: "1.0", color: en_marxa, desplaca: 30}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Una funció que només es fa servir una vegada no necessita embolcall.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: name.py
+        linies: |
+          def logged(fn):
+              def wrapper(*args):
+                  return fn(*args)
+              return wrapper
+
+          @logged
+          def brew(size):
+              return size * 2
+
+          print(brew.__name__)
+        marca: [10]
+        diu: Embolcallar té un cost. Aquí preguntem el nom de la funció [[brew]], i el resultat no és el que esperaríem.
+        escena:
+          neteja: true
+          caixes:
+            brew: {pos: [50, 25], text: nom brew, sub: apunta a wrapper, tipus: error, ample: 300}
+            wrapper: {pos: [50, 72], text: wrapper, sub: és el que hi ha, tipus: funcio, ample: 300}
+          fletxes:
+            - {de: brew, a: wrapper}
+      - executa: true
+        diu: Ara la funció es diu [[wrapper]]. Els errors i les eines que analitzen el programa veuen aquest nom, i això confon.
+        envia:
+          - {de: wrapper, a: brew, text: "__name__", color: error, desplaca: 30}
+      - codi: name.py
+        linies: |
+          from functools import wraps
+
+          def logged(fn):
+              @wraps(fn)
+              def wrapper(*args):
+                  return fn(*args)
+              return wrapper
+
+          @logged
+          def brew(size):
+              return size * 2
+
+          print(brew.__name__)
+        marca: [1, 4]
+        diu: "[[Python]] ho arregla amb [[wraps]], que copia el nom de la funció original a la funció nova."
+        escena:
+          caixes:
+            wrapper: {sub: copia el nom}
+            brew: {sub: apunta a wrapper, tipus: funcio}
+      - executa: true
+        diu: Si la feina és per a una sola funció, escriu-la a dins i ja està. Fes servir aquest patró quan es repeteix o es combina.
+        escena:
+          neteja: true
+          caixes:
+            una: {pos: [27, 45], text: una funció, sub: escriu-ho a dins, tipus: dades, ample: 280}
+            moltes: {pos: [73, 45], text: moltes funcions, sub: embolcalla, tipus: funcio, ample: 280}
+
+resum:
+  - Decorator afegeix comportament embolcallant, sense tocar l’original.
+  - L’embolcall té la mateixa forma que el que embolcalla.
+  - Una anotació de Java només és una etiqueta, no embolcalla res.
+practica: escriu un decorador que compti quantes vegades es crida una funció.

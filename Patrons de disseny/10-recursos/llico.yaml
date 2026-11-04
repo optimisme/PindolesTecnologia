@@ -1,0 +1,436 @@
+titol: Adquirir i alliberar recursos
+capcalera: [Recursos, "El que agafes, ho has de tornar"]
+presentacio: Adquirir i alliberar recursos
+inici_parlat: Un programa obre un fitxer, bloqueja una dada o es connecta a la xarxa. Tot això és prestat pel sistema, i s’ha de tornar.
+
+passos:
+  - titol: El problema
+    objectiu: Tornar un recurs a mà és fàcil d’oblidar, i al final el sistema diu prou.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: config.pseudo
+        linies: |
+          function read_config(path)
+            file = open(path)
+            if file.is_empty()
+              return null
+            data = file.read()
+            close(file)
+            return data
+        marca: [2]
+        diu: Un recurs és una cosa que demanes i has de retornar. Per cada fitxer obert, el sistema dona un número, el descriptor.
+        escena:
+          caixes:
+            programa: {pos: [24, 32], text: read_config, tipus: funcio}
+            sistema: {pos: [74, 32], text: sistema, sub: nucli, camps: ['obert: cap'], tipus: objecte, ample: 240}
+          fletxes:
+            - {de: programa, a: sistema}
+        envia:
+          - {de: programa, a: sistema, text: open}
+          - {de: sistema, a: programa, text: "fd 3"}
+      - marca: [3, 4]
+        diu: Si el fitxer és buit, la funció surt a la línia quatre. El tancament és a la línia sis, i no s’hi arriba mai.
+        escena:
+          caixes:
+            sistema: {camps: ['obert: 3'], tipus: error}
+            programa: {sub: ha sortit abans}
+          fletxes:
+            - {de: programa, a: sistema, trencada: true}
+        envia:
+          - {de: programa, a: sistema, text: close, ok: false}
+      - codi: leak.c
+        linies: |
+          #include <errno.h>
+          #include <stdio.h>
+          #include <string.h>
+          #include <sys/resource.h>
+
+          int main(void) {
+            struct rlimit limit = {8, 8};
+            setrlimit(RLIMIT_NOFILE, &limit);
+            for (int i = 1; i <= 20; i++) {
+              FILE *f = fopen("/dev/null", "r");
+              if (f == NULL) {
+                printf("open %d: %s\n", i, strerror(errno));
+                return 0;
+              }
+            }
+            printf("all opened\n");
+            return 0;
+          }
+        marca: [7, 8, 9, 10]
+        diu: Això passa de veritat. Aquest programa en [[C]] limita els descriptors a vuit i obre fitxers en un bucle sense tancar-ne cap.
+        escena:
+          neteja: true
+          caixes:
+            programa: {pos: [50, 14], text: bucle, sub: fopen sense fclose, tipus: funcio, ample: 300}
+            taula: {pos: [50, 58], text: descriptors, sub: "límit: 8", camps: ['0 1 2: ja ocupats', '3 4 5 6 7: lliures'], tipus: objecte, ample: 340}
+          fletxes:
+            - {de: programa, a: taula}
+        envia:
+          - {de: programa, a: taula, text: fopen}
+          - {de: programa, a: taula, text: fopen}
+      - executa: true
+        marca: [11, 12, 13]
+        diu: A la sisena vegada, el sistema diu que no. Massa fitxers oberts, i qualsevol altre fitxer del programa ja no es pot obrir.
+        escena:
+          caixes:
+            taula: {camps: ['0 1 2: ja ocupats', '3 4 5 6 7: ocupats'], tipus: error}
+          fletxes:
+            - {de: programa, a: taula, trencada: true}
+        envia:
+          - {de: programa, a: taula, text: fopen, ok: false}
+
+  - titol: La idea
+    objectiu: Lliga l’alliberament a la sortida d’un bloc, surtis com surtis.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: config.pseudo
+        linies: |
+          function read_config(path)
+            with file = open(path)
+              if file.is_empty()
+                return null
+              return file.read()
+        marca: [2]
+        diu: Agafar i tornar van junts. En obrir el recurs, ja queda dit que es tornarà en sortir d’aquest bloc.
+        escena:
+          neteja: true
+          caixes:
+            grup: {pos: [50, 42], mida: [88, 56], text: "bloc: el fitxer és obert", tipus: grup}
+            obrir: {pos: [24, 32], text: open, sub: en entrar, tipus: funcio}
+            feina: {pos: [76, 32], text: read, sub: la feina, tipus: objecte}
+            tancar: {pos: [50, 58], text: close, sub: en sortir, tipus: funcio, ample: 300}
+          fletxes:
+            - {de: obrir, a: feina}
+            - {de: feina, a: tancar}
+        envia:
+          - {de: obrir, a: feina, text: file}
+          - {de: feina, a: tancar, text: sortida}
+      - marca: [4]
+        diu: Un retorn anticipat també és una sortida. Aquí, el camí del fitxer buit passa pel mateix tancament.
+        escena:
+          caixes:
+            feina: {text: return null, sub: fitxer buit}
+        envia:
+          - {de: feina, a: tancar, text: return}
+      - diu: I un error també. Si alguna cosa falla dins del bloc, el recurs es torna abans que l’error continuï.
+        escena:
+          caixes:
+            feina: {text: error, sub: dins del bloc, tipus: error}
+            fora: {pos: [50, 86], text: qui ha cridat, tipus: extern, ample: 260}
+          fletxes:
+            - {de: obrir, a: feina}
+            - {de: feina, a: tancar}
+            - {de: tancar, a: fora}
+        envia:
+          - {de: feina, a: tancar, text: error}
+          - {de: tancar, a: fora, text: error}
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: De recordar-ho a mà a fer que el compilador ho recordi per tu.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: leak.c
+        linies: |
+          #include <stdio.h>
+
+          int main(void) {
+            for (int i = 1; i <= 20; i++) {
+              FILE *f = fopen("/dev/null", "r");
+              if (f == NULL) {
+                return 1;
+              }
+              fclose(f);
+            }
+            printf("done\n");
+            return 0;
+          }
+        marca: [9]
+        executa: true
+        diu: "[[C]] no ajuda gens. Amb fclose a la línia nou funciona, però cada camí de sortida és responsabilitat teva."
+        escena:
+          neteja: true
+          caixes:
+            tu: {pos: [50, 18], text: el programador, sub: ho ha de recordar, tipus: extern, ample: 300}
+            obre: {pos: [24, 60], text: fopen, tipus: funcio}
+            tanca: {pos: [76, 60], text: fclose, sub: a mà, tipus: objecte}
+          fletxes:
+            - {de: obre, a: tanca, text: fitxer}
+            - {de: tu, a: tanca}
+        envia:
+          - {de: tu, a: tanca, text: "línia 9"}
+      - codi: raii.cpp
+        linies: |
+          #include <iostream>
+          #include <stdexcept>
+
+          struct File {
+            File() { std::cout << "open\n"; }
+            ~File() { std::cout << "close\n"; }
+          };
+
+          void work() {
+            File file;
+            std::cout << "working\n";
+            throw std::runtime_error("disk full");
+          }
+
+          int main() {
+            try { work(); }
+            catch (...) { std::cout << "caught\n"; }
+          }
+        marca: [5, 6]
+        diu: "[[C++]] té el destructor, una funció que s’executa sola quan un objecte deixa d’existir. L’objecte es queda el recurs."
+        escena:
+          neteja: true
+          caixes:
+            grup: {pos: [50, 50], mida: [88, 62], text: "work(): variables locals", tipus: grup}
+            objecte: {pos: [50, 42], text: File file, camps: ['estat: obert'], tipus: dades, ample: 280}
+            desti: {pos: [50, 68], text: "~File", sub: destructor, tipus: funcio, ample: 280}
+          fletxes:
+            - {de: objecte, a: desti}
+      - executa: true
+        marca: [10, 12]
+        diu: La línia dotze llança un error, i el destructor s’executa igualment abans d’arribar al [[catch]]. Se’n diu [[RAII]].
+        escena:
+          caixes:
+            objecte: {camps: ['estat: tancat']}
+            error: {pos: [50, 90], text: disk full, sub: continua cap a main, tipus: error}
+          fletxes:
+            - {de: objecte, a: desti}
+            - {de: desti, a: error}
+        envia:
+          - {de: objecte, a: desti, text: fi del bloc}
+          - {de: desti, a: error, text: throw}
+      - codi: read.go
+        linies: |
+          package main
+
+          import (
+              "errors"
+              "fmt"
+          )
+
+          func read() error {
+              fmt.Println("open")
+              defer fmt.Println("close")
+              fmt.Println("reading")
+              return errors.New("bad data")
+          }
+
+          func main() {
+              fmt.Println(read())
+          }
+        marca: [10]
+        diu: "[[Go]] fa servir [[defer]], que apunta una crida per fer-la just abans que la funció acabi. S’escriu al costat de l’obertura."
+        escena:
+          neteja: true
+          caixes:
+            funcio: {pos: [28, 30], text: read, sub: treballant, tipus: funcio}
+            llista: {pos: [74, 30], text: pendents, camps: ['close'], tipus: dades, ample: 240}
+            sortida: {pos: [50, 78], text: return, sub: la funció s’acaba, tipus: extern, ample: 300}
+          fletxes:
+            - {de: funcio, a: llista, text: defer}
+        envia:
+          - {de: funcio, a: llista, text: close}
+      - executa: true
+        marca: [11, 12]
+        diu: La línia dotze retorna, però encara queda temps per tancar. Per això close surt abans que l’error.
+        escena:
+          caixes:
+            llista: {camps: ['(buit)']}
+          fletxes:
+            - {de: funcio, a: sortida}
+            - {de: llista, a: sortida, text: close}
+        envia:
+          - {de: funcio, a: sortida, text: return}
+          - {de: llista, a: sortida, text: close}
+      - codi: scoped.py
+        linies: |
+          import threading
+
+          lock = threading.Lock()
+
+          try:
+              with lock, open("/dev/null") as file:
+                  print(lock.locked(), file.closed)
+                  raise ValueError("bad data")
+          except ValueError as error:
+              print(error)
+
+          print(lock.locked(), file.closed)
+        marca: [6, 7, 8]
+        executa: true
+        diu: "[[Python]] fa servir [[with]], tant per a fitxers com per a panys. Un pany és un bloqueig: només un fil pot passar alhora."
+        escena:
+          neteja: true
+          caixes:
+            grup: {pos: [50, 34], mida: [88, 50], text: "with lock, open(...)", tipus: grup}
+            pany: {pos: [28, 38], text: lock, camps: ['locked: True'], tipus: dades}
+            fitxer: {pos: [72, 38], text: file, camps: ['closed: False'], tipus: dades}
+            altre: {pos: [50, 84], text: un altre fil, sub: espera el pany, tipus: extern, ample: 280}
+          fletxes:
+            - {de: altre, a: pany}
+      - marca: [8, 12]
+        diu: Dins del bloc salta un error, i tots dos es tornen. Si el pany no es tornés, l’altre fil esperaria per sempre.
+        escena:
+          caixes:
+            pany: {camps: ['locked: False']}
+            fitxer: {camps: ['closed: True']}
+            altre: {sub: ja pot passar, tipus: funcio}
+        envia:
+          - {de: pany, a: altre, text: lliure}
+      - codi: owner.rs
+        linies: |
+          struct File(&'static str);
+
+          impl Drop for File {
+              fn drop(&mut self) {
+                  println!("close {}", self.0);
+              }
+          }
+
+          fn consume(file: File) {
+              println!("using {}", file.0);
+          }
+
+          fn main() {
+              let a = File("a.txt");
+              let b = File("b.txt");
+              consume(a);
+              println!("still open: {}", b.0);
+          }
+        marca: [3, 4, 5, 6, 7]
+        diu: "[[Rust]] va més lluny. Cada valor té un sol propietari, i quan el propietari s’acaba, s’executa [[Drop]] sense cridar res."
+        escena:
+          neteja: true
+          caixes:
+            main: {pos: [27, 24], text: main, camps: ['a.txt', 'b.txt'], tipus: objecte, ample: 240}
+            consum: {pos: [73, 24], text: consume, camps: ['(res)'], tipus: funcio, ample: 240}
+            drop: {pos: [50, 76], text: Drop, sub: el fi del propietari, tipus: dades, ample: 300}
+          fletxes:
+            - {de: main, a: consum}
+      - executa: true
+        marca: [16, 17]
+        diu: La línia setze passa [[a]] a una altra funció, i amb ell el deure de tancar-lo. Es tanca allà, i [[b]] al final de [[main]].
+        escena:
+          caixes:
+            main: {camps: ['b.txt']}
+            consum: {camps: ['(tancat)']}
+          fletxes:
+            - {de: main, a: consum}
+            - {de: consum, a: drop}
+            - {de: main, a: drop}
+        envia:
+          - {de: main, a: consum, text: a.txt}
+          - {de: consum, a: drop, text: close a.txt}
+          - {de: main, a: drop, text: close b.txt}
+      - diu: El fitxer de la biblioteca es tanca així, i el [[Mutex]], un pany, s’obre sol quan acaba el bloc que el feia servir.
+        escena:
+          caixes:
+            main: {text: std::fs::File, camps: ['tancar: Drop']}
+            consum: {text: MutexGuard, camps: ['obrir: Drop']}
+          fletxes:
+            - {de: consum, a: drop}
+            - {de: main, a: drop}
+
+  - titol: Què hi guanyes
+    objectiu: Ni fitxers oblidats ni panys bloquejats, i un servidor que no s’atura.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - tanca: true
+        diu: Per mantenir el codi, ja no has de pensar en cada sortida. Afegir un retorn nou no pot deixar res obert.
+        escena:
+          neteja: true
+          caixes:
+            s1: {pos: [20, 24], text: return, tipus: extern}
+            s2: {pos: [50, 24], text: error, tipus: extern}
+            s3: {pos: [80, 24], text: fi normal, tipus: extern}
+            tancar: {pos: [50, 72], text: close, sub: un sol lloc, tipus: funcio, ample: 300}
+          fletxes:
+            - {de: s1, a: tancar}
+            - {de: s2, a: tancar}
+            - {de: s3, a: tancar}
+        envia:
+          - {de: s1, a: tancar, text: sortida}
+      - diu: Per a la seguretat, una fuita de descriptors és un atac possible. Un servidor que en perd un per petició acaba refusant tothom.
+        escena:
+          neteja: true
+          caixes:
+            atacant: {pos: [22, 26], text: peticions, sub: una darrere l’altra, tipus: error}
+            servidor: {pos: [72, 26], text: servidor, camps: ['fd: 1024 de 1024'], tipus: error, ample: 280}
+            client: {pos: [72, 76], text: client normal, tipus: extern}
+          fletxes:
+            - {de: atacant, a: servidor}
+            - {de: client, a: servidor, trencada: true}
+        envia:
+          - {de: atacant, a: servidor, text: open}
+          - {de: client, a: servidor, text: connecta, ok: false}
+      - diu: I un pany que no es torna atura per sempre tots els que l’esperen. Tornar-lo sol elimina aquest error tan difícil de trobar.
+        escena:
+          neteja: true
+          caixes:
+            pany: {pos: [50, 26], text: lock, sub: mai no es torna, tipus: error, ample: 280}
+            f1: {pos: [24, 74], text: fil u, sub: espera, tipus: extern}
+            f2: {pos: [76, 74], text: fil dos, sub: espera, tipus: extern}
+          fletxes:
+            - {de: f1, a: pany, trencada: true}
+            - {de: f2, a: pany, trencada: true}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Un recurs que ha de viure més que el bloc no hi cap.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: loop.go
+        linies: |
+          package main
+
+          import "fmt"
+
+          func main() {
+              for i := 1; i <= 2; i++ {
+                  fmt.Println("open", i)
+                  defer fmt.Println("close", i)
+              }
+          }
+        marca: [8]
+        executa: true
+        diu: Compte amb el bloc que fas servir. Dins d’un bucle, [[defer]] espera el final de la funció, i tots els fitxers queden oberts fins llavors.
+        escena:
+          neteja: true
+          caixes:
+            bucle: {pos: [28, 30], text: bucle, sub: encara obre, tipus: funcio}
+            llista: {pos: [74, 30], text: pendents, camps: ['close 1', 'close 2'], tipus: error, ample: 240}
+            fi: {pos: [50, 78], text: fi de main, sub: tanca massa tard, tipus: extern, ample: 300}
+          fletxes:
+            - {de: bucle, a: llista, text: defer}
+            - {de: llista, a: fi}
+        envia:
+          - {de: llista, a: fi, text: close}
+      - codi: pool.pseudo
+        linies: |
+          pool = new ConnectionPool(10)
+
+          function handle(request)
+            with connection = pool.get()
+              connection.send(request)
+        marca: [1, 4]
+        diu: Tampoc no tot cap en un bloc. Un grup de connexions viu tot el programa, i el bloc només agafa una connexió i la retorna.
+        escena:
+          neteja: true
+          caixes:
+            piscina: {pos: [50, 22], text: ConnectionPool, sub: viu tot el programa, tipus: objecte, ample: 340}
+            peticio: {pos: [50, 70], text: handle, sub: només un moment, tipus: funcio, ample: 280}
+          fletxes:
+            - {de: peticio, a: piscina}
+        envia:
+          - {de: peticio, a: piscina, text: get}
+          - {de: piscina, a: peticio, text: connection}
+          - {de: peticio, a: piscina, text: torna}
+
+resum:
+  - Un recurs prestat s’ha de tornar, i el sistema en té un límit.
+  - Lligar el retorn a un bloc cobreix retorns anticipats i errors.
+  - Tria un bloc tan curt com el temps que necessites el recurs.
+practica: busca un close al teu codi i fes que es faci sol amb with, defer o un destructor.

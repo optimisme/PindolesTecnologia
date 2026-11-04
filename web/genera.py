@@ -32,7 +32,9 @@ mateixos `llico.yaml` que els vídeos: una correcció a la lliçó arriba a tots
 """
 import argparse
 from difflib import SequenceMatcher
+import hashlib
 import html
+import json
 from pathlib import Path
 import re
 import shutil
@@ -72,6 +74,21 @@ SQL = re.compile(r"(?P<comentari>--.*$)|(?P<valor>'[^']*'?|\b\d+\b)"
                  r'CHECK|DEFAULT|FOREIGN|REFERENCES|DROP|IF|EXISTS|GENERATED|ALWAYS|AS|IDENTITY|AUTO_INCREMENT|LOCK|TABLES|WRITE|UNLOCK)\b)'
                  r'|(?P<atribut>\b(?:INTEGER|INT|TEXT|VARCHAR|DATE|REAL|BOOLEAN)\b)|(?P<puntuacio>[(),;])')
 LLENGUES = {'html': HTML, 'svg': HTML, 'js': JS, 'css': CSS, 'yml': YAML, 'dockerfile': DOCKERFILE, 'sql': SQL}
+CLAUS_CODI = (r'abstract|as|async|await|break|case|catch|class|const|continue|data|def|defer|deriving|do|elif|else|end|enum|export|extends|'
+              r'false|final|fn|for|from|func|function|fun|go|if|impl|implements|import|in|instanceof|interface|let|loop|match|module|mut|new|'
+              r'nil|None|null|package|private|protected|pub|public|receive|return|self|spawn|static|struct|super|switch|then|this|throw|trait|'
+              r'True|true|try|type|typedef|use|val|var|void|where|while|with|yield')
+
+
+def llengua(comentari):
+    return re.compile(rf'(?P<comentari>{comentari}.*$)|(?P<valor>@?"[^"]*"?|\b\d[\d.]*\b)|(?P<etiqueta>\b(?:{CLAUS_CODI})\b)')
+
+
+LLENGUES.update({extensio_: llengua('//') for extensio_ in ('pseudo', 'c', 'cpp', 'java', 'go', 'rs', 'm')})
+LLENGUES.update({'py': llengua('#'), 'hs': llengua('--'), 'erl': llengua('%')})
+NOMS_LLENGUES = {'pseudo': 'Pseudocodi', 'c': 'C', 'cpp': 'C++', 'java': 'Java', 'py': 'Python', 'js': 'JavaScript', 'go': 'Go', 'rs': 'Rust',
+                 'hs': 'Haskell', 'm': 'Objective-C', 'erl': 'Erlang'}
+ESCENA_AREA = (820, 744)    # la mida de l’esquema, en les mateixes unitats que al vídeo
 CAT = re.compile(r'cat ([\w./-]+)')   # una ordre que mostra un fitxer sencer
 CONSOLA = ('<script>(function(){function e(t,a){parent.postMessage({consola:t,text:[].map.call(a,function(x){'
            'return typeof x=="object"?JSON.stringify(x):String(x)}).join(" ")},"*")}'
@@ -180,6 +197,23 @@ class Text:
         if PARLAT.search(pagina):
             self.avisos.append(f'llengua parlada: {escrit}')
         return pagina
+
+
+def clau_patro(nom, linies):
+    return hashlib.sha1((nom + '\n' + '\n'.join(linies)).encode()).hexdigest()[:12]
+
+
+def geometria_caixa(c):
+    """El rectangle d’una caixa, com a Patrons de disseny/eines/vistes.py però sense mesurar la lletra."""
+    aw, ah = ESCENA_AREA
+    x, y = aw * c['pos'][0] / 100, ah * c['pos'][1] / 100
+    if c.get('tipus') == 'grup':
+        w, h = aw * c['mida'][0] / 100, ah * c['mida'][1] / 100
+    else:
+        w = max([len(str(c.get('text', ''))) * 15 + 44, len(str(c.get('sub', ''))) * 10.5 + 36, c.get('ample', 150)]
+                + [len(str(k)) * 13 + 44 for k in c.get('camps', [])])
+        h = 44 if c.get('tipus') == 'nota' else 66 + (28 if c.get('sub') else 0) + 34 * len(c.get('camps', []))
+    return {**{k: c[k] for k in ('text', 'sub', 'camps', 'tipus', 'color') if k in c}, 'x': x - w / 2, 'y': y - h / 2, 'w': w, 'h': h}
 
 
 def linies_noves(vell, nou):
@@ -790,6 +824,71 @@ class PaginaGit(Pagina):
         self.reinicia_pas()
 
 
+class PaginaPatrons(Pagina):
+    """El codi de cada versió, la sortida real i, per a cada pas, l’esquema animat que surt al vídeo."""
+
+    def __init__(self, text, captura):
+        super().__init__(None, text)
+        self.captures, self.obert, self.quadres = captura, None, []
+        self.escena = {'caixes': {}, 'fletxes': [], 'actiu': []}
+
+    def fusiona(self, canvi):
+        for clau, valor in (canvi or {}).items():
+            if clau == 'caixes':
+                for id, c in (valor or {}).items():
+                    if c is None:
+                        self.escena['caixes'].pop(id, None)
+                    else:
+                        self.escena['caixes'][id] = {**self.escena['caixes'].get(id, {}), **c}
+            elif clau == 'neteja':
+                self.escena = {'caixes': {}, 'fletxes': [], 'actiu': []}
+            else:
+                self.escena[clau] = valor
+
+    def quadre(self, a):
+        """Un moment de l’esquema: les caixes amb la seva mida, les fletxes i els missatges que hi viatgen."""
+        caixes = {i: geometria_caixa(c) for i, c in self.escena['caixes'].items()}
+        fletxes = [f for f in self.escena['fletxes'] if f['de'] in caixes and f['a'] in caixes]
+        self.quadres.append({'caixes': caixes, 'fletxes': fletxes, 'actiu': self.escena.get('actiu') or [],
+                             'viatges': a.get('envia') or [], 'frase': self.text.pla(a['diu']) if a.get('diu') else ''})
+
+    def accio(self, a):
+        if 'escena' in a:
+            self.fusiona(a['escena'])
+        if ('escena' in a or a.get('envia')) and self.escena['caixes']:
+            self.quadre(a)
+        if a.get('executa'):
+            c = self.captures[clau_patro(self.obert['nom'], self.obert['linies'])]
+            self.blocs.append({'tipus': 'execucio', 'ordre': c['ordre'], 'sortida': c['sortida']})
+        self.frase(a.get('diu'))
+        if 'codi' in a:
+            linies = a['linies'].rstrip('\n').split('\n') if isinstance(a['linies'], str) else [str(l) for l in a['linies']]
+            mateix = self.obert and self.obert['nom'] == a['codi']
+            marca = set(a.get('marca') or []) | (linies_noves(self.obert['linies'], linies) if mateix else set())
+            self.obert = {'nom': a['codi'], 'linies': linies}
+            self.blocs.append({'tipus': 'codi', 'nom': a['codi'], 'linies': linies, 'marca': {m for m in marca if m <= len(linies)},
+                               'copia': '\n'.join(linies) + '\n', 'sencer': True})
+
+    def pestanyes(self):
+        """Quan un pas compara llenguatges, cada llenguatge va a la seva pestanya."""
+        codis = [i for i, b in enumerate(self.blocs) if b['tipus'] == 'codi' and not b['nom'].endswith('.pseudo')]
+        if len({extensio(self.blocs[i]['nom']) for i in codis}) < 2:
+            return
+        grups, primer = [], codis[0]
+        for bloc in self.blocs[primer:]:
+            if bloc['tipus'] == 'codi' and (not grups or grups[-1][0] != extensio(bloc['nom'])):
+                grups.append((extensio(bloc['nom']), []))
+            grups[-1][1].append(bloc)
+        self.blocs[primer:] = [{'tipus': 'pestanyes', 'grups': grups}]
+
+    def esquema(self, titol):
+        self.pestanyes()
+        if self.quadres:
+            self.blocs.insert(0, {'tipus': 'escena', 'quadres': self.quadres})
+        self.quadres = []
+        self.reinicia_pas()
+
+
 def nom_peca(peca):
     return peca['nom'] if isinstance(peca, dict) else peca
 
@@ -1094,7 +1193,7 @@ def baixada(nom, linies):
 
 def html_codi(b):
     marca, linies = b['marca'], b['linies']
-    visibles = {i for i in range(1, len(linies) + 1) if not marca or len(linies) <= PROP * 4
+    visibles = {i for i in range(1, len(linies) + 1) if not marca or b.get('sencer') or len(linies) <= PROP * 4
                 or any(abs(i - m) <= PROP for m in marca)}
     files_, anterior = [], 0
     for i in sorted(visibles):
@@ -1442,7 +1541,33 @@ def html_vista(b):
     return figura('Les terminals de Windows', html_taula(('Terminal', 'Què és', 'Prompt', ''), files_))
 
 
+def html_execucio(b):
+    sortida = ''.join(f'<pre class="sortida">{esc(l) or " "}</pre>' for l in b['sortida'])
+    return (f'<div class="terminal m-terminal" translate="no"><div class="barra"><b>Execució real</b></div><div class="cos">'
+            f'<div class="ordre"><pre><span class="simbol">$</span> {esc(b["ordre"])}</pre></div>{sortida}</div></div>')
+
+
+def html_escena(b):
+    return (f'<figure class="escena" data-quadres="{esc(json.dumps(b["quadres"], ensure_ascii=False))}">'
+            f'<figcaption>Què passa</figcaption><svg viewBox="-8 -8 {ESCENA_AREA[0] + 16} {ESCENA_AREA[1] + 16}" role="img" aria-label="Esquema animat"></svg>'
+            '<p class="frase-escena" aria-live="polite"></p><div class="controls"><button type="button" class="enrere" aria-label="Moment anterior">←</button>'
+            '<button type="button" class="reprodueix">Reprodueix</button><button type="button" class="endavant" aria-label="Moment següent">→</button>'
+            '<span class="compte"></span></div></figure>')
+
+
+def html_pestanyes(b):
+    botons = ''.join(f'<button type="button" role="tab" data-llengua="{esc(l)}">{esc(NOMS_LLENGUES[l])}</button>' for l, _ in b['grups'])
+    panells = ''.join(f'<div class="panell" role="tabpanel" data-llengua="{esc(l)}">{"".join(html_bloc(x) for x in blocs)}</div>' for l, blocs in b['grups'])
+    return f'<div class="pestanyes"><div class="llista-pestanyes" role="tablist" aria-label="Llenguatge">{botons}</div>{panells}</div>'
+
+
 def html_bloc(b):
+    if b['tipus'] == 'execucio':
+        return html_execucio(b)
+    if b['tipus'] == 'escena':
+        return html_escena(b)
+    if b['tipus'] == 'pestanyes':
+        return html_pestanyes(b)
     if b['tipus'] == 'vista':
         return html_vista(b)
     if b['tipus'] == 'arbre':
@@ -1523,6 +1648,9 @@ def llico(serie, l, anterior, seguent, text):
         pagina = PaginaSql(dades.get('estat'), text, serie['recursos'])
     elif serie['config'].get('esquema') == 'web':
         pagina = l['pagina'] = PaginaWeb(dades, text)
+    elif serie['config'].get('esquema') == 'patrons':
+        captura = l['carpeta']/'captura.json'
+        pagina = PaginaPatrons(text, yaml.safe_load(captura.read_text(encoding='utf-8')) if captura.exists() else {})
     elif serie['config'].get('esquema') == 'git':
         pagina = PaginaGit(dades.get('estat'), text, yaml.safe_load((l['carpeta']/'captura.json').read_text(encoding='utf-8')))
     else:
@@ -1555,10 +1683,17 @@ def llico(serie, l, anterior, seguent, text):
     cap = (f'<nav class="molles"><a href="../">{esc(serie["nom"])}</a> · Lliçó {l["numero"]} de '
            f'{len(serie["llicons"]) - 1}</nav><h1>{text(titol)}</h1><p class="subtitol">{text(subtitol)}</p>'
            + (html_video(video, dades['titol']) if video else '')
+           + (f'<section class="apren"><h2>Què aprendràs</h2><ol>'
+              + ''.join(f'<li>{text(p)}</li>' for p in dades['apren']) + '</ol></section>'
+              if dades.get('apren') else '')
            + f'<p class="entrada">{text(dades["inici_parlat"])}</p>')
     final = (f'<section class="resum"><h2>En resum</h2><ul>{resum}</ul></section>'
              f'<section class="practica"><h2>Practica-ho</h2><p>{text(majuscula(practica))}</p></section>'
              f'<nav class="veines">{"".join(enllacos)}</nav>')
+    if serie['config'].get('esquema') == 'patrons':
+        trams = ''.join(f'<a href="#pas-{n}" title="{esc(text.pla(p["titol"]))}" aria-label="Pas {n}: {esc(text.pla(p["titol"]))}"><i></i></a>'
+                        for n, p in enumerate(dades['passos'], 1))
+        cap = (f'<nav class="progres-llico" aria-label="Progrés de la lliçó"><p></p><div>{trams}</div></nav>') + cap
     cami = f'{serie["prefix"]}/{l["nom"]}/'
     return plantilla(f'{text.pla(titol)}: {minuscula(text.pla(subtitol))} · {serie["nom"]}',
                      text.pla(dades['inici_parlat']), cami,
@@ -1683,7 +1818,4 @@ def main():
 
 
 if __name__ == '__main__':
-           + (f'<section class="apren"><h2>Què aprendràs</h2><ol>'
-              + ''.join(f'<li>{text(p)}</li>' for p in dades['apren']) + '</ol></section>'
-              if dades.get('apren') else '')
     main()

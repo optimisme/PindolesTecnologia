@@ -1,0 +1,292 @@
+titol: Estructures, objectes i funcions
+capcalera: ["Estructures, objectes i funcions", El mateix programa organitzat de tres maneres]
+presentacio: Estructures, objectes i funcions
+inici_parlat: Hi ha programes que tenen exactament la mateixa feina i una organització molt diferent. Avui fem el mateix programa tres vegades, i mirem on viuen les dades.
+
+passos:
+  - titol: El problema
+    objectiu: Totes les solucions han de decidir on viuen les dades.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: cart.pseudo
+        linies: |
+          cart = empty
+          add product of 10 to cart
+          add product of 5 to cart
+          show items and total of cart
+        diu: Una cistella de la compra. Hi afegim dos productes i volem saber quants n’hi ha i quant costen.
+        escena:
+          caixes:
+            dades: {pos: [50, 25], text: cart, camps: ["total", "items"], tipus: dades, ample: 280}
+            a: {pos: [28, 72], text: add, tipus: funcio}
+            b: {pos: [72, 72], text: show, tipus: funcio}
+          fletxes:
+            - {de: a, a: dades}
+            - {de: b, a: dades}
+      - diu: Hi ha dades, el total i el nombre de productes. I hi ha operacions, afegir i mostrar.
+        marca: [2, 3, 4]
+        envia:
+          - {de: a, a: dades, text: "+10"}
+          - {de: a, a: dades, text: "+5"}
+          - {de: dades, a: b, text: llegeix}
+      - marca: []
+        diu: Cada manera de programar decideix diferent on viuen aquestes dades i qui les pot canviar.
+        escena:
+          caixes:
+            n: {pos: [50, 93], text: on viuen · qui les canvia, tipus: nota, color: accent}
+
+  - titol: Dades i procediments
+    objectiu: Les dades són a la vista i les funcions treballen a part.
+    parlat: "Pas dos: dades i procediments."
+    accions:
+      - codi: cart.c
+        linies: |
+          #include <stdio.h>
+
+          struct Cart { int total; int items; };
+
+          void add(struct Cart *cart, int price) {
+            cart->total += price;
+            cart->items += 1;
+          }
+
+          int main(void) {
+            struct Cart cart = {0, 0};
+            add(&cart, 10);
+            add(&cart, 5);
+            printf("%d items, %d\n", cart.items, cart.total);
+            return 0;
+          }
+        marca: [3]
+        diu: "[[C]] separa les dues coses. La línia tres defineix una estructura, un grup de camps guardats junts a la memòria."
+        escena:
+          neteja: true
+          caixes:
+            dades: {pos: [50, 22], text: struct Cart, camps: ["total: 0", "items: 0"], tipus: dades, ample: 280}
+            a: {pos: [76, 76], text: add, sub: viu a part, tipus: funcio}
+            m: {pos: [24, 76], text: main, tipus: funcio}
+          fletxes:
+            - {de: m, a: a}
+            - {de: a, a: dades}
+      - marca: [5, 6, 7, 8]
+        diu: La funció [[add]] viu a part. Rep l’adreça de la cistella, i amb aquesta adreça en canvia els camps.
+      - marca: [12]
+        diu: La línia dotze li passa l’adreça i el preu. La funció escriu directament a la memòria de la cistella.
+        envia:
+          - {de: m, a: a, text: "&cart, 10"}
+          - {de: a, a: dades, text: escriu}
+      - escena:
+          caixes:
+            dades: {camps: ["total: 10", "items: 1"]}
+      - marca: [13]
+        diu: La línia tretze fa el mateix amb el segon producte.
+        envia:
+          - {de: m, a: a, text: "&cart, 5"}
+          - {de: a, a: dades, text: escriu}
+      - escena:
+          caixes:
+            dades: {camps: ["total: 15", "items: 2"]}
+      - executa: true
+        marca: [14]
+        diu: Dos productes, quinze en total. Tot queda a la vista.
+      - codi: cart.c
+        linies: |
+          #include <stdio.h>
+
+          struct Cart { int total; int items; };
+
+          void add(struct Cart *cart, int price) {
+            cart->total += price;
+            cart->items += 1;
+          }
+
+          int main(void) {
+            struct Cart cart = {0, 0};
+            add(&cart, 10);
+            add(&cart, 5);
+            cart.total = 999;
+            printf("%d items, %d\n", cart.items, cart.total);
+            return 0;
+          }
+        marca: [14]
+        diu: El preu d’estar a la vista és aquest. Qualsevol codi pot escriure als camps, i res no impedeix que el total deixi de quadrar.
+        escena:
+          caixes:
+            dades: {camps: ["total: 999", "items: 2"], tipus: error}
+          fletxes:
+            - {de: m, a: a}
+            - {de: a, a: dades}
+            - {de: m, a: dades}
+        envia:
+          - {de: m, a: dades, text: "999"}
+      - executa: true
+        diu: El compilador ho accepta sense dir res, i el programa mostra un total fals.
+
+  - titol: Objectes
+    objectiu: Les dades i les operacions viatgen juntes dins d’una peça.
+    parlat: "Pas tres: objectes."
+    accions:
+      - codi: Shop.java
+        linies: |
+          class Cart {
+            private int total = 0;
+            private int items = 0;
+
+            void add(int price) {
+              total += price;
+              items += 1;
+            }
+
+            String summary() {
+              return items + " items, " + total;
+            }
+          }
+
+          public class Shop {
+            public static void main(String[] args) {
+              Cart cart = new Cart();
+              cart.add(10);
+              cart.add(5);
+              System.out.println(cart.summary());
+            }
+          }
+        marca: [2, 3, 5, 10]
+        diu: "[[Java]] posa les dades i les operacions dins d’una mateixa peça, que anomenem objecte."
+        escena:
+          neteja: true
+          caixes:
+            grup: {pos: [50, 34], mida: [92, 60], text: objecte Cart, tipus: grup}
+            dades: {pos: [27, 42], text: private, camps: ["total: 0", "items: 0"], tipus: dades, ample: 220}
+            a: {pos: [73, 26], text: add, tipus: funcio}
+            s: {pos: [73, 52], text: summary, tipus: funcio}
+            m: {pos: [50, 86], text: main, tipus: funcio}
+          fletxes:
+            - {de: a, a: dades}
+            - {de: s, a: dades}
+            - {de: m, a: a}
+            - {de: m, a: s}
+      - marca: [18, 19]
+        diu: De fora demanem les coses a l’objecte, i és ell qui canvia les seves dades.
+        envia:
+          - {de: m, a: a, text: add(10)}
+          - {de: a, a: dades, text: "+10"}
+      - escena:
+          caixes:
+            dades: {camps: ["total: 10", "items: 1"]}
+      - diu: Els camps són [[private]]. Com que només es poden canviar passant per [[add]], el total i el nombre de productes sempre quadren.
+        marca: [5, 6, 7, 8]
+        escena:
+          caixes:
+            f: {pos: [15, 86], text: "999", tipus: error}
+          fletxes:
+            - {de: a, a: dades}
+            - {de: s, a: dades}
+            - {de: m, a: a}
+            - {de: m, a: s}
+            - {de: f, a: dades, trencada: true}
+        envia:
+          - {de: f, a: dades, text: "999", ok: false}
+      - executa: true
+        marca: [19, 20]
+        diu: La sortida és la mateixa que en [[C]]. Ha canviat qui té permís per tocar les dades.
+        escena:
+          caixes:
+            dades: {camps: ["total: 15", "items: 2"]}
+            f: null
+        envia:
+          - {de: m, a: s, text: summary()}
+
+  - titol: Funcions pures
+    objectiu: Cap dada canvia, cada pas en crea una de nova.
+    parlat: "Pas quatre: funcions pures."
+    accions:
+      - codi: cart.hs
+        linies: |
+          data Cart = Cart { total :: Int, items :: Int }
+
+          add :: Int -> Cart -> Cart
+          add price cart =
+            Cart (total cart + price) (items cart + 1)
+
+          main :: IO ()
+          main = do
+            let empty = Cart 0 0
+            let first = add 10 empty
+            let final = add 5 first
+            print (items final, total final)
+            print (items empty, total empty)
+        marca: [3, 4, 5]
+        diu: "[[Haskell]] va per un altre camí. La funció [[add]] rep una cistella i torna una cistella nova. No en modifica cap."
+        escena:
+          neteja: true
+          caixes:
+            c0: {pos: [20, 18], text: empty, camps: ["total: 0", "items: 0"], tipus: dades}
+            a1: {pos: [68, 18], text: add 10, tipus: funcio}
+          fletxes:
+            - {de: c0, a: a1}
+        envia:
+          - {de: c0, a: a1, text: empty}
+      - marca: [10]
+        diu: Això és una funció pura. El resultat només depèn del que rep, i no canvia res de fora.
+        escena:
+          caixes:
+            c1: {pos: [68, 52], text: first, camps: ["total: 10", "items: 1"], tipus: dades}
+          fletxes:
+            - {de: c0, a: a1}
+            - {de: a1, a: c1}
+        envia:
+          - {de: a1, a: c1, text: nova}
+      - marca: [11]
+        diu: El segon producte fa el mateix. Parteix de la cistella anterior i en crea una altra.
+        escena:
+          caixes:
+            a2: {pos: [20, 52], text: add 5, tipus: funcio}
+            c2: {pos: [20, 86], text: final, camps: ["total: 15", "items: 2"], tipus: dades}
+          fletxes:
+            - {de: c0, a: a1}
+            - {de: a1, a: c1}
+            - {de: c1, a: a2}
+            - {de: a2, a: c2}
+        envia:
+          - {de: c1, a: a2, text: first}
+          - {de: a2, a: c2, text: nova}
+      - executa: true
+        marca: [12, 13]
+        diu: La primera línia de la sortida és el resultat. La segona demostra que la cistella buida continua intacta.
+        escena:
+          actiu: [c0, c2]
+
+  - titol: Què hi guanyes
+    objectiu: Cada organització protegeix una cosa i en paga una altra.
+    parlat: "Pas cinc: què hi guanyes."
+    accions:
+      - tanca: true
+        marca: []
+        diu: "[[C]] és directe, sense intermediaris. La protecció de les dades depèn de la disciplina de tothom."
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [50, 16], text: Dades i procediments, sub: directe · depèn de la disciplina, tipus: dades, ample: 480}
+          actiu: [a]
+      - diu: Els objectes protegeixen les dades, però aquestes continuen canviant. Per entendre un error cal saber en quin ordre han passat les coses.
+        escena:
+          caixes:
+            b: {pos: [50, 48], text: Objectes, sub: protegits · l’estat canvia amb el temps, tipus: objecte, ample: 480}
+          actiu: [b]
+      - diu: Les funcions pures es proven amb facilitat, perquè la mateixa entrada dona la mateixa sortida. El cost és crear valors nous en lloc de canviar-los.
+        escena:
+          caixes:
+            c: {pos: [50, 80], text: Funcions pures, sub: fàcils de provar · crear valors nous, tipus: funcio, ample: 480}
+          actiu: [c]
+      - diu: Molts llenguatges permeten barrejar-les. Dins d’un mateix programa de [[Python]] hi pot haver les tres maneres.
+        escena:
+          actiu: [a, b, c]
+      - diu: Un mateix patró es veurà diferent en cada família. La idea és la mateixa, i la forma la posa el llenguatge.
+        escena:
+          actiu: []
+
+resum:
+  - En C, les dades són a la vista i les funcions treballen a part.
+  - Un objecte guarda les seves dades i decideix qui les canvia.
+  - Una funció pura no canvia res, crea un valor nou.
+practica: escriu un comptador de les tres maneres i mira qui pot canviar el valor en cada cas.

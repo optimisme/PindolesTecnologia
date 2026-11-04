@@ -1,0 +1,407 @@
+titol: Singleton
+capcalera: [Singleton, Una sola instància i el seu perill]
+presentacio: Singleton
+inici_parlat: Un programa guarda l’idioma de l’usuari en un objecte de configuració. Hi ha moltes peces que el volen llegir, i totes han de veure el mateix valor.
+
+passos:
+  - titol: El problema
+    objectiu: Dues còpies de la configuració deixen de coincidir.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: settings.pseudo
+        linies: |
+          a = new Settings()
+          b = new Settings()
+        diu: Dues peces creen la seva configuració. Una instància és un objecte creat a partir d’una classe, i aquí en tenim dues.
+        escena:
+          caixes:
+            menu: {pos: [25, 20], text: menu, tipus: funcio}
+            ajuda: {pos: [75, 20], text: help, tipus: funcio}
+            a: {pos: [25, 68], text: Settings, sub: la instància a, camps: ['language: ca'], tipus: dades, ample: 280}
+            b: {pos: [75, 68], text: Settings, sub: la instància b, camps: ['language: ca'], tipus: dades, ample: 280}
+          fletxes:
+            - {de: menu, a: a}
+            - {de: ajuda, a: b}
+      - codi: settings.pseudo
+        linies: |
+          a = new Settings()
+          b = new Settings()
+          a.language = "en"
+          print(b.language)   // ca
+        marca: [3, 4]
+        diu: El menú canvia l’idioma a anglès, però només a la seva còpia. L’ajuda continua en català i el programa queda partit.
+        escena:
+          caixes:
+            a: {camps: ['language: en']}
+            b: {tipus: error, sub: no s’ha assabentat}
+        envia:
+          - {de: menu, a: a, text: '"en"'}
+
+  - titol: La idea
+    objectiu: Una classe assegura que només n’hi ha una instància, i tothom hi arriba pel mateix camí.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: settings.pseudo
+        linies: |
+          class Settings
+            static instance = null
+
+            static function get()
+              if instance == null
+                instance = new Settings()
+              return instance
+        marca: [2]
+        diu: La mateixa classe guarda la seva única instància en una variable que comparteix tot el programa.
+        escena:
+          neteja: true
+          caixes:
+            menu: {pos: [20, 20], text: menu, tipus: funcio}
+            ajuda: {pos: [20, 72], text: help, tipus: funcio}
+            get: {pos: [62, 46], text: Settings.get, sub: "instance: null", tipus: objecte, ample: 280}
+          fletxes:
+            - {de: menu, a: get}
+            - {de: ajuda, a: get}
+      - marca: [4, 5, 6, 7]
+        diu: La primera vegada que algú la demana, encara no existeix, i es crea.
+        escena:
+          caixes:
+            get: {pos: [62, 28], sub: "instance: creada"}
+            unica: {pos: [62, 72], text: Settings, sub: l’única, camps: ['language: ca'], tipus: dades, ample: 280}
+          fletxes:
+            - {de: menu, a: get}
+            - {de: ajuda, a: get}
+            - {de: get, a: unica, text: new}
+        envia:
+          - {de: menu, a: get, text: get()}
+          - {de: get, a: unica, text: new}
+      - marca: [7]
+        diu: La segona vegada ja existeix. Tothom rep el mateix objecte i tothom veu els mateixos canvis.
+        escena:
+          caixes:
+            unica: {camps: ['language: en']}
+          fletxes:
+            - {de: menu, a: get}
+            - {de: ajuda, a: get}
+            - {de: get, a: unica}
+        envia:
+          - {de: ajuda, a: get, text: get()}
+          - {de: get, a: ajuda, text: la mateixa}
+      - diu: Això és el patró Singleton. Una sola instància d’una classe, i un punt d’accés des de qualsevol lloc del programa.
+        escena:
+          actiu: [unica]
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: Alguns llenguatges ja el porten fet, i un el fa difícil a propòsit.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: Main.java
+        linies: |
+          class Settings {
+            private static final Settings ONE =
+                new Settings();
+            String language = "ca";
+
+            private Settings() {}
+
+            static Settings get() {
+              return ONE;
+            }
+          }
+
+          public class Main {
+            public static void main(String[] args) {
+              Settings a = Settings.get();
+              Settings b = Settings.get();
+              a.language = "en";
+              System.out.println(b.language);
+              System.out.println(a == b);
+            }
+          }
+        marca: [2, 3, 6]
+        diu: "[[Java]] fa la forma clàssica. El constructor és privat, i per això cap altra classe pot fer new."
+        escena:
+          neteja: true
+          caixes:
+            grup: {pos: [66, 42], mida: [62, 62], text: "class Settings", tipus: grup}
+            main: {pos: [14, 42], text: main, tipus: funcio, ample: 120}
+            get: {pos: [66, 28], text: get(), tipus: objecte}
+            una: {pos: [66, 56], text: ONE, camps: ['language: ca'], tipus: dades, ample: 240}
+            prohibit: {pos: [66, 88], text: new Settings(), sub: no compila, tipus: error}
+          fletxes:
+            - {de: main, a: get}
+            - {de: get, a: una}
+            - {de: main, a: prohibit, trencada: true}
+      - executa: true
+        marca: [15, 16, 17, 18, 19]
+        diu: Cada crida a get retorna el mateix objecte. Els dos iguals de la línia dinou comproven que és el mateix, i no una còpia.
+        escena:
+          caixes:
+            una: {camps: ['language: en']}
+        envia:
+          - {de: main, a: get, text: get()}
+          - {de: get, a: una, text: '"en"'}
+      - codi: modules.py
+        linies: |
+          import sys
+          import json
+
+          def read_elsewhere():
+              import json as again
+              return again
+
+          print(read_elsewhere() is json)
+          print(sys.modules["json"] is json)
+        marca: [4, 5, 6]
+        diu: "[[Python]] no necessita res de tot això. Un mòdul, que és un fitxer de codi, només es carrega una vegada."
+        escena:
+          neteja: true
+          caixes:
+            primer: {pos: [24, 20], text: import json, sub: primer cop, tipus: funcio}
+            segon: {pos: [76, 20], text: import json, sub: un altre lloc, tipus: funcio}
+            taula: {pos: [50, 50], text: sys.modules, sub: mòduls ja carregats, tipus: objecte, ample: 300}
+            modul: {pos: [50, 84], text: json, sub: un sol objecte, tipus: dades, ample: 280}
+          fletxes:
+            - {de: primer, a: taula}
+            - {de: segon, a: taula}
+            - {de: taula, a: modul}
+      - executa: true
+        marca: [8, 9]
+        diu: El segon [[import]] no torna a llegir res, i retorna el mateix objecte. Un fitxer de configuració amb variables ja és un [[Singleton]].
+        envia:
+          - {de: segon, a: taula, text: json}
+          - {de: taula, a: modul, text: el mateix}
+      - codi: modules.js
+        linies: |
+          const first = require("node:path");
+          const second = require("node:path");
+
+          console.log(first === second);
+        marca: [1, 2]
+        diu: "[[JavaScript]] funciona igual. Un mòdul s’executa una vegada, i els que l’importen reben el mateix objecte."
+        escena:
+          neteja: true
+          caixes:
+            primer: {pos: [24, 24], text: first, tipus: funcio}
+            segon: {pos: [76, 24], text: second, tipus: funcio}
+            modul: {pos: [50, 70], text: path, sub: un mòdul, tipus: dades, ample: 280}
+          fletxes:
+            - {de: primer, a: modul}
+            - {de: segon, a: modul}
+      - executa: true
+        marca: [4]
+        diu: Els tres iguals comparen si són el mateix objecte, i el resultat és cert.
+        envia:
+          - {de: primer, a: modul, text: require}
+          - {de: segon, a: modul, text: require}
+      - codi: visits.rs
+        linies: |
+          static mut VISITS: i32 = 0;
+
+          fn visit() {
+              unsafe { VISITS += 1; }
+          }
+
+          fn main() {
+              visit();
+              visit();
+              let total = unsafe { VISITS };
+              println!("{total}");
+          }
+        marca: [1, 4]
+        diu: "[[Rust]] ho fa difícil a propòsit. Una variable [[static mut]] només es pot tocar dins d’un bloc [[unsafe]], que vol dir insegur."
+        escena:
+          neteja: true
+          caixes:
+            f1: {pos: [20, 22], text: fil u, tipus: funcio}
+            f2: {pos: [20, 72], text: fil dos, tipus: funcio}
+            global: {pos: [76, 46], text: static mut, sub: cal unsafe, tipus: error, ample: 240}
+          fletxes:
+            - {de: f1, a: global, trencada: true}
+            - {de: f2, a: global, trencada: true}
+      - diu: Si dos fils escrivissin alhora, la dada es podria corrompre. Un fil és un camí d’execució que treballa al mateix temps que altres.
+        envia:
+          - {de: f1, a: global, text: "+1", ok: false}
+      - codi: visits.rs
+        linies: |
+          use std::sync::Mutex;
+
+          static VISITS: Mutex<i32> = Mutex::new(0);
+
+          fn visit() {
+              let mut visits = VISITS.lock().unwrap();
+              *visits += 1;
+          }
+
+          fn main() {
+              visit();
+              visit();
+              println!("{}", VISITS.lock().unwrap());
+          }
+        marca: [3, 6, 7]
+        executa: true
+        diu: L’alternativa és un [[Mutex]], un pany que deixa entrar un fil cada vegada. L’estat compartit continua, però ara es veu al codi.
+        escena:
+          caixes:
+            f1: {text: visit(), sub: primera crida}
+            f2: {text: visit(), sub: segona crida}
+            global: {text: Mutex, sub: pany, camps: ['VISITS: 2'], tipus: dades}
+          fletxes:
+            - {de: f1, a: global}
+            - {de: f2, a: global}
+        envia:
+          - {de: f1, a: global, text: lock}
+          - {de: f2, a: global, text: lock}
+
+  - titol: Què hi guanyes
+    objectiu: Tens un accés fàcil, però pagues amb estat global amagat i proves que es molesten.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - codi: greet.py
+        linies: |
+          settings = {"language": "ca"}
+
+          def greet():
+              if settings["language"] == "ca":
+                  return "Hola"
+              return "Hello"
+
+          def test_english():
+              settings["language"] = "en"
+              print("english:", greet() == "Hello")
+
+          def test_default():
+              print("default:", greet() == "Hola")
+        marca: [3]
+        diu: Hi guanyes un accés còmode des de tot arreu. Però mira [[greet]], que no rep res i depèn d’un valor que no es veu a la crida.
+        escena:
+          neteja: true
+          caixes:
+            greet: {pos: [24, 50], text: greet, sub: sense paràmetres, tipus: funcio}
+            global: {pos: [72, 50], text: settings, sub: estat global amagat, camps: ['language: ca'], tipus: dades, ample: 300}
+          fletxes:
+            - {de: greet, a: global, discontinua: true}
+      - codi: greet.py
+        linies: |
+          settings = {"language": "ca"}
+
+          def greet():
+              if settings["language"] == "ca":
+                  return "Hola"
+              return "Hello"
+
+          def test_english():
+              settings["language"] = "en"
+              print("english:", greet() == "Hello")
+
+          def test_default():
+              print("default:", greet() == "Hola")
+
+          test_default()
+          test_english()
+        marca: [15, 16]
+        executa: true
+        diu: Una prova és codi que comprova un altre codi. Amb aquest ordre, totes dues passen.
+        escena:
+          caixes:
+            greet: null
+            primera: {pos: [24, 26], text: test_default, sub: passa, tipus: funcio}
+            segona: {pos: [24, 74], text: test_english, sub: passa, tipus: funcio}
+            global: {camps: ['language: en']}
+          fletxes:
+            - {de: segona, a: global}
+        envia:
+          - {de: segona, a: global, text: '"en"'}
+      - codi: greet.py
+        linies: |
+          settings = {"language": "ca"}
+
+          def greet():
+              if settings["language"] == "ca":
+                  return "Hola"
+              return "Hello"
+
+          def test_english():
+              settings["language"] = "en"
+              print("english:", greet() == "Hello")
+
+          def test_default():
+              print("default:", greet() == "Hola")
+
+          test_english()
+          test_default()
+        marca: [15, 16]
+        executa: true
+        diu: Ara canviem només l’ordre, i una prova falla. La primera ha deixat l’idioma canviat, i la segona hereta aquest estat.
+        escena:
+          caixes:
+            primera: {pos: [24, 74], text: test_default, sub: falla, tipus: error}
+            segona: {pos: [24, 26], text: test_english, sub: passa, tipus: funcio}
+          fletxes:
+            - {de: segona, a: global}
+            - {de: primera, a: global, trencada: true}
+        envia:
+          - {de: segona, a: global, text: '"en"'}
+          - {de: primera, a: global, text: '"ca"', ok: false}
+      - tanca: true
+        diu: Per a la seguretat, un perill real. Si un servidor guarda dades d’un usuari en un objecte global, la petició següent les pot veure.
+        escena:
+          neteja: true
+          caixes:
+            anna: {pos: [20, 24], text: anna, sub: petició, tipus: extern}
+            pau: {pos: [20, 74], text: pau, sub: petició següent, tipus: extern}
+            global: {pos: [70, 48], text: current_user, sub: global, camps: ['user: anna'], tipus: error, ample: 280}
+          fletxes:
+            - {de: anna, a: global}
+            - {de: global, a: pau, trencada: true}
+        envia:
+          - {de: anna, a: global, text: anna}
+          - {de: global, a: pau, text: dades d’anna, ok: false}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Si només vols un objecte, crea’n un i passa’l a qui el necessiti.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: greet.pseudo
+        linies: |
+          function greet(settings)
+            if settings.language == "ca"
+              return "Hola"
+            return "Hello"
+
+          settings = new Settings()
+          greet(settings)
+        marca: [1, 6, 7]
+        diu: Que només calgui un objecte no vol dir que l’hagis de fer global. Crea’n un al principi i passa’l com a paràmetre.
+        escena:
+          neteja: true
+          caixes:
+            main: {pos: [50, 18], text: main, sub: crea l’objecte, tipus: funcio, ample: 280}
+            s: {pos: [50, 50], text: settings, camps: ['language: ca'], tipus: dades, ample: 260}
+            greet: {pos: [50, 84], text: greet(settings), tipus: funcio, ample: 280}
+          fletxes:
+            - {de: main, a: s}
+            - {de: s, a: greet}
+        envia:
+          - {de: s, a: greet, text: settings}
+      - marca: [1]
+        diu: Ara la dependència es veu a la crida, i cada prova pot tenir la seva configuració. La propera lliçó ho desenvolupa.
+        escena:
+          caixes:
+            proves: {pos: [50, 50], text: settings, sub: una per prova, camps: ['language: en'], tipus: dades, ample: 260}
+            s: null
+          fletxes:
+            - {de: main, a: proves}
+            - {de: proves, a: greet}
+      - diu: Un global només de lectura o un registre de missatges fan menys mal, perquè no canvien el comportament de la resta del codi.
+        escena:
+          caixes:
+            ok: {pos: [50, 50], text: millor si no canvia mai, tipus: nota, color: en_marxa}
+            proves: null
+          fletxes:
+            - {de: main, a: greet}
+
+resum:
+  - Singleton dona una sola instància i un accés global.
+  - Amaga dependències i fa que les proves es molestin entre elles.
+  - Sovint n’hi ha prou amb un mòdul o amb passar un objecte.
+practica: busca una variable global en un programa teu i prova de passar-la com a paràmetre.

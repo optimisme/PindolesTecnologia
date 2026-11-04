@@ -1,0 +1,272 @@
+titol: El llenguatge fa desaparèixer patrons
+capcalera: [El llenguatge fa desaparèixer patrons, El que en un llenguatge és un patró en un altre és una eina]
+presentacio: El llenguatge fa desaparèixer patrons
+inici_parlat: Un patró és una solució que escrivim a mà. Si un llenguatge ja porta aquesta solució de sèrie, l’escrivim sense adonar-nos-en.
+
+passos:
+  - titol: Iterator
+    objectiu: Recórrer una col·lecció és un patró que la paraula for amaga.
+    parlat: "Pas u: Iterator."
+    accions:
+      - codi: iterator.pseudo
+        linies: |
+          class NameIterator
+            position = 0
+
+            function hasNext()
+              return position < size(names)
+
+            function next()
+              position = position + 1
+              return names[position - 1]
+        diu: Per recórrer una llista sense saber com està guardada, el patró Iterator fa servir una peça que recorda per on anem.
+        escena:
+          caixes:
+            a: {pos: [28, 25], text: Ada, tipus: dades}
+            b: {pos: [72, 25], text: Alan, tipus: dades}
+            it: {pos: [28, 70], text: iterador, sub: "position: 0", tipus: funcio, ample: 240}
+          fletxes:
+            - {de: it, a: a}
+      - marca: [7, 8, 9]
+        diu: Cada vegada que li demanem el següent, torna l’element i avança una posició.
+        escena:
+          caixes:
+            it: {pos: [72, 70], sub: "position: 1"}
+          fletxes:
+            - {de: it, a: b}
+        envia:
+          - {de: a, a: it, text: Ada}
+      - codi: names.py
+        linies: |
+          names = ["Ada", "Alan"]
+
+          it = iter(names)
+          print(next(it))
+          print(next(it))
+
+          for name in names:
+              print(name)
+        marca: [3, 4, 5]
+        diu: "[[Python]] porta aquesta peça de sèrie. La funció [[iter]] crea l’iterador, i [[next]] demana el següent element."
+        escena:
+          caixes:
+            it: {pos: [28, 70], sub: iter(names)}
+          fletxes:
+            - {de: it, a: a}
+        envia:
+          - {de: a, a: it, text: Ada}
+      - marca: [7, 8]
+        executa: true
+        diu: Les línies set i vuit fan el mateix, sense veure cap iterador. La paraula [[for]] el crea i el fa avançar per nosaltres.
+        escena:
+          caixes:
+            f: {pos: [72, 70], text: for, sub: crea l’iterador sol, tipus: objecte, ample: 240}
+            it: {pos: [28, 70], tipus: extern}
+          fletxes:
+            - {de: f, a: a}
+            - {de: f, a: b}
+        envia:
+          - {de: a, a: f, text: Ada}
+          - {de: b, a: f, text: Alan}
+
+  - titol: Strategy
+    objectiu: Quan una funció és un valor, no cal una classe per a cada regla.
+    parlat: "Pas dos: Strategy."
+    accions:
+      - tanca: true
+        codi: Sort.java
+        linies: |
+          import java.util.*;
+
+          class ByLength implements Comparator<String> {
+            public int compare(String a, String b) {
+              return a.length() - b.length();
+            }
+          }
+
+          public class Sort {
+            public static void main(String[] args) {
+              List<String> names = new ArrayList<>(
+                List.of("Grace", "Ada", "Alan"));
+              names.sort(new ByLength());
+              System.out.println(names);
+            }
+          }
+        marca: [3, 4, 5, 6, 7]
+        diu: Ordenar una llista necessita una regla. Aquí, la regla és una classe sencera amb un mètode. Això és el patró Strategy.
+        escena:
+          neteja: true
+          caixes:
+            s: {pos: [50, 22], text: names.sort, tipus: funcio, ample: 280}
+            r: {pos: [50, 72], text: ByLength, sub: una classe per a una regla, tipus: dades, ample: 320}
+          fletxes:
+            - {de: r, a: s, discontinua: true}
+        envia:
+          - {de: r, a: s, text: objecte}
+      - executa: true
+        marca: [13]
+        diu: La llista queda ordenada per longitud. Ha calgut una classe, un mètode i un objecte per dir una sola comparació.
+      - codi: Sort.java
+        linies: |
+          import java.util.*;
+
+          public class Sort {
+            public static void main(String[] args) {
+              List<String> names = new ArrayList<>(
+                List.of("Grace", "Ada", "Alan"));
+              names.sort((a, b) -> a.length() - b.length());
+              System.out.println(names);
+            }
+          }
+        marca: [7]
+        diu: L’any dos mil catorze, [[Java]] vuit va afegir les funcions lambda, funcions sense nom escrites allà on es fan servir. La classe desapareix.
+        escena:
+          caixes:
+            r: {text: "(a, b) -> ...", sub: una funció com a valor, tipus: funcio}
+        envia:
+          - {de: r, a: s, text: lambda}
+      - executa: true
+        marca: [7, 8]
+        diu: La sortida no canvia. La idea del patró hi és, separar la regla de qui l’aplica, però ja no hi ha cap estructura per escriure.
+
+  - titol: Observer
+    objectiu: Avisar qui escolta ja ve fet si el llenguatge porta esdeveniments.
+    parlat: "Pas tres: Observer."
+    accions:
+      - tanca: true
+        codi: door.js
+        linies: |
+          const EventEmitter = require("node:events");
+
+          const door = new EventEmitter();
+
+          door.on("open", () => console.log("light on"));
+          door.on("open", () => console.log("alarm off"));
+
+          door.emit("open");
+        marca: [3]
+        diu: El patró Observer necessita una llista de qui escolta, i un mètode per avisar. [[Node.js]] ja porta aquesta peça, [[EventEmitter]].
+        escena:
+          neteja: true
+          caixes:
+            d: {pos: [50, 20], text: door, sub: EventEmitter, tipus: funcio, ample: 280}
+      - marca: [5, 6]
+        diu: Les línies cinc i sis s’apunten a l’esdeveniment [[open]], un nom per a alguna cosa que passa.
+        escena:
+          caixes:
+            a: {pos: [25, 76], text: light, tipus: dades}
+            b: {pos: [75, 76], text: alarm, tipus: dades}
+          fletxes:
+            - {de: a, a: d, discontinua: true}
+            - {de: b, a: d, discontinua: true}
+        envia:
+          - {de: a, a: d, text: on}
+          - {de: b, a: d, text: on}
+      - marca: [8]
+        executa: true
+        diu: La línia vuit avisa tothom, en l’ordre en què es van apuntar. Tres línies, i el patró ja funciona.
+        escena:
+          fletxes:
+            - {de: d, a: a}
+            - {de: d, a: b}
+        envia:
+          - {de: d, a: a, text: open}
+          - {de: d, a: b, text: open}
+      - marca: [8]
+        diu: El cost del patró continua aquí. Llegint [[emit]] no es veu qui escoltarà, i cal buscar-ho pel programa.
+        escena:
+          caixes:
+            a: {sub: «on és»}
+            b: {sub: «on és»}
+
+  - titol: Singleton
+    objectiu: Si un mòdul només es carrega una vegada, ja és una peça única.
+    parlat: "Pas quatre: Singleton."
+    accions:
+      - tanca: true
+        codi: singleton.pseudo
+        linies: |
+          class Settings
+            private instance = null
+
+            function get()
+              if instance == null
+                instance = new Settings()
+              return instance
+        marca: [4, 5, 6, 7]
+        diu: Singleton vol dir una peça que només existeix una vegada. A mà, cal una classe que guardi la seva única instància.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [20, 22], text: main, tipus: funcio}
+            b: {pos: [80, 22], text: report, tipus: funcio}
+            s: {pos: [50, 72], text: Settings, sub: una sola instància, tipus: dades, ample: 280}
+          fletxes:
+            - {de: a, a: s, text: get}
+            - {de: b, a: s, text: get}
+        envia:
+          - {de: a, a: s, text: get}
+          - {de: b, a: s, text: get}
+      - codi: module.py
+        linies: |
+          import json as first
+          import json as second
+
+          print(first is second)
+        marca: [1, 2]
+        diu: "[[Python]] ja ho fa amb els mòduls. Un mòdul es carrega la primera vegada que s’importa, i després es reaprofita."
+        escena:
+          caixes:
+            a: {text: first}
+            b: {text: second}
+            s: {text: json, sub: mòdul carregat una vegada}
+          fletxes:
+            - {de: a, a: s, text: import}
+            - {de: b, a: s, text: import}
+      - executa: true
+        marca: [4]
+        diu: Els dos noms apunten al mateix objecte. Un mòdul és una peça única sense haver d’escriure cap classe.
+        envia:
+          - {de: a, a: s, text: is}
+          - {de: b, a: s, text: is}
+      - marca: []
+        diu: També es manté el cost de Singleton. Una peça única que tothom pot tocar és estat global, i cal vigilar qui la canvia.
+        escena:
+          caixes:
+            s: {tipus: error, sub: compartit per tothom}
+
+  - titol: Què hi queda
+    objectiu: Desapareix el codi repetit, no la decisió de disseny.
+    parlat: "Pas cinc: què hi queda."
+    accions:
+      - tanca: true
+        marca: []
+        diu: L’any mil nou-cents noranta-sis, [[Peter Norvig]] va mostrar que setze dels vint-i-tres patrons clàssics són invisibles o més senzills en llenguatges dinàmics.
+        escena:
+          neteja: true
+          caixes:
+            n: {pos: [50, 22], text: "16 de 23", sub: invisibles o més senzills, tipus: objecte, ample: 340}
+            l: {pos: [50, 60], text: "Lisp, Dylan", sub: els llenguatges que va analitzar, tipus: extern, ample: 340}
+          fletxes:
+            - {de: l, a: n}
+      - diu: Això no vol dir que els patrons siguin inútils. Mostra que un patró sovint omple un forat del llenguatge.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [50, 12], text: Iterator → for, tipus: dades, ample: 400}
+            b: {pos: [50, 34], text: Strategy → funció, tipus: dades, ample: 400}
+            c: {pos: [50, 56], text: Observer → esdeveniments, tipus: dades, ample: 400}
+            d: {pos: [50, 78], text: Singleton → mòdul, tipus: dades, ample: 400}
+          actiu: [a, b, c, d]
+      - diu: El codi desapareix, però la decisió continua. Algú ha de decidir que la regla va a part, o qui ha d’escoltar qui.
+        escena:
+          caixes:
+            n: {pos: [50, 93], text: desapareix el codi · queda la decisió, tipus: nota, color: accent}
+          actiu: []
+      - diu: Els noms també continuen sent útils. Dir que una funció és una estratègia explica per a què serveix a qui llegeix el codi.
+
+resum:
+  - Un patró sovint omple un forat del llenguatge.
+  - Si el llenguatge ja porta l’eina, fes-la servir.
+  - El codi desapareix, però la decisió de disseny es manté.
+practica: busca un patró escrit a mà al teu codi que el teu llenguatge ja porti de sèrie.

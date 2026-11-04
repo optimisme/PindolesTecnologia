@@ -1,0 +1,350 @@
+titol: Builder
+capcalera: [Builder, Moltes opcions sense perdre’s]
+presentacio: Builder
+inici_parlat: Una aplicació obre finestres. Cada finestra té títol, mida i unes quantes opcions, i la crida es torna difícil de llegir.
+
+passos:
+  - titol: El problema
+    objectiu: Molts paràmetres seguits no es poden llegir i es poden intercanviar.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: window.pseudo
+        linies: |
+          function open_window(title, width, height,
+                               resizable, fullscreen)
+            ...
+
+          window = open_window("Editor", 800, 600, true, false)
+        marca: [5]
+        diu: Aquesta crida obre una finestra i funciona. Però llegint-la no sabem què vol dir true ni què vol dir false.
+        escena:
+          caixes:
+            crida: {pos: [50, 18], text: open_window, sub: cinc valors en fila, tipus: funcio, ample: 320}
+            finestra: {pos: [50, 76], text: Window, camps: ['resizable: true', 'fullscreen: false'], tipus: objecte, ample: 320}
+            valor1: {pos: [30, 46], text: "true", sub: què és, tipus: extern}
+            valor2: {pos: [70, 46], text: "false", sub: què és, tipus: extern}
+          fletxes:
+            - {de: crida, a: valor1}
+            - {de: crida, a: valor2}
+            - {de: valor1, a: finestra}
+            - {de: valor2, a: finestra}
+      - codi: window.pseudo
+        linies: |
+          function open_window(title, width, height,
+                               resizable, fullscreen)
+            ...
+
+          window = open_window("Editor", 800, 600, false, true)
+        marca: [5]
+        diu: Si intercanviem els dos valors, ningú no es queixa. Els dos són booleans, i la finestra surt a pantalla completa per error.
+        escena:
+          caixes:
+            valor1: {pos: [70, 46], text: "true", sub: lloc equivocat, tipus: error}
+            valor2: {pos: [30, 46], text: "false", sub: lloc equivocat, tipus: error}
+            finestra: {camps: ['resizable: false', 'fullscreen: true'], tipus: error}
+        envia:
+          - {de: valor1, a: finestra, text: "true"}
+      - codi: window.pseudo
+        linies: |
+          function open_window(title, width, height,
+                               resizable, fullscreen, modal)
+            ...
+
+          window = open_window("Editor", 800, 600,
+                               true, false, false)
+        marca: [2, 5, 6]
+        diu: I cada opció nova allarga la llista. Totes les crides del programa s’han de tornar a tocar.
+        escena:
+          caixes:
+            valor1: {pos: [20, 46], text: "true", sub: "", tipus: extern}
+            valor2: {pos: [50, 46], text: "false", sub: "", tipus: extern}
+            valor3: {pos: [80, 46], text: "false", sub: opció nova, tipus: error}
+            finestra: {camps: ['resizable: true', 'fullscreen: false', 'modal: false'], tipus: objecte}
+          fletxes:
+            - {de: crida, a: valor1}
+            - {de: crida, a: valor2}
+            - {de: crida, a: valor3}
+            - {de: valor1, a: finestra}
+            - {de: valor2, a: finestra}
+            - {de: valor3, a: finestra}
+
+  - titol: La idea
+    objectiu: Un ajudant recull les opcions una a una i al final crea l’objecte.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: window.pseudo
+        linies: |
+          builder = new WindowBuilder("Editor")
+        diu: Fem servir un objecte ajudant. Encara no és la finestra, només és una llista de valors, amb els habituals ja posats.
+        escena:
+          neteja: true
+          caixes:
+            codi: {pos: [17, 40], text: el teu codi, tipus: funcio}
+            ajudant: {pos: [68, 40], text: WindowBuilder, camps: ['title: Editor', 'width: 800', 'height: 600', 'resizable: true', 'fullscreen: false'], tipus: dades, ample: 340}
+          fletxes:
+            - {de: codi, a: ajudant}
+      - codi: window.pseudo
+        linies: |
+          builder = new WindowBuilder("Editor")
+          builder.size(1024, 768)
+        marca: [2]
+        diu: Cada crida té un nom i canvia una sola opció. Ara es llegeix què estem demanant.
+        escena:
+          caixes:
+            ajudant: {camps: ['title: Editor', 'width: 1024', 'height: 768', 'resizable: true', 'fullscreen: false']}
+        envia:
+          - {de: codi, a: ajudant, text: size}
+      - codi: window.pseudo
+        linies: |
+          builder = new WindowBuilder("Editor")
+          builder.size(1024, 768)
+          builder.fullscreen(true)
+        marca: [3]
+        diu: L’ordre ja no importa, i el que no diem es queda amb el valor per defecte, el que s’usa si no en dones cap.
+        escena:
+          caixes:
+            ajudant: {camps: ['title: Editor', 'width: 1024', 'height: 768', 'resizable: true', 'fullscreen: true']}
+        envia:
+          - {de: codi, a: ajudant, text: fullscreen}
+      - codi: window.pseudo
+        linies: |
+          builder = new WindowBuilder("Editor")
+          builder.size(1024, 768)
+          builder.fullscreen(true)
+          window = builder.build()
+        marca: [4]
+        diu: Al final, build crea la finestra amb tot el que s’ha recollit. Aquest és el patró Builder, un constructor per passos.
+        escena:
+          caixes:
+            ajudant: {pos: [68, 32]}
+            finestra: {pos: [68, 84], text: Window, sub: "1024 x 768, completa", tipus: objecte, ample: 340}
+          fletxes:
+            - {de: codi, a: ajudant}
+            - {de: ajudant, a: finestra, text: build}
+        envia:
+          - {de: codi, a: ajudant, text: build}
+          - {de: ajudant, a: finestra, text: Window}
+      - diu: build també és el lloc per comprovar el conjunt. Si la mida és negativa, s’atura i la finestra no arriba a existir.
+        escena:
+          caixes:
+            ajudant: {camps: ['title: Editor', 'width: -5', 'height: 768', 'resizable: true', 'fullscreen: true'], tipus: error}
+            finestra: {sub: no es crea, tipus: error}
+          fletxes:
+            - {de: codi, a: ajudant}
+            - {de: ajudant, a: finestra, trencada: true}
+        envia:
+          - {de: ajudant, a: finestra, text: "width < 0", ok: false}
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: Si el llenguatge té arguments amb nom, gairebé no cal el patró.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: Main.java
+        linies: |
+          record Window(String name, int width, boolean full) {}
+
+          class Builder {
+            String title = "Untitled";
+            int width = 800;
+            boolean full = false;
+
+            Builder title(String t) { title = t; return this; }
+            Builder width(int w) { width = w; return this; }
+            Builder full() { full = true; return this; }
+
+            Window build() {
+              return new Window(title, width, full);
+            }
+          }
+
+          public class Main {
+            public static void main(String[] args) {
+              Window window = new Builder()
+                .title("Editor")
+                .width(1024)
+                .build();
+              System.out.println(window);
+            }
+          }
+        marca: [8, 9, 10]
+        diu: "[[Java]] no té arguments amb nom, i per això aquí el patró és tan comú. Cada mètode desa un valor i retorna el mateix ajudant."
+        escena:
+          neteja: true
+          caixes:
+            codi: {pos: [20, 30], text: main, tipus: funcio}
+            ajudant: {pos: [70, 30], text: Builder, camps: ['title: Untitled', 'width: 800', 'full: false'], tipus: dades, ample: 300}
+            finestra: {pos: [70, 80], text: Window, sub: encara no existeix, tipus: extern, ample: 300}
+          fletxes:
+            - {de: codi, a: ajudant}
+      - marca: [19, 20, 21]
+        diu: Com que cada mètode retorna l’ajudant, les crides es poden encadenar.
+        escena:
+          caixes:
+            ajudant: {camps: ['title: Editor', 'width: 1024', 'full: false']}
+        envia:
+          - {de: codi, a: ajudant, text: title}
+          - {de: codi, a: ajudant, text: width}
+      - executa: true
+        marca: [22, 23]
+        diu: La línia vint-i-dos crea la finestra. Un [[record]] és una classe de dades que no es pot canviar un cop creada.
+        escena:
+          caixes:
+            finestra: {sub: "1024, no es canvia", tipus: objecte}
+          fletxes:
+            - {de: codi, a: ajudant}
+            - {de: ajudant, a: finestra, text: build}
+        envia:
+          - {de: ajudant, a: finestra, text: build()}
+      - codi: window.py
+        linies: |
+          def open_window(title, width=800, height=600,
+                          resizable=True, fullscreen=False):
+              print(title, width, height, resizable, fullscreen)
+
+          open_window("Editor")
+          open_window("Game", fullscreen=True)
+          open_window("Tool", width=320, resizable=False)
+        marca: [1, 2]
+        diu: "[[Python]] té valors per defecte a la mateixa funció. Cada paràmetre ja diu què val si no el passes."
+        escena:
+          neteja: true
+          caixes:
+            funcio: {pos: [50, 26], text: open_window, camps: ['width=800', 'height=600', 'resizable=True', 'fullscreen=False'], tipus: funcio, ample: 340}
+            crida: {pos: [50, 78], text: open_window("Game", ...), sub: només el que canvia, tipus: extern}
+          fletxes:
+            - {de: crida, a: funcio}
+      - executa: true
+        marca: [5, 6, 7]
+        diu: Cada crida només diu el que canvia, i amb el nom de l’opció. Sense cap classe ajudant, hem resolt el mateix problema.
+        escena:
+          caixes:
+            funcio: {camps: ['width=800', 'height=600', 'resizable=True', 'fullscreen=True']}
+        envia:
+          - {de: crida, a: funcio, text: fullscreen=True}
+      - codi: window.py
+        linies: |
+          def open_window(title, *, width=800, height=600,
+                          resizable=True, fullscreen=False):
+              print(title, width, height, resizable, fullscreen)
+
+          open_window("Editor")
+          open_window("Game", fullscreen=True)
+          open_window("Tool", width=320, resizable=False)
+        marca: [1]
+        diu: L’asterisc de la línia u obliga a escriure el nom de cada opció. Passar-les en fila dona un error, i ja no es poden intercanviar.
+        escena:
+          caixes:
+            crida: {text: 'open_window("Game", True)', sub: sense nom, tipus: error}
+          fletxes:
+            - {de: crida, a: funcio, trencada: true}
+        envia:
+          - {de: crida, a: funcio, text: "True", ok: false}
+      - codi: window.rs
+        linies: |
+          #[derive(Debug)]
+          struct Window { width: u32, height: u32, full: bool }
+
+          impl Default for Window {
+              fn default() -> Self {
+                  Self { width: 800, height: 600, full: false }
+              }
+          }
+
+          fn main() {
+              let window = Window {
+                  full: true,
+                  ..Window::default()
+              };
+              println!("{window:?}");
+          }
+        marca: [4, 5, 6, 7, 8]
+        diu: "[[Rust]] tampoc no té arguments amb nom, però cada camp d’una estructura es diu pel seu nom. Aquí definim els valors per defecte."
+        escena:
+          neteja: true
+          caixes:
+            defecte: {pos: [26, 30], text: default(), camps: ['width: 800', 'height: 600', 'full: false'], tipus: dades, ample: 260}
+            finestra: {pos: [74, 30], text: Window, camps: ['full: true'], tipus: objecte, ample: 260}
+          fletxes:
+            - {de: defecte, a: finestra, text: ..}
+      - executa: true
+        marca: [12, 13]
+        diu: Els dos punts de la línia tretze diuen que la resta de camps surt d’aquest altre valor. Se’n diu [[struct update syntax]].
+        escena:
+          caixes:
+            finestra: {camps: ['full: true', 'width: 800', 'height: 600']}
+        envia:
+          - {de: defecte, a: finestra, text: "width, height"}
+      - diu: "[[Rust]] també fa servir aquest patró quan cal. [[Command]] de la biblioteca estàndard prepara un procés pas a pas."
+        escena:
+          caixes:
+            comanda: {pos: [50, 76], text: std::process::Command, sub: "new, arg, spawn", tipus: funcio}
+          fletxes:
+            - {de: defecte, a: finestra, text: ..}
+
+  - titol: Què hi guanyes
+    objectiu: Crides que es llegeixen soles i opcions noves que no trenquen res.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - codi: window.pseudo
+        linies: |
+          builder = new WindowBuilder("Editor")
+          builder.size(1024, 768)
+          builder.modal(true)
+          window = builder.build()
+        marca: [3]
+        diu: Una opció nova és un mètode nou amb un valor per defecte. Les crides que ja existien no s’han de tocar.
+        escena:
+          neteja: true
+          caixes:
+            ajudant: {pos: [50, 25], text: WindowBuilder, camps: ['size', 'fullscreen', 'modal'], tipus: dades, ample: 320}
+            vella: {pos: [25, 72], text: crida antiga, sub: no es toca, tipus: funcio}
+            nova: {pos: [75, 72], text: crida nova, sub: usa modal, tipus: funcio}
+          fletxes:
+            - {de: vella, a: ajudant}
+            - {de: nova, a: ajudant}
+        envia:
+          - {de: nova, a: ajudant, text: modal(true)}
+      - diu: El que costa és escriure i mantenir una classe més, que repeteix tots els camps de l’objecte final.
+        escena:
+          neteja: true
+          caixes:
+            final: {pos: [27, 46], text: Window, camps: ['title', 'width', 'height', 'resizable', 'fullscreen'], tipus: objecte, ample: 260}
+            ajudant: {pos: [73, 46], text: WindowBuilder, sub: els mateixos camps, camps: ['title', 'width', 'height', 'resizable', 'fullscreen'], tipus: error, ample: 280}
+          fletxes:
+            - {de: ajudant, a: final, text: build}
+      - diu: Aquest patró no té cap efecte especial en la seguretat. El que hi guanyes és claredat, i un lloc per validar.
+        escena:
+          actiu: [ajudant]
+          caixes:
+            ajudant: {tipus: dades, sub: claredat i validació}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Amb poques opcions o amb arguments amb nom, no cal cap ajudant.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: point.pseudo
+        linies: |
+          origin = new Point(0, 0)
+          target = new Point(3, 4)
+        marca: [2]
+        diu: Dos valors evidents no necessiten res. Fer un ajudant per a un punt només afegeix codi per seguir.
+        escena:
+          neteja: true
+          caixes:
+            punt: {pos: [50, 34], text: Point(3, 4), sub: dos valors, tipus: dades, ample: 280}
+            ok: {pos: [50, 62], text: un constructor n’hi ha prou, tipus: nota, color: en_marxa}
+      - diu: Si el teu llenguatge té arguments amb nom i valors per defecte, fes-los servir abans de pensar en aquest patró.
+        escena:
+          caixes:
+            ok: {pos: [50, 62], text: arguments amb nom, tipus: nota, color: en_marxa}
+      - diu: Guarda’l per quan l’objecte es construeix en diversos passos o el conjunt d’opcions s’ha de comprovar abans de crear-lo.
+        escena:
+          caixes:
+            punt: {text: Builder, sub: passos i comprovacions, tipus: objecte}
+            ok: {pos: [50, 62], text: aquí sí que té sentit, tipus: nota, color: en_marxa}
+
+resum:
+  - Builder recull les opcions una a una i al final crea l’objecte.
+  - Els arguments amb nom i els valors per defecte sovint el fan innecessari.
+  - Té sentit quan construir té passos o cal validar el conjunt.
+practica: busca una funció teva amb més de tres paràmetres i fes que cada valor es digui pel seu nom.

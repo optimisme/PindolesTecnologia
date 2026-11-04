@@ -1,0 +1,284 @@
+titol: Strategy
+capcalera: [Strategy, Canviar la regla sense tocar el codi]
+presentacio: Strategy
+inici_parlat: Una botiga calcula el preu amb una funció. Cada tipus de client té un descompte, i cada client nou obliga a tornar a obrir aquesta funció.
+
+passos:
+  - titol: El problema
+    objectiu: Cada regla nova obliga a tocar la mateixa funció.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: price.pseudo
+        linies: |
+          function price(amount, customer)
+            if customer == "student"
+              return amount * 0.9
+            if customer == "member"
+              return amount * 0.8
+            return amount
+        diu: Aquesta funció decideix el preu. Barreja dues coses, calcular i triar quina regla toca.
+        escena:
+          caixes:
+            preu: {pos: [50, 40], text: price, sub: tria i calcula, tipus: funcio, ample: 300}
+            estudiant: {pos: [20, 78], text: estudiant, sub: "-10%", tipus: dades}
+            soci: {pos: [50, 78], text: soci, sub: "-20%", tipus: dades}
+            res: {pos: [80, 78], text: cap, sub: preu ple, tipus: dades}
+          fletxes:
+            - {de: preu, a: estudiant}
+            - {de: preu, a: soci}
+            - {de: preu, a: res}
+      - codi: price.pseudo
+        linies: |
+          function price(amount, customer)
+            if customer == "student"
+              return amount * 0.9
+            if customer == "member"
+              return amount * 0.8
+            if customer == "senior"
+              return amount * 0.7
+            return amount
+        marca: [6, 7]
+        diu: Ara arriba una regla per a la gent gran. Hem d’obrir la funció i tornar-la a provar sencera.
+        escena:
+          caixes:
+            preu: {tipus: error, sub: cada canvi, ample: 300}
+            estudiant: {pos: [14, 78]}
+            soci: {pos: [38, 78]}
+            res: {pos: [86, 78]}
+            gran: {pos: [62, 78], text: gran, sub: "-30%", tipus: dades}
+          fletxes:
+            - {de: preu, a: estudiant}
+            - {de: preu, a: soci}
+            - {de: preu, a: gran}
+            - {de: preu, a: res}
+
+  - titol: La idea
+    objectiu: La regla es converteix en una peça que es pot canviar.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: price.pseudo
+        linies: |
+          function price(amount, discount)
+            return discount(amount)
+
+          function student(amount)
+            return amount * 0.9
+
+          function member(amount)
+            return amount * 0.8
+        diu: Separem les dues coses. Cada regla és una peça petita, i price només rep la que ha de fer servir.
+        escena:
+          neteja: true
+          caixes:
+            preu: {pos: [50, 25], text: price, sub: no sap quina regla és, tipus: funcio, ample: 340}
+            estudiant: {pos: [25, 75], text: student, sub: "-10%", tipus: dades}
+            soci: {pos: [75, 75], text: member, sub: "-20%", tipus: dades}
+          fletxes:
+            - {de: estudiant, a: preu, discontinua: true}
+            - {de: soci, a: preu, discontinua: true}
+      - marca: [1, 2]
+        diu: Això és el patró [[Strategy]]. Una família de regles que es poden intercanviar, i un codi que les fa servir sense conèixer-les.
+        envia:
+          - {de: estudiant, a: preu, text: student}
+      - codi: price.pseudo
+        linies: |
+          function price(amount, discount)
+            return discount(amount)
+
+          function student(amount)
+            return amount * 0.9
+
+          function member(amount)
+            return amount * 0.8
+
+          function senior(amount)
+            return amount * 0.7
+        marca: [10, 11]
+        diu: La regla nova és una peça nova. La funció price no s’ha tocat, i les regles que ja funcionaven tampoc.
+        escena:
+          caixes:
+            estudiant: {pos: [18, 75]}
+            soci: {pos: [50, 75]}
+            gran: {pos: [82, 75], text: senior, sub: "-30%", tipus: dades}
+          fletxes:
+            - {de: estudiant, a: preu, discontinua: true}
+            - {de: soci, a: preu, discontinua: true}
+            - {de: gran, a: preu, discontinua: true}
+        envia:
+          - {de: gran, a: preu, text: senior}
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: La idea és la mateixa, però el llenguatge decideix quanta feina costa.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: strategy.py
+        linies: |
+          def student(amount):
+              return amount * 0.9
+
+          def price(amount, discount):
+              return discount(amount)
+
+          print(price(100, student))
+          print(price(100, lambda amount: amount - 5))
+        diu: "[[Python]] tracta una funció com un valor més. El patró gairebé desapareix, només passem la funció."
+        escena:
+          neteja: true
+          caixes:
+            preu: {pos: [50, 25], text: price, tipus: funcio, ample: 240}
+            regla: {pos: [50, 72], text: student, sub: una funció és un valor, tipus: dades}
+          fletxes:
+            - {de: regla, a: preu, text: argument, discontinua: true}
+        envia:
+          - {de: regla, a: preu, text: student}
+      - executa: true
+        diu: I la regla pot ser una funció sense nom, escrita al mateix lloc on la fem servir.
+      - codi: strategy.c
+        linies: |
+          #include <stdio.h>
+
+          typedef double (*Discount)(double);
+
+          double student(double amount) { return amount * 0.9; }
+
+          double price(double amount, Discount discount) {
+            return discount(amount);
+          }
+
+          int main(void) {
+            printf("%.1f\n", price(100, student));
+            return 0;
+          }
+        marca: [3]
+        diu: "[[C]] no té objectes, però té punters a funció. La línia tres diu quina forma ha de tenir una regla."
+        escena:
+          neteja: true
+          caixes:
+            preu: {pos: [50, 22], text: price, tipus: funcio, ample: 240}
+            punter: {pos: [50, 50], text: Discount, sub: adreça d’una funció, tipus: extern, ample: 300}
+            regla: {pos: [50, 80], text: student, sub: codi a la memòria, tipus: dades}
+          fletxes:
+            - {de: preu, a: punter, text: crida}
+            - {de: punter, a: regla, text: salta}
+        envia:
+          - {de: preu, a: punter, text: "(*discount)"}
+          - {de: punter, a: regla, text: salta}
+      - executa: true
+        diu: El nucli de [[Linux]] fa servir molt aquesta tècnica per triar quin codi s’executa.
+      - codi: Strategy.java
+        linies: |
+          interface Discount {
+            double apply(double amount);
+          }
+
+          class Student implements Discount {
+            public double apply(double amount) {
+              return amount * 0.9;
+            }
+          }
+
+          public class Strategy {
+            static double price(double a, Discount d) {
+              return d.apply(a);
+            }
+
+            public static void main(String[] args) {
+              System.out.println(price(100, new Student()));
+            }
+          }
+        marca: [1, 2, 3]
+        diu: "[[Java]] fa servir una interfície, amb una classe per a cada regla. És més llarg, però el compilador comprova cada regla."
+        escena:
+          neteja: true
+          caixes:
+            preu: {pos: [50, 20], text: price, tipus: funcio, ample: 240}
+            interficie: {pos: [50, 50], text: Discount, sub: interfície, tipus: objecte, ample: 280}
+            alumne: {pos: [28, 82], text: Student, sub: classe, tipus: dades}
+            soci: {pos: [72, 82], text: Member, sub: classe, tipus: dades}
+          fletxes:
+            - {de: preu, a: interficie, text: apply}
+            - {de: alumne, a: interficie, discontinua: true}
+            - {de: soci, a: interficie, discontinua: true}
+      - executa: true
+        diu: El resultat és el mateix. Només canvia quant codi hem hagut d’escriure.
+      - codi: strategy.rs
+        linies: |
+          enum Discount { Student, Member }
+
+          fn price(amount: f64, discount: Discount) -> f64 {
+              match discount {
+                  Discount::Student => amount * 0.9,
+                  Discount::Member => amount * 0.8,
+              }
+          }
+
+          fn main() {
+              println!("{}", price(100.0, Discount::Member));
+          }
+        marca: [4, 5, 6, 7]
+        diu: "[[Rust]] té una opció més senzilla quan les regles són conegudes, un [[enum]]. Si n’oblidem una, el programa no compila."
+        escena:
+          neteja: true
+          caixes:
+            grup: {pos: [50, 62], mida: [90, 52], text: "enum Discount: llista tancada", tipus: grup}
+            preu: {pos: [50, 18], text: price, sub: match, tipus: funcio, ample: 240}
+            alumne: {pos: [28, 66], text: Student, tipus: dades}
+            soci: {pos: [72, 66], text: Member, tipus: dades}
+          fletxes:
+            - {de: preu, a: alumne}
+            - {de: preu, a: soci}
+      - executa: true
+        diu: És una alternativa real. Hi perdem la llibertat d’afegir regles des de fora, i hi guanyem seguretat.
+
+  - titol: Què hi guanyes
+    objectiu: Cada regla es prova sola i els canvis no toquen el que ja funciona.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - tanca: true
+        diu: Per mantenir el codi, cada regla es pot provar sola, i afegir-ne una no posa en perill les altres.
+        escena:
+          neteja: true
+          caixes:
+            prova: {pos: [25, 30], text: prova, sub: només student, tipus: extern}
+            regla: {pos: [75, 30], text: student, sub: "-10%", tipus: dades}
+            client: {pos: [25, 75], text: price, tipus: funcio}
+            altra: {pos: [75, 75], text: senior, sub: regla nova, tipus: dades}
+          fletxes:
+            - {de: prova, a: regla}
+            - {de: altra, a: client, discontinua: true}
+        envia:
+          - {de: prova, a: regla, text: "student(100)"}
+      - diu: Per a la seguretat, compte. Si una regla arriba de fora, només s’han d’acceptar les que tinguem a una llista coneguda.
+        escena:
+          caixes:
+            dolenta: {pos: [50, 53], text: regla de fora, tipus: error}
+          fletxes:
+            - {de: prova, a: regla}
+            - {de: altra, a: client, discontinua: true}
+            - {de: dolenta, a: client, trencada: true}
+        envia:
+          - {de: dolenta, a: client, text: "?", ok: false}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Dues regles que no canvien no necessiten cap patró.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: shipping.pseudo
+        linies: |
+          function shipping(amount)
+            if amount > 50
+              return 0
+            return 5
+        diu: Aquí hi ha dues regles que no canvien mai. Un simple condicional s’entén d’una ullada.
+        escena:
+          neteja: true
+          caixes:
+            envio: {pos: [50, 40], text: shipping, sub: dues regles fixes, tipus: funcio, ample: 300}
+            ok: {pos: [50, 75], text: un if n’hi ha prou, tipus: nota, color: en_marxa}
+      - diu: Fes servir aquest patró quan les regles creixen o canvien per separat. Si no, només afegeix peces per seguir.
+
+resum:
+  - Strategy converteix una regla en una peça intercanviable.
+  - Una regla nova no toca el codi que ja funciona.
+  - Si les regles són poques i fixes, un if és millor.
+practica: separa en funcions les regles d’un condicional llarg que tinguis en un programa.

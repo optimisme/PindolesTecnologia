@@ -1,0 +1,358 @@
+titol: Heretar, compondre, interfícies
+capcalera: ["Heretar, compondre, interfícies", Tres maneres de reaprofitar i connectar peces]
+presentacio: Heretar, compondre, interfícies
+inici_parlat: Un joc té una motxilla, i volem comptar quantes coses s’hi posen. La manera de reaprofitar el codi decidirà si aquest comptador aguanta els canvis.
+
+passos:
+  - titol: El problema
+    objectiu: Una classe filla depèn de com està feta la classe mare.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: bag.py
+        linies: |
+          class Bag:
+              def __init__(self):
+                  self.items = []
+
+              def add(self, item):
+                  self.items.append(item)
+
+              def add_all(self, items):
+                  self.items.extend(items)
+
+          class CountingBag(Bag):
+              count = 0
+
+              def add(self, item):
+                  self.count += 1
+                  super().add(item)
+
+              def add_all(self, items):
+                  self.count += len(items)
+                  super().add_all(items)
+
+          bag = CountingBag()
+          bag.add_all(["key", "map", "rope"])
+          print(bag.count)
+        marca: [11]
+        diu: Heretar vol dir crear una classe a partir d’una altra. [[CountingBag]] rep tot el que té [[Bag]], i només en canvia dos mètodes.
+        escena:
+          caixes:
+            mare: {pos: [50, 20], text: Bag, sub: classe mare, camps: [add, add_all], tipus: objecte, ample: 280}
+            filla: {pos: [50, 76], text: CountingBag, sub: classe filla, camps: ["count: 0"], tipus: dades, ample: 280}
+          fletxes:
+            - {de: filla, a: mare, text: hereta}
+      - marca: [18, 19, 20]
+        diu: El mètode [[add_all]] de la filla suma tres al comptador, i després crida el de la mare, amb la paraula [[super]].
+        escena:
+          caixes:
+            filla: {camps: ["count: 3"]}
+        envia:
+          - {de: filla, a: mare, text: add_all}
+      - executa: true
+        diu: Tres coses, comptador a tres. Tot correcte.
+      - tanca: true
+        codi: bag.py
+        linies: |
+          class Bag:
+              def __init__(self):
+                  self.items = []
+
+              def add(self, item):
+                  self.items.append(item)
+
+              def add_all(self, items):
+                  for item in items:
+                      self.add(item)
+
+          class CountingBag(Bag):
+              count = 0
+
+              def add(self, item):
+                  self.count += 1
+                  super().add(item)
+
+              def add_all(self, items):
+                  self.count += len(items)
+                  super().add_all(items)
+
+          bag = CountingBag()
+          bag.add_all(["key", "map", "rope"])
+          print(bag.count)
+        marca: [9, 10]
+        diu: Ara algú reescriu el mètode de la mare, amb un bucle que crida [[add]]. La mare continua fent exactament la mateixa feina.
+        escena:
+          caixes:
+            filla: {camps: ["count: 0"]}
+      - executa: true
+        marca: [10]
+        diu: Però la filla, que no s’ha tocat, ara compta sis. La sortida ha canviat per un canvi fet en una altra classe.
+        escena:
+          caixes:
+            filla: {camps: ["count: 6"], tipus: error}
+          fletxes:
+            - {de: filla, a: mare, text: hereta}
+            - {de: mare, a: filla, text: self.add, desplaca: 90, color: error}
+        envia:
+          - {de: filla, a: mare, text: add_all}
+          - {de: mare, a: filla, text: add, desplaca: 90}
+          - {de: mare, a: filla, text: add, desplaca: 90}
+          - {de: mare, a: filla, text: add, desplaca: 90}
+      - diu: Quan la mare crida [[add]], s’executa el de la filla, que torna a sumar. Això es diu classe base fràgil.
+        marca: [15, 16, 17]
+      - diu: Una classe mare que semblava segura de canviar trenca les filles, perquè aquestes depenen de com està feta per dins.
+
+  - titol: Compondre
+    objectiu: Una peça en conté una altra i només fa servir el que ofereix.
+    parlat: "Pas dos: compondre."
+    accions:
+      - tanca: true
+        codi: bag.py
+        linies: |
+          class Bag:
+              def __init__(self):
+                  self.items = []
+
+              def add(self, item):
+                  self.items.append(item)
+
+              def add_all(self, items):
+                  for item in items:
+                      self.add(item)
+
+          class CountingBag:
+              def __init__(self):
+                  self.bag = Bag()
+                  self.count = 0
+
+              def add_all(self, items):
+                  self.count += len(items)
+                  self.bag.add_all(items)
+
+          bag = CountingBag()
+          bag.add_all(["key", "map", "rope"])
+          print(bag.count)
+        marca: [14]
+        diu: Compondre vol dir que una peça en té una altra a dins, i no que n’hereti. [[CountingBag]] té una motxilla en un camp.
+        escena:
+          neteja: true
+          caixes:
+            filla: {pos: [50, 20], text: CountingBag, camps: ["count: 0"], tipus: dades, ample: 280}
+            mare: {pos: [50, 74], text: Bag, sub: una peça de dins, camps: [add, add_all], tipus: objecte, ample: 280}
+          fletxes:
+            - {de: filla, a: mare, text: té}
+      - marca: [19]
+        diu: La línia dinou demana la feina a la peça de dins, i ara qui crida [[add]] és la mateixa motxilla.
+        escena:
+          caixes:
+            filla: {camps: ["count: 3"]}
+        envia:
+          - {de: filla, a: mare, text: add_all}
+      - executa: true
+        diu: El comptador torna a dir tres. La motxilla crida el seu propi [[add]], i el comptador no se n’assabenta.
+        envia:
+          - {de: mare, a: mare2, text: add}
+        escena:
+          caixes:
+            mare2: {pos: [84, 74], text: add, sub: de Bag, tipus: funcio}
+      - tanca: true
+        marca: []
+        diu: A més, la peça de dins es pot canviar mentre el programa corre, cosa que una classe mare no permet.
+        escena:
+          caixes:
+            mare: null
+            mare2: null
+            altra: {pos: [28, 74], text: Bag, sub: de roba, tipus: objecte}
+            cofre: {pos: [72, 74], text: Bag, sub: de pell, tipus: objecte}
+          fletxes:
+            - {de: filla, a: altra, trencada: true}
+            - {de: filla, a: cofre, text: ara té}
+
+  - titol: Interfícies
+    objectiu: Una interfície diu què sap fer una peça, no com ho fa.
+    parlat: "Pas tres: interfícies."
+    accions:
+      - codi: Sizes.java
+        linies: |
+          interface Sized {
+            int size();
+          }
+
+          class Bag implements Sized {
+            public int size() { return 3; }
+          }
+
+          class Chest implements Sized {
+            public int size() { return 40; }
+          }
+
+          public class Sizes {
+            static void show(Sized s) {
+              System.out.println(s.size());
+            }
+
+            public static void main(String[] args) {
+              show(new Bag());
+              show(new Chest());
+            }
+          }
+        marca: [1, 2, 3]
+        diu: Una interfície és un contracte. Diu quins mètodes ha de tenir una peça, sense dir com funcionen.
+        escena:
+          neteja: true
+          caixes:
+            s: {pos: [50, 18], text: show, sub: només coneix Sized, tipus: funcio, ample: 280}
+            i: {pos: [50, 50], text: Sized, sub: el contracte, tipus: objecte, ample: 240}
+            a: {pos: [24, 84], text: Bag, tipus: dades}
+            b: {pos: [76, 84], text: Chest, tipus: dades}
+          fletxes:
+            - {de: s, a: i}
+            - {de: a, a: i, discontinua: true}
+            - {de: b, a: i, discontinua: true}
+      - marca: [5, 9]
+        diu: "[[Java]] demana dir-ho. Cada classe escriu [[implements]], i el compilador comprova que compleix el contracte."
+        envia:
+          - {de: a, a: i, text: implements}
+          - {de: b, a: i, text: implements}
+      - executa: true
+        marca: [20, 21]
+        diu: La funció [[show]] treballa amb les dues sense conèixer-ne cap.
+        envia:
+          - {de: s, a: i, text: "size()"}
+      - codi: sizes.go
+        linies: |
+          package main
+
+          import "fmt"
+
+          type Sized interface{ Size() int }
+
+          type Bag struct{}
+
+          func (b Bag) Size() int { return 3 }
+
+          type Chest struct{}
+
+          func (c Chest) Size() int { return 40 }
+
+          func show(s Sized) { fmt.Println(s.Size()) }
+
+          func main() {
+            show(Bag{})
+            show(Chest{})
+          }
+        marca: [7, 9]
+        diu: "[[Go]] no demana cap paraula. Si un tipus té els mètodes del contracte, ja el compleix. Això es diu interfície implícita."
+        escena:
+          neteja: true
+          caixes:
+            s: {pos: [50, 18], text: show, tipus: funcio, ample: 240}
+            i: {pos: [50, 50], text: Sized, sub: "Size() int", tipus: objecte, ample: 240}
+            a: {pos: [24, 84], text: Bag, sub: té Size, tipus: dades}
+            b: {pos: [76, 84], text: Chest, sub: té Size, tipus: dades}
+          fletxes:
+            - {de: s, a: i}
+            - {de: a, a: i, discontinua: true, text: encaixa}
+            - {de: b, a: i, discontinua: true, text: encaixa}
+      - executa: true
+        marca: [15]
+        diu: "[[Bag]] no sap que la interfície existeix. Es pot definir el contracte després, i fins i tot per a tipus d’altri."
+        envia:
+          - {de: s, a: i, text: "Size()"}
+
+  - titol: Incrustar en Go
+    objectiu: Incrustar reaprofita mètodes, però continua sent composició.
+    parlat: "Pas quatre: incrustar en Go."
+    accions:
+      - codi: embed.go
+        linies: |
+          package main
+
+          import "fmt"
+
+          type Bag struct{ size int }
+
+          func (b *Bag) Add() { b.size++ }
+          func (b *Bag) AddTwo() { b.Add(); b.Add() }
+
+          type CountingBag struct {
+            Bag
+            count int
+          }
+
+          func (c *CountingBag) Add() {
+            c.count++
+            c.Bag.Add()
+          }
+
+          func main() {
+            bag := &CountingBag{}
+            bag.Add()
+            bag.AddTwo()
+            fmt.Println(bag.count, bag.size)
+          }
+        marca: [10, 11, 12, 13]
+        diu: "[[Go]] no té herència. Sí que pot incrustar una estructura dins d’una altra escrivint-ne només el tipus, com a la línia onze."
+        escena:
+          neteja: true
+          caixes:
+            c: {pos: [50, 20], text: CountingBag, camps: ["count: 0", "Add"], tipus: dades, ample: 300}
+            b: {pos: [50, 72], text: Bag, sub: incrustada, camps: ["size: 0", "Add", "AddTwo"], tipus: objecte, ample: 300}
+          fletxes:
+            - {de: c, a: b, text: conté}
+      - marca: [22]
+        diu: La línia vint-i-dos crida [[Add]] de [[CountingBag]], que suma al comptador i passa la feina a la peça de dins.
+        envia:
+          - {de: c, a: b, text: Add}
+      - escena:
+          caixes:
+            c: {camps: ["count: 1", "Add"]}
+            b: {camps: ["size: 1", "Add", "AddTwo"]}
+      - marca: [8, 23]
+        diu: "[[AddTwo]] no és a [[CountingBag]], però es pot cridar igualment, perquè [[Go]] el promou des de la peça de dins."
+        envia:
+          - {de: c, a: b, text: AddTwo}
+      - marca: [8]
+        diu: Aquí hi ha la diferència amb heretar. Dins de [[Bag]], la crida a [[Add]] va sempre al de [[Bag]]. No pot tornar a [[CountingBag]].
+        escena:
+          caixes:
+            b: {camps: ["size: 3", "Add", "AddTwo"]}
+          fletxes:
+            - {de: c, a: b, text: conté}
+            - {de: b, a: c, trencada: true, desplaca: 90}
+        envia:
+          - {de: b, a: c, text: Add, ok: false, desplaca: 90}
+      - executa: true
+        marca: [24]
+        diu: Comptador a u i mida a tres. La peça de dins no coneix qui la conté, i per això el problema de la classe fràgil no pot passar.
+
+  - titol: Quan heretar
+    objectiu: L’herència encaixa si la relació és real i la classe mare és estable.
+    parlat: "Pas cinc: quan heretar."
+    accions:
+      - tanca: true
+        marca: []
+        diu: El llibre [[Design Patterns]] ja donava aquest consell l’any mil nou-cents noranta-quatre. Prefereix compondre abans que heretar.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [50, 24], text: compondre, sub: peces que es poden canviar, tipus: funcio, ample: 380}
+            b: {pos: [50, 62], text: heretar, sub: lligat des del principi, tipus: objecte, ample: 380}
+          actiu: [a]
+      - diu: Heretar continua sent útil quan la filla és de veritat un cas de la mare, i quan la mare està pensada per ser heretada.
+        escena:
+          caixes:
+            n: {pos: [50, 88], text: un cas real · una mare estable, tipus: nota, color: en_marxa}
+          actiu: [b]
+      - diu: La composició té un cost. Cal escriure els mètodes que només passen la feina a la peça de dins, si el llenguatge no ho fa per tu.
+        escena:
+          actiu: [a]
+      - diu: Les interfícies connecten les peces sense lligar-les. El que depèn d’un contracte petit gairebé no s’assabenta dels canvis.
+        escena:
+          actiu: []
+
+resum:
+  - Heretar lliga la filla a com està feta la mare per dins.
+  - Compondre deixa peces que es poden canviar sense tocar les altres.
+  - Una interfície diu què sap fer una peça, no com ho fa.
+practica: agafa una classe filla teva i prova de convertir la mare en un camp.

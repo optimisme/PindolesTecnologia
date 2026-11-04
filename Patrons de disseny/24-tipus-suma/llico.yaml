@@ -1,0 +1,397 @@
+titol: Tipus suma
+capcalera: [Tipus suma, Un valor que només pot ser un dels casos previstos]
+presentacio: Tipus suma
+inici_parlat: Un sensor de temperatura pot donar una lectura, pot estar desconnectat o pot tenir una avaria. Cada resposta porta dades diferents.
+
+passos:
+  - titol: El problema
+    objectiu: En C, res no lliga l’etiqueta amb el camp que llegeixes.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: reading.c
+        linies: |
+          #include <stdio.h>
+
+          enum Kind { VALUE, OFFLINE, FAULT };
+
+          struct Reading {
+            enum Kind kind;
+            union { double temp; int code; } data;
+          };
+
+          int main(void) {
+            struct Reading r = {FAULT, {.code = 7}};
+            printf("%f\n", r.data.temp);
+            return 0;
+          }
+        marca: [7]
+        diu: "[[C]] té les unions, un espai de memòria que guarda una cosa o una altra. Aquí hi va una temperatura o un codi d’avaria."
+        escena:
+          caixes:
+            lectura: {pos: [50, 20], text: Reading, camps: ["kind", "data: temp | code"], tipus: objecte, ample: 300}
+            memoria: {pos: [50, 72], text: mateixa memòria, camps: [temp o code], tipus: dades, ample: 300}
+          fletxes:
+            - {de: lectura, a: memoria}
+      - marca: [6]
+        diu: Per saber què hi ha a dins, guardem una etiqueta al costat, el camp [[kind]]. Això es diu una unió amb etiqueta.
+        escena:
+          caixes:
+            lectura: {camps: ["kind = FAULT", "data: temp | code"]}
+            memoria: {camps: ["code = 7"]}
+      - executa: true
+        marca: [11, 12]
+        diu: La línia dotze llegeix la temperatura d’una lectura amb avaria. El programa compila i escriu un zero que no ha mesurat ningú.
+        escena:
+          caixes:
+            memoria: {tipus: error}
+            nota: {pos: [50, 46], text: cap avís, tipus: nota, color: error}
+        envia:
+          - {de: lectura, a: memoria, text: r.data.temp}
+          - {de: memoria, a: lectura, text: "0.000000"}
+      - diu: L’etiqueta és només un costum. El compilador no comprova que miris [[kind]] abans de llegir, ni que tractis tots els casos.
+        tanca: true
+        escena:
+          caixes:
+            nota: {text: "kind i data no estan lligats"}
+
+  - titol: La idea
+    objectiu: El tipus diu quins casos hi ha, i cada cas porta les seves dades.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: reading.pseudo
+        linies: |
+          type Reading
+            Value(temp)
+            Offline
+            Fault(code)
+        diu: Un tipus suma diu que un valor és exactament un d’aquests tres casos. No n’hi ha cap altre.
+        escena:
+          neteja: true
+          caixes:
+            tipus: {pos: [50, 15], text: Reading, sub: un dels tres casos, tipus: objecte, ample: 300}
+            valor: {pos: [18, 62], text: Value, sub: temp, tipus: dades}
+            fora: {pos: [50, 62], text: Offline, sub: sense dades, tipus: dades}
+            avaria: {pos: [82, 62], text: Fault, sub: code, tipus: dades}
+          fletxes:
+            - {de: tipus, a: valor}
+            - {de: tipus, a: fora}
+            - {de: tipus, a: avaria}
+      - marca: [2, 4]
+        diu: Les dades van lligades al cas. Una avaria té un codi i no té temperatura, i per tant no hi ha cap camp equivocat per llegir.
+        escena:
+          actiu: [valor, avaria]
+      - diu: Es diu suma perquè els valors possibles són els de cada cas sumats. Una estructura normal, en canvi, té tots els camps alhora.
+        escena:
+          actiu: []
+          caixes:
+            nota: {pos: [50, 90], text: "Value + Offline + Fault", tipus: nota, color: accent}
+      - codi: reading.pseudo
+        linies: |
+          type Reading
+            Value(temp)
+            Offline
+            Fault(code)
+
+          function show(reading)
+            match reading
+              Value(temp) -> temp + " C"
+              Offline     -> "offline"
+              Fault(code) -> "fault " + code
+        marca: [7, 8, 9, 10]
+        diu: Per llegir-lo fem servir [[match]], una instrucció que mira quin cas és. Cada branca rep només les dades d’aquell cas.
+        escena:
+          neteja: true
+          caixes:
+            lectura: {pos: [50, 12], text: "Fault(7)", tipus: objecte, ample: 240}
+            match: {pos: [50, 42], text: match, sub: quin cas és, tipus: funcio, ample: 240}
+            valor: {pos: [18, 78], text: Value, sub: temp, tipus: dades}
+            fora: {pos: [50, 78], text: Offline, tipus: dades}
+            avaria: {pos: [82, 78], text: Fault, sub: code, tipus: dades}
+          fletxes:
+            - {de: lectura, a: match}
+            - {de: match, a: valor}
+            - {de: match, a: fora}
+            - {de: match, a: avaria}
+        envia:
+          - {de: lectura, a: match, text: reading}
+          - {de: match, a: avaria, text: code = 7}
+      - marca: [10]
+        diu: El compilador coneix tots els casos. Per això pot comprovar que el [[match]] no n’oblida cap, i això es diu exhaustivitat.
+        escena:
+          caixes:
+            valor: {sub: tractat}
+            fora: {sub: tractat}
+            avaria: {sub: tractat}
+          actiu: [valor, fora, avaria]
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: Rust ho exigeix, Haskell t’avisa i Java ho fa amb classes tancades.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: reading.rs
+        linies: |
+          enum Reading {
+              Value(f64),
+              Offline,
+              Fault(u32),
+          }
+
+          fn show(reading: Reading) -> String {
+              match reading {
+                  Reading::Value(t) => format!("{t} C"),
+                  Reading::Offline => "offline".to_string(),
+                  Reading::Fault(c) => format!("fault {c}"),
+              }
+          }
+
+          fn main() {
+              println!("{}", show(Reading::Value(21.5)));
+              println!("{}", show(Reading::Fault(7)));
+          }
+        marca: [1, 2, 3, 4, 5]
+        diu: "[[Rust]] els escriu amb [[enum]]. Cada cas pot portar dades del seu tipus, i això és just la idea que acabem de veure."
+        escena:
+          neteja: true
+          caixes:
+            tipus: {pos: [50, 14], text: enum Reading, tipus: objecte, ample: 300}
+            valor: {pos: [18, 50], text: Value, sub: f64, tipus: dades}
+            fora: {pos: [50, 50], text: Offline, tipus: dades}
+            avaria: {pos: [82, 50], text: Fault, sub: u32, tipus: dades}
+          fletxes:
+            - {de: tipus, a: valor}
+            - {de: tipus, a: fora}
+            - {de: tipus, a: avaria}
+      - executa: true
+        marca: [8, 9, 10, 11, 12]
+        diu: La instrucció [[match]] treu la dada de cada cas, i només dins de la seva branca. La primera crida troba una temperatura, i la segona una avaria.
+        envia:
+          - {de: tipus, a: valor, text: "21.5"}
+          - {de: tipus, a: avaria, text: "7"}
+      - tanca: true
+        marca: [8]
+        diu: Si afegim un quart cas i no el tractem, [[Rust]] no compila. L’error és el E zero zero zero quatre, patrons no exhaustius.
+        escena:
+          caixes:
+            valor: {pos: [14, 50]}
+            fora: {pos: [38, 50]}
+            avaria: {pos: [62, 50]}
+            nou: {pos: [86, 50], text: Busy, sub: cas nou, tipus: error}
+            nota: {pos: [50, 84], text: "error[E0004]: non-exhaustive patterns", tipus: nota, color: error}
+          fletxes:
+            - {de: tipus, a: valor}
+            - {de: tipus, a: fora}
+            - {de: tipus, a: avaria}
+            - {de: tipus, a: nou, trencada: true}
+      - codi: reading.hs
+        linies: |
+          data Reading = Value Double | Offline | Fault Int
+
+          showReading :: Reading -> String
+          showReading (Value t) = show t ++ " C"
+          showReading Offline = "offline"
+          showReading (Fault c) = "fault " ++ show c
+
+          main :: IO ()
+          main = do
+            putStrLn (showReading (Value 21.5))
+            putStrLn (showReading (Fault 7))
+        marca: [1]
+        diu: "[[Haskell]] ho escriu en una línia, amb la barra que vol dir o bé. Cada cas de la funció és una línia."
+        escena:
+          neteja: true
+          caixes:
+            tipus: {pos: [50, 16], text: data Reading, tipus: objecte, ample: 300}
+            valor: {pos: [18, 52], text: Value, sub: Double, tipus: dades}
+            fora: {pos: [50, 52], text: Offline, tipus: dades}
+            avaria: {pos: [82, 52], text: Fault, sub: Int, tipus: dades}
+          fletxes:
+            - {de: tipus, a: valor}
+            - {de: tipus, a: fora}
+            - {de: tipus, a: avaria}
+      - executa: true
+        marca: [4, 5, 6]
+        diu: La comprovació és més suau. Si falta un cas, el compilador només avisa amb l’opció [[-Wall]], i el programa pot fallar en executar-se.
+        escena:
+          caixes:
+            nota: {pos: [50, 84], text: "ghc -Wall: només un avís", tipus: nota, color: avis}
+      - codi: Sensor.java
+        linies: |
+          sealed interface Reading permits Value, Fault {}
+          record Value(double temp) implements Reading {}
+          record Fault(int code) implements Reading {}
+
+          public class Sensor {
+            static String show(Reading reading) {
+              return switch (reading) {
+                case Value v -> v.temp() + " C";
+                case Fault f -> "fault " + f.code();
+              };
+            }
+
+            public static void main(String[] args) {
+              System.out.println(show(new Fault(7)));
+            }
+          }
+        marca: [1]
+        diu: "[[Java]] parteix d’una jerarquia de classes, oberta a qualsevol classe nova. Amb [[sealed]], la tanca a una llista coneguda."
+        escena:
+          neteja: true
+          caixes:
+            tipus: {pos: [50, 16], text: Reading, sub: sealed interface, tipus: objecte, ample: 300}
+            valor: {pos: [26, 56], text: Value, sub: record, tipus: dades}
+            avaria: {pos: [74, 56], text: Fault, sub: record, tipus: dades}
+            altra: {pos: [50, 88], text: Other, sub: no autoritzada, tipus: error}
+          fletxes:
+            - {de: valor, a: tipus, discontinua: true}
+            - {de: avaria, a: tipus, discontinua: true}
+            - {de: altra, a: tipus, trencada: true}
+        envia:
+          - {de: altra, a: tipus, text: implements, ok: false}
+      - executa: true
+        marca: [7, 8, 9, 10]
+        diu: Com que la llista és tancada, el [[switch]] no necessita un cas per defecte. El compilador sap que no en falta cap.
+        escena:
+          caixes:
+            altra: null
+          actiu: [valor, avaria]
+        envia:
+          - {de: tipus, a: avaria, text: "code = 7"}
+      - tanca: true
+        marca: []
+        diu: Aquí hi ha la diferència de fons. Una jerarquia oberta deixa afegir classes des de fora, i un tipus suma deixa comprovar tots els casos.
+        escena:
+          neteja: true
+          caixes:
+            oberta: {pos: [27, 34], text: Jerarquia, camps: [classes noves, "de fora: sí", "comprovar: no"], tipus: objecte}
+            tancada: {pos: [73, 34], text: Tipus suma, camps: [casos fixos, "de fora: no", "comprovar: sí"], tipus: dades}
+            nota: {pos: [50, 76], text: tries segons qui afegeix els casos, tipus: nota, color: accent}
+
+  - titol: Què hi guanyes
+    objectiu: El compilador troba els casos oblidats i els estats impossibles.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - diu: Per mantenir el codi, afegir un cas fa que el compilador t’assenyali tots els llocs que l’han de tractar.
+        escena:
+          neteja: true
+          caixes:
+            nou: {pos: [50, 14], text: Busy, sub: cas nou, tipus: funcio, ample: 240}
+            a: {pos: [18, 66], text: show, sub: falta Busy, tipus: error}
+            b: {pos: [50, 66], text: save, sub: falta Busy, tipus: error}
+            c: {pos: [82, 66], text: alarm, sub: falta Busy, tipus: error}
+          fletxes:
+            - {de: nou, a: a}
+            - {de: nou, a: b}
+            - {de: nou, a: c}
+        envia:
+          - {de: nou, a: a, text: match}
+          - {de: nou, a: c, text: match}
+      - codi: option.rs
+        linies: |
+          fn find(id: u32) -> Option<&'static str> {
+              if id == 7 { Some("ada") } else { None }
+          }
+
+          fn main() {
+              match find(9) {
+                  Some(name) => println!("{name}"),
+                  None => println!("not found"),
+              }
+          }
+        marca: [1]
+        diu: "[[Rust]] fa servir aquesta idea per a l’absència d’un valor. [[Option]] és un tipus suma: [[Some]] si hi ha valor, [[None]] si no n’hi ha."
+        escena:
+          neteja: true
+          caixes:
+            tipus: {pos: [50, 18], text: Option, sub: dos casos, tipus: objecte, ample: 260}
+            si: {pos: [26, 62], text: Some, sub: hi ha valor, tipus: dades}
+            no: {pos: [74, 62], text: None, sub: no n’hi ha, tipus: dades}
+          fletxes:
+            - {de: tipus, a: si}
+            - {de: tipus, a: no}
+      - executa: true
+        marca: [6, 7, 8, 9]
+        diu: Per fer servir el nom, has de passar per [[match]]. No et pots oblidar de tractar el cas en què no hi és.
+        escena:
+          actiu: [no]
+        envia:
+          - {de: tipus, a: no, text: find(9)}
+      - tanca: true
+        marca: []
+        diu: Per a la seguretat, llegir un camp d’una unió com si fos d’un altre tipus es diu confusió de tipus, i és una fallada coneguda.
+        escena:
+          neteja: true
+          caixes:
+            enter: {pos: [50, 18], text: int code, sub: un número qualsevol, tipus: dades, ample: 280}
+            punter: {pos: [50, 62], text: char *name, sub: el fa servir com a adreça, tipus: error, ample: 300}
+            nota: {pos: [50, 88], text: memòria que no hauria de tocar, tipus: nota, color: error}
+          fletxes:
+            - {de: enter, a: punter, trencada: true}
+        envia:
+          - {de: enter, a: punter, text: "mateixos bytes", ok: false}
+      - diu: Amb un tipus suma, el llenguatge no deixa arribar a aquell camp si el cas no és el correcte. La comprovació es fa per a tu.
+        escena:
+          neteja: true
+          caixes:
+            lectura: {pos: [50, 18], text: "Value(21.5)", tipus: objecte, ample: 260}
+            match: {pos: [50, 50], text: match, tipus: funcio, ample: 240}
+            bona: {pos: [24, 84], text: temp, sub: permès, tipus: dades}
+            dolenta: {pos: [76, 84], text: code, sub: no existeix aquí, tipus: error}
+          fletxes:
+            - {de: lectura, a: match}
+            - {de: match, a: bona}
+            - {de: match, a: dolenta, trencada: true}
+        envia:
+          - {de: lectura, a: match, text: reading}
+          - {de: match, a: bona, text: temp}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Si altres han d’afegir casos, un tipus tancat no serveix.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: plugin.pseudo
+        linies: |
+          interface Sensor
+            function read()
+
+          // anyone can write a new sensor
+          class MySensor implements Sensor
+            function read() ...
+        marca: [4, 5]
+        diu: Si altres programadors han d’afegir casos sense tocar el teu codi, un tipus suma no ho permet. Aquí va millor una interfície.
+        escena:
+          neteja: true
+          caixes:
+            sensor: {pos: [50, 22], text: Sensor, sub: interfície, tipus: objecte, ample: 280}
+            a: {pos: [24, 70], text: el teu sensor, tipus: dades}
+            b: {pos: [76, 70], text: MySensor, sub: d’una altra persona, tipus: funcio}
+          fletxes:
+            - {de: a, a: sensor, discontinua: true}
+            - {de: b, a: sensor, discontinua: true}
+      - codi: wildcard.pseudo
+        linies: |
+          match reading
+            Value(temp) -> temp + " C"
+            _           -> "unknown"
+        marca: [3]
+        diu: Compte amb la branca per defecte. Un cas nou hi cau en silenci, i el compilador ja no t’avisa de res.
+        escena:
+          neteja: true
+          caixes:
+            nou: {pos: [50, 20], text: Busy, sub: cas nou, tipus: objecte, ample: 240}
+            resta: {pos: [50, 66], text: _, sub: ho agafa tot, tipus: error, ample: 240}
+          fletxes:
+            - {de: nou, a: resta}
+        envia:
+          - {de: nou, a: resta, text: Busy}
+      - diu: Tampoc cal un tipus suma per a dos estats sense dades. Si només és sí o no, un booleà ja ho diu tot.
+        escena:
+          neteja: true
+          caixes:
+            boolea: {pos: [50, 40], text: is_online, sub: "true o false", tipus: dades, ample: 280}
+            ok: {pos: [50, 72], text: un booleà n’hi ha prou, tipus: nota, color: en_marxa}
+
+resum:
+  - Un tipus suma diu tots els casos possibles d’un valor.
+  - Cada cas porta les seves dades, i match les treu amb seguretat.
+  - Si els casos han de créixer des de fora, fes servir una interfície.
+practica: escriu un tipus suma per al resultat d’un pagament, amb tres casos.

@@ -1,0 +1,409 @@
+titol: Immutabilitat
+capcalera: [Immutabilitat, Crear una versió nova en lloc de canviar la vella]
+presentacio: Immutabilitat
+inici_parlat: Un editor de text guarda una còpia del document per poder desfer. Però la còpia canvia sola, i desfer no torna enrere.
+
+passos:
+  - titol: El problema
+    objectiu: Dos noms per a una sola dada que canvia.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: share.py
+        linies: |
+          doc = ["title"]
+          saved = doc
+          doc.append("intro")
+          print(saved)
+        marca: [1, 2]
+        diu: La línia dos sembla fer una còpia de seguretat. No copia res, només dona un segon nom a la mateixa llista.
+        escena:
+          caixes:
+            doc: {pos: [24, 22], text: doc, sub: nom, tipus: extern}
+            saved: {pos: [76, 22], text: saved, sub: nom, tipus: extern}
+            llista: {pos: [50, 68], text: llista, camps: ['"title"'], tipus: dades, ample: 280}
+          fletxes:
+            - {de: doc, a: llista}
+            - {de: saved, a: llista}
+      - marca: [3]
+        diu: La línia tres afegeix un element a través del nom [[doc]]. La llista canvia al mateix lloc de la memòria.
+        escena:
+          caixes:
+            llista: {camps: ['"title"', '"intro"']}
+        envia:
+          - {de: doc, a: llista, text: append}
+      - executa: true
+        marca: [4]
+        diu: La còpia de seguretat també ha canviat. Hem perdut la versió antiga sense que cap línia toqui [[saved]].
+        escena:
+          caixes:
+            saved: {tipus: error, sub: també ha canviat}
+            llista: {tipus: error}
+        envia:
+          - {de: llista, a: saved, text: "2 elements"}
+
+  - titol: La idea
+    objectiu: Un valor no canvia mai. Cada canvi en crea un de nou.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: versions.pseudo
+        linies: |
+          v1 = ["title"]
+          v2 = v1 + ["intro"]
+          v3 = v2 + ["end"]
+          history = [v1, v2, v3]
+        marca: [1, 2]
+        diu: Prohibim canviar una dada ja creada. Això es diu immutabilitat. Per afegir alguna cosa, creem un valor nou.
+        escena:
+          neteja: true
+          caixes:
+            v1: {pos: [50, 16], text: v1, camps: ['"title"'], tipus: dades, ample: 260}
+            v2: {pos: [50, 52], text: v2, camps: ['"title"', '"intro"'], tipus: dades, ample: 260}
+          fletxes:
+            - {de: v1, a: v2, text: + intro}
+        envia:
+          - {de: v1, a: v2, text: + intro}
+      - marca: [3]
+        diu: La versió antiga continua igual. Cada línia en crea una altra al costat, i cap valor anterior no es toca.
+        escena:
+          caixes:
+            v1: {pos: [20, 20]}
+            v2: {pos: [50, 50]}
+            v3: {pos: [80, 80], text: v3, camps: ['"title"', '"intro"', '"end"'], tipus: dades}
+          fletxes:
+            - {de: v1, a: v2}
+            - {de: v2, a: v3, text: + end}
+        envia:
+          - {de: v2, a: v3, text: + end}
+      - codi: versions.pseudo
+        linies: |
+          v1 = ["title"]
+          v2 = v1 + ["intro"]
+          v3 = v2 + ["end"]
+          history = [v1, v2, v3]
+
+          history.pop()
+          current = history.last()
+        marca: [6, 7]
+        diu: Desfer ara és fàcil. Traiem l’última versió de la llista, i l’anterior torna a ser la versió actual.
+        escena:
+          caixes:
+            v3: {tipus: error}
+            actual: {pos: [20, 80], text: current, sub: v2, tipus: funcio, ample: 200}
+          fletxes:
+            - {de: v1, a: v2}
+            - {de: actual, a: v2}
+        envia:
+          - {de: v3, a: v2, text: desfer}
+      - diu: Hi ha un patró que es diu [[Memento]], que guarda una foto d’un objecte per poder-hi tornar. Amb dades immutables, cada versió ja és aquesta foto.
+        escena:
+          caixes:
+            v3: null
+            v1: {sub: foto}
+            v2: {sub: foto}
+            nota: {pos: [73, 22], text: Memento ja no cal, tipus: nota, color: en_marxa}
+          actiu: [v1, v2]
+
+  - titol: Compartir en lloc de copiar
+    objectiu: Les versions poden compartir tot el que no ha canviat.
+    parlat: "Pas tres: compartir en lloc de copiar."
+    accions:
+      - codi: shared.pseudo
+        linies: |
+          old = ["intro", "end"]
+          new = cons("title", old)
+        marca: [1]
+        diu: Copiar-ho tot a cada canvi seria car. Fem servir una llista enllaçada, una cadena de caselles on cada una apunta a la següent.
+        escena:
+          neteja: true
+          caixes:
+            old: {pos: [18, 25], text: old, tipus: extern}
+            b: {pos: [50, 25], text: '"intro"', tipus: dades}
+            c: {pos: [82, 25], text: '"end"', tipus: dades}
+          fletxes:
+            - {de: old, a: b}
+            - {de: b, a: c}
+      - marca: [2]
+        diu: Per afegir un element al davant, creem una sola casella. Aquesta casella apunta a la llista vella, que ja existia.
+        escena:
+          caixes:
+            new: {pos: [18, 70], text: new, tipus: funcio}
+            a: {pos: [50, 70], text: '"title"', sub: casella nova, tipus: objecte}
+          fletxes:
+            - {de: old, a: b}
+            - {de: b, a: c}
+            - {de: new, a: a}
+            - {de: a, a: b, text: comparteix}
+        envia:
+          - {de: a, a: b, text: següent}
+      - diu: Les dues llistes comparteixen les caselles comunes. Això és segur perquè ningú no les pot canviar.
+        escena:
+          actiu: [b, c]
+      - diu: Una estructura persistent és això. Cada canvi crea una versió nova, i les velles continuen vàlides sense copiar-les senceres.
+        escena:
+          actiu: []
+          caixes:
+            nota: {pos: [75, 90], text: una casella, no tota la llista, tipus: nota, color: en_marxa}
+      - codi: tree.pseudo
+        linies: |
+          new = update(old, "c", 9)
+          // copies the path from the root to "c"
+          // shares every other branch
+        marca: [2, 3]
+        diu: En un arbre passa una cosa semblant. Només es copia el camí fins a l’element que canvia, i la resta de branques es comparteix.
+        escena:
+          neteja: true
+          caixes:
+            r1: {pos: [28, 12], text: arrel, sub: old, tipus: dades}
+            r2: {pos: [72, 12], text: arrel, sub: new, tipus: funcio}
+            a: {pos: [14, 52], text: a, sub: comparteix, tipus: dades}
+            b: {pos: [46, 52], text: b, sub: old, tipus: dades}
+            b2: {pos: [80, 52], text: b, sub: new, tipus: funcio}
+            c: {pos: [46, 88], text: "c = 1", sub: old, tipus: dades}
+            c2: {pos: [80, 88], text: "c = 9", sub: new, tipus: funcio}
+          fletxes:
+            - {de: r1, a: a}
+            - {de: r1, a: b}
+            - {de: b, a: c}
+            - {de: r2, a: a, color: en_marxa}
+            - {de: r2, a: b2, color: en_marxa}
+            - {de: b2, a: c2, color: en_marxa}
+      - codi: fork.pseudo
+        linies: |
+          child = fork()
+          // parent and child share the same memory
+          child.write(page)
+          // only now is that page copied
+        marca: [1, 2]
+        diu: Hi ha una altra tècnica, copiar en escriure. Tothom comparteix la mateixa dada, i la còpia es fa quan algú hi vol escriure.
+        escena:
+          neteja: true
+          caixes:
+            pare: {pos: [24, 18], text: pare, sub: procés, tipus: objecte}
+            fill: {pos: [76, 18], text: fill, sub: procés, tipus: objecte}
+            pagina: {pos: [50, 62], text: bloc, sub: de memòria, tipus: dades, ample: 240}
+          fletxes:
+            - {de: pare, a: pagina}
+            - {de: fill, a: pagina}
+      - marca: [3, 4]
+        diu: "[[Linux]] ho fa així amb [[fork]], la crida que duplica un procés. Cada bloc de memòria només es copia quan un dels dos hi escriu."
+        escena:
+          caixes:
+            pagina: {pos: [24, 72]}
+            copia: {pos: [76, 72], text: còpia, sub: del fill, tipus: funcio, ample: 240}
+          fletxes:
+            - {de: pare, a: pagina}
+            - {de: fill, a: copia}
+        envia:
+          - {de: fill, a: copia, text: write}
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: En uns és una opció, en altres és la norma.
+    parlat: "Pas quatre: com ho fa cada llenguatge."
+    accions:
+      - codi: undo.py
+        linies: |
+          from dataclasses import dataclass, replace
+
+          @dataclass(frozen=True)
+          class Doc:
+              title: str
+              words: int
+
+          v1 = Doc("Draft", 10)
+          v2 = replace(v1, words=20)
+          history = [v1, v2]
+
+          history.pop()
+          print(history[-1])
+          print(v2)
+        marca: [3]
+        diu: "[[Python]] permet canviar quasi tot, però pots demanar immutabilitat. Amb [[frozen]], assignar un camp provoca un error."
+        escena:
+          neteja: true
+          caixes:
+            codi: {pos: [50, 16], text: codi, tipus: extern}
+            v1: {pos: [50, 62], text: v1, camps: ["words = 10"], tipus: dades, ample: 260}
+          fletxes:
+            - {de: codi, a: v1, trencada: true}
+        envia:
+          - {de: codi, a: v1, text: "v1.words = 5", ok: false}
+      - executa: true
+        marca: [9, 12]
+        diu: La funció [[replace]] crea una còpia amb un camp diferent. Desfer treu l’última versió, i les dues continuen intactes.
+        escena:
+          caixes:
+            codi: null
+            v1: {pos: [26, 40]}
+            v2: {pos: [74, 40], text: v2, camps: ["words = 20"], tipus: funcio, ample: 260}
+            nota: {pos: [50, 78], text: "v2 existeix encara després de desfer", tipus: nota, color: en_marxa}
+          fletxes:
+            - {de: v1, a: v2, text: replace}
+        envia:
+          - {de: v1, a: v2, text: replace}
+      - codi: shared.hs
+        linies: |
+          main :: IO ()
+          main = do
+            let old = ["intro", "end"]
+            let new = "title" : old
+            print old
+            print new
+        marca: [4]
+        diu: "[[Haskell]] fa servir valors immutables per norma. Els dos punts creen la casella nova que hem vist."
+        escena:
+          neteja: true
+          caixes:
+            new: {pos: [18, 70], text: new, tipus: funcio}
+            a: {pos: [50, 70], text: '"title"', tipus: objecte}
+            old: {pos: [18, 25], text: old, tipus: extern}
+            b: {pos: [50, 25], text: '"intro"', tipus: dades}
+            c: {pos: [82, 25], text: '"end"', tipus: dades}
+          fletxes:
+            - {de: old, a: b}
+            - {de: b, a: c}
+            - {de: new, a: a}
+            - {de: a, a: b}
+      - executa: true
+        marca: [5, 6]
+        diu: La llista vella continua igual. Aquí no cal demanar res, perquè és el comportament normal del llenguatge.
+        escena:
+          actiu: [old, b, c]
+      - codi: threads.rs
+        linies: |
+          use std::sync::Arc;
+          use std::thread;
+
+          fn main() {
+              let prices = Arc::new(vec![10, 20, 30]);
+              let mut workers = vec![];
+              for _ in 0..2 {
+                  let shared = Arc::clone(&prices);
+                  workers.push(thread::spawn(move || {
+                      shared.iter().sum::<i32>()
+                  }));
+              }
+              for worker in workers {
+                  println!("{}", worker.join().unwrap());
+              }
+          }
+        marca: [5]
+        diu: "[[Rust]] fa les variables immutables per defecte, i per canviar-les cal escriure [[mut]]. Aquí la llista de preus no canvia."
+        escena:
+          neteja: true
+          caixes:
+            preus: {pos: [50, 22], text: prices, camps: ["[10, 20, 30]"], tipus: dades, ample: 280}
+            f1: {pos: [24, 74], text: fil 1, sub: llegeix, tipus: funcio}
+            f2: {pos: [76, 74], text: fil 2, sub: llegeix, tipus: funcio}
+          fletxes:
+            - {de: f1, a: preus}
+            - {de: f2, a: preus}
+      - executa: true
+        marca: [8, 9, 10]
+        diu: Un fil és una feina que corre alhora que les altres. Els dos fils llegeixen la mateixa llista, sense cap còpia ni cap bloqueig.
+        escena:
+          actiu: [f1, f2]
+        envia:
+          - {de: preus, a: f1, text: "60"}
+          - {de: preus, a: f2, text: "60"}
+      - tanca: true
+        marca: [8]
+        diu: Un error difícil de trobar passa quan un fil escriu mentre un altre llegeix. Si ningú no escriu, aquest error no es pot produir.
+        escena:
+          caixes:
+            f1: {tipus: error, sub: escriu}
+          fletxes:
+            - {de: f1, a: preus, trencada: true}
+            - {de: f2, a: preus}
+        envia:
+          - {de: f1, a: preus, text: push, ok: false}
+      - diu: Aquesta escriptura en [[Rust]] no compilaria. Per escriure en una dada compartida, cal protegir-la amb un pany, un [[Mutex]].
+        escena:
+          caixes:
+            nota: {pos: [50, 48], text: el compilador ho atura, tipus: nota, color: error}
+
+  - titol: Què hi guanyes
+    objectiu: Un valor que no canvia es pot llegir i compartir sense por.
+    parlat: "Pas cinc: què hi guanyes."
+    accions:
+      - diu: Per mantenir el codi, quan passes un valor a una funció saps que tornarà igual. No has de llegir la funció per saber-ho.
+        escena:
+          neteja: true
+          caixes:
+            valor: {pos: [24, 40], text: order, sub: immutable, tipus: dades}
+            funcio: {pos: [76, 40], text: report, sub: només llegeix, tipus: funcio}
+            nota: {pos: [50, 76], text: order no ha canviat, tipus: nota, color: en_marxa}
+          fletxes:
+            - {de: valor, a: funcio}
+        envia:
+          - {de: valor, a: funcio, text: order}
+          - {de: funcio, a: valor, text: text}
+      - diu: Per a la seguretat, una dada immutable que has comprovat no pot canviar entre la comprovació i l’ús.
+        escena:
+          neteja: true
+          caixes:
+            entrada: {pos: [50, 12], text: entrada, sub: dada de fora, tipus: extern, ample: 260}
+            valida: {pos: [24, 52], text: comprova, sub: és vàlida, tipus: funcio}
+            usa: {pos: [76, 52], text: fes servir, sub: la mateixa dada, tipus: funcio}
+            altre: {pos: [50, 88], text: altre codi, sub: no la pot canviar, tipus: error, ample: 260}
+          fletxes:
+            - {de: entrada, a: valida}
+            - {de: valida, a: usa}
+            - {de: altre, a: usa, trencada: true}
+        envia:
+          - {de: entrada, a: valida, text: path}
+          - {de: valida, a: usa, text: path}
+      - diu: El cost és memòria i temps. Cada versió ocupa lloc, i les velles no s’alliberen mentre algú les faci servir.
+        escena:
+          neteja: true
+          caixes:
+            v1: {pos: [20, 30], text: v1, sub: encara en ús, tipus: dades}
+            v2: {pos: [50, 30], text: v2, sub: encara en ús, tipus: dades}
+            v3: {pos: [80, 30], text: v3, sub: actual, tipus: funcio}
+            nota: {pos: [50, 72], text: l’historial ha de tenir un límit, tipus: nota, color: avis}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Si el rendiment mana, canvia les dades en un lloc controlat.
+    parlat: "Pas sis: quan no fer-lo servir."
+    accions:
+      - codi: particles.pseudo
+        linies: |
+          for frame in game
+            for p in particles
+              p.x = p.x + p.speed
+        marca: [3]
+        diu: Un joc mou milers de partícules a cada imatge. Crear una còpia de cada una seria molta feina per a res.
+        escena:
+          neteja: true
+          caixes:
+            bucle: {pos: [50, 25], text: bucle del joc, sub: canvia al mateix lloc, tipus: funcio, ample: 320}
+            p: {pos: [50, 70], text: particles, camps: ["x = x + speed"], tipus: dades, ample: 300}
+          fletxes:
+            - {de: bucle, a: p}
+        envia:
+          - {de: bucle, a: p, text: p.x}
+      - codi: secret.pseudo
+        linies: |
+          password = read_password()
+          check(password)
+          wipe(password)
+        marca: [3]
+        diu: Tampoc va bé per a una contrasenya. Si el valor no es pot canviar, no el pots esborrar de la memòria quan acabes.
+        escena:
+          neteja: true
+          caixes:
+            clau: {pos: [50, 30], text: password, sub: cal esborrar-la, tipus: dades, ample: 280}
+            esborra: {pos: [50, 72], text: wipe, tipus: funcio, ample: 200}
+          fletxes:
+            - {de: esborra, a: clau}
+        envia:
+          - {de: esborra, a: clau, text: "0000"}
+      - diu: Una bona regla és aquesta. Fes immutables les dades que es comparteixen, i canvia només el que és local i petit.
+        escena:
+          caixes:
+            nota: {pos: [50, 92], text: compartit immutable, local mutable, tipus: nota, color: en_marxa}
+
+resum:
+  - "Una dada immutable no canvia: cada canvi crea una versió nova."
+  - Desfer és tornar a la versió anterior, que encara existeix.
+  - Es comparteix sense bloquejos, però ocupa memòria.
+practica: escriu un historial de desfer amb una llista de versions d’un text.

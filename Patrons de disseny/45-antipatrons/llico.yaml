@@ -1,0 +1,306 @@
+titol: Antipatrons
+capcalera: [Antipatrons, Solucions que semblaven bones i surten cares]
+presentacio: Antipatrons
+inici_parlat: Un antipatró és una solució que sembla bona al principi i que, amb el temps, fa més mal que bé. També convé reconèixer-los, perquè tornen tant com els patrons.
+
+passos:
+  - titol: L’objecte que ho fa tot
+    objectiu: Una sola classe coneix tot el programa.
+    parlat: "Pas u: l’objecte que ho fa tot."
+    accions:
+      - codi: game.pseudo
+        linies: |
+          class Game
+            function movePlayer()
+            function drawScreen()
+            function playSound()
+            function saveFile()
+            function sendScore()
+        diu: Aquesta classe mou el jugador, pinta la pantalla, fa sonar música, desa la partida i envia la puntuació.
+        escena:
+          caixes:
+            g: {pos: [50, 50], text: Game, sub: ho fa tot, tipus: error, ample: 240}
+            a: {pos: [18, 14], text: jugador, tipus: dades}
+            b: {pos: [82, 14], text: pantalla, tipus: dades}
+            c: {pos: [14, 86], text: so, tipus: dades}
+            d: {pos: [50, 86], text: fitxers, tipus: dades}
+            e: {pos: [86, 86], text: xarxa, tipus: dades}
+          fletxes:
+            - {de: g, a: a}
+            - {de: g, a: b}
+            - {de: g, a: c}
+            - {de: g, a: d}
+            - {de: g, a: e}
+      - diu: Es coneix com a [[God Object]], un objecte déu. Tot hi passa, i per això qualsevol canvi hi passa també.
+        envia:
+          - {de: a, a: g, text: canvi}
+          - {de: d, a: g, text: canvi}
+      - codi: game.pseudo
+        linies: |
+          class Player
+            function move()
+
+          class Screen
+            function draw()
+
+          class Audio
+            function play()
+
+          class Storage
+            function save()
+        diu: La sortida és repartir la feina per motius de canvi. Cada classe té una sola responsabilitat, i la peça que queda només coordina.
+        escena:
+          caixes:
+            g: {tipus: funcio, sub: només coordina}
+            a: {text: Player, tipus: objecte}
+            b: {text: Screen, tipus: objecte}
+            c: {text: Audio, tipus: objecte}
+            d: {text: Storage, tipus: objecte}
+            e: null
+          fletxes:
+            - {de: g, a: a}
+            - {de: g, a: b}
+            - {de: g, a: c}
+            - {de: g, a: d}
+
+  - titol: Copiar i enganxar
+    objectiu: Una correcció arriba a una còpia i s’oblida de les altres.
+    parlat: "Pas dos: copiar i enganxar."
+    accions:
+      - codi: prices.py
+        linies: |
+          def student_price(amount):
+              if amount < 0:
+                  return 0
+              return amount * 0.9
+
+          def member_price(amount):
+              return amount * 0.8
+
+          print(student_price(-10))
+          print(member_price(-10))
+        marca: [2, 3]
+        diu: Una funció de preus va ser copiada per fer-ne una altra. Temps després, algú va corregir els imports negatius en una sola.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [28, 25], text: student_price, sub: corregida, tipus: funcio, ample: 280}
+            b: {pos: [72, 25], text: member_price, sub: còpia antiga, tipus: error, ample: 260}
+            x: {pos: [50, 75], text: "amount = -10", tipus: extern, ample: 260}
+          fletxes:
+            - {de: x, a: a}
+            - {de: x, a: b}
+      - executa: true
+        marca: [9, 10]
+        diu: La mateixa entrada dona zero en una, i un preu negatiu en l’altra. El programa és incoherent, i ningú no ha rebut cap error.
+        envia:
+          - {de: x, a: a, text: "0"}
+          - {de: x, a: b, text: "-8.0"}
+      - codi: prices.py
+        linies: |
+          def discounted(amount, rate):
+              if amount < 0:
+                  return 0
+              return amount * rate
+
+          print(discounted(-10, 0.9))
+          print(discounted(-10, 0.8))
+        marca: [1, 2, 3, 4]
+        diu: La regla repetida passa a viure en un sol lloc, i el que era diferent es converteix en un paràmetre.
+        escena:
+          caixes:
+            a: {text: discounted, sub: una sola regla, tipus: funcio, pos: [50, 25], ample: 300}
+            b: null
+          fletxes:
+            - {de: x, a: a}
+      - executa: true
+        marca: [6, 7]
+        diu: Ara una correcció arriba a tothom d’una sola vegada.
+        envia:
+          - {de: x, a: a, text: "0"}
+
+  - titol: Abstracció prematura
+    objectiu: Una abstracció feta massa aviat és pitjor que una mica de repetició.
+    parlat: "Pas tres: abstracció prematura."
+    accions:
+      - tanca: true
+        codi: notify.pseudo
+        linies: |
+          function welcome(user)
+            email(user, "Welcome")
+
+          function invoice(user)
+            email(user, "Your invoice")
+        diu: Aquestes dues funcions s’assemblen, però potser només és casualitat. Encara no sabem si canviaran juntes.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [28, 30], text: welcome, tipus: funcio}
+            b: {pos: [72, 30], text: invoice, tipus: funcio}
+            e: {pos: [50, 76], text: email, tipus: dades}
+          fletxes:
+            - {de: a, a: e}
+            - {de: b, a: e}
+      - codi: notify.pseudo
+        linies: |
+          function send(user, kind, urgent, html, retry)
+            if kind == "welcome" and not urgent
+              ...
+            if kind == "invoice" and html
+              ...
+            if retry and not html
+              ...
+        marca: [1]
+        diu: Abstraure vol dir ajuntar el que és comú en una sola peça. Aquí ho hem fet massa aviat, i cada cas nou ha afegit un paràmetre.
+        escena:
+          caixes:
+            s: {pos: [50, 30], text: send, sub: 5 paràmetres, tipus: error, ample: 280}
+            a: null
+            b: null
+            e: {pos: [24, 76], text: welcome}
+            f: {pos: [76, 76], text: invoice, tipus: dades}
+          fletxes:
+            - {de: s, a: e}
+            - {de: s, a: f}
+      - marca: [2, 4, 6]
+        diu: Ara la funció té més combinacions que casos reals, i tocar un cas pot trencar-ne un altre.
+        envia:
+          - {de: e, a: s, text: urgent}
+          - {de: f, a: s, text: html}
+      - tanca: true
+        marca: []
+        diu: Una regla pràctica és esperar el tercer cas. Amb tres exemples es veu què és comú de veritat.
+        escena:
+          caixes:
+            n: {pos: [50, 93], text: dos s’assemblen · tres ja mostren la forma, tipus: nota, color: en_marxa}
+      - diu: Això no contradiu el pas anterior. Copiar una regla que ha de ser igual és un error, i separar coses que només s’assemblen no ho és.
+
+  - titol: Patronitis
+    objectiu: Fer servir patrons perquè sí complica un problema senzill.
+    parlat: "Pas quatre: patronitis."
+    accions:
+      - codi: hello.py
+        linies: |
+          class HelloStrategy:
+              def text(self):
+                  return "hello"
+
+          class Greeter:
+              def greet(self, strategy):
+                  return strategy.text()
+
+          class GreeterFactory:
+              def create(self):
+                  return Greeter()
+
+          greeter = GreeterFactory().create()
+          print(greeter.greet(HelloStrategy()))
+        marca: [1, 5, 9]
+        diu: Aquest codi fa servir Factory, Strategy i tres classes per escriure una salutació. És el que anomenem patronitis.
+        escena:
+          neteja: true
+          caixes:
+            m: {pos: [50, 10], text: main, tipus: funcio}
+            f: {pos: [50, 38], text: GreeterFactory, tipus: dades, ample: 280}
+            g: {pos: [50, 62], text: Greeter, tipus: dades, ample: 280}
+            s: {pos: [50, 86], text: HelloStrategy, tipus: dades, ample: 280}
+          fletxes:
+            - {de: m, a: f}
+            - {de: f, a: g}
+            - {de: g, a: s}
+        envia:
+          - {de: m, a: f, text: create}
+          - {de: f, a: g, text: greet}
+          - {de: g, a: s, text: text}
+      - executa: true
+        marca: [13, 14]
+        diu: Funciona, però per entendre una paraula de sortida cal llegir catorze línies i seguir tres salts.
+      - codi: hello.py
+        linies: |
+          print("hello")
+        marca: [1]
+        diu: Si no hi ha cap regla que variï ni cap peça per canviar, no hi ha cap problema que aquests patrons resolguin.
+        escena:
+          caixes:
+            f: null
+            g: null
+            s: null
+            r: {pos: [50, 50], text: '"hello"', tipus: dades}
+          fletxes:
+            - {de: m, a: r}
+        envia:
+          - {de: m, a: r, text: print}
+      - executa: true
+        diu: La sortida és la mateixa, amb una sola línia. Saber patrons també vol dir saber quan no calen.
+
+  - titol: Estat global mutable
+    objectiu: Una dada que tothom pot canviar fa que el resultat depengui del passat.
+    parlat: "Pas cinc: estat global mutable."
+    accions:
+      - codi: sale.py
+        linies: |
+          discount = 0
+
+          def start_sale():
+              global discount
+              discount = 50
+
+          def price(amount):
+              return amount - discount
+
+          print(price(100))
+          start_sale()
+          print(price(100))
+        marca: [1]
+        diu: Global vol dir accessible des de tot el programa. Mutable vol dir que es pot canviar. Aquí, [[discount]] és totes dues coses.
+        escena:
+          neteja: true
+          caixes:
+            d: {pos: [50, 22], text: discount, camps: ["0"], tipus: dades, ample: 240}
+            s: {pos: [24, 76], text: start_sale, tipus: funcio}
+            p: {pos: [76, 76], text: price, tipus: funcio}
+          fletxes:
+            - {de: s, a: d}
+            - {de: p, a: d}
+      - marca: [10]
+        diu: La primera crida a [[price]] llegeix zero i torna cent.
+        envia:
+          - {de: p, a: d, text: llegeix}
+      - marca: [11]
+        diu: Tot seguit, una altra funció canvia la dada, sense que [[price]] se n’assabenti.
+        envia:
+          - {de: s, a: d, text: "50"}
+      - escena:
+          caixes:
+            d: {camps: ["50"], tipus: error}
+      - executa: true
+        marca: [10, 12]
+        diu: La mateixa crida dona un altre resultat. Per entendre [[price]], cal saber tot el que ha passat abans.
+        envia:
+          - {de: p, a: d, text: llegeix}
+      - codi: sale.py
+        linies: |
+          def price(amount, discount):
+              return amount - discount
+
+          print(price(100, 0))
+          print(price(100, 50))
+        marca: [1]
+        diu: La solució és passar la dada com a paràmetre. El que necessita una funció queda escrit a la seva primera línia.
+        escena:
+          caixes:
+            s: null
+            d: {pos: [50, 22], text: discount, camps: ["paràmetre"], tipus: dades}
+          fletxes:
+            - {de: d, a: p, text: arriba}
+        envia:
+          - {de: d, a: p, text: "50"}
+      - executa: true
+        marca: [4, 5]
+        diu: La sortida és la mateixa, i ara es pot provar cada cas sol. Amb diversos fils d’execució, a més, ningú no escriu mentre un altre llegeix.
+
+resum:
+  - Reparteix la feina abans que una classe ho faci tot.
+  - Ajunta el que ha de ser igual, però espera a veure’n la forma.
+  - Un patró sense problema i una dada global surten cars.
+practica: busca una classe de més de cinc responsabilitats i apunta com la repartiries.

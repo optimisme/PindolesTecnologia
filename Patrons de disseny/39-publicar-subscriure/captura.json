@@ -1,0 +1,30 @@
+{
+ "78b96a8158ea": {
+  "ordre": "python3 rate.py",
+  "sortida": [
+   "arrived: 12",
+   "done: 4"
+  ]
+ },
+ "d708c32c4ddd": {
+  "ordre": "python3 broker.py",
+  "sortida": [
+   "web: 1-0",
+   "app: 1-0",
+   "stats: yellow"
+  ]
+ },
+ "64d5d2fe1115": {
+  "ordre": "go run broker.go",
+  "sortida": [
+   "web: 1-0 2-0",
+   "stats: 1-0"
+  ]
+ },
+ "8d5d7a22a9de": {
+  "ordre": "python3 late.py",
+  "sortida": [
+   "late got: 2-0"
+  ]
+ }
+}

@@ -70,6 +70,7 @@
 .curs-sql { --fort: #9b2e76; --accent: #9b2e76; --accent-suau: #f7e3f0; }
 .curs-git { --fort: #b4441a; --accent: #b4441a; --accent-suau: #fbe6dc; }
 .curs-xarxes { --fort: #9a5a00; --accent: #9a5a00; --accent-suau: #fbefdc; }
+.curs-patrons { --fort: #5b3fa8; --accent: #5b3fa8; --accent-suau: #ece6fa; }
 [data-tema="fosc"] .curs-terminal { --accent: #62c9b4; --accent-suau: #173a38; }
 [data-tema="fosc"] .curs-ssh { --accent: #aeb0f6; --accent-suau: #2a2c56; }
 [data-tema="fosc"] .curs-docker { --accent: #7fbaf2; --accent-suau: #173555; }
@@ -77,6 +78,7 @@
 [data-tema="fosc"] .curs-sql { --accent: #e596ca; --accent-suau: #472444; }
 [data-tema="fosc"] .curs-git { --accent: #f4a07e; --accent-suau: #472a1f; }
 [data-tema="fosc"] .curs-xarxes { --accent: #ecbc72; --accent-suau: #43311a; }
+[data-tema="fosc"] .curs-patrons { --accent: #c5b1f7; --accent-suau: #322a57; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -245,12 +247,12 @@ figure kbd { border-color: var(--accent); color: var(--accent); }
 iframe.video { display: block; width: 100%; background: var(--codi-fons); aspect-ratio: 16 / 9; margin: 0 0 24px; border: 0; border-radius: 10px; }
 
 /* Final de la lliçó */
-.resum, .practica { margin-top: 56px; padding: 18px 20px; border-radius: 12px; }
-.resum { background: var(--panell); border: 1px solid var(--vora); border-top: 4px solid var(--accent); }
 .apren { margin: 20px 0; padding: 14px 20px; border-radius: 12px; background: var(--panell);
          border: 1px solid var(--vora); border-left: 4px solid var(--accent); }
 .apren h2 { margin: 0; font-size: 1rem; color: var(--accent); }
 .apren ol { margin: 8px 0 0; padding-left: 22px; }
+.resum, .practica { margin-top: 56px; padding: 18px 20px; border-radius: 12px; }
+.resum { background: var(--panell); border: 1px solid var(--vora); border-top: 4px solid var(--accent); }
 .resum h2, .practica h2 { color: var(--accent); }
 .resum ul { margin: 8px 0 0; padding-left: 20px; }
 .practica { margin-top: 14px; background: var(--accent-suau); }
@@ -403,3 +405,41 @@ main.serie h1 { color: var(--accent); }
   .zones th, .zones td { padding: 4px 5px; }
   .historial li > code { display: none; }
 }
+
+/* Patrons de disseny: la barra de progrés, les pestanyes i l’esquema animat. */
+.progres-llico { position: sticky; top: 0; z-index: 5; margin: -32px -20px 18px; padding: 10px 20px; border-bottom: 1px solid var(--vora); background: var(--fons); }
+.progres-llico p { margin: 0 0 6px; color: var(--secundari); font-size: .85rem; font-weight: 600; }
+.progres-llico div { display: flex; gap: 6px; }
+.progres-llico a { flex: 1; height: 8px; overflow: hidden; border-radius: 4px; background: var(--vora); }
+.progres-llico i { display: block; width: 0; height: 100%; background: var(--accent); }
+.llista-pestanyes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 18px; border-bottom: 2px solid var(--vora); }
+.llista-pestanyes button { padding: 7px 12px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; background: none; color: var(--secundari); font: 600 .92rem var(--lletra); cursor: pointer; }
+.llista-pestanyes button[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); }
+.escena { margin: 18px 0; padding: 14px; border: 1px solid var(--vora); border-radius: 12px; background: var(--panell); }
+.escena figcaption { color: var(--secundari); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.escena svg { display: block; width: 100%; max-height: 460px; margin-top: 6px; }
+.escena text { text-anchor: middle; font-family: var(--lletra); fill: var(--text); }
+.escena .caixa rect { fill: var(--accent-suau); stroke: var(--c, var(--accent)); stroke-width: 2.5; }
+.escena .t-funcio { --c: var(--ok); }
+.escena .t-dades { --c: var(--bastion); }
+.escena .t-extern { --c: var(--secundari); }
+.escena .t-error { --c: var(--error); }
+.escena .caixa.encesa rect { fill: var(--c, var(--accent)); }
+.escena .caixa.encesa text { fill: var(--panell); }
+.escena .t-grup rect { fill: none; stroke: var(--vora); stroke-width: 2; }
+.escena .titol { font-size: 26px; font-weight: 700; }
+.escena .sub { font-size: 20px; fill: var(--secundari); }
+.escena .camp { font: 21px var(--lletra-codi); }
+.escena .nota { font-size: 23px; font-weight: 600; fill: var(--secundari); }
+.escena .grup { text-anchor: start; font-size: 19px; font-weight: 700; fill: var(--secundari); }
+.escena .fletxa { stroke: var(--secundari); stroke-width: 3; }
+.escena .fletxa.discontinua { stroke-dasharray: 12 9; }
+.escena .fletxa.trencada { stroke: var(--error); }
+.escena .text-fletxa { font: 19px var(--lletra-codi); fill: var(--secundari); }
+.escena .creu { font-size: 30px; font-weight: 700; fill: var(--error); }
+.escena .missatge rect { fill: var(--accent); }
+.escena .missatge text { font: 600 21px var(--lletra-codi); fill: var(--panell); }
+.frase-escena { min-height: 3em; margin: 10px 0 8px; color: var(--text); font-size: .95rem; }
+.controls { display: flex; align-items: center; gap: 8px; }
+.controls button { padding: 5px 12px; border: 1px solid var(--vora); border-radius: 8px; background: var(--fons); color: var(--text); font: 600 .88rem var(--lletra); cursor: pointer; }
+.controls .compte { margin-left: auto; color: var(--secundari); font-size: .85rem; }

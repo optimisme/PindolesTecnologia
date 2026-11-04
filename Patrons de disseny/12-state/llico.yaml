@@ -1,0 +1,342 @@
+titol: State
+capcalera: [State, Cada moment té les seves regles]
+presentacio: State
+inici_parlat: Una botiga gestiona comandes. Una comanda es paga, s’envia i es lliura, i no tot es pot fer en qualsevol moment.
+
+passos:
+  - titol: El problema
+    objectiu: Unes quantes variables soltes permeten combinacions que no tenen sentit.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: order.pseudo
+        linies: |
+          order.paid = false
+          order.shipped = false
+          order.cancelled = false
+
+          function ship(order)
+            if order.paid
+              order.shipped = true
+
+          function cancel(order)
+            order.cancelled = true
+        marca: [1, 2, 3]
+        diu: Guardem la situació de la comanda en tres variables de cert o fals. Tres variables permeten vuit combinacions.
+        escena:
+          caixes:
+            comanda: {pos: [50, 30], text: order, camps: ['paid: false', 'shipped: false', 'cancelled: false'], tipus: dades, ample: 320}
+            ship: {pos: [25, 78], text: ship, tipus: funcio}
+            cancel: {pos: [75, 78], text: cancel, tipus: funcio}
+          fletxes:
+            - {de: ship, a: comanda}
+            - {de: cancel, a: comanda}
+      - marca: [5, 6, 7]
+        diu: Ara paguem i enviem. Cada funció ha de mirar les variables per saber què pot fer.
+        escena:
+          caixes:
+            comanda: {camps: ['paid: true', 'shipped: true', 'cancelled: false']}
+        envia:
+          - {de: ship, a: comanda, text: ship()}
+      - marca: [9, 10]
+        diu: La funció de cancel·lar no mira res. Una comanda que ja és al camió queda enviada i cancel·lada alhora.
+        escena:
+          caixes:
+            comanda: {camps: ['paid: true', 'shipped: true', 'cancelled: true'], tipus: error}
+        envia:
+          - {de: cancel, a: comanda, text: cancel()}
+      - codi: order.pseudo
+        linies: |
+          order.paid = false
+          order.shipped = false
+          order.cancelled = false
+
+          function ship(order)
+            if order.paid and not order.cancelled
+              order.shipped = true
+
+          function cancel(order)
+            if not order.shipped
+              order.cancelled = true
+        marca: [6, 10]
+        diu: Podem afegir condicions a cada funció, però amb cada variable nova hi ha més combinacions per vigilar.
+        escena:
+          caixes:
+            comanda: {tipus: dades, camps: ['paid: true', 'shipped: true', 'cancelled: false']}
+            ship: {sub: més condicions, tipus: error}
+            cancel: {sub: més condicions, tipus: error}
+
+  - titol: La idea
+    objectiu: La comanda és en un sol estat, i només unes transicions són possibles.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: order.pseudo
+        linies: |
+          order.state = "pending"
+        marca: [1]
+        diu: Canviem les tres variables per una de sola, l’estat. La comanda sempre és en un únic estat, ni més ni menys.
+        escena:
+          neteja: true
+          caixes:
+            pendent: {pos: [15, 28], text: pending, tipus: dades, ample: 130}
+            pagada: {pos: [50, 28], text: paid, tipus: dades, ample: 130}
+            enviada: {pos: [85, 28], text: shipped, tipus: dades, ample: 130}
+            lliurada: {pos: [85, 74], text: delivered, tipus: dades, ample: 130}
+            cancel: {pos: [32, 74], text: cancelled, tipus: dades, ample: 130}
+          actiu: [pendent]
+      - codi: order.pseudo
+        linies: |
+          order.state = "pending"
+
+          transitions = {
+            "pending": {"pay": "paid", "cancel": "cancelled"},
+            "paid": {"ship": "shipped", "cancel": "cancelled"},
+            "shipped": {"deliver": "delivered"},
+          }
+        marca: [3, 4, 5, 6, 7]
+        diu: Els esdeveniments fan passar d’un estat a un altre. Aquest pas és una transició, i aquí hi ha la llista sencera.
+        escena:
+          fletxes:
+            - {de: pendent, a: pagada, text: pay}
+            - {de: pagada, a: enviada, text: ship}
+            - {de: enviada, a: lliurada, text: deliver}
+            - {de: pendent, a: cancel, text: cancel}
+            - {de: pagada, a: cancel, text: cancel}
+          actiu: [pendent]
+      - codi: order.pseudo
+        linies: |
+          order.state = "pending"
+
+          transitions = {
+            "pending": {"pay": "paid", "cancel": "cancelled"},
+            "paid": {"ship": "shipped", "cancel": "cancelled"},
+            "shipped": {"deliver": "delivered"},
+          }
+
+          function handle(order, event)
+            next = transitions[order.state][event]
+            if next == null
+              fail("not allowed")
+            order.state = next
+        marca: [9, 10, 13]
+        diu: Una sola funció mou la comanda. Busca l’estat i l’esdeveniment a la taula, i passa a l’estat que hi troba.
+        escena:
+          actiu: [pagada]
+        envia:
+          - {de: pendent, a: pagada, text: pay}
+      - marca: [11, 12]
+        diu: Si la parella no és a la taula, no hi ha cap transició. Una comanda pagada no es pot lliurar sense enviar-la.
+        escena:
+          actiu: [pagada]
+          fletxes:
+            - {de: pendent, a: pagada, text: pay}
+            - {de: pagada, a: enviada, text: ship}
+            - {de: enviada, a: lliurada, text: deliver}
+            - {de: pendent, a: cancel, text: cancel}
+            - {de: pagada, a: cancel, text: cancel}
+            - {de: pagada, a: lliurada, trencada: true}
+        envia:
+          - {de: pagada, a: lliurada, text: deliver, ok: false}
+      - marca: [5]
+        diu: I el cas d’abans ja no pot passar. Des de shipped no hi ha cap fletxa que porti a cancel·lar.
+        escena:
+          actiu: [enviada]
+          fletxes:
+            - {de: pendent, a: pagada, text: pay}
+            - {de: pagada, a: enviada, text: ship}
+            - {de: enviada, a: lliurada, text: deliver}
+            - {de: pendent, a: cancel, text: cancel}
+            - {de: pagada, a: cancel, text: cancel}
+            - {de: enviada, a: cancel, trencada: true}
+        envia:
+          - {de: pagada, a: enviada, text: ship}
+          - {de: enviada, a: cancel, text: cancel, ok: false}
+      - diu: Això és una màquina d’estats, i el patró State n’és una manera d’organitzar el codi. Cada estat decideix què es pot fer.
+        escena:
+          actiu: [enviada]
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: Hi ha dues maneres, una llista d’estats amb match o un objecte per a cada estat.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: order.rs
+        linies: |
+          #[derive(Debug)]
+          enum Order {
+              Pending,
+              Paid,
+              Shipped(u32),
+          }
+
+          fn ship(order: Order) -> Result<Order, String> {
+              match order {
+                  Order::Paid => Ok(Order::Shipped(7)),
+                  other => Err(format!("not paid: {other:?}")),
+              }
+          }
+
+          fn main() {
+              println!("{:?}", ship(Order::Paid));
+              println!("{:?}", ship(Order::Pending));
+          }
+        marca: [2, 3, 4, 5, 6]
+        diu: "[[Rust]] fa servir un [[enum]], una llista tancada de variants. Un valor és exactament una de les variants."
+        escena:
+          neteja: true
+          caixes:
+            grup: {pos: [50, 32], mida: [92, 40], text: "enum Order: un de sol", tipus: grup}
+            pendent: {pos: [20, 36], text: Pending, tipus: dades}
+            pagada: {pos: [50, 36], text: Paid, tipus: dades}
+            enviada: {pos: [80, 36], text: Shipped, sub: número 7, tipus: dades}
+            funcio: {pos: [50, 80], text: ship, sub: match, tipus: funcio, ample: 240}
+          actiu: [pagada]
+      - marca: [5]
+        diu: A més, cada variant porta les seves dades. El número de seguiment només existeix quan la comanda és enviada.
+        escena:
+          actiu: [enviada]
+      - executa: true
+        marca: [9, 10, 11, 12]
+        diu: La paraula [[match]] obliga a tractar tots els casos. Aquí, només [[Paid]] es pot enviar, i la resta retorna un error.
+        escena:
+          actiu: []
+          fletxes:
+            - {de: pagada, a: funcio}
+            - {de: pendent, a: funcio, trencada: true}
+        envia:
+          - {de: pagada, a: funcio, text: Paid}
+          - {de: pendent, a: funcio, text: Pending, ok: false}
+      - codi: order.py
+        linies: |
+          class State:
+              def pay(self):
+                  raise ValueError("cannot pay now")
+
+              def ship(self):
+                  raise ValueError("cannot ship now")
+
+          class Pending(State):
+              def pay(self):
+                  return Paid()
+
+          class Paid(State):
+              def ship(self):
+                  return Shipped()
+
+          class Shipped(State):
+              pass
+
+          order = Pending().pay().ship()
+          print(type(order).__name__)
+          try:
+              order.pay()
+          except ValueError as error:
+              print(error)
+        marca: [1, 2, 3, 4, 5, 6]
+        diu: "[[Python]] mostra l’altra manera, un objecte per a cada estat. La classe base, de la qual hereten tots, ho rebutja tot per defecte."
+        escena:
+          neteja: true
+          caixes:
+            base: {pos: [50, 20], text: State, sub: per defecte, no, camps: ['pay: error', 'ship: error'], tipus: error, ample: 300}
+            pendent: {pos: [18, 72], text: Pending, camps: ['pay'], tipus: dades}
+            pagada: {pos: [50, 72], text: Paid, camps: ['ship'], tipus: dades}
+            enviada: {pos: [82, 72], text: Shipped, camps: ['(res)'], tipus: dades}
+          fletxes:
+            - {de: pendent, a: base, discontinua: true}
+            - {de: pagada, a: base, discontinua: true}
+            - {de: enviada, a: base, discontinua: true}
+      - marca: [8, 9, 10, 12, 13, 14]
+        diu: Cada estat només escriu el que sap fer, i retorna l’estat següent. Una transició és crear un altre objecte.
+        escena:
+          fletxes:
+            - {de: pendent, a: pagada, text: pay}
+            - {de: pagada, a: enviada, text: ship}
+        envia:
+          - {de: pendent, a: pagada, text: pay()}
+          - {de: pagada, a: enviada, text: ship()}
+      - executa: true
+        marca: [19, 22]
+        diu: La comanda acaba a [[Shipped]]. Quan tornem a pagar, aquest estat no sap fer-ho, i respon la classe base amb un error.
+        escena:
+          fletxes:
+            - {de: pendent, a: base, discontinua: true}
+            - {de: pagada, a: base, discontinua: true}
+            - {de: enviada, a: base, text: pay}
+          actiu: [base]
+        envia:
+          - {de: enviada, a: base, text: pay(), ok: false}
+      - tanca: true
+        diu: Si fas servir [[enum]], afegir una operació és fàcil, i el compilador avisa dels casos oblidats.
+        escena:
+          neteja: true
+          caixes:
+            enum: {pos: [50, 24], text: enum i match, sub: operacions noves, camps: ['l’ajuda el compilador'], tipus: dades, ample: 340}
+            objectes: {pos: [50, 72], text: objectes, sub: estats nous, camps: ['una classe nova i prou'], tipus: objecte, ample: 340}
+          actiu: [enum]
+      - diu: Amb objectes, afegir un estat és fàcil, perquè és una classe nova. Tria segons el que hagi de créixer més sovint.
+        escena:
+          actiu: [objectes]
+
+  - titol: Què hi guanyes
+    objectiu: Els estats es poden llegir, i cap petició pot saltar-se un pas.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - diu: Per mantenir el codi, les regles ja no estan repartides en condicions. Es poden llegir, i fins i tot dibuixar.
+        escena:
+          neteja: true
+          caixes:
+            a: {pos: [15, 30], text: pending, tipus: dades, ample: 130}
+            b: {pos: [50, 30], text: paid, tipus: dades, ample: 130}
+            c: {pos: [85, 30], text: shipped, tipus: dades, ample: 130}
+          fletxes:
+            - {de: a, a: b, text: pay}
+            - {de: b, a: c, text: ship}
+        envia:
+          - {de: a, a: b, text: pay}
+      - diu: Per a la seguretat, hi ha un guany real. Si algú demana enviar sense pagar, el codi ho refusa en un sol lloc.
+        escena:
+          caixes:
+            atacant: {pos: [15, 76], text: petició, sub: ship directe, tipus: error}
+          actiu: [a]
+          fletxes:
+            - {de: a, a: b, text: pay}
+            - {de: b, a: c, text: ship}
+            - {de: atacant, a: c, trencada: true}
+        envia:
+          - {de: atacant, a: c, text: ship, ok: false}
+      - diu: El cost és que has de pensar tots els estats al principi, i afegir-ne un vol dir revisar les transicions.
+        escena:
+          caixes:
+            nou: {pos: [60, 76], text: returned, sub: estat nou, tipus: extern, ample: 200}
+          fletxes:
+            - {de: a, a: b, text: pay}
+            - {de: b, a: c, text: ship}
+            - {de: c, a: nou, text: return, discontinua: true}
+
+  - titol: Quan no fer-lo servir
+    objectiu: Dos estats i cap regla no necessiten cap màquina.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: light.pseudo
+        linies: |
+          light.on = false
+
+          function toggle(light)
+            light.on = not light.on
+        marca: [4]
+        diu: Un llum s’encén i s’apaga, i tot és vàlid. Una variable de cert o fals ho diu tot.
+        escena:
+          neteja: true
+          caixes:
+            llum: {pos: [50, 34], text: light, camps: ['on: true'], tipus: dades, ample: 260}
+            ok: {pos: [50, 64], text: un booleà n’hi ha prou, tipus: nota, color: en_marxa}
+        envia: []
+      - diu: Tampoc no facis una classe per estat si l’únic que canvia és una paraula. Una taula o un [[enum]] és més curt.
+        escena:
+          caixes:
+            llum: {text: taula, sub: estat i esdeveniment, camps: ['"paid" + "ship"'], ample: 320}
+            ok: {text: i ja està}
+
+resum:
+  - Una màquina d’estats guarda un sol estat, en comptes de variables soltes.
+  - Tota transició que no està prevista es rebutja.
+  - Si hi ha dos estats i cap regla, un booleà és millor.
+practica: dibuixa els estats d’una porta i marca quines fletxes hi ha prohibides.

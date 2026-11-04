@@ -1,0 +1,338 @@
+titol: Injecció de dependències
+capcalera: [Injecció de dependències, Rebre les peces en lloc de crear-les]
+presentacio: Injecció de dependències
+inici_parlat: Una alarma llegeix la temperatura d’un sensor connectat a l’ordinador. Si passa de trenta graus, avisa. Volem provar-la sense escalfar res.
+
+passos:
+  - titol: El problema
+    objectiu: Una peça que crea el que necessita queda lligada a aquesta peça per sempre.
+    parlat: "Pas u: el problema."
+    accions:
+      - codi: alarm.pseudo
+        linies: |
+          class Alarm
+            function check()
+              sensor = new UsbSensor()
+              if sensor.read() > 30
+                return "ALARM"
+              return "ok"
+        marca: [3]
+        diu: L’alarma crea el seu propi sensor a la línia tres. Això vol dir que només pot funcionar amb aquest sensor concret.
+        escena:
+          caixes:
+            alarma: {pos: [50, 22], text: Alarm, sub: crea el sensor, tipus: objecte, ample: 280}
+            sensor: {pos: [50, 62], text: UsbSensor, sub: aparell real, tipus: dades, ample: 280}
+          fletxes:
+            - {de: alarma, a: sensor, text: new}
+        envia:
+          - {de: alarma, a: sensor, text: read()}
+          - {de: sensor, a: alarma, text: "24"}
+      - marca: [4]
+        diu: Per provar el cas de l’alarma necessitem l’aparell connectat i més de trenta graus de veritat.
+        escena:
+          caixes:
+            prova: {pos: [16, 22], text: prova, sub: vol 35, tipus: extern}
+            alarma: {pos: [64, 22], sub: «24» i prou, ample: 280}
+            sensor: {pos: [64, 62], tipus: error, sub: no es pot fingir, ample: 280}
+          fletxes:
+            - {de: prova, a: alarma}
+            - {de: alarma, a: sensor, text: new}
+            - {de: prova, a: sensor, trencada: true}
+        envia:
+          - {de: prova, a: sensor, text: "35", ok: false}
+      - marca: [3]
+        diu: I si demà el sensor és de xarxa, s’ha d’obrir la classe de l’alarma i canviar-la, encara que la regla sigui la mateixa.
+        escena:
+          caixes:
+            prova: null
+            alarma: {pos: [50, 22], tipus: error, sub: s’ha de tocar}
+            sensor: {pos: [27, 66], sub: aparell real}
+            xarxa: {pos: [73, 66], text: NetSensor, sub: sensor nou, tipus: dades}
+          fletxes:
+            - {de: alarma, a: sensor, text: new}
+            - {de: alarma, a: xarxa, trencada: true}
+
+  - titol: La idea
+    objectiu: La peça rep de fora el que necessita i només sap com fer-ho servir.
+    parlat: "Pas dos: la idea."
+    accions:
+      - codi: alarm.pseudo
+        linies: |
+          class Alarm
+            constructor(sensor)
+              this.sensor = sensor
+
+            function check()
+              if this.sensor.read() > 30
+                return "ALARM"
+              return "ok"
+        marca: [2, 3]
+        diu: Traiem el new. Ara l’alarma rep el sensor quan es crea, i només li demana que llegeixi.
+        escena:
+          neteja: true
+          caixes:
+            main: {pos: [50, 16], text: main, sub: connecta les peces, tipus: funcio, ample: 300}
+            sensor: {pos: [22, 62], text: UsbSensor, sub: aparell real, tipus: dades}
+            alarma: {pos: [72, 62], text: Alarm, sub: només vol read(), tipus: objecte, ample: 280}
+          fletxes:
+            - {de: main, a: sensor, text: new}
+            - {de: sensor, a: alarma, text: argument, discontinua: true}
+        envia:
+          - {de: sensor, a: alarma, text: sensor}
+      - codi: alarm.pseudo
+        linies: |
+          class Alarm
+            constructor(sensor)
+              this.sensor = sensor
+
+            function check()
+              if this.sensor.read() > 30
+                return "ALARM"
+              return "ok"
+
+          sensor = new UsbSensor()
+          alarm = new Alarm(sensor)
+        marca: [10, 11]
+        diu: La dependència és el que una peça necessita per treballar. Injectar-la només vol dir donar-la des de fora. No hi ha res més.
+        escena:
+          actiu: [main]
+        envia:
+          - {de: main, a: sensor, text: new}
+          - {de: sensor, a: alarma, text: sensor}
+      - codi: alarm.pseudo
+        linies: |
+          class Alarm
+            constructor(sensor)
+              this.sensor = sensor
+
+            function check()
+              if this.sensor.read() > 30
+                return "ALARM"
+              return "ok"
+
+          fake = new FakeSensor(35)
+          alarm = new Alarm(fake)
+        marca: [10, 11]
+        diu: Com que l’alarma no sap d’on ve el sensor, a la prova li podem donar un sensor fals que sempre diu trenta-cinc.
+        escena:
+          caixes:
+            main: {text: prova, sub: tria el fals, tipus: extern}
+            sensor: {text: FakeSensor, sub: sempre 35, tipus: dades}
+          fletxes:
+            - {de: main, a: sensor, text: new}
+            - {de: sensor, a: alarma, text: argument, discontinua: true}
+        envia:
+          - {de: sensor, a: alarma, text: fake}
+      - marca: [6, 7]
+        diu: L’alarma fa exactament el mateix que amb l’aparell real. Hem provat la regla sense tocar cap classe.
+        escena:
+          caixes:
+            alarma: {sub: «ALARM»}
+        envia:
+          - {de: alarma, a: sensor, text: read()}
+          - {de: sensor, a: alarma, text: "35"}
+
+  - titol: Com ho fa cada llenguatge
+    objectiu: Només cal un paràmetre, i cada llenguatge decideix quanta comprovació hi ha.
+    parlat: "Pas tres: com ho fa cada llenguatge."
+    accions:
+      - codi: alarm.py
+        linies: |
+          class FakeSensor:
+              def __init__(self, value):
+                  self.value = value
+
+              def read(self):
+                  return self.value
+
+          def check(sensor):
+              if sensor.read() > 30:
+                  return "ALARM"
+              return "ok"
+
+          print(check(FakeSensor(35)))
+          print(check(FakeSensor(20)))
+        marca: [8, 9]
+        diu: "[[Python]] no demana cap declaració. Qualsevol objecte que tingui un mètode [[read]] serveix, i aquí l’alarma ja és una funció."
+        escena:
+          neteja: true
+          caixes:
+            fals: {pos: [50, 20], text: FakeSensor, sub: té read(), tipus: dades, ample: 280}
+            check: {pos: [50, 62], text: check, sub: "sensor.read() > 30", tipus: funcio, ample: 300}
+          fletxes:
+            - {de: fals, a: check, text: argument, discontinua: true}
+      - executa: true
+        marca: [13, 14]
+        diu: Dues proves, dos valors falsos i cap aparell. Si l’objecte no té [[read]], l’error només surt en executar.
+        envia:
+          - {de: fals, a: check, text: "35"}
+          - {de: fals, a: check, text: "20"}
+      - codi: Main.java
+        linies: |
+          interface Sensor { int read(); }
+
+          class Alarm {
+            private final Sensor sensor;
+
+            Alarm(Sensor sensor) { this.sensor = sensor; }
+
+            String check() {
+              return sensor.read() > 30 ? "ALARM" : "ok";
+            }
+          }
+
+          public class Main {
+            public static void main(String[] args) {
+              Sensor fake = () -> 35;
+              System.out.println(new Alarm(fake).check());
+            }
+          }
+        marca: [1, 6]
+        diu: "[[Java]] demana un contracte, la interfície [[Sensor]]. El compilador rebutja qualsevol objecte que no la compleixi."
+        escena:
+          neteja: true
+          caixes:
+            contracte: {pos: [50, 20], text: Sensor, sub: interfície, tipus: objecte, ample: 240}
+            real: {pos: [24, 56], text: UsbSensor, tipus: dades}
+            fals: {pos: [76, 56], text: "() -> 35", sub: sensor fals, tipus: dades}
+            alarma: {pos: [50, 86], text: Alarm, sub: només coneix Sensor, tipus: funcio, ample: 280}
+          fletxes:
+            - {de: real, a: contracte, discontinua: true}
+            - {de: fals, a: contracte, discontinua: true}
+            - {de: alarma, a: contracte}
+      - executa: true
+        marca: [15, 16]
+        diu: Una interfície d’un sol mètode es pot omplir amb una funció curta, com a la línia quinze. El sensor fals ocupa una línia.
+        envia:
+          - {de: fals, a: contracte, text: "35"}
+          - {de: contracte, a: alarma, text: read()}
+      - codi: main.go
+        linies: |
+          package main
+
+          import "fmt"
+
+          type Sensor interface{ Read() int }
+
+          type Fake struct{ value int }
+
+          func (f Fake) Read() int { return f.value }
+
+          func check(s Sensor) string {
+              if s.Read() > 30 {
+                  return "ALARM"
+              }
+              return "ok"
+          }
+
+          func main() {
+              fmt.Println(check(Fake{35}))
+          }
+        marca: [5, 7, 9]
+        diu: "[[Go]] també té interfícies, però [[Fake]] no declara que en compleix cap. Si té el mètode, el compilador l’accepta."
+        escena:
+          neteja: true
+          caixes:
+            contracte: {pos: [28, 24], text: Sensor, sub: "Read() int", tipus: objecte}
+            fals: {pos: [72, 24], text: Fake, sub: té Read(), tipus: dades}
+            check: {pos: [50, 72], text: check, sub: rep un Sensor, tipus: funcio, ample: 280}
+          fletxes:
+            - {de: fals, a: contracte, text: encaixa sol, discontinua: true}
+            - {de: contracte, a: check}
+      - executa: true
+        marca: [11, 19]
+        diu: És un punt mig. Com en [[Python]], no cal declarar res, i com en [[Java]], el compilador ho comprova.
+        envia:
+          - {de: fals, a: contracte, text: "35"}
+          - {de: contracte, a: check, text: Read()}
+      - tanca: true
+        diu: En cap d’aquests exemples hi ha un [[framework]], una eina externa que fa la connexió per tu. Un paràmetre n’ha tingut prou.
+        escena:
+          neteja: true
+          caixes:
+            param: {pos: [50, 34], text: un paràmetre, sub: tot el que cal, tipus: funcio, ample: 300}
+            eina: {pos: [50, 72], text: framework, sub: opcional, tipus: extern, ample: 240}
+
+  - titol: Què hi guanyes
+    objectiu: Proves ràpides i peces que es poden canviar, a canvi d’haver-les de connectar.
+    parlat: "Pas quatre: què hi guanyes."
+    accions:
+      - codi: main.pseudo
+        linies: |
+          function main()
+            sensor = new UsbSensor()
+            log = new FileLog("alarm.log")
+            alarm = new Alarm(sensor, log)
+            alarm.watch()
+        marca: [2, 3, 4]
+        diu: Les connexions queden totes al mateix lloc, a l’inici del programa. Es llegeix d’una ullada quines peces hi ha.
+        escena:
+          neteja: true
+          caixes:
+            main: {pos: [50, 16], text: main, sub: connecta, tipus: funcio, ample: 260}
+            sensor: {pos: [20, 54], text: UsbSensor, tipus: dades}
+            log: {pos: [80, 54], text: FileLog, tipus: dades}
+            alarma: {pos: [50, 84], text: Alarm, tipus: objecte, ample: 240}
+          fletxes:
+            - {de: main, a: sensor}
+            - {de: main, a: log}
+            - {de: sensor, a: alarma, discontinua: true}
+            - {de: log, a: alarma, discontinua: true}
+        envia:
+          - {de: sensor, a: alarma, text: sensor}
+          - {de: log, a: alarma, text: log}
+      - diu: Les proves són ràpides i no toquen res de real. Un sensor nou no obliga a tocar l’alarma.
+        escena:
+          caixes:
+            main: {text: prova, sub: tria els falsos, tipus: extern}
+            sensor: {text: FakeSensor}
+            log: {text: FakeLog}
+        envia:
+          - {de: sensor, a: alarma, text: fake}
+      - diu: El preu és que algú ha de connectar les peces, i hi ha més paràmetres. Si una classe en rep deu, potser fa massa coses.
+        escena:
+          caixes:
+            alarma: {sub: massa paràmetres, tipus: error}
+      - diu: Aquest patró no canvia la seguretat de manera directa. El guany és de manteniment i de proves.
+        escena:
+          caixes:
+            alarma: {sub: "", tipus: objecte}
+          actiu: [alarma]
+
+  - titol: Quan no fer-lo servir
+    objectiu: El que no toca el món exterior i no varia no cal injectar-ho.
+    parlat: "Pas cinc: quan no fer-lo servir."
+    accions:
+      - codi: average.pseudo
+        linies: |
+          function average(values)
+            return sum(values) / length(values)
+        marca: [2]
+        diu: Aquesta funció fa servir sum i no llegeix res de fora. Sempre dona el mateix resultat, i es prova directament.
+        escena:
+          neteja: true
+          caixes:
+            mitjana: {pos: [50, 30], text: average, tipus: funcio, ample: 260}
+            suma: {pos: [50, 66], text: sum, sub: no varia mai, tipus: dades}
+            ok: {pos: [50, 88], text: no cal injectar res, tipus: nota, color: en_marxa}
+          fletxes:
+            - {de: mitjana, a: suma}
+      - diu: Injecta allò que surt del programa, com xarxa, fitxers, rellotge o aparells. I allò que de veritat pot canviar.
+        escena:
+          caixes:
+            mitjana: {pos: [50, 30], text: rellotge, sub: surt del programa, tipus: objecte}
+            suma: {pos: [50, 66], text: fitxers, sub: surt del programa, tipus: objecte}
+            ok: {text: això sí que convé injectar-ho}
+          fletxes: []
+      - diu: I comença sense eines. Un [[framework]] només paga la pena quan connectar les peces a mà ja fa mal.
+        escena:
+          caixes:
+            mitjana: {text: main, sub: connecta a mà, tipus: funcio}
+            suma: {text: framework, sub: només si cal, tipus: extern}
+            ok: {text: "primer, un paràmetre"}
+
+resum:
+  - Una dependència és el que una peça necessita per treballar.
+  - Injectar-la vol dir donar-la des de fora, sense cap eina especial.
+  - Amb un fals, la lògica es prova sola i de pressa.
+practica: troba un new dins d’una funció teva i converteix-lo en un paràmetre.
