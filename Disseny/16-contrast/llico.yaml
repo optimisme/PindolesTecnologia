@@ -132,9 +132,10 @@ passos:
     accions:
       - diu: A ull, no ho podem saber. La pantalla, la llum i la nostra vista ens enganyen.
         estat: {mesura: null, escala: null, marca: null}
-      # Captura pendent: una sola finestra de Digital Color Meter, des de l’usuari de proves,
-      # amb el comptagotes damunt del botó. Vegeu «Captures i drets d’autor» al README.
-      - diu: Primer, llegim el color de cada píxel. A macOS ho fa l’aplicació [[Digital Color Meter]].
+      # Només la finestra del Mesurador de Color Digital (macOS en català, «Mostra en sRGB»), amb
+      # el punter damunt del botó de la mateixa targeta: llegeix F4 A2 61. Vegeu «Captures i drets
+      # d’autor» al README.
+      - diu: Primer, llegim el color de cada píxel. A macOS ho fa l’aplicació Mesurador de Color Digital.
         estat:
           captura: {fitxer: digital-color-meter.png, font: Captura de macOS © Apple Inc.}
       - diu: Després posem els dos colors en un comprovador de contrast, com el de [[WebAIM]], que ens dona la ràtio i si passa.

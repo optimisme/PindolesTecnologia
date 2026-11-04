@@ -14,8 +14,8 @@ dins de les lliçons anteriors (el contrast a Color, la mida dels tocs a Mòbil)
 
 - **Pla de 46 lliçons**, numerades del 0 al 45.
 - **Lliçó 16 escrita i produïda sense veu**: [16-contrast/llico.yaml](16-contrast/llico.yaml). És
-  el model de la sèrie, com la 5 de Docker i la 4 de Terminal. Li falta la captura de
-  Digital Color Meter (pas 5), que surt com a «Captura pendent».
+  el model de la sèrie, com la 5 de Docker i la 4 de Terminal. La captura del pas 5 és la
+  finestra del Mesurador de Color Digital llegint el botó de la mateixa targeta.
 - Les eines són a `eines/`: [llico.py](eines/llico.py) (el format del `llico.yaml` és al
   principi del fitxer), [vistes.py](eines/vistes.py) (el mòbil i «Què passa») i
   [capcalera.py](eines/capcalera.py) (sintonia i targeta pròpies).
