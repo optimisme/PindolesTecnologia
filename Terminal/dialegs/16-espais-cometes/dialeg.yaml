@@ -1,0 +1,91 @@
+# Espais i cometes, amb l’Ona, en Pau i la Shell. Sortides reals d’un bash 5.2 interactiu (ubuntu:24.04).
+titol: Espais i cometes
+capcalera: [Espais i cometes, "Noms amb espais"]
+personatges: [ona, pau, shell]
+presentacio: {pau: Espais i cometes.}
+objectiu:
+  pau: Avui aprendràs a fer servir noms que tenen espais.
+  punts:
+    - Què fa la shell amb els espais
+    - Escriure el nom entre cometes
+    - Entrar en una carpeta amb un espai
+estat:
+  casa: /home/ona
+  aqui: /home/ona
+  arbre: &inici {home: {ona: {work: {}}}}
+
+blocs:
+  - titol: L’espai separa
+    accions:
+      - escriu: mkdir My Trip
+        ona: Vull una carpeta que es digui My Trip.
+      - pau: Hi has posat un espai. Quantes carpetes crearà?
+        pregunta: [Una, Dues]
+        correcta: 2
+        espera: 4.5
+      - executa: []
+        estat: {arbre: &dues {home: {ona: {My: {}, Trip: {}, work: {}}}}, ressalta: [/home/ona/My, /home/ona/Trip]}
+        ona: "Dues! Una es diu My, i l’altra, Trip."
+        cara: sorpresa
+      - shell: "Per a mi, un espai separa les peces. He vist dos noms, i mkdir els ha rebut tots dos."
+        veu: "Per a mi, un espai separa les peces. He vist dos noms, i ema ca dir els ha rebut tots dos."
+        estat: {arbre: null, anatomia: {peces: [[mkdir, ordre], [My, argument], [Trip, argument]], llegenda: [ordre, argument]}}
+
+  - titol: Les cometes
+    accions:
+      - escriu: rmdir My Trip
+        ona: Primer esborro les dues carpetes.
+        mostra: {anatomia: null, arbre: *dues, esborra: [/home/ona/My, /home/ona/Trip]}
+      - executa: []
+        pau: rmdir només esborra carpetes buides. Així no perds res.
+        veu: Erra ema dir només esborra carpetes buides. Així no perds res.
+        estat: {arbre: *inici, esborra: null}
+      - escriu: mkdir "My Trip"
+        pau: Ara, posa el nom entre cometes.
+      - shell: Entre cometes, l’espai és part del nom. Ara és una sola peça.
+        estat: {arbre: null, anatomia: {peces: [[mkdir, ordre], ['"My Trip"', argument]], llegenda: [ordre, argument]}}
+      - executa: []
+        estat: {anatomia: null, arbre: &una {home: {ona: {My Trip: {}, work: {}}}}, ressalta: [/home/ona/My Trip]}
+        ona: Una sola carpeta, amb l’espai al mig!
+        cara: alegre
+      - escriu: ls
+        ona: Ho miro amb ls.
+        veu: Ho miro amb ela essa.
+      - executa: ["'My Trip'   work"]
+        pau: ls hi posa cometes perquè vegis on comença i on acaba. No són part del nom.
+        veu: Ela essa hi posa cometes perquè vegis on comença i on acaba. No són part del nom.
+        estat: {destaca: {text: "'My Trip'"}}
+
+  - titol: Entrar-hi
+    accions:
+      - escriu: cd My Trip
+        ona: I ara hi entro.
+      - executa: [{text: "bash: cd: too many arguments", tipus: error}]
+        shell: Massa peces! Me n’has donat dues, i cd només en vol una.
+        veu: Massa peces! Me n’has donat dues, i ce de només en vol una.
+        cara: dubte
+      - ona: M’he deixat les cometes.
+      - escriu: cd My
+        pau: O encara més fàcil. Escriu el principi, i prem Tab.
+      - tecla: Tab
+        linia: 'cd My\ Trip/'
+        ona: Ha acabat el nom, i hi ha posat una barra al revés.
+        cara: sorpresa
+      - shell: "Aquesta barra em diu el mateix que les cometes: l’espai que ve ara és part del nom."
+        nota: ['\ ', l’espai és part del nom]
+      - executa: []
+        ona: I ja soc a dins!
+        cara: alegre
+        estat: {aqui: /home/ona/My Trip, salt: {cami: [/home/ona, /home/ona/My Trip]}}
+
+  - titol: La manera fàcil
+    accions:
+      - ona: Quin embolic, per un espai!
+      - pau: Als noms que tries tu, posa-hi un guionet, i t’estalvies les cometes.
+        estat:
+          diferencies: {titol: el mateix nom, files: [[cometes, '"My Trip"'], [barra, 'My\ Trip'], [guionet, my-trip]]}
+
+resum:
+  - {shell: "Un espai separa dues peces."}
+  - {ona: "Entre cometes, l’espai és part del nom."}
+  - {pau: "Amb un guionet en lloc de l’espai, no calen cometes."}

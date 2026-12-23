@@ -1,0 +1,75 @@
+# Què és la terminal, amb l’Ona, en Pau i la Shell. Sortides reals de bash 5.2 (ubuntu:24.04, hora local CET).
+titol: Què és la terminal
+capcalera: [Què és la terminal, "La finestra, la shell i les ordres"]
+personatges: [ona, pau, shell]
+presentacio: {pau: Què és la terminal.}
+objectiu:
+  pau: Avui aprendràs què és la terminal i com s’hi dona una ordre.
+  punts:
+    - Què és la terminal i què és la shell
+    - Què vol dir el prompt
+    - Com es dona una ordre
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: La finestra i qui hi ha a dins
+    accions:
+      - ona: Pau, què és aquesta finestra tan negra?
+        cara: dubte
+      - pau: És la terminal. Aquí, en lloc de fer clic, escrivim ordres.
+        estat: {capes: {visibles: 1, actiu: terminal}}
+      - ona: I qui les llegeix, les ordres?
+      - shell: Jo! Soc la shell. Llegeixo el que escrius i miro què vol dir.
+        cara: alegre
+        estat: {capes: {visibles: 2, actiu: shell}}
+      - shell: Després ho demano al sistema operatiu, que és qui fa la feina.
+        estat: {capes: {visibles: 3, actiu: sistema}}
+
+  - titol: El prompt
+    accions:
+      - ona: I aquests signes del principi, què són?
+        cara: dubte
+        estat: {capes: {visibles: 3}}
+      - shell: És el prompt. Vol dir que estic a punt i que espero una ordre.
+        nota: [~$, el prompt]
+        estat: {capes: {visibles: 3, actiu: shell}}
+
+  - titol: La primera ordre
+    accions:
+      - escriu: date
+        pau: Demana-li quin dia és. Date, en anglès, vol dir data.
+      - ona: Ja l’he escrita, però no passa res. Què em falta?
+        cara: dubte
+        pregunta: [Esperar una mica, Prémer Retorn]
+        correcta: 2
+        espera: 4
+      - executa: ["Wed Dec 23 09:14:57 CET 2026"]
+        ona: Prémer Retorn! I ara surt la data d’avui.
+        cara: alegre
+        estat: {capes: {visibles: 3, actiu: shell, flux: {cami: [terminal, shell, sistema]}}}
+      - shell: He llegit l’ordre, el sistema ha mirat el rellotge, i la terminal t’ho ha ensenyat.
+      - pau: I torna a sortir el prompt. Ja pots escriure una altra ordre.
+        estat: {capes: {visibles: 3}}
+
+  - titol: Una ordre que no existeix
+    accions:
+      - escriu: hello
+        ona: I si li dic hello, hola en anglès? Em contestarà?
+        pregunta: ["Sí, em saludarà", "No, perquè no és cap ordre"]
+        correcta: 2
+        espera: 4
+      - executa: [{text: "bash: hello: command not found", tipus: error}]
+        shell: No trobo cap ordre que es digui hello. Per això dic «command not found».
+        veu: No trobo cap ordre que es digui hello. Per això dic command not found.
+        cara: dubte
+        estat: {capes: {visibles: 3, actiu: shell, flux: {cami: [terminal, shell], ok: false}}}
+      - ona: S’ha espatllat alguna cosa?
+        cara: sorpresa
+      - pau: No, no passa res. Torna a haver-hi el prompt, i pots continuar.
+        estat: {capes: {visibles: 3}}
+
+resum:
+  - {pau: "La terminal és la finestra, i la shell és qui llegeix les ordres."}
+  - {shell: "El prompt vol dir que la shell espera una ordre."}
+  - {ona: "Escrivim l’ordre i premem Retorn."}

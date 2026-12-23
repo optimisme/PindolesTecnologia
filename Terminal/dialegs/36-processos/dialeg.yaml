@@ -1,0 +1,94 @@
+# Veure i acabar processos, amb l’Ona i en Pau. Sortides reals de bash 5.2 i procps 4.0 (ubuntu:24.04).
+# player.sh i game.sh fan de programes penjats: el segon ignora l’avís de kill.
+titol: Veure i acabar processos
+capcalera: [Processos, "Trobar un programa i acabar-lo"]
+presentacio: {pau: Veure i acabar processos.}
+objectiu:
+  ona: Avui aprendràs a tancar un programa que no respon.
+  punts:
+    - Què és un procés
+    - Trobar-ne el número amb ps
+    - Acabar-lo amb kill
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: Els processos
+    accions:
+      - ona: El reproductor de música s’ha penjat. Ni tan sols puc tancar la finestra!
+        cara: trista
+      - pau: Tanca’l des de la terminal. Cada programa en marxa és un procés, i té un número.
+        estat: {diferencies: {titol: els processos, files: [["?", player.sh, penjat]]}}
+      - escriu: ps
+        pau: Per veure’ls, fes servir ps, de process status, l’estat dels processos.
+        veu: Per veure’ls, fes servir pe essa, de process status, l’estat dels processos.
+      - executa: ["  PID TTY          TIME CMD", " 1905 pts/2    00:00:00 bash", " 1908 pts/2    00:00:00 ps"]
+        ona: Només n’hi ha dos, la shell i el mateix ps. I el reproductor?
+        veu: Només n’hi ha dos, la shell i el mateix pe essa. I el reproductor?
+        cara: dubte
+      - pau: És en una altra finestra. Tot sol, ps només mostra els d’aquesta terminal.
+        veu: És en una altra finestra. Tot sol, pe essa només mostra els d’aquesta terminal.
+
+  - titol: Trobar-lo
+    accions:
+      - escriu: ps -e | grep player
+        pau: Afegeix-hi una e, d’every, tots. Són centenars, i grep tria la línia que vols.
+        nota: [-e, tots els processos]
+      - executa: [" 1895 ?        00:00:00 player.sh"]
+        ona: Aquí el tinc!
+        cara: alegre
+      - pau: El primer número és el del procés. Se’n diu PID, i és diferent cada vegada.
+        veu: El primer número és el del procés. Se’n diu pe i de, i és diferent cada vegada.
+        estat:
+          destaca: {text: "1895", nota: el número del procés}
+          diferencies: {titol: els processos, files: [["1895", player.sh, penjat]]}
+
+  - titol: Acabar-lo
+    estat: {diferencies: {titol: els processos, files: [["1895", player.sh, penjat]]}}
+    accions:
+      - escriu: kill 1895
+        ona: kill, i el número. Vol dir matar? Quina por!
+        veu: Kill, i el número. Vol dir matar? Quina por!
+        cara: sorpresa
+      - pau: Tranquil·la. Només li demana que acabi, i així té temps de desar.
+      - executa: []
+        ona: No diu res. Ha funcionat?
+        cara: dubte
+      - escriu: ps -e | grep player
+        pau: Torna a buscar-lo.
+      - executa: []
+        ona: Ja no hi és! S’ha tancat.
+        cara: alegre
+        estat: {diferencies: {titol: els processos, files: [["1895", player.sh, acabat]]}}
+
+  - titol: Si no fa cas
+    estat: {diferencies: {titol: els processos, files: [["1901", game.sh, penjat]]}}
+    accions:
+      - escriu: kill 1901
+        ona: Un joc també s’ha penjat. Ja n’he buscat el número, i faig el mateix.
+      - executa: []
+      - escriu: ps -e | grep game
+        ona: Ho comprovo.
+      - executa: [" 1901 ?        00:00:00 game.sh"]
+        ona: Encara hi és! No m’ha fet cas.
+        cara: sorpresa
+      - escriu: kill -9 1901
+        pau: Un programa pot ignorar kill. Amb guionet nou, el sistema l’acaba de cop.
+        nota: ["-9", sense demanar-ho]
+      - pau: Què pots perdre, si l’acabes així?
+        pregunta: [El que no has desat, El programa]
+        correcta: 1
+        espera: 4.5
+      - executa: []
+        pau: El que no has desat. No li dona temps de res. Per això és l’últim recurs.
+      - escriu: ps -e | grep game
+        ona: El busco un altre cop.
+      - executa: []
+        ona: Ara sí! Ja no hi és.
+        cara: alegre
+        estat: {diferencies: {titol: els processos, files: [["1901", game.sh, acabat]]}}
+
+resum:
+  - {pau: "ps -e, amb grep, troba el número d’un procés.", veu: "Pe essa, guionet e, amb grep, troba el número d’un procés."}
+  - {ona: "kill, i el número, li demana que acabi.", veu: "Kill, i el número, li demana que acabi."}
+  - {pau: "kill -9 l’acaba de cop, i és l’últim recurs.", veu: "Kill, guionet nou, l’acaba de cop, i és l’últim recurs."}

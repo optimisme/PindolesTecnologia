@@ -1,0 +1,63 @@
+# Obrir la terminal a Linux, amb l’Ona i en Pau. Sortides reals de bash 5.2 (ubuntu:24.04).
+titol: Obrir la terminal a Linux
+capcalera: [Obrir la terminal, "A Linux"]
+presentacio: {pau: Obrir la terminal a Linux.}
+objectiu:
+  pau: Avui aprendràs a obrir la terminal a Linux i a saber on ets.
+  punts:
+    - Obrir la terminal amb el teclat
+    - Llegir el prompt d’Ubuntu
+    - Saber quina shell hi ha
+estat:
+  prompt: ona@ubuntu:~$
+
+blocs:
+  - titol: Obrim-la
+    prompt: false
+    accions:
+      - pau: Et deixo aquest portàtil, que porta Ubuntu, un Linux.
+      - ona: I la terminal, com s’obre?
+        cara: dubte
+      - pau: Amb tres tecles alhora, Control, Alt i T.
+        estat:
+          sistemes:
+            files: [{nom: Linux · Ubuntu, tecles: [Ctrl, Alt, T], com: la terminal s’obre directament, shell: bash}]
+            actiu: Linux · Ubuntu
+      - ona: Ja la tinc!
+        cara: alegre
+        obre: true
+      - pau: En altres Linux, aquestes tecles poden no funcionar. Llavors, busca Terminal al menú d’aplicacions.
+
+  - titol: El prompt
+    accions:
+      - ona: Què vol dir tot això que hi surt?
+        cara: dubte
+      - pau: "És el prompt. Primer hi ha el teu usuari i el nom de l’ordinador."
+        nota: ["ona@ubuntu:~$", "usuari@ordinador:carpeta$"]
+      - pau: Després, la carpeta on ets. La titlla vol dir la teva carpeta personal.
+        nota: ["ona@ubuntu:~$", "~ és la carpeta personal"]
+      - escriu: pwd
+        ona: Doncs li pregunto on soc, amb pwd.
+        veu: Doncs li pregunto on soc, amb pe doble ve de.
+        pregunta: ["A la meva carpeta personal", "A l’escriptori"]
+        correcta: 1
+        espera: 4
+      - executa: [/home/ona]
+        ona: A la meva carpeta personal, dins de home.
+        cara: alegre
+
+  - titol: Quina shell hi ha
+    accions:
+      - escriu: echo $SHELL
+        pau: Ara mirem quina shell llegeix les teves ordres.
+      - pau: Echo escriu el que li donem, i dòlar SHELL és el nom de la teva shell.
+        nota: [$SHELL, la meva shell]
+      - executa: [/bin/bash]
+        ona: Es diu bash.
+      - pau: És la més habitual a Linux. A macOS n’hi ha una altra, zsh, però les ordres del dia a dia són les mateixes.
+        veu: És la més habitual a Linux. A macOS n’hi ha una altra, zeta essa hac, però les ordres del dia a dia són les mateixes.
+
+resum:
+  - {pau: "A Ubuntu, Control, Alt i T obren la terminal."}
+  - {ona: "La titlla vol dir la meva carpeta personal."}
+  - {pau: "A Ubuntu, la shell és bash."}

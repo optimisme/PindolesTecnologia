@@ -1,0 +1,171 @@
+# Editar amb nano, amb l’Ona i en Pau. Pantalles reals de GNU nano 7.2 (ubuntu:24.04) en una terminal de 53 columnes
+# i 13 files, la mida de la del vídeo.
+titol: Editar amb nano
+capcalera: [Editar amb nano, "Obrir, escriure, desar i sortir"]
+presentacio: {pau: Editar amb nano.}
+objectiu:
+  pau: Avui aprendràs a escriure en un fitxer sense sortir de la terminal.
+  punts:
+    - Obrir un fitxer amb nano
+    - Escriure-hi i desar-lo
+    - Sortir, també sense desar
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: Obrir
+    accions:
+      - ona: Ja tinc l’hotel de Roma reservat! El vull apuntar al meu pla.
+        cara: alegre
+        estat: {document: &disc {nom: plan.txt, linies: ["Rome, 12 May", Hotel, Museum], nota: al disc}}
+      - escriu: nano plan.txt
+        pau: Obre’l amb nano, un editor de text que funciona dins de la terminal.
+      - pantalla:
+          - {text: '  GNU nano 7.2           plan.txt', tipus: barra}
+          - 'Rome, 12 May'
+          - 'Hotel'
+          - 'Museum'
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - '                  [ Read 3 lines ]'
+          - '^G Help      ^O Write Out ^W Where Is  ^K Cut'
+          - '^X Exit      ^R Read File ^\ Replace   ^U Paste'
+        ona: A dalt hi ha el meu text. I a baix, què és tot això?
+        cara: dubte
+      - pau: Són les dreceres. El barret vol dir la tecla Control.
+        estat: {destaca: {text: ^X Exit, nota: Control i X}}
+
+  - titol: Escriure
+    continua: true
+    accions:
+      - tecla: ↓
+        ona: Baixo fins al final amb la fletxa.
+      - tecla: ""
+        pantalla:
+          - {text: '  GNU nano 7.2           plan.txt *', tipus: barra}
+          - 'Rome, 12 May'
+          - 'Hotel'
+          - 'Museum'
+          - {text: 'Hotel Roma, 2 nights', tipus: escriu}
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - '^G Help      ^O Write Out ^W Where Is  ^K Cut'
+          - '^X Exit      ^R Read File ^\ Replace   ^U Paste'
+        ona: I hi escric l’hotel.
+      - pau: Mira a l’esquerra. Creus que el fitxer del disc ja ha canviat?
+        pregunta: [Sí, "No, encara no"]
+        correcta: 2
+        espera: 4.5
+      - ona: Encara no. Primer l’he de desar.
+      - pau: L’asterisc de dalt t’ho recorda. Hi ha canvis sense desar.
+        estat: {destaca: {text: plan.txt *, nota: canvis sense desar}}
+
+  - titol: Desar i sortir
+    continua: true
+    accions:
+      - tecla: Ctrl+O
+        pantalla:
+          - {text: '  GNU nano 7.2           plan.txt *', tipus: barra}
+          - 'Rome, 12 May'
+          - 'Hotel'
+          - 'Museum'
+          - 'Hotel Roma, 2 nights'
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - {text: 'File Name to Write: plan.txt', tipus: barra}
+          - '^G Help      M-D DOS FormaM-A Append   M-B Backup Fil'
+          - '^C Cancel    M-M Mac FormaM-P Prepend  ^T Browse'
+        pau: Prem Control i O, de write out, escriure al fitxer. nano et pregunta el nom.
+        veu: Prem Control i o, de write out, escriure al fitxer. Nano et pregunta el nom.
+        estat: {document: null, destaca: null, tecles: {files: &tecles [[[Ctrl, O], desa], [[Retorn], confirma el nom], [[Ctrl, X], surt]], visibles: 1, actiu: 1}}
+      - tecla: Retorn
+        pantalla:
+          - {text: '  GNU nano 7.2           plan.txt', tipus: barra}
+          - 'Rome, 12 May'
+          - 'Hotel'
+          - 'Museum'
+          - 'Hotel Roma, 2 nights'
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - '                  [ Wrote 4 lines ]'
+          - '^G Help      ^O Write Out ^W Where Is  ^K Cut'
+          - '^X Exit      ^R Read File ^\ Replace   ^U Paste'
+        ona: El nom ja és bo. Premo Retorn, i ha escrit quatre línies.
+        estat: {destaca: {text: Wrote 4 lines}, tecles: {files: *tecles, visibles: 2, actiu: 2}}
+      - tecla: Ctrl+X
+        surt: true
+        pau: I per sortir, Control i X, d’exit.
+        veu: I per sortir, Control i ics, d’exit.
+        estat: {destaca: null, tecles: {files: *tecles, visibles: 3, actiu: 3}}
+      - escriu: cat plan.txt
+        ona: Ho comprovo amb cat.
+        mostra: {tecles: null, document: *disc}
+      - executa: ["Rome, 12 May", Hotel, Museum, "Hotel Roma, 2 nights"]
+        ona: L’hotel ja és al fitxer!
+        cara: alegre
+        estat: {document: {nom: plan.txt, linies: ["Rome, 12 May", Hotel, Museum, "Hotel Roma, 2 nights"], nota: al disc, noves: 1}}
+
+  - titol: Sense desar
+    accions:
+      - escriu: nano plan.txt
+        ona: I si hi escric alguna cosa sense voler?
+        cara: dubte
+      - pantalla:
+          - {text: '  GNU nano 7.2           plan.txt *', tipus: barra}
+          - 'PizzaRome, 12 May'
+          - 'Hotel'
+          - 'Museum'
+          - 'Hotel Roma, 2 nights'
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - '                  [ Read 4 lines ]'
+          - '^G Help      ^O Write Out ^W Where Is  ^K Cut'
+          - '^X Exit      ^R Read File ^\ Replace   ^U Paste'
+        ona: He escrit Pizza al principi del pla! Això no ho vull.
+        cara: sorpresa
+        estat: {destaca: {text: Pizza}}
+      - tecla: Ctrl+X
+        pantalla:
+          - {text: '  GNU nano 7.2           plan.txt *', tipus: barra}
+          - 'PizzaRome, 12 May'
+          - 'Hotel'
+          - 'Museum'
+          - 'Hotel Roma, 2 nights'
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - {text: 'Save modified buffer?', tipus: barra}
+          - ' Y Yes'
+          - ' N No           ^C Cancel'
+        pau: Surt amb Control i X. nano et pregunta si vols desar els canvis.
+        veu: Surt amb Control i ics. Nano et pregunta si vols desar els canvis.
+        estat: {destaca: {text: N No}}
+      - tecla: n
+        surt: true
+        ona: Premo la n, de no, i el pla es queda com estava.
+        veu: Premo la ena, de no, i el pla es queda com estava.
+        estat: {destaca: null}
+
+resum:
+  - {ona: "nano obre un fitxer per escriure-hi."}
+  - {pau: "Control i O desa, i Retorn confirma el nom.", veu: "Control i o desa, i Retorn confirma el nom."}
+  - {ona: "Control i X surt i, si cal, pregunta si ho vols desar.", veu: "Control i ics surt i, si cal, pregunta si ho vols desar."}

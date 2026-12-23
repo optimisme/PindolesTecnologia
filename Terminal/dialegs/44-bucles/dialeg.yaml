@@ -1,0 +1,71 @@
+# Bucles, amb l’Ona i en Pau. Sortides reals de bash 5.2 (ubuntu:24.04).
+titol: Bucles
+capcalera: [Bucles, "Repetir sense tornar a escriure"]
+presentacio: {pau: Bucles.}
+objectiu:
+  ona: Avui aprendràs a repetir una ordre per a cada fitxer, i a escriure-la només una vegada.
+  punts:
+    - Repetir amb for
+    - Què canvia a cada volta
+    - Fer-ho també amb paraules
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: Per a cada fitxer
+    accions:
+      - escriu: ls
+        ona: Vull copiar aquests documents, i dir quins he copiat.
+      - executa: [copies  copy.sh  costs.txt  hotel.txt  plan.txt]
+        ona: Són tres. He d’escriure tres vegades el mateix?
+        cara: dubte
+      - pau: Una i prou, amb un bucle. La paraula for vol dir per a.
+        estat: {document: {nom: copy.sh, linies: ["#!/bin/bash", "for file in *.txt; do"], ressalta: [2, 2], nota: per a cada fitxer}}
+      - pau: L’asterisc busca tots els documents. I file és una variable, que els va agafant d’un en un.
+
+  - titol: El que es repeteix
+    accions:
+      - pau: Entre do, fes, i done, fet, hi va el que es repeteix.
+        estat: {document: {nom: copy.sh, linies: &script ["#!/bin/bash", "for file in *.txt; do", '  cp "$file" copies/', '  echo "Copied $file"', done], ressalta: [3, 4], nota: es repeteix}}
+      - ona: Copia el fitxer, i diu quin ha copiat.
+      - escriu: ./copy.sh
+        pau: Quantes línies escriurà?
+        pregunta: [Una, Tres]
+        correcta: 2
+        espera: 4.5
+      - executa: [Copied costs.txt, Copied hotel.txt, Copied plan.txt]
+        ona: Tres! Ha fet una volta per a cada document.
+        cara: alegre
+        estat: {document: null, diferencies: {titol: què val file a cada volta, files: [[volta 1, costs.txt], [volta 2, hotel.txt], [volta 3, plan.txt]]}}
+
+  - titol: Un document més
+    estat: {diferencies: null, document: {nom: copy.sh, linies: *script}}
+    accions:
+      - escriu: touch food.txt
+        ona: I si demà en tinc un altre?
+      - executa: []
+      - escriu: ./copy.sh
+        ona: Torno a executar el mateix script.
+      - executa: [Copied costs.txt, Copied food.txt, Copied hotel.txt, Copied plan.txt]
+        ona: També copia el nou, i no he canviat res!
+        cara: sorpresa
+        estat: {destaca: {text: food.txt}}
+      - pau: Perquè l’asterisc torna a buscar els documents cada vegada.
+        estat: {document: {nom: copy.sh, linies: *script, ressalta: [2, 2]}}
+
+  - titol: Amb paraules
+    estat: {document: null}
+    accions:
+      - ona: I només serveix per a fitxers?
+      - escriu: for name in Berta Nil; do echo "Ciao, $name"; done
+        pau: No. La llista també pot ser de paraules. I, si és curt, el pots escriure en una línia.
+        nota: [Berta Nil, la llista]
+      - executa: ["Ciao, Berta", "Ciao, Nil"]
+        ona: Una salutació per a cadascú!
+        cara: alegre
+        estat: {diferencies: {titol: què val name a cada volta, files: [[volta 1, Berta], [volta 2, Nil]]}}
+
+resum:
+  - {pau: "for repeteix les ordres per a cada element d’una llista.", veu: "For repeteix les ordres per a cada element d’una llista."}
+  - {ona: "A cada volta, la variable en guarda un de diferent."}
+  - {pau: "Entre do i done hi ha el que es repeteix."}

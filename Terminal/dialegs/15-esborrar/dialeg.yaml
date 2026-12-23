@@ -1,0 +1,98 @@
+# Esborrar, amb l’Ona i en Pau. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04).
+titol: Esborrar
+capcalera: [Esborrar, "rm, sense paperera"]
+presentacio: {pau: Esborrar.}
+objectiu:
+  pau: Avui aprendràs a esborrar fitxers i carpetes sense disgustos.
+  punts:
+    - Esborrar un fitxer amb rm
+    - Esborrar una carpeta amb rm -r
+    - Fer que pregunti abans, amb -i
+estat:
+  casa: /home/ona
+  aqui: /home/ona/trip
+  arrel: /home/ona/trip
+  arbre: {home: {ona: {trip: {old-photos: [blurry.jpg, dark.jpg], photos: [beach-copy.jpg, beach.jpg, sunset.jpg], plan.txt: fitxer}}}}
+
+blocs:
+  - titol: Un fitxer
+    accions:
+      - ona: Tinc la foto de la platja repetida. En vull esborrar la còpia.
+        estat: {ressalta: [/home/ona/trip/photos/beach-copy.jpg]}
+      - escriu: rm photos/beach-copy.jpg
+        pau: Fes servir rm. Ve de remove, treure.
+        veu: Fes servir erra ema. Ve de remove, treure.
+        mostra: {esborra: [/home/ona/trip/photos/beach-copy.jpg]}
+      - executa: []
+        ona: Ja no hi és. I si me’n penedeixo?
+        cara: dubte
+        estat:
+          esborra: null
+          arbre: &net {home: {ona: {trip: {old-photos: [blurry.jpg, dark.jpg], photos: [beach.jpg, sunset.jpg], plan.txt: fitxer}}}}
+        pregunta: [La trec de la paperera, No la puc recuperar]
+        correcta: 2
+        espera: 4.5
+      - pau: rm no té paperera. El que esborra, no ho pots recuperar.
+        veu: Erra ema no té paperera. El que esborra, no ho pots recuperar.
+      - ona: Doncs hauré d’anar amb compte!
+        cara: sorpresa
+
+  - titol: Una carpeta
+    accions:
+      - escriu: rm old-photos
+        ona: També vull esborrar la carpeta de fotos velles.
+      - executa: [{text: "rm: cannot remove 'old-photos': Is a directory", tipus: error}]
+        ona: No vol. Diu que és una carpeta.
+        cara: sorpresa
+        estat: {ressalta: [/home/ona/trip/old-photos]}
+      - escriu: ls old-photos
+        pau: Et protegeix. Abans, mira què hi ha a dins.
+      - executa: ["blurry.jpg  dark.jpg"]
+        ona: Una foto borrosa i una de fosca. No les vull.
+      - escriu: rm -r old-photos
+        pau: "Doncs, guionet r, de recursive: la carpeta i tot el que hi ha a dins."
+        veu: "Doncs, guionet erra, de recursive, la carpeta i tot el que hi ha a dins."
+        mostra: {esborra: [/home/ona/trip/old-photos, /home/ona/trip/old-photos/blurry.jpg, /home/ona/trip/old-photos/dark.jpg]}
+      - executa: []
+        ona: Fora! La carpeta i les dues fotos.
+        estat:
+          esborra: null
+          arbre: {home: {ona: {trip: {photos: [beach.jpg, sunset.jpg], plan.txt: fitxer}}}}
+
+  - titol: Que pregunti
+    accions:
+      - ona: I si no estic segura de quin fitxer és?
+        cara: dubte
+      - escriu: rm -i photos/sunset.jpg
+        pau: Amb guionet i, d’interactive, rm pregunta abans.
+        veu: Amb guionet i, d’interactive, erra ema pregunta abans.
+      - executa: []
+        demana: "rm: remove regular file 'photos/sunset.jpg'?"
+        ona: La posta de sol! Aquesta la vull.
+        cara: sorpresa
+        estat: {ressalta: [/home/ona/trip/photos/sunset.jpg]}
+      - respon: n
+        ona: Escric n, de no, i premo Retorn.
+        veu: Escric ena, de no, i premo Retorn.
+      - escriu: ls photos
+        pau: Per dir que sí, seria una y, de yes. Mira si encara hi és.
+        veu: Per dir que sí, seria una i grega, de yes. Mira si encara hi és.
+      - executa: ["beach.jpg  sunset.jpg"]
+        ona: Hi és! Quin descans.
+        cara: alegre
+
+  - titol: Bons hàbits
+    accions:
+      - pau: Abans d’esborrar una carpeta, mira-la amb ls.
+        veu: Abans d’esborrar una carpeta, mira-la amb ela essa.
+        estat: {diferencies: &habits {titol: abans d’esborrar, visibles: 1, files: [[mira, ls old-photos], [pregunta, rm -i], [compte, rm -rf]]}}
+      - ona: I si dubto, que pregunti.
+        estat: {diferencies: {<<: *habits, visibles: 2}}
+      - pau: "I compte amb rm guionet r f. La f és de force: no pregunta mai res."
+        veu: "I compte amb erra ema guionet erra efa. La efa és de force, i no pregunta mai res."
+        estat: {diferencies: {<<: *habits, visibles: 3}}
+
+resum:
+  - {ona: "rm esborra un fitxer per sempre: no hi ha paperera.", veu: "Erra ema esborra un fitxer per sempre. No hi ha paperera."}
+  - {pau: "Amb -r, esborra una carpeta i tot el que té.", veu: "Amb guionet erra, esborra una carpeta i tot el que té."}
+  - {ona: "Amb -i, pregunta abans d’esborrar.", veu: "Amb guionet i, pregunta abans d’esborrar."}

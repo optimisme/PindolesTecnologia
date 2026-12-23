@@ -1,0 +1,99 @@
+# Crear carpetes i fitxers, amb l’Ona i en Pau. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04, umask 022).
+titol: Crear carpetes i fitxers
+capcalera: [Crear carpetes i fitxers, "mkdir i touch"]
+presentacio: {pau: Crear carpetes i fitxers.}
+objectiu:
+  pau: Avui aprendràs a crear carpetes i fitxers sense sortir de la terminal.
+  punts:
+    - Crear una carpeta amb mkdir
+    - Crear-ne unes dins de les altres
+    - Crear un fitxer buit amb touch
+estat:
+  casa: /home/ona
+  aqui: /home/ona
+  arbre: {home: {ona: {work: {}}}}
+
+blocs:
+  - titol: Una carpeta
+    accions:
+      - ona: Me’n vaig a Roma! Vull una carpeta per desar-hi les coses del viatge.
+        cara: alegre
+      - escriu: mkdir trip
+        pau: Per crear-la, mkdir. Ve de make directory, fes una carpeta.
+        veu: Per crear-la, ema ca dir. Ve de make directory, fes una carpeta.
+      - executa: []
+        ona: No ha escrit res. L’ha creada?
+        cara: dubte
+        estat: {arbre: {home: {ona: {trip: {}, work: {}}}}, ressalta: [/home/ona/trip]}
+      - escriu: ls
+        pau: Si tot va bé, mkdir no diu res. Comprova-ho amb ls.
+        veu: Si tot va bé, ema ca dir no diu res. Comprova-ho amb ela essa.
+      - executa: ["trip  work"]
+        ona: Sí! Ja hi és.
+        cara: alegre
+
+  - titol: Una dins de l’altra
+    accions:
+      - ona: A dins hi vull una carpeta de fotos i, dins de les fotos, una de Roma.
+      - escriu: mkdir trip/photos/rome
+        pau: La carpeta photos encara no existeix. Què farà mkdir?
+        veu: La carpeta photos encara no existeix. Què farà ema ca dir?
+        pregunta: [Crear totes dues carpetes, Donar un error]
+        correcta: 2
+        espera: 4.5
+      - executa: [{text: "mkdir: cannot create directory ‘trip/photos/rome’: No such file or directory", tipus: error}]
+        ona: Un error! No pot crear rome, perquè photos no hi és.
+        cara: sorpresa
+        estat: {fantasma: {ruta: /home/ona/trip/photos, nota: no existeix}}
+      - escriu: mkdir -p trip/photos/rome
+        pau: Afegeix-hi guionet p. Ve de parents, les carpetes de dalt.
+        veu: Afegeix-hi guionet pe. Ve de parents, les carpetes de dalt.
+      - executa: []
+        ona: Ha creat les dues de cop!
+        cara: alegre
+        estat:
+          arbre: &fotos {home: {ona: {trip: {photos: {rome: {}}}, work: {}}}}
+          ressalta: [/home/ona/trip/photos, /home/ona/trip/photos/rome]
+
+  - titol: Si ja existeix
+    accions:
+      - escriu: mkdir trip
+        ona: I si torno a crear trip, perdré el que hi ha a dins?
+        cara: dubte
+      - executa: [{text: "mkdir: cannot create directory ‘trip’: File exists", tipus: error}]
+        pau: No. File exists vol dir que ja existeix. mkdir no hi toca res.
+        veu: No. File exists vol dir que ja existeix. Ema ca dir no hi toca res.
+        estat: {ressalta: [/home/ona/trip]}
+
+  - titol: Un fitxer
+    accions:
+      - escriu: touch trip/plan.txt
+        pau: Per crear un fitxer, touch, que vol dir tocar. Li dius on el vols i com es diu.
+      - executa: []
+        ona: Ja tinc un fitxer per al pla. Què hi ha a dins?
+        estat:
+          arbre: {home: {ona: {trip: {photos: {rome: {}}, plan.txt: fitxer}, work: {}}}}
+          ressalta: [/home/ona/trip/plan.txt]
+      - escriu: ls -l trip
+        pau: Mira-ho amb ls guionet l, que en diu la mida.
+        veu: Mira-ho amb ela essa guionet ela, que en diu la mida.
+      - executa:
+          - total 4
+          - drwxr-xr-x 3 ona ona 4096 Dec 23 10:21 photos
+          - -rw-r--r-- 1 ona ona    0 Dec 23 10:21 plan.txt
+        ona: "Zero! És un fitxer buit."
+        estat: {destaca: {text: "   0 ", nota: "mida: 0 bytes"}}
+      - escriu: touch trip/hotels.txt trip/tickets.txt
+        pau: Sí, a punt per escriure-hi. I en pots crear més d’un alhora, amb un espai entre els noms.
+      - executa: []
+        ona: Dos fitxers amb una sola ordre!
+        cara: alegre
+        estat:
+          arbre: {home: {ona: {trip: {photos: {rome: {}}, hotels.txt: fitxer, plan.txt: fitxer, tickets.txt: fitxer}, work: {}}}}
+          ressalta: [/home/ona/trip/hotels.txt, /home/ona/trip/tickets.txt]
+      - pau: Si el fitxer ja existeix, touch no n’esborra res. Només li canvia la data.
+
+resum:
+  - {ona: "mkdir crea una carpeta.", veu: "Ema ca dir crea una carpeta."}
+  - {pau: "Amb -p, també crea les de dalt que falten.", veu: "Amb guionet pe, també crea les de dalt que falten."}
+  - {ona: "touch crea un fitxer buit, o més d’un."}

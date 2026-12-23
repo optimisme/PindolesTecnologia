@@ -1,0 +1,74 @@
+# Condicions, amb l’Ona i en Pau. Sortides reals de bash 5.2 (ubuntu:24.04).
+titol: Condicions
+capcalera: [Condicions, "Fer una cosa o una altra"]
+presentacio: {pau: Condicions.}
+objectiu:
+  pau: Avui aprendràs a fer que un script decideixi.
+  punts:
+    - Preguntar si un fitxer hi és
+    - Què fer si la resposta és sí
+    - Què fer si la resposta és no
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: La pregunta
+    accions:
+      - ona: Un script em fa la còpia del diari. Però si ja n’hi ha una, me la substitueix!
+        cara: trista
+        estat: {document: {nom: backup.sh, linies: ["#!/bin/bash", "cp diary.txt copy.txt"], ressalta: [2, 2]}}
+      - pau: Doncs que ho miri abans. Amb if, que vol dir si, fas una pregunta.
+        estat: {document: {nom: backup.sh, linies: ["#!/bin/bash", "if [ -f copy.txt ]; then"], ressalta: [2, 2], nota: la pregunta}}
+      - pau: Va entre claudàtors, amb un espai a cada costat.
+      - pau: La f és de file, fitxer. Pregunta si el fitxer copy.txt ja hi és.
+        veu: La efa és de file, fitxer. Pregunta si el fitxer copy punt te ics te ja hi és.
+
+  - titol: Les respostes
+    accions:
+      - pau: Després de then, llavors, hi va el que farà si la resposta és sí.
+        estat: {document: {nom: backup.sh, linies: ["#!/bin/bash", "if [ -f copy.txt ]; then", '  echo "Already saved"'], ressalta: [3, 3], nota: si hi és}}
+      - ona: I si la resposta és no?
+      - pau: Va després d’else, que vol dir si no. Aquí, fa la còpia.
+        estat: {document: {nom: backup.sh, linies: ["#!/bin/bash", "if [ -f copy.txt ]; then", '  echo "Already saved"', else, "  cp diary.txt copy.txt", '  echo "Saved!"'], ressalta: [4, 6], nota: si no hi és}}
+      - pau: I s’acaba amb fi, que és if escrit al revés.
+        estat: {document: {nom: backup.sh, linies: &script ["#!/bin/bash", "if [ -f copy.txt ]; then", '  echo "Already saved"', else, "  cp diary.txt copy.txt", '  echo "Saved!"', fi], ressalta: [7, 7], nota: s’acaba}}
+
+  - titol: La primera vegada
+    estat: {document: {nom: backup.sh, linies: *script}}
+    accions:
+      - escriu: ls
+        ona: Ja l’he escrit. De moment, no tinc cap còpia.
+      - executa: [backup.sh  diary.txt]
+      - escriu: ./backup.sh
+        pau: Què farà, ara?
+        pregunta: [Dir que ja hi és, Fer la còpia]
+        correcta: 2
+        espera: 4.5
+      - executa: [Saved!]
+        ona: No hi era, i ha fet la còpia!
+        cara: alegre
+        estat: {document: {nom: backup.sh, linies: *script, ressalta: [4, 6], nota: no hi era}}
+
+  - titol: La segona
+    estat: {document: {nom: backup.sh, linies: *script}}
+    accions:
+      - escriu: ls
+        ona: Ara la còpia ja hi és.
+      - executa: [backup.sh  copy.txt  diary.txt]
+        estat: {destaca: {text: copy.txt}}
+      - escriu: ./backup.sh
+        ona: El torno a executar.
+        mostra: {destaca: null}
+      - executa: [Already saved]
+        ona: Aquesta vegada només avisa, i no la toca!
+        cara: alegre
+        estat: {document: {nom: backup.sh, linies: *script, ressalta: [2, 3], nota: ja hi era}}
+      - pau: El programa és el mateix. El que canvia és la resposta.
+      - pau: Si vols preguntar per una carpeta, fes servir la d, de directory.
+        veu: Si vols preguntar per una carpeta, fes servir la de, de directory.
+        estat: {document: null, diferencies: {titol: les preguntes, files: [["-f", file, "és un fitxer?"], ["-d", directory, "és una carpeta?"]]}}
+
+resum:
+  - {pau: "if fa una pregunta, i fi l’acaba.", veu: "If fa una pregunta, i fi l’acaba."}
+  - {ona: "then és el que fa si la resposta és sí.", veu: "Then és el que fa si la resposta és sí."}
+  - {pau: "else, el que fa si la resposta és no.", veu: "Else, el que fa si la resposta és no."}

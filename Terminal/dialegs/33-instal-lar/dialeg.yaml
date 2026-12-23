@@ -1,0 +1,91 @@
+# Instal·lar programes, amb l’Ona i en Pau. Sortides reals d’apt en un ubuntu:24.04 amd64, com el d’un PC o el de WSL.
+# D’apt update i apt install se’n mostren només unes línies; els punts suspensius marquen les que falten.
+titol: Instal·lar programes
+capcalera: [Instal·lar programes, "apt i brew"]
+presentacio: {pau: Instal·lar programes.}
+objectiu:
+  pau: Avui aprendràs a instal·lar un programa des de la terminal, i a treure’l.
+  punts:
+    - Què és un gestor de paquets
+    - Instal·lar i treure amb apt
+    - Fer-ho en un Mac, amb brew
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: No hi és
+    accions:
+      - escriu: tree trip
+        ona: Vull veure les carpetes del viatge com un arbre. M’han parlat de tree.
+      - executa: [{text: "bash: tree: command not found", tipus: error}]
+        ona: No troba l’ordre!
+        cara: sorpresa
+      - pau: Encara no la tens. Els programes de terminal els instal·la un gestor de paquets.
+      - pau: Un paquet és un programa a punt per instal·lar. A Ubuntu, i també a WSL, el gestor es diu apt.
+        veu: Un paquet és un programa a punt per instal·lar. A Ubuntu, i també a doble ve essa ela, el gestor es diu apt.
+        estat: {sistemes: {files: &sis [{nom: Ubuntu i WSL, ordre: sudo apt install tree, com: "apt, amb sudo", shell: bash}, {nom: macOS, ordre: brew install tree, com: "brew, sense sudo", shell: zsh}], visibles: 1}}
+
+  - titol: La llista
+    accions:
+      - escriu: sudo apt install tree
+        pau: Install vol dir instal·lar. I cal sudo, perquè canvia el sistema.
+        nota: [install, instal·la]
+        mostra: {sistemes: null}
+      - executa: []
+        demana: "[sudo] password for ona:"
+        ona: Hi poso la meva contrasenya.
+      - respon: ""
+        sortida: ["…", {text: "E: Unable to locate package tree", tipus: error}]
+        ona: Ara diu que no troba el paquet!
+        cara: sorpresa
+      - escriu: sudo apt update
+        pau: apt busca en una llista, i la teva encara és buida. Amb update, l’actualitzes.
+        veu: Apt busca en una llista, i la teva encara és buida. Amb update, l’actualitzes.
+        nota: [update, actualitza la llista]
+      - pau: Què deu baixar, ara?
+        pregunta: [Tots els programes, La llista de programes]
+        correcta: 2
+        espera: 4.5
+      - executa: ["…", "Fetched 35.0 MB in 12s (2926 kB/s)", "…"]
+        ona: Només la llista. Encara no ha instal·lat res.
+
+  - titol: Instal·lar
+    accions:
+      - escriu: sudo apt install tree
+        ona: Ho torno a provar.
+      - executa: ["The following NEW packages will be installed:", "  tree", "…", "Setting up tree (2.1.1-2ubuntu3.24.04.2) ..."]
+        ona: Setting up tree. Sembla que ara sí!
+        cara: alegre
+        estat: {destaca: {text: Setting up tree}}
+      - escriu: tree trip
+        ona: A veure el meu viatge.
+        mostra: {destaca: null}
+      - executa: [trip, "├── costs.txt", "├── photos", "│   ├── beach.jpg", "│   └── cat.jpg", "└── plan.txt", "", "2 directories, 4 files"]
+        ona: Quin arbre més bonic! Es veu tot d’un cop d’ull.
+        cara: alegre
+
+  - titol: Treure’l
+    accions:
+      - escriu: sudo apt remove tree
+        pau: I si ja no el vols, remove, treure.
+        nota: [remove, treu]
+      - executa: ["The following packages will be REMOVED:", "  tree", "…"]
+        demana: "Do you want to continue? [Y/n]"
+        ona: Em pregunta si vull continuar.
+      - respon: y
+        sortida: ["…", "Removing tree (2.1.1-2ubuntu3.24.04.2) ..."]
+        ona: Escric y, de yes, i ja no hi és.
+        veu: Escric i grega, de yes, i ja no hi és.
+
+  - titol: Al Mac
+    accions:
+      - pau: En un Mac, el gestor més conegut és Homebrew. L’ordre es diu brew.
+        estat: {sistemes: {files: *sis, visibles: 2, actiu: macOS}}
+      - ona: És gairebé igual! Però sense sudo.
+      - pau: Sí. I primer has d’instal·lar Homebrew, des del seu web, brew.sh.
+        veu: Sí. I primer has d’instal·lar Homebrew, des del seu web, brew punt essa hac.
+
+resum:
+  - {pau: "Un gestor de paquets instal·la els programes per tu."}
+  - {ona: "A Ubuntu, primer sudo apt update, i després sudo apt install."}
+  - {pau: "En un Mac, brew install, sense sudo."}

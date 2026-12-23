@@ -1,0 +1,101 @@
+# Comodins, amb l’Ona, en Pau i la Shell. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04), i de zsh 5.9 a macOS.
+titol: Comodins
+capcalera: [Comodins, "L’asterisc i l’interrogant"]
+personatges: [ona, pau, shell]
+presentacio: {pau: Comodins.}
+objectiu:
+  pau: Avui aprendràs a triar molts fitxers alhora sense escriure’n els noms.
+  punts:
+    - Triar noms amb l’asterisc
+    - Triar noms amb l’interrogant
+    - Saber qui canvia el comodí pels noms
+estat:
+  casa: /home/ona
+  aqui: /home/ona/reports
+  arrel: /home/ona/reports
+  arbre: &inici {home: {ona: {reports: [notes.txt, report-1.txt, report-10.txt, report-2.txt, sales.csv]}}}
+
+blocs:
+  - titol: L’asterisc
+    accions:
+      - ona: En aquesta carpeta només vull veure els fitxers que acaben en .txt.
+        veu: En aquesta carpeta només vull veure els fitxers de text, els que acaben en te ics te.
+      - escriu: ls *.txt
+        pau: Escriu un asterisc i, després, com acaben.
+      - pau: L’asterisc val per qualsevol text.
+        nota: ['*', qualsevol text]
+      - executa: ["notes.txt  report-1.txt  report-10.txt  report-2.txt"]
+        ona: Hi són tots quatre! I sales no hi surt.
+        cara: alegre
+        estat: {ressalta: &textos [/home/ona/reports/notes.txt, /home/ona/reports/report-1.txt, /home/ona/reports/report-10.txt, /home/ona/reports/report-2.txt]}
+
+  - titol: Qui ho fa
+    accions:
+      - escriu: echo *.txt
+        pau: Ara, amb echo, que només escriu el que rep. Què sortirà?
+        pregunta: ["*.txt", Els noms dels fitxers]
+        correcta: 2
+        espera: 4.5
+      - executa: ["notes.txt report-1.txt report-10.txt report-2.txt"]
+        ona: Els noms! Però jo he escrit un asterisc.
+        cara: sorpresa
+      - shell: He sigut jo. He llegit el teu asterisc abans que echo.
+        veu: He sigut jo. He llegit el teu asterisc abans que eco.
+        estat: {arbre: null, anatomia: {peces: [[echo, ordre], ['*.txt', argument]]}}
+      - shell: L’he canviat pels noms que hi encaixen, i després he cridat echo.
+        veu: L’he canviat pels noms que hi encaixen, i després he cridat eco.
+        cara: alegre
+        estat:
+          anatomia: {peces: [[echo, ordre], [notes.txt, argument], [report-1.txt, argument], [report-10.txt, argument], [report-2.txt, argument]]}
+      - ona: O sigui, que echo no ha vist mai l’asterisc.
+        veu: O sigui, que eco no ha vist mai l’asterisc.
+      - pau: Exacte. Per això els comodins funcionen amb qualsevol ordre.
+
+  - titol: L’interrogant
+    accions:
+      - escriu: ls report-?.txt
+        pau: Hi ha un altre comodí, l’interrogant. Val per un sol caràcter.
+        mostra: {anatomia: null, arbre: *inici}
+      - ona: I aquí, quins informes sortiran?
+        cara: dubte
+        pregunta: ["Els informes 1 i 2", "Els informes 1, 2 i 10"]
+        correcta: 1
+        espera: 5
+      - executa: ["report-1.txt  report-2.txt"]
+        ona: L’u i el dos. El deu té dues xifres, i no hi encaixa.
+        estat: {ressalta: [/home/ona/reports/report-1.txt, /home/ona/reports/report-2.txt]}
+
+  - titol: Si no n’hi ha cap
+    accions:
+      - escriu: ls *.pdf
+        ona: I si no hi ha cap fitxer que hi encaixi?
+      - executa: [{text: "ls: cannot access '*.pdf': No such file or directory", tipus: error}]
+        shell: Si no trobo cap nom, deixo l’asterisc tal com és, i l’ordre no sap què fer-ne.
+        estat: {destaca: {text: "'*.pdf'"}}
+      - pau: Als Mac, la shell és zsh, i avisa ella mateixa que no ha trobat res.
+        veu: Als Mac, la shell és zeta essa hac, i avisa ella mateixa que no ha trobat res.
+        estat: {arbre: null, diferencies: {titol: ls *.pdf, files: [[bash, "ls: cannot access '*.pdf'"], [zsh, "zsh: no matches found"]]}}
+
+  - titol: Abans d’esborrar
+    accions:
+      - ona: Els tres informes ja no em calen. Els esborro amb un comodí?
+        estat: {diferencies: null, arbre: *inici}
+      - escriu: ls report-*
+        pau: Sí, però primer prova’l amb ls. El que surti és el que esborraràs.
+        veu: Sí, però primer prova’l amb ela essa. El que surti és el que esborraràs.
+      - executa: ["report-1.txt  report-10.txt  report-2.txt"]
+        ona: Són aquests tres, i cap més.
+        estat: {ressalta: &informes [/home/ona/reports/report-1.txt, /home/ona/reports/report-10.txt, /home/ona/reports/report-2.txt]}
+      - escriu: rm report-*
+        ona: Doncs ara, el mateix comodí amb rm.
+        veu: Doncs ara, el mateix comodí amb erra ema.
+        mostra: {esborra: *informes}
+      - executa: []
+        ona: Fet! I les notes encara hi són.
+        cara: alegre
+        estat: {esborra: null, arbre: {home: {ona: {reports: [notes.txt, sales.csv]}}}}
+
+resum:
+  - {ona: "* val per qualsevol text, i ? per un sol caràcter.", veu: "L’asterisc val per qualsevol text, i l’interrogant, per un sol caràcter."}
+  - {shell: "Jo canvio el comodí pels noms abans de cridar l’ordre."}
+  - {pau: "Abans d’esborrar amb un comodí, provem-lo amb ls.", veu: "Abans d’esborrar amb un comodí, provem-lo amb ela essa."}

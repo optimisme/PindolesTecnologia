@@ -1,0 +1,90 @@
+# Desar la sortida, amb l’Ona i en Pau. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04).
+titol: Desar la sortida
+capcalera: [Desar la sortida, "Els signes > i >>"]
+presentacio: {pau: Desar la sortida.}
+objectiu:
+  pau: Avui aprendràs a desar en un fitxer el que escriu una ordre.
+  punts:
+    - Enviar la sortida a un fitxer
+    - Afegir-hi línies sense perdre les d’abans
+    - Fer-ho amb qualsevol ordre
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: A la pantalla
+    accions:
+      - ona: Faig la maleta per anar a Roma. Vull una llista, per no deixar-me res.
+        cara: alegre
+      - escriu: echo Passport
+        ona: La primera cosa, el passaport.
+        mostra: {canals: {ordre: echo, errors: null}}
+      - executa: [Passport]
+        pau: Ho ha escrit a la pantalla, i prou. No s’ha desat enlloc.
+
+  - titol: Cap a un fitxer
+    accions:
+      - escriu: echo Passport > packing.txt
+        pau: Posa-hi el signe més gran que, i el nom d’un fitxer.
+      - pau: És com una fletxa. Porta la sortida cap al fitxer.
+        nota: ['>', cap al fitxer]
+      - executa: []
+        ona: No ha sortit res! On ha anat?
+        cara: sorpresa
+        estat: {canals: {ordre: echo, sortida: fitxer, errors: null, fitxer: packing.txt, contingut: [Passport]}}
+      - escriu: cat packing.txt
+        pau: Al fitxer. Si no existia, l’ha creat. Llegeix-lo amb cat.
+      - executa: [Passport]
+        ona: Hi és! Ja tinc la llista començada.
+        cara: alegre
+
+  - titol: Compte, que substitueix
+    accions:
+      - escriu: echo Camera > packing.txt
+        ona: Ara, la càmera. Ho faig igual.
+      - pau: Què hi haurà, al fitxer?
+        pregunta: [El passaport i la càmera, Només la càmera]
+        correcta: 2
+        espera: 4.5
+      - executa: []
+        ona: Ho miro.
+        estat: {canals: {ordre: echo, sortida: fitxer, errors: null, fitxer: packing.txt, mode: '>', contingut: [Camera]}}
+      - escriu: cat packing.txt
+      - executa: [Camera]
+        ona: Només la càmera! He perdut el passaport.
+        cara: trista
+      - pau: Un sol signe buida el fitxer abans d’escriure-hi. El que hi havia, no ho pots recuperar.
+
+  - titol: Afegir al final
+    accions:
+      - escriu: echo Passport >> packing.txt
+        pau: Per afegir-hi, posa’n dos de seguits.
+        nota: ['>>', afegeix al final]
+      - executa: []
+        ona: El passaport, una altra vegada.
+        estat: {canals: {ordre: echo, sortida: fitxer, errors: null, fitxer: packing.txt, mode: '>>', contingut: [Camera, Passport]}}
+      - escriu: cat packing.txt
+      - executa: [Camera, Passport]
+        ona: Ara sí, tots dos!
+        cara: alegre
+      - pau: Amb un signe, substitueixes. Amb dos, afegeixes.
+
+  - titol: Amb qualsevol ordre
+    accions:
+      - ona: I només funciona amb echo?
+        veu: I només funciona amb eco?
+        cara: dubte
+        estat: {canals: null}
+      - escriu: ls photos > photos.txt
+        pau: Funciona amb qualsevol ordre que escrigui alguna cosa. Desa la llista de fotos.
+      - executa: []
+        ona: No surt res a la pantalla. Bon senyal!
+        estat: {canals: {ordre: ls, sortida: fitxer, errors: null, fitxer: photos.txt, mode: '>', contingut: [beach.jpg, museum.jpg, sunset.jpg]}}
+      - escriu: cat photos.txt
+      - executa: [beach.jpg, museum.jpg, sunset.jpg]
+        ona: Un nom a cada línia. Perfecte!
+        cara: alegre
+
+resum:
+  - {pau: "> desa la sortida en un fitxer, i en substitueix el contingut.", veu: "Un signe més gran que desa la sortida en un fitxer, i en substitueix el contingut."}
+  - {ona: ">> l’afegeix al final, sense esborrar res.", veu: "Dos signes l’afegeixen al final, sense esborrar res."}

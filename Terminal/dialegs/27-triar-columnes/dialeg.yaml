@@ -1,0 +1,78 @@
+# Triar columnes, amb l’Ona i en Pau. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04).
+titol: Triar columnes
+capcalera: [Triar columnes, "cut, el separador i els camps"]
+presentacio: {pau: Triar columnes.}
+objectiu:
+  pau: Avui aprendràs a quedar-te només amb una part de cada línia.
+  punts:
+    - Triar una columna amb cut
+    - Dir-li què separa les columnes
+    - Triar-ne més d’una
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: Una columna
+    accions:
+      - ona: Diumenge faig un sopar. Tinc la llista de convidats, i què vol menjar cadascú.
+        cara: alegre
+      - escriu: cat guests.csv
+        ona: Però ara només en vull els noms.
+      - executa: &tots ["Berta,Girona,pizza", "Nil,Vic,pasta", "Marta,Girona,pizza", "Jan,Reus,salad"]
+        pau: Cada línia té tres parts, separades per comes. El nom, la ciutat i el plat.
+        estat: {diferencies: &camps {titol: "Berta,Girona,pizza", files: [["1", Berta], ["2", Girona], ["3", pizza]]}}
+      - escriu: cut -d , -f 1 guests.csv
+        pau: Fes servir cut, que vol dir tallar. La d és de delimiter, el separador. Aquí, una coma.
+        veu: Fes servir cut, que vol dir tallar. La de és de delimiter, el separador. Aquí, una coma.
+        nota: ['-d ,', separat per comes]
+      - pau: I la f és de field, camp. Volem el primer.
+        veu: I la efa és de field, camp. Volem el primer.
+        nota: [-f 1, el primer camp]
+      - executa: &noms [Berta, Nil, Marta, Jan]
+        ona: Els quatre noms, i res més!
+        cara: alegre
+
+  - titol: Més d’una
+    accions:
+      - escriu: cut -d , -f 1,3 guests.csv
+        ona: I si demano l’u i el tres?
+        cara: dubte
+      - pau: Què en sortirà?
+        pregunta: [El nom i la ciutat, El nom i el plat]
+        correcta: 2
+        espera: 4.5
+      - executa: ["Berta,pizza", "Nil,pasta", "Marta,pizza", "Jan,salad"]
+        ona: El nom i el plat. Ja sé què ha de menjar cadascú!
+        cara: alegre
+
+  - titol: Un altre separador
+    accions:
+      - escriu: cat visits.txt
+        ona: En aquest altre fitxer no hi ha comes.
+        mostra: {diferencies: null}
+      - executa: ["08:02 pizza", "08:09 pasta", "08:13 cake"]
+        pau: Mira què hi ha entre l’hora i el plat. Un espai.
+      - escriu: cut -d " " -f 2 visits.txt
+        pau: Doncs el separador és un espai. Posa’l entre cometes, perquè no es perdi.
+        nota: ['" "', un espai]
+      - executa: [pizza, pasta, cake]
+        ona: Funciona igual!
+        cara: alegre
+      - pau: Si no hi poses la d, cut busca tabuladors. Com que aquí no n’hi ha, sortirien les línies senceres.
+        veu: Si no hi poses la de, cut busca tabuladors. Com que aquí no n’hi ha, sortirien les línies senceres.
+
+  - titol: Comptar els plats
+    accions:
+      - ona: Encara em falta una cosa. Quantes pizzes he de fer?
+        cara: dubte
+      - escriu: cut -d , -f 3 guests.csv | sort | uniq -c
+        pau: Passa la tercera columna a sort, que l’ordena, i a uniq, que compta les repetides.
+        mostra: {canonada: {etapes: &plats [{ordre: "cut -d , -f 3 guests.csv", dades: [pizza, pasta, pizza, salad]}, {ordre: sort, dades: [pasta, pizza, pizza, salad]}, {ordre: uniq -c, dades: &recompte ['      1 pasta', '      2 pizza', '      1 salad']}], visibles: 1}}
+      - executa: *recompte
+        ona: Dues pizzes, una pasta i una amanida. Ja puc cuinar!
+        cara: alegre
+        estat: {canonada: {etapes: *plats, visibles: 3, actiu: 3}}
+
+resum:
+  - {pau: "cut es queda una part de cada línia.", veu: "Cut es queda una part de cada línia."}
+  - {ona: "-d diu què separa les columnes, i -f, quines vols.", veu: "La de diu què separa les columnes, i la efa, quines vols."}

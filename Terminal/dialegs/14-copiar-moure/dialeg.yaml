@@ -1,0 +1,103 @@
+# Copiar i moure, amb l’Ona i en Pau. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04).
+titol: Copiar i moure
+capcalera: [Copiar i moure, "cp i mv"]
+presentacio: {pau: Copiar i moure.}
+objectiu:
+  pau: Avui aprendràs a copiar fitxers, a moure’ls i a canviar-los el nom.
+  punts:
+    - Copiar fitxers i carpetes amb cp
+    - Moure i canviar el nom amb mv
+    - Evitar que es perdi un fitxer
+estat:
+  casa: /home/ona
+  aqui: /home/ona/trip
+  arrel: /home/ona/trip
+  arbre: {home: {ona: {trip: {backup: {}, photos: [beach.jpg, sunset.jpg], plan.txt: fitxer}}}}
+
+blocs:
+  - titol: Una còpia
+    accions:
+      - ona: Vull canviar el pla del viatge, però em fa por espatllar-lo.
+        cara: dubte
+      - escriu: cp plan.txt plan-copy.txt
+        pau: Fes-ne una còpia abans, amb cp. Ve de copy, copiar.
+        veu: Fes-ne una còpia abans, amb ce pe. Ve de copy, copiar.
+      - pau: Primer va l’original i, després, el nom de la còpia.
+        nota: [plan-copy.txt, la còpia]
+      - executa: []
+        ona: Ara en tinc dos, i amb el mateix a dins.
+        cara: alegre
+        estat:
+          arbre: {home: {ona: {trip: {backup: {}, photos: [beach.jpg, sunset.jpg], plan-copy.txt: fitxer, plan.txt: fitxer}}}}
+          ressalta: [/home/ona/trip/plan.txt, /home/ona/trip/plan-copy.txt]
+
+  - titol: Una carpeta
+    accions:
+      - escriu: cp photos photos-copy
+        ona: També vull una còpia de les fotos.
+      - executa: [{text: "cp: -r not specified; omitting directory 'photos'", tipus: error}]
+        ona: No l’ha copiada! Diu que hi falta guionet r.
+        veu: No l’ha copiada! Diu que hi falta guionet erra.
+        cara: sorpresa
+        estat: {ressalta: [/home/ona/trip/photos]}
+      - escriu: cp -r photos photos-copy
+        pau: "La r és de recursive: la carpeta i tot el que hi ha a dins."
+        veu: "La erra és de recursive, la carpeta i tot el que hi ha a dins."
+      - executa: []
+        ona: Ara sí, amb les dues fotos.
+        cara: alegre
+        estat:
+          arbre: {home: {ona: {trip: {backup: {}, photos: [beach.jpg, sunset.jpg], photos-copy: [beach.jpg, sunset.jpg], plan-copy.txt: fitxer, plan.txt: fitxer}}}}
+          ressalta: [/home/ona/trip/photos-copy, /home/ona/trip/photos-copy/beach.jpg, /home/ona/trip/photos-copy/sunset.jpg]
+
+  - titol: Moure
+    accions:
+      - ona: Vull desar la còpia del pla a la carpeta backup.
+        estat: {ressalta: [/home/ona/trip/plan-copy.txt]}
+      - escriu: mv plan-copy.txt backup
+        pau: Mou-la amb mv. Ve de move, moure.
+        veu: Mou-la amb ema ve baixa. Ve de move, moure.
+      - pau: Quants fitxers plan-copy hi haurà, ara?
+        pregunta: [Un, Dos]
+        correcta: 1
+        espera: 4.5
+      - executa: []
+        ona: Només un. Ja no és aquí, ara és a backup.
+        estat:
+          arbre: {home: {ona: {trip: {backup: [plan-copy.txt], photos: [beach.jpg, sunset.jpg], photos-copy: [beach.jpg, sunset.jpg], plan.txt: fitxer}}}}
+          ressalta: [/home/ona/trip/backup/plan-copy.txt]
+      - pau: Aquesta és la diferència. Copiar en deixa dos, i moure, un de sol.
+
+  - titol: Canviar el nom
+    accions:
+      - ona: I com li canvio el nom, a plan.txt?
+        veu: I com li canvio el nom, al fitxer plan?
+      - escriu: mv plan.txt rome.txt
+        pau: També amb mv. Si el segon nom no existeix, és el nom nou.
+        veu: També amb ema ve baixa. Si el segon nom no existeix, és el nom nou.
+      - executa: []
+        ona: Ara es diu rome!
+        cara: alegre
+        estat:
+          arbre: &final {home: {ona: {trip: {backup: [plan-copy.txt], photos: [beach.jpg, sunset.jpg], photos-copy: [beach.jpg, sunset.jpg], rome.txt: fitxer}}}}
+          ressalta: [/home/ona/trip/rome.txt]
+          nota_arbre: {ruta: /home/ona/trip/rome.txt, text: abans plan.txt}
+
+  - titol: Compte
+    accions:
+      - pau: "Compte: si el segon fitxer ja existeix, cp i mv el substitueixen sense avisar."
+        veu: "Compte! Si el segon fitxer ja existeix, ce pe i ema ve baixa el substitueixen sense avisar."
+      - escriu: cp -i backup/plan-copy.txt rome.txt
+        pau: Amb guionet i, pregunten abans. Ve d’interactive.
+      - executa: []
+        demana: "cp: overwrite 'rome.txt'?"
+        ona: Em pregunta si vull substituir rome.
+        estat: {ressalta: [/home/ona/trip/rome.txt]}
+      - respon: n
+        ona: Responc n, de no. I es queda com estava.
+        veu: Responc ena, de no. I es queda com estava.
+
+resum:
+  - {ona: "cp fa una còpia, i amb -r, d’una carpeta sencera.", veu: "Ce pe fa una còpia, i amb guionet erra, d’una carpeta sencera."}
+  - {pau: "mv mou un fitxer, o li canvia el nom.", veu: "Ema ve baixa mou un fitxer, o li canvia el nom."}
+  - {ona: "Amb -i, pregunten abans de substituir.", veu: "Amb guionet i, pregunten abans de substituir."}

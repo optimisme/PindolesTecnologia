@@ -1,0 +1,98 @@
+# Els permisos d’una carpeta. El format és a eines/dialeg.py.
+# Les ordres i les sortides són reals, de bash 5.2 (ubuntu:24.04), amb els mateixos tres usuaris que 29-permisos.
+titol: Permisos d’una carpeta
+capcalera: ["Permisos d’una carpeta", "Llegir, escriure i executar"]
+personatges: [ona, berta, nil]
+presentacio: {berta: Els permisos d’una carpeta.}
+terminals: true
+objectiu:
+  ona: Avui aprendràs què volen dir els permisos quan són d’una carpeta.
+  punts:
+    - Com sabem que és una carpeta
+    - Què vol dir read, write i execute en una carpeta
+    - Qui hi pot crear i esborrar fitxers
+estat:
+  prompt: nil$
+  persones: {fitxer: photos}
+
+blocs:
+  - titol: En Nil no hi pot entrar
+    accions:
+      - escriu: cd photos
+        usuari: nil
+        nil: Vull veure les fotos del viatge. Entro a la carpeta.
+      - executa: [{text: "bash: cd: photos: Permission denied", tipus: error}]
+        nil: M’he quedat a la porta!
+        cara: sorpresa
+        estat: {persones: {fitxer: photos, prova: {nil: false}}}
+      - escriu: ls -ld photos
+        usuari: ona
+        ona: Mirem quins permisos té la carpeta.
+      - berta: La d fa que surti la carpeta, i no el que hi ha a dins.
+        veu: La de fa que surti la carpeta, i no el que hi ha a dins.
+        nota: ["-ld", "la carpeta mateixa"]
+      - executa: ["drwxr-xr-- 2 ona team 4096 Dec 23 07:56 photos"]
+        berta: Comença amb una d, de directory. Vol dir que és una carpeta.
+        veu: Comença amb una de, de directory. Vol dir que és una carpeta.
+        estat: {persones: {fitxer: photos, cadena: drwxr-xr--, actiu: tipus}}
+      - nil: Les altres lletres són les mateixes que en un fitxer?
+        cara: dubte
+        estat: {persones: {fitxer: photos, cadena: drwxr-xr--}}
+
+  - titol: Les mateixes lletres
+    accions:
+      - berta: "Les mateixes. La r, read: llegir la carpeta és veure els noms que hi ha a dins."
+        veu: "Les mateixes. La erra, read: llegir la carpeta és veure els noms que hi ha a dins."
+        estat: {persones: {fitxer: photos, cadena: drwxr-xr--, lletres: r}}
+      - berta: "La w, write: escriure a la carpeta és crear-hi i esborrar-hi fitxers."
+        veu: "La doble ve, write: escriure a la carpeta és crear-hi i esborrar-hi fitxers."
+        estat: {persones: {fitxer: photos, cadena: drwxr-xr--, lletres: rw}}
+      - berta: "I la x, execute: en una carpeta no executem res. Vol dir que hi podem entrar."
+        veu: "I la ics, execute: en una carpeta no executem res. Vol dir que hi podem entrar."
+        estat: {persones: {fitxer: photos, cadena: drwxr-xr--, lletres: rwx}}
+      - nil: Quina lletra em falta, per entrar-hi?
+        cara: dubte
+        estat: {persones: {fitxer: photos, cadena: drwxr-xr--, lletres: rwx, actiu: altres}}
+        pregunta: ["La r, read", "La w, write", "La x, execute"]
+        correcta: 3
+        espera: 4.5
+      - escriu: chmod o+x photos
+        usuari: ona
+        mostra: {taula: {columnes: 3, ordre: [o, +, x]}}
+        ona: La x! Te la dono amb chmod, a others, la resta.
+        veu: La ics! Te la dono amb chmod, a others, la resta.
+      - executa: []
+        estat: {persones: {fitxer: photos, cadena: drwxr-xr-x, lletres: rwx, actiu: altres}}
+      - escriu: cd photos
+        usuari: nil
+        nil: Ho torno a provar.
+      - executa: []
+        nil: Ja hi soc!
+        cara: alegre
+        estat: {persones: {fitxer: photos, cadena: drwxr-xr-x, lletres: rwx, prova: {nil: true}}}
+      - escriu: ls
+        usuari: nil
+      - executa: ["beach.jpg  hotel.jpg"]
+        nil: I amb la r veig els noms de les fotos.
+        veu: I amb la erra veig els noms de les fotos.
+
+  - titol: Crear i esborrar
+    accions:
+      - escriu: touch me.jpg
+        usuari: nil
+        nil: Ara hi vull crear un fitxer. Podré?
+        cara: dubte
+        pregunta: ["Sí, perquè hi puc entrar", "No, em falta la w"]
+        correcta: 2
+        espera: 4.5
+      - executa: [{text: "touch: cannot touch 'me.jpg': Permission denied", tipus: error}]
+        nil: No puc. Em falta la w, de write.
+        veu: No puc. Em falta la doble ve, de write.
+        cara: trista
+        estat: {persones: {fitxer: photos, cadena: drwxr-xr-x, lletres: rwx, actiu: altres, prova: {nil: false}}}
+      - berta: Esborrar un fitxer també depèn dels permisos de la carpeta, i no dels del fitxer.
+
+resum:
+  - {berta: "Si comença amb d, és una carpeta.", veu: "Si comença amb una de, és una carpeta."}
+  - nil: "Amb read en llegim els noms; amb write hi creem i esborrem fitxers, i amb execute hi entrem."
+  - {ona: "Els permisos es canvien igual que en un fitxer, amb chmod."}

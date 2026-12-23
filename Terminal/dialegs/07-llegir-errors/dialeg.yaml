@@ -1,0 +1,86 @@
+# Com es llegeix un error, amb l’Ona, en Pau i la Shell. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04).
+titol: Com es llegeix un error
+capcalera: [Com es llegeix un error, "Qui, de què i per què"]
+personatges: [ona, pau, shell]
+presentacio: {pau: Com es llegeix un error.}
+objectiu:
+  pau: Avui aprendràs a entendre els errors de la terminal i a corregir-los.
+  punts:
+    - Les tres parts d’un error
+    - Què vol dir command not found
+    - Què vol dir No such file or directory
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: Les tres parts
+    accions:
+      - escriu: dtae
+        ona: Vull saber quin dia és, i escric de pressa.
+      - executa: [{text: "bash: dtae: command not found", tipus: error}]
+        ona: Ui! Quin missatge més estrany.
+        cara: sorpresa
+      - pau: Sembla antipàtic, però ho diu tot. Al principi, qui es queixa.
+        estat:
+          diferencies: &parts {titol: les tres parts, visibles: 1, files: [[qui, bash], [de què, dtae],
+                                                                          [per què, command not found]]}
+          destaca: {text: "bash:"}
+      - shell: Soc jo, la shell. Em dic bash.
+      - pau: Després, de què es queixa. És el que has escrit.
+        estat: {diferencies: {<<: *parts, visibles: 2}, destaca: {text: "dtae:"}}
+      - shell: "I al final, per què: no trobo cap ordre amb aquest nom."
+        estat: {diferencies: {<<: *parts, visibles: 3}, destaca: {text: command not found}}
+      - escriu: date
+        ona: He girat dues lletres! Volia escriure date.
+      - executa: ["Wed Dec 23 09:14:57 CET 2026"]
+        ona: Ara sí.
+        cara: alegre
+
+  - titol: Es queixa una altra
+    accions:
+      - escriu: cat plans.txt
+        ona: Ara vull llegir el meu pla de viatge, amb cat.
+        mostra: {diferencies: null}
+      - executa: [{text: "cat: plans.txt: No such file or directory", tipus: error}]
+        ona: Un altre error. Qui es queixa, ara?
+        cara: dubte
+        pregunta: [La shell, L’ordre cat]
+        correcta: 2
+        espera: 4.5
+      - ona: Cat! És el primer que hi diu.
+        estat:
+          destaca: {text: "cat:"}
+          diferencies: {titol: les tres parts, files: [[qui, cat], [de què, plans.txt],
+                                                       [per què, No such file or directory]]}
+      - shell: Jo he trobat l’ordre i l’he engegada. És ella qui no troba el fitxer.
+      - pau: "No such file or directory: no hi ha cap fitxer ni carpeta amb aquest nom."
+        estat: {destaca: {text: No such file or directory}}
+
+  - titol: Ho corregim
+    accions:
+      - escriu: ls
+        pau: Mira quins fitxers hi ha, amb ls.
+        mostra: {diferencies: null}
+        veu: Mira quins fitxers hi ha, amb ela essa.
+      - executa: [plan.txt]
+        ona: Es diu plan, sense la essa.
+      - escriu: Cat plan.txt
+        ona: Ho torno a escriure. Ara funcionarà?
+        pregunta: ["Sí, el fitxer ja està bé", "No, hi ha una majúscula"]
+        correcta: 2
+        espera: 4.5
+      - executa: [{text: "bash: Cat: command not found", tipus: error}]
+        shell: Cat amb majúscula? No conec cap ordre que es digui així.
+        cara: dubte
+        estat: {diferencies: {titol: les tres parts, files: [[qui, bash], [de què, Cat], [per què, command not found]]}}
+      - pau: Per a la shell, majúscules i minúscules són lletres diferents.
+      - escriu: cat plan.txt
+        ona: Tot en minúscules.
+      - executa: ["Rome, 12 May", Hotel, Museum]
+        ona: Ja el puc llegir!
+        cara: alegre
+
+resum:
+  - {pau: "Un error diu qui es queixa, de què i per què."}
+  - {shell: "«command not found»: no hi ha cap ordre amb aquest nom.", veu: "Command not found, no hi ha cap ordre amb aquest nom."}
+  - {ona: "«No such file or directory»: no hi ha cap fitxer amb aquest nom.", veu: "No such file or directory, no hi ha cap fitxer amb aquest nom."}

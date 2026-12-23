@@ -45,6 +45,7 @@ Estat de l’esquema (claus de `estat`):
                                       (`marca: [4, 10]` ressalta línies soltes, les que troba grep)
     canals: {ordre: echo, sortida: fitxer, errors: pantalla, fitxer: reports/todo.txt, mode: '>',
              contingut: [...]}        on van la sortida (1) i els errors (2) d’una ordre (lliçó 14)
+                                      (`errors: null` amaga la segona, si encara no se n’ha parlat)
     canonada: {etapes: [{ordre: sort logs/visits.log, dades: [...]}, ...], visibles: N, actiu: N,
                final: reports/pages.txt}   les ordres d’una canonada i el que passa per cada una (lliçó 15)
     permisos: {cadena: -rw-r--r--, actiu: usuari, numeros: true, bits: true, nota: ...,
@@ -72,6 +73,8 @@ TERMINAL = (856, 96, 1000, 830)          # terminal a la dreta, amb tota l’al�
 FILA_Y, FILA_H, SAGNAT = 158, 50, 44     # arbre de carpetes
 MAC_Y = 612                              # zona de macOS, quan l’esquerra es divideix
 CODI, SORTIDA, LINIA_H, LINIES_MAX = 27, 24, 46, 13
+DOC_FILA, DOC_MIDA = 46, 21     # l’alçada de cada línia d’un document, i la lletra
+MARGE = 64          # el que no ocupa la sortida, entre els dos costats de la terminal
 FRANJA = 944
 CASA, CASA_MAC = '/home/ermessenda', '/Users/ermessenda'
 
@@ -274,7 +277,7 @@ def terminal(o, e, tema, text, rect, pastilla):
             color = {'error': 'error', 'ok': 'en_marxa', 'text': 'text', 'barra': 'terminal_fons'}.get(l['tipus'],
                                                                                                      'secundari')
             contingut, fs = l['text'], tema.font(SORTIDA, codi=True)
-            lloc = w - 64 - (tema.font(16).getlength(l['etiqueta']) + 24 if l.get('etiqueta') else 0)
+            lloc = w - MARGE - (tema.font(16).getlength(l['etiqueta']) + 24 if l.get('etiqueta') else 0)
             if fs.getlength(contingut) > lloc:
                 while fs.getlength(contingut + '…') > lloc:
                     contingut = contingut[:-1]
@@ -288,7 +291,8 @@ def terminal(o, e, tema, text, rect, pastilla):
                 # Ressalta un tros de la sortida, amb una nota a sota si en porta.
                 ini = x + 32 + fs.getlength(l['text'][:l['text'].find(d['text'])])
                 ample = fs.getlength(d['text'])
-                rect(f'destaca:{d["text"]}', ini - 6, ly - 4, ample + 12, SORTIDA + 14, 'avis_suau', radi=8,
+                rect(f'destaca:{d["text"]}', ini - 6, ly - 4, ample + 12, SORTIDA + 14,
+                     'avis' if l['tipus'] == 'barra' else 'avis_suau', radi=8,
                      vora='avis', gruix=2, z=0, entra={'dy': 0, 'escala': .9})
                 if d.get('nota'):
                     bw = tema.font(22, 'mitja').getlength(d['nota']) + 36
@@ -376,7 +380,7 @@ def arbre(o, e, tema, text, rect, pastilla, caixa, prefix=''):
         """On acaba el nom d’una fila (amb la marca «~» de la carpeta personal, si en porta)."""
         fx, fy, nom, nivell, carpeta = p[f'fila:{ruta}']
         fi = fx + 36 + fc.getlength(nom)
-        return fi + 12 + fc.getlength('~') if casa and ruta == e.get('casa', CASA) else fi
+        return fi + 12 + fc.getlength('~') if casa and ruta == e.get('casa', CASA) != e.get('arrel') else fi
 
     # Línies de l’arbre: de cada carpeta baixa una línia fins a l’últim fill.
     claus = list(p)
@@ -419,7 +423,7 @@ def arbre(o, e, tema, text, rect, pastilla, caixa, prefix=''):
             rect(f'fila:{ruta}:icona', fx + 3, cy - 11, 17, 22, 'panell', radi=3, vora=color, gruix=2, z=2)
         text(f'fila:{ruta}:nom', fx + 36, cy, nom, 24, 'error' if fantasma else ('text' if carpeta else 'secundari'),
              codi=True, ancora='lm', z=2, **(salt if fantasma else {}))
-        if ruta == e.get('casa', CASA):
+        if ruta == e.get('casa', CASA) != e.get('arrel'):  # com a arrel, la fila ja es diu «~»
             text(f'fila:{ruta}:casa', fi_nom(ruta, False) + 12, cy, '~', 24, 'avis', codi=True, pes='negreta',
                  ancora='lm', z=2)
         if fantasma:
@@ -592,7 +596,7 @@ def tecles(o, k, tema, text, rect, pastilla):
              vora='accent' if actiu else 'vora', gruix=3 if actiu else 1, z=1, **salt)
         tx = x + 52
         for j, etiqueta in enumerate(claus):
-            if etiqueta in ('/', '→'):
+            if etiqueta in ('/', '→') and len(claus) > 1:
                 # Dues tecles alternatives (/), o l’una després de l’altra (→).
                 text(f'tec:{i}:o{j}', tx + 20, fy + 50, etiqueta, 26, 'secundari', pes='mitja', ancora='mm', z=2,
                      **salt)
@@ -615,16 +619,20 @@ def document(o, k, tema, text, rect, pastilla):
     c = tema.colors
     x, y, w, h = DIAGRAMA
     linies = k['linies']
-    fila = min(46, (h - 150) / max(len(linies), 1))
-    mida = min(21, fila * .5)
-    rect('doc', x + 24, y + 60, w - 48, len(linies) * fila + 84, 'fons', radi=16, vora='vora', gruix=1, z=1,
+    fila = min(DOC_FILA, (h - 150) / max(len(linies), 1))
+    mida = min(DOC_MIDA, fila * .5)
+    llarga = max([tema.font(mida, codi=True).getlength(l) for l in linies], default=0)
+    if DOC_MIDA > 21 and llarga > w - 156:
+        mida = max(21, mida * (w - 156) / llarga)
+    dalt = y + 132 + max(0, fila - 46) * .9
+    rect('doc', x + 24, y + 60, w - 48, len(linies) * fila + 84 + max(0, fila - 46) * .4, 'fons', radi=16, vora='vora', gruix=1, z=1,
          corba='suau', durada=.6, entra={'dy': 20})
     text(f'doc:nom:{k["nom"]}', x + 52, y + 96, k['nom'], 22, 'accent', codi=True, pes='negreta', ancora='lm', z=2)
     primera, ultima = k.get('ressalta', (0, -1))
     marca = k.get('marca', [])
     noves = len(linies) - k.get('noves', 0)
     for i, linia in enumerate(linies, 1):
-        ly = y + 132 + (i - 1) * fila
+        ly = dalt + (i - 1) * fila
         dins = primera <= i <= ultima or i in marca
         nova = i > noves
         if dins:
@@ -673,6 +681,8 @@ def canals(o, k, tema, text, rect, pastilla):
                  pes='mitja', ancora='lm', z=2, **salt)
     for i, (canal, (etiqueta, color)) in enumerate(CANAL.items()):
         desti = k.get(canal, 'pantalla')
+        if desti is None:
+            continue
         y1 = y + 236 + i * 50
         y2 = llocs[desti] + 52 + (i * 12 - 6 if k.get('sortida', 'pantalla') == k.get('errors', 'pantalla') else 0)
         text(f'can:{canal}', x + 214, y1, etiqueta, 19, color, pes='mitja', ancora='rm', z=3)

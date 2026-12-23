@@ -1,0 +1,235 @@
+# Llegir fitxers, amb l’Ona i en Pau. Sortides reals de bash 5.2, coreutils 9.4 i less 590 (ubuntu:24.04), en una
+# terminal de 53 columnes i 12 files. expenses.txt té 80 línies.
+titol: Llegir fitxers
+capcalera: [Llegir fitxers, "cat, head, tail i less"]
+presentacio: {pau: Llegir fitxers.}
+objectiu:
+  pau: Avui aprendràs a llegir un fitxer curt, i també un de molt llarg.
+  punts:
+    - Llegir-lo sencer amb cat
+    - Veure’n el principi o el final
+    - Llegir-lo a poc a poc amb less
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: Sencer
+    accions:
+      - escriu: cat plan.txt
+        ona: Vull llegir el pla del viatge. Amb cat, surt a la pantalla.
+      - executa: ["Rome, 12 May", Hotel, Museum]
+        pau: Tres línies. Per a un fitxer curt, cat és perfecte.
+        estat: {diferencies: &quina {titol: quina ordre, visibles: 1, files: [[cat, tot el fitxer], [head, el principi], [tail, el final], [less, a poc a poc]]}}
+      - escriu: cat expenses.txt
+        ona: I ara, les despeses del viatge.
+      - executa:
+          - ' 1  Bus         2 EUR'
+          - ' 2  Hotel      95 EUR'
+          - ' 3  Pizza      12 EUR'
+          - ' 4  Bus         2 EUR'
+          - ' 5  Gelato      4 EUR'
+          - ' 6  Coffee      2 EUR'
+          - ' 7  Water       1 EUR'
+          - ' 8  Book       15 EUR'
+          - ' 9  Pizza      12 EUR'
+          - '10  Coffee      2 EUR'
+          - '11  Coffee      2 EUR'
+          - '12  Coffee      2 EUR'
+          - '13  Water       1 EUR'
+          - '14  Taxi       22 EUR'
+          - '15  Gelato      4 EUR'
+          - '16  Coffee      2 EUR'
+          - '17  Bus         2 EUR'
+          - '18  Taxi       22 EUR'
+          - '19  Taxi       22 EUR'
+          - '20  Hotel      95 EUR'
+          - '21  Gelato      4 EUR'
+          - '22  Pizza      12 EUR'
+          - '23  Coffee      2 EUR'
+          - '24  Gelato      4 EUR'
+          - '25  Bus         2 EUR'
+          - '26  Coffee      2 EUR'
+          - '27  Postcard    1 EUR'
+          - '28  Gelato      4 EUR'
+          - '29  Gelato      4 EUR'
+          - '30  Bus         2 EUR'
+          - '31  Pizza      12 EUR'
+          - '32  Gelato      4 EUR'
+          - '33  Gelato      4 EUR'
+          - '34  Postcard    1 EUR'
+          - '35  Hotel      95 EUR'
+          - '36  Museum     18 EUR'
+          - '37  Pasta      14 EUR'
+          - '38  Hotel      95 EUR'
+          - '39  Postcard    1 EUR'
+          - '40  Water       1 EUR'
+          - '41  Taxi       22 EUR'
+          - '42  Bus         2 EUR'
+          - '43  Pizza      12 EUR'
+          - '44  Bus         2 EUR'
+          - '45  Book       15 EUR'
+          - '46  Gelato      4 EUR'
+          - '47  Museum     18 EUR'
+          - '48  Taxi       22 EUR'
+          - '49  Gelato      4 EUR'
+          - '50  Coffee      2 EUR'
+          - '51  Gelato      4 EUR'
+          - '52  Pasta      14 EUR'
+          - '53  Gelato      4 EUR'
+          - '54  Taxi       22 EUR'
+          - '55  Bus         2 EUR'
+          - '56  Water       1 EUR'
+          - '57  Water       1 EUR'
+          - '58  Pasta      14 EUR'
+          - '59  Gelato      4 EUR'
+          - '60  Water       1 EUR'
+          - '61  Book       15 EUR'
+          - '62  Pizza      12 EUR'
+          - '63  Bus         2 EUR'
+          - '64  Gelato      4 EUR'
+          - '65  Gelato      4 EUR'
+          - '66  Coffee      2 EUR'
+          - '67  Museum     18 EUR'
+          - '68  Coffee      2 EUR'
+          - '69  Book       15 EUR'
+          - '70  Postcard    1 EUR'
+          - '71  Gelato      4 EUR'
+          - '72  Taxi       22 EUR'
+          - '73  Taxi       22 EUR'
+          - '74  Postcard    1 EUR'
+          - '75  Book       15 EUR'
+          - '76  Hotel      95 EUR'
+          - '77  Pizza      12 EUR'
+          - '78  Postcard    1 EUR'
+          - '79  Bus         2 EUR'
+          - '80  Taxi       22 EUR'
+        ona: N’hi ha moltíssimes! El principi ha passat de llarg.
+        cara: sorpresa
+
+  - titol: El principi i el final
+    accions:
+      - escriu: head -n 3 expenses.txt
+        pau: Per veure’n el principi, head, que vol dir cap. La n és de number, quantes línies.
+        veu: Per veure’n el principi, head, que vol dir cap. La ena és de number, quantes línies.
+      - executa:
+          - ' 1  Bus         2 EUR'
+          - ' 2  Hotel      95 EUR'
+          - ' 3  Pizza      12 EUR'
+        ona: Les tres primeres.
+        estat: {diferencies: {<<: *quina, visibles: 2}}
+      - escriu: tail -n 3 expenses.txt
+        pau: I ara, tail, que vol dir cua. Què en sortirà?
+        pregunta: [Les tres últimes línies, Totes menys tres]
+        correcta: 1
+        espera: 4.5
+      - executa:
+          - '78  Postcard    1 EUR'
+          - '79  Bus         2 EUR'
+          - '80  Taxi       22 EUR'
+        ona: Les tres últimes! L’última despesa va ser un taxi.
+        cara: alegre
+        estat: {diferencies: {<<: *quina, visibles: 3}}
+      - pau: Si no dius quantes en vols, totes dues n’ensenyen deu.
+
+  - titol: A poc a poc
+    accions:
+      - escriu: less expenses.txt
+        ona: I si el vull llegir tot, però amb calma?
+      - pantalla:
+          - ' 1  Bus         2 EUR'
+          - ' 2  Hotel      95 EUR'
+          - ' 3  Pizza      12 EUR'
+          - ' 4  Bus         2 EUR'
+          - ' 5  Gelato      4 EUR'
+          - ' 6  Coffee      2 EUR'
+          - ' 7  Water       1 EUR'
+          - ' 8  Book       15 EUR'
+          - ' 9  Pizza      12 EUR'
+          - '10  Coffee      2 EUR'
+          - '11  Coffee      2 EUR'
+          - {text: 'expenses.txt', tipus: barra}
+        pau: Amb less. Ocupa tota la pantalla, i comença pel principi.
+        estat: {diferencies: {<<: *quina, visibles: 4}}
+      - tecla: Espai
+        pantalla:
+          - '12  Coffee      2 EUR'
+          - '13  Water       1 EUR'
+          - '14  Taxi       22 EUR'
+          - '15  Gelato      4 EUR'
+          - '16  Coffee      2 EUR'
+          - '17  Bus         2 EUR'
+          - '18  Taxi       22 EUR'
+          - '19  Taxi       22 EUR'
+          - '20  Hotel      95 EUR'
+          - '21  Gelato      4 EUR'
+          - '22  Pizza      12 EUR'
+          - ':'
+        pau: Amb l’espai, avances una pàgina.
+        estat: {diferencies: null, tecles: {files: &tecles [[[Espai], pàgina següent], [[b], pàgina anterior], [[/], cerca una paraula], [[q], surt]], visibles: 1, actiu: 1}}
+      - tecla: b
+        pantalla:
+          - ' 1  Bus         2 EUR'
+          - ' 2  Hotel      95 EUR'
+          - ' 3  Pizza      12 EUR'
+          - ' 4  Bus         2 EUR'
+          - ' 5  Gelato      4 EUR'
+          - ' 6  Coffee      2 EUR'
+          - ' 7  Water       1 EUR'
+          - ' 8  Book       15 EUR'
+          - ' 9  Pizza      12 EUR'
+          - '10  Coffee      2 EUR'
+          - '11  Coffee      2 EUR'
+          - ':'
+        pau: I amb la b, tornes enrere. Ve de back.
+        veu: I amb la be, tornes enrere. Ve de back.
+        estat: {tecles: {files: *tecles, visibles: 2, actiu: 2}}
+
+  - titol: Cercar i sortir
+    continua: true
+    accions:
+      - ona: On és la despesa del museu? No ho vull mirar línia per línia.
+        cara: dubte
+      - tecla: /
+        pantalla:
+          - ' 1  Bus         2 EUR'
+          - ' 2  Hotel      95 EUR'
+          - ' 3  Pizza      12 EUR'
+          - ' 4  Bus         2 EUR'
+          - ' 5  Gelato      4 EUR'
+          - ' 6  Coffee      2 EUR'
+          - ' 7  Water       1 EUR'
+          - ' 8  Book       15 EUR'
+          - ' 9  Pizza      12 EUR'
+          - '10  Coffee      2 EUR'
+          - '11  Coffee      2 EUR'
+          - {text: '/Museum', tipus: escriu}
+        pau: Escriu una barra, i la paraula que busques.
+        estat: {tecles: {files: *tecles, visibles: 3, actiu: 3}}
+      - tecla: Retorn
+        pantalla:
+          - '36  Museum     18 EUR'
+          - '37  Pasta      14 EUR'
+          - '38  Hotel      95 EUR'
+          - '39  Postcard    1 EUR'
+          - '40  Water       1 EUR'
+          - '41  Taxi       22 EUR'
+          - '42  Bus         2 EUR'
+          - '43  Pizza      12 EUR'
+          - '44  Bus         2 EUR'
+          - '45  Book       15 EUR'
+          - '46  Gelato      4 EUR'
+          - ':'
+        ona: Hi ha anat directament! És la línia trenta-sis.
+        cara: alegre
+        estat: {tecles: {files: *tecles, visibles: 3, actiu: 3}, destaca: {text: Museum}}
+      - pau: I per sortir, la q, de quit.
+        veu: I per sortir, la cu, de quit.
+        estat: {destaca: null, tecles: {files: *tecles, visibles: 4, actiu: 4}}
+      - tecla: q
+        surt: true
+        ona: Torno a tenir el prompt.
+
+resum:
+  - {ona: "cat ensenya tot el fitxer. Va bé si és curt."}
+  - {pau: "head n’ensenya el principi, i tail, el final."}
+  - {ona: "less el llegeix a poc a poc, i se’n surt amb la q.", veu: "Less el llegeix a poc a poc, i se’n surt amb la cu."}

@@ -1,0 +1,92 @@
+# Entrar en un altre ordinador, amb l’Ona i la Berta. Sortides reals d’OpenSSH 9.6 (ubuntu:24.04): l’ordinador
+# de l’Ona i el servidor de la Berta, dos contenidors de la mateixa xarxa. La benvinguda del servidor és resumida.
+titol: Entrar en un altre ordinador
+capcalera: [Entrar en un altre ordinador, "ssh i scp"]
+personatges: [ona, berta]
+presentacio: {berta: Entrar en un altre ordinador.}
+objectiu:
+  ona: Avui aprendràs a fer servir un ordinador que tens lluny, i a enviar-hi un fitxer.
+  punts:
+    - Entrar-hi amb ssh
+    - Saber en quin ordinador ets
+    - Enviar-hi un fitxer amb scp
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: Entrar-hi
+    accions:
+      - berta: Ona, t’he fet un compte al meu servidor. Ja hi pots entrar!
+        estat: {diferencies: {titol: on ets, files: [[pc, l’ordinador de l’Ona, ets aquí], [server, el servidor de la Berta]]}}
+      - ona: Però si és a casa teva!
+        cara: sorpresa
+      - escriu: ssh ona@server
+        berta: Hi pots entrar des d’aquí, amb ssh. Vol dir secure shell, una shell segura.
+        veu: Hi pots entrar des d’aquí, amb essa essa hac. Vol dir secure shell, una shell segura.
+        nota: [ssh, secure shell]
+      - berta: Primer hi va el teu usuari. Després d’una arrova, el nom de l’ordinador.
+        nota: [ona@server, qui i on]
+      - executa: ["The authenticity of host 'server (172.20.0.2)' can't be established.", "…"]
+        demana: "Are you sure you want to continue connecting (yes/no)?"
+        berta: La primera vegada no el coneix, i et pregunta si te’n fies.
+      - respon: "yes"
+        sortida: ["Warning: Permanently added 'server' (ED25519) to the list of known hosts."]
+        demana: "ona@server's password:"
+        ona: Li dic que sí, i em demana una contrasenya.
+      - berta: La que t’he donat jo. Mentre l’escrius, no es veu.
+      - respon: ""
+        sortida: [Welcome to Ubuntu 24.04.5 LTS, "…"]
+        ona: Ja hi soc!
+        cara: alegre
+        estat: &dins {prompt: "ona@server:~$", diferencies: {titol: on ets, files: [[pc, l’ordinador de l’Ona], [server, el servidor de la Berta, ets aquí]]}}
+
+  - titol: On ets
+    estat: *dins
+    accions:
+      - berta: Mira el prompt. Ara hi diu server, el nom del meu ordinador.
+        estat: {destaca: {text: "ona@server"}}
+      - escriu: ls
+        berta: Si ara fas una llista, de quin ordinador serà?
+        mostra: {destaca: null}
+        pregunta: [De l’Ona, De la Berta]
+        correcta: 2
+        espera: 4.5
+      - executa: []
+        ona: Del teu! I la meva carpeta d’aquí encara és buida.
+      - berta: Tot el que escriguis es fa al servidor, fins que en surtis.
+      - escriu: exit
+        ona: Doncs en surto amb exit.
+      - executa: [logout, Connection to server closed.]
+        ona: Torno a ser al meu ordinador.
+        estat: {prompt: ~$, diferencies: {titol: on ets, files: [[pc, l’ordinador de l’Ona, ets aquí], [server, el servidor de la Berta]]}}
+
+  - titol: Enviar un fitxer
+    accions:
+      - ona: Et vull deixar una foto al servidor.
+      - escriu: "scp photo.jpg ona@server:"
+        berta: Fes servir scp, de secure copy, còpia segura. És com cp, però entre dos ordinadors.
+        veu: Fes servir essa ce pe, de secure copy, còpia segura. És com ce pe, però entre dos ordinadors.
+        nota: [scp, secure copy]
+      - berta: I no et deixis els dos punts del final! Volen dir la teva carpeta del servidor.
+        nota: ["ona@server:", allà]
+      - executa: []
+        demana: "ona@server's password:"
+        ona: Una altra vegada la contrasenya.
+      - respon: ""
+        sortida: ["photo.jpg             100%   47KB  52.8MB/s   00:00"]
+        ona: Cent per cent. Hi deu ser?
+        cara: dubte
+      - escriu: ssh ona@server ls
+        berta: Si poses una ordre al final, la fa al servidor i torna.
+        nota: [ls, es fa allà]
+      - executa: []
+        demana: "ona@server's password:"
+      - respon: ""
+        sortida: [photo.jpg]
+        ona: Hi és! I no m’he mogut de casa.
+        cara: alegre
+
+resum:
+  - {berta: "ssh obre una terminal en un altre ordinador, i exit en surt.", veu: "Essa essa hac obre una terminal en un altre ordinador, i exit en surt."}
+  - {ona: "El prompt et diu en quin ordinador ets."}
+  - {berta: "scp hi copia fitxers, amb dos punts al final.", veu: "Essa ce pe hi copia fitxers, amb dos punts al final."}

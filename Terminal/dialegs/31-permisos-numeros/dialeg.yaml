@@ -1,0 +1,100 @@
+# Permisos amb números, amb l’Ona i en Pau. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04, umask 022).
+titol: Permisos amb números
+capcalera: [Permisos amb números, "644, 600 i 755"]
+presentacio: {pau: Permisos amb números.}
+objectiu:
+  pau: Avui aprendràs a llegir i a escriure els permisos amb tres números.
+  punts:
+    - Què val cada permís
+    - D’on surten 644, 600 i 755
+    - Canviar-los amb chmod
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: Tres números
+    accions:
+      - ona: Escric un diari, i no vull que el llegeixi ningú més.
+      - escriu: ls -l diary.txt
+        ona: Miro qui el pot llegir ara.
+      - executa: ["-rw-r--r-- 1 ona ona 24 Dec 23 11:51 diary.txt"]
+        ona: Tothom! A cada tros hi ha una r, de read, llegir.
+        veu: Tothom! A cada tros hi ha una erra, de read, llegir.
+        cara: sorpresa
+        estat: {permisos: {cadena: "-rw-r--r--"}, destaca: {text: "-rw-r--r--"}}
+      - escriu: chmod 600 diary.txt
+        ona: En un web diuen que escrigui això. Però, què vol dir aquest número?
+        cara: dubte
+      - pau: Són tres números. El sis és per a tu, el primer zero, per al grup, i l’altre, per a la resta.
+        nota: ["600", usuari · grup · altres]
+
+  - titol: Què val cada permís
+    accions:
+      - pau: Cada permís té un valor. La r, de read, llegir, val quatre.
+        veu: Cada permís té un valor. La erra, de read, llegir, val quatre.
+        estat: {destaca: null, permisos: null, diferencies: {titol: què val cada permís, files: &valors [[r, "read · llegir", "4"], [w, "write · escriure", "2"], [x, "execute · executar", "1"]], visibles: 1}}
+      - pau: La w, de write, escriure, val dos. I la x, d’execute, executar, val u.
+        veu: La doble ve, de write, escriure, val dos. I la ics, d’execute, executar, val u.
+        estat: {diferencies: {titol: què val cada permís, files: *valors, visibles: 3}}
+      - ona: I el sis, d’on surt?
+        cara: dubte
+      - pau: Se sumen. Quatre de llegir i dos d’escriure.
+        estat: {diferencies: null, permisos: {cadena: "-rw-------", numeros: true, actiu: usuari}}
+      - ona: Sis! I zero és no tenir cap permís.
+        cara: alegre
+        estat: {permisos: {cadena: "-rw-------", numeros: true, actiu: [grup, altres], nota: "600"}}
+
+  - titol: Un fitxer privat
+    accions:
+      - escriu: chmod 600 diary.txt
+        ona: Doncs ara ja sé què faig.
+      - executa: []
+      - escriu: ls -l diary.txt
+        ona: Ho comprovo.
+      - executa: ["-rw------- 1 ona ona 24 Dec 23 11:51 diary.txt"]
+        ona: Només jo el puc llegir i canviar. Ja és privat!
+        cara: alegre
+        estat: {destaca: {text: "-rw-------"}}
+
+  - titol: Un fitxer normal
+    accions:
+      - ona: I per a una recepta, que sí que vull compartir?
+        cara: dubte
+        estat: {destaca: null, permisos: null}
+      - escriu: chmod 644 recipe.txt
+        pau: Posa-hi sis, quatre, quatre. És el més habitual en un fitxer.
+      - pau: Què podrà fer la resta de gent?
+        pregunta: [Només llegir-la, Llegir-la i canviar-la]
+        correcta: 1
+        espera: 4.5
+      - executa: []
+        ona: Només llegir-la. Quatre és una r, i prou.
+        veu: Només llegir-la. Quatre és una erra, i prou.
+        cara: alegre
+        estat: {permisos: {cadena: "-rw-r--r--", numeros: true, actiu: [grup, altres], nota: "644"}}
+
+  - titol: Un programa
+    accions:
+      - escriu: ./hello.sh
+        ona: També tinc un programa que em saluda, i no s’executa.
+        mostra: {permisos: null}
+      - executa: [{text: "bash: ./hello.sh: Permission denied", tipus: error}]
+        pau: Li falta la x, d’executar. Per a un programa, posa-hi set, cinc, cinc.
+        veu: Li falta la ics, d’executar. Per a un programa, posa-hi set, cinc, cinc.
+        cara: dubte
+      - escriu: chmod 755 hello.sh
+        pau: Set és quatre més dos més u. Tu ho pots fer tot.
+        mostra: {permisos: {cadena: "-rwxr-xr-x", numeros: true, actiu: usuari, nota: "755"}}
+      - executa: []
+        pau: I cinc és quatre més u. La resta el pot llegir i executar, però no canviar.
+        estat: {permisos: {cadena: "-rwxr-xr-x", numeros: true, actiu: [grup, altres], nota: "755"}}
+      - escriu: ./hello.sh
+        ona: Ho torno a provar.
+      - executa: ["Ciao, Ona!"]
+        ona: Funciona! I em saluda en italià.
+        cara: alegre
+
+resum:
+  - {pau: "r val 4, w val 2 i x val 1. Se sumen a cada tros.", veu: "La erra val quatre, la doble ve val dos, i la ics val u. Se sumen a cada tros."}
+  - {ona: "600 és privat, i 644, un fitxer normal.", veu: "Sis, zero, zero és privat, i sis, quatre, quatre, un fitxer normal."}
+  - {pau: "755 és per a un programa.", veu: "I set, cinc, cinc és per a un programa."}

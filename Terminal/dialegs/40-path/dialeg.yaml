@@ -1,0 +1,89 @@
+# On troba les ordres, amb l’Ona, en Pau i la Shell. Sortides reals de bash 5.2 (ubuntu:24.04).
+titol: On troba les ordres
+capcalera: [On troba les ordres, "PATH, la llista de carpetes"]
+personatges: [ona, pau, shell]
+presentacio: {pau: On troba les ordres.}
+objectiu:
+  pau: Avui aprendràs on busca la shell les ordres, i a afegir-hi una carpeta teva.
+  punts:
+    - Per què cal posar ./ davant del nom
+    - Què és la variable PATH
+    - Afegir-hi una carpeta
+estat:
+  casa: /home/ona
+  aqui: /home/ona/tools
+
+blocs:
+  - titol: No la troba
+    estat: {arbre: {home: {ona: {tools: [hello.sh]}}}}
+    accions:
+      - escriu: hello.sh
+        ona: Tinc un programa que em saluda. N’escric el nom, i ja està, oi?
+      - executa: [{text: "bash: hello.sh: command not found", tipus: error}]
+        ona: No el troba? Però si és en aquesta mateixa carpeta!
+        cara: sorpresa
+      - shell: És que no miro a la carpeta on ets. Només busco a les carpetes d’una llista.
+      - escriu: ./hello.sh
+        pau: El punt vol dir la carpeta on ets. Amb punt barra, li dius on és.
+        nota: [./, aquí mateix]
+      - executa: ["Ciao, Ona!"]
+        ona: Ara sí!
+        cara: alegre
+
+  - titol: La llista
+    accions:
+      - escriu: echo $PATH
+        shell: La meva llista és en una variable. Es diu PATH, que vol dir camí.
+        mostra: {arbre: null}
+      - executa: ["/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"]
+        pau: Són carpetes, separades per dos punts. Les mira en aquest ordre.
+        estat: &llista
+          diferencies:
+            titol: on busca la shell
+            files: [["1", /usr/local/sbin], ["2", /usr/local/bin], ["3", /usr/sbin], ["4", /usr/bin], ["5", /sbin], ["6", /bin]]
+      - escriu: which ls
+        ona: I l’ordre ls, on és?
+        veu: I l’ordre ela essa, on és?
+      - executa: [/usr/bin/ls]
+        pau: which, que vol dir quin, t’ho diu. És a la quarta carpeta de la llista.
+        veu: Which, que vol dir quin, t’ho diu. És a la quarta carpeta de la llista.
+        estat: {destaca: {text: /usr/bin}}
+
+  - titol: Afegir una carpeta
+    estat: *llista
+    accions:
+      - escriu: PATH="$PATH:$HOME/tools"
+        pau: Afegeix la teva carpeta al final. Primer, la llista que ja hi ha.
+        nota: [$PATH, la llista d’ara]
+      - pau: Després, dos punts i la teva carpeta.
+        nota: [":$HOME/tools", i la teva]
+      - ona: I si em deixo la llista que ja hi ha?
+        cara: dubte
+        pregunta: [No passa res, No trobarà ni ls]
+        correcta: 2
+        espera: 4.5
+      - shell: Llavors només miraria a la teva, i no trobaria ni ls.
+        veu: Llavors només miraria a la teva, i no trobaria ni ela essa.
+      - executa: []
+        estat:
+          diferencies:
+            titol: on busca la shell
+            files: [["1", /usr/local/sbin], ["2", /usr/local/bin], ["3", /usr/sbin], ["4", /usr/bin], ["5", /sbin], ["6", /bin], ["7", /home/ona/tools, nova]]
+      - escriu: hello.sh
+        ona: Ho provo sense el punt barra.
+      - executa: ["Ciao, Ona!"]
+        ona: Ara el troba!
+        cara: alegre
+      - escriu: cd ~
+        ona: I si marxo a una altra carpeta?
+      - executa: []
+        estat: {aqui: /home/ona}
+      - escriu: hello.sh
+      - executa: ["Ciao, Ona!"]
+        shell: Tant és on siguis. El trobo a la meva llista.
+      - pau: Això dura fins que tanquis la terminal. Per guardar-ho, cal escriure-ho al fitxer de configuració.
+
+resum:
+  - {shell: "Busco les ordres a les carpetes de PATH."}
+  - {ona: "Amb ./ davant, dius que és a la carpeta on ets.", veu: "Amb punt barra davant, dius que és a la carpeta on ets."}
+  - {pau: "Per afegir-n’hi una, posa primer la llista que ja hi ha."}

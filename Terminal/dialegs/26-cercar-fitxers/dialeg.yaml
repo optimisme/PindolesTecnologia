@@ -1,0 +1,89 @@
+# Cercar fitxers, amb l’Ona i en Pau. Sortides reals de bash 5.2 i GNU find 4.9 (ubuntu:24.04), i del find de macOS.
+# find escriu els noms en l’ordre del disc, no en ordre alfabètic.
+titol: Cercar fitxers
+capcalera: [Cercar fitxers, "find per nom, tipus i data"]
+presentacio: {pau: Cercar fitxers.}
+objectiu:
+  pau: Avui aprendràs a trobar un fitxer quan no saps on és.
+  punts:
+    - Cercar-lo pel nom
+    - Triar entre fitxers i carpetes
+    - Trobar els que has canviat avui
+estat:
+  casa: /home/ona
+  aqui: /home/ona
+  arrel: /home/ona
+  arbre: {home: {ona: {photos: {rome: [beach.jpg, sunset.jpg], cat.jpg: fitxer}, trips: {paris: [hotels.txt, plan-old.txt], rome: [hotels.txt, plan.txt]}, work: [notes.txt]}}}
+
+blocs:
+  - titol: Pel nom
+    accions:
+      - ona: On vaig desar el pla de Roma? Tinc carpetes a tot arreu.
+        cara: dubte
+        estat: {arbre: null}
+      - escriu: find . -name plan.txt
+        pau: Demana-ho a find. Primer, on ha de buscar. El punt és la carpeta on ets.
+        nota: [., aquí i a dins]
+      - pau: I després, què busques. Amb name, el nom.
+        nota: [-name, el nom]
+      - executa: [./trips/rome/plan.txt]
+        ona: Era dins de trips, a la carpeta rome!
+        cara: alegre
+        estat: {arbre: &tot {home: {ona: {photos: {rome: [beach.jpg, sunset.jpg], cat.jpg: fitxer}, trips: {paris: [hotels.txt, plan-old.txt], rome: [hotels.txt, plan.txt]}, work: [notes.txt]}}}, ressalta: [/home/ona/trips/rome/plan.txt]}
+      - pau: find ha entrat a totes les carpetes, una per una.
+        veu: Find ha entrat a totes les carpetes, una per una.
+
+  - titol: Amb un comodí
+    accions:
+      - ona: I si no recordo el nom sencer?
+        cara: dubte
+        estat: {ressalta: null}
+      - escriu: find . -name "*.jpg"
+        pau: Fes servir un asterisc, que val per qualsevol text. Aquí, totes les fotos.
+        nota: ['*', qualsevol text]
+      - executa: [./photos/cat.jpg, ./photos/rome/sunset.jpg, ./photos/rome/beach.jpg]
+        ona: Tres fotos, i en carpetes diferents. Per què hi poses cometes?
+        estat: {ressalta: [/home/ona/photos/cat.jpg, /home/ona/photos/rome/sunset.jpg, /home/ona/photos/rome/beach.jpg]}
+      - pau: Perquè l’asterisc arribi sencer a find. Sense cometes, la shell el podria canviar abans.
+
+  - titol: Pel tipus
+    accions:
+      - escriu: find . -type d
+        pau: També pots triar el tipus. La d és de directory, carpeta.
+        veu: També pots triar el tipus. La de és de directory, carpeta.
+        nota: [-type d, només carpetes]
+        mostra: {ressalta: null}
+      - executa: [., ./work, ./photos, ./photos/rome, ./trips, ./trips/rome, ./trips/paris]
+        ona: Ara no surt cap fitxer. Només carpetes!
+        estat: {ressalta: [/home/ona/work, /home/ona/photos, /home/ona/photos/rome, /home/ona/trips, /home/ona/trips/rome, /home/ona/trips/paris]}
+      - pau: I amb una f, de file, només sortirien els fitxers.
+        veu: I amb una efa, de file, només sortirien els fitxers.
+
+  - titol: Per la data
+    accions:
+      - ona: Avui he canviat un parell de fitxers, i no sé quins.
+        cara: dubte
+        estat: {ressalta: null}
+      - escriu: find . -mtime -1
+        pau: Busca per la data. La m és de modified, canviat, i time, temps.
+        veu: Busca per la data. La ema és de modified, canviat, i time, temps.
+        nota: [-mtime, quan ha canviat]
+      - pau: Què deu voler dir, menys u?
+        pregunta: [Fa menys d’un dia, Fa més d’un dia]
+        correcta: 1
+        espera: 4.5
+      - executa: [./work/notes.txt, ./trips/rome/hotels.txt]
+        ona: Fa menys d’un dia. Són aquests dos!
+        cara: alegre
+        estat: {ressalta: [/home/ona/work/notes.txt, /home/ona/trips/rome/hotels.txt]}
+      - pau: I amb més set, sortirien els que fa més d’una setmana que no toques.
+
+  - titol: Al Mac
+    accions:
+      - pau: Un detall, si tens un Mac. Digues sempre on ha de buscar, encara que sigui un punt.
+        estat: {arbre: null, ressalta: null, diferencies: {titol: find -name plan.txt, files: [[Linux, ./trips/rome/plan.txt], [macOS, "find: illegal option -- n"]]}}
+      - ona: D’acord. Primer, on. Després, què.
+
+resum:
+  - {pau: "find busca a partir d’una carpeta i a tot el que hi ha a dins.", veu: "Find busca a partir d’una carpeta, i a tot el que hi ha a dins."}
+  - {ona: "-name busca pel nom, -type pel tipus i -mtime per la data.", veu: "Amb name busques pel nom, amb type, pel tipus, i amb ema time, per la data."}

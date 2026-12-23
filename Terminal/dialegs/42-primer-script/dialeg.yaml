@@ -1,0 +1,138 @@
+# El primer script, amb l’Ona i en Pau. Sortides reals de bash 5.2 i pantalles de GNU nano 7.2, de 53 columnes
+# i 13 files (ubuntu:24.04).
+titol: El primer script
+capcalera: [El primer script, "Un programa fet per tu"]
+presentacio: {pau: El primer script.}
+objectiu:
+  pau: Avui aprendràs a escriure un programa petit, i a donar-li informació.
+  punts:
+    - Escriure’l amb nano
+    - Donar-li permís per executar-se
+    - Passar-li un nom
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: Escriure’l
+    accions:
+      - ona: Vull fer un programa que saludi els meus amics.
+        cara: alegre
+      - escriu: nano hello.sh
+        pau: Doncs escriu un script. És un fitxer amb ordres, i sol acabar en .sh.
+        veu: Doncs escriu un script. És un fitxer amb ordres, i sol acabar en punt essa hac.
+      - pantalla:
+          - {text: '  GNU nano 7.2           hello.sh *', tipus: barra}
+          - {text: '#!/bin/bash', tipus: escriu}
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - '                    [ New File ]'
+          - '^G Help      ^O Write Out ^W Where Is  ^K Cut'
+          - '^X Exit      ^R Read File ^\ Replace   ^U Paste'
+        pau: La primera línia sempre és aquesta. Diu quin programa l’ha de llegir, bash.
+        estat: {document: {nom: hello.sh, linies: ["#!/bin/bash"], ressalta: [1, 1], nota: qui el llegeix}}
+      - tecla: ""
+        pantalla:
+          - {text: '  GNU nano 7.2           hello.sh *', tipus: barra}
+          - '#!/bin/bash'
+          - {text: 'echo "Ciao, friend!"', tipus: escriu}
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - '^G Help      ^O Write Out ^W Where Is  ^K Cut'
+          - '^X Exit      ^R Read File ^\ Replace   ^U Paste'
+        ona: I a sota hi poso l’ordre, com si l’escrivís a la terminal.
+        estat: {document: {nom: hello.sh, linies: ["#!/bin/bash", 'echo "Ciao, friend!"'], ressalta: [2, 2], nota: què fa}}
+      - tecla: Ctrl+O
+        pantalla:
+          - {text: '  GNU nano 7.2           hello.sh *', tipus: barra}
+          - '#!/bin/bash'
+          - 'echo "Ciao, friend!"'
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - {text: 'File Name to Write: hello.sh', tipus: barra}
+          - '^G Help      M-D DOS FormaM-A Append   M-B Backup Fil'
+          - '^C Cancel    M-M Mac FormaM-P Prepend  ^T Browse'
+        ona: El deso amb Control i O, i Retorn.
+        veu: El deso amb Control i o, i Retorn.
+      - tecla: Retorn
+        pantalla:
+          - {text: '  GNU nano 7.2           hello.sh', tipus: barra}
+          - '#!/bin/bash'
+          - 'echo "Ciao, friend!"'
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - ''
+          - '                  [ Wrote 2 lines ]'
+          - '^G Help      ^O Write Out ^W Where Is  ^K Cut'
+          - '^X Exit      ^R Read File ^\ Replace   ^U Paste'
+      - tecla: Ctrl+X
+        surt: true
+        ona: I surto amb Control i X.
+        veu: I surto amb Control i ics.
+
+  - titol: Executar-lo
+    estat: {document: {nom: hello.sh, linies: ["#!/bin/bash", 'echo "Ciao, friend!"']}}
+    accions:
+      - escriu: ./hello.sh
+        ona: Ara l’executo, amb punt barra, perquè és en aquesta carpeta.
+      - executa: [{text: "bash: ./hello.sh: Permission denied", tipus: error}]
+        ona: No tinc permís? Però si l’acabo d’escriure jo!
+        cara: sorpresa
+      - escriu: chmod +x hello.sh
+        pau: Un fitxer nou no es pot executar. Afegeix-hi la x, d’execute.
+        veu: Un fitxer nou no es pot executar. Afegeix-hi la ics, d’execute.
+        nota: [+x, es pot executar]
+      - executa: []
+      - escriu: ./hello.sh
+        ona: Un altre cop.
+      - executa: ["Ciao, friend!"]
+        ona: El meu primer programa!
+        cara: alegre
+
+  - titol: Donar-li un nom
+    estat: {document: {nom: hello.sh, linies: ["#!/bin/bash", 'echo "Ciao, friend!"']}}
+    accions:
+      - ona: Però a tothom li diu friend, amic. Vull que digui el nom de cadascú.
+      - pau: Canvia friend per $1. Vol dir la primera paraula que escrius després del programa.
+        veu: Canvia friend per dòlar u. Vol dir la primera paraula que escrius després del programa.
+        estat: {document: {nom: hello.sh, linies: ["#!/bin/bash", 'echo "Ciao, $1!"'], ressalta: [2, 2], nota: canviada}}
+      - escriu: ./hello.sh Berta
+        ona: Ja ho he canviat amb nano. Ara, després del programa, hi escric Berta.
+        nota: [Berta, $1]
+      - pau: Què dirà?
+        pregunta: ["Ciao, Berta!", "Ciao, $1!"]
+        correcta: 1
+        espera: 4.5
+      - executa: ["Ciao, Berta!"]
+        ona: La saluda pel nom!
+        cara: alegre
+      - escriu: ./hello.sh Nil
+        ona: I ara, en Nil.
+        nota: [Nil, $1]
+      - executa: ["Ciao, Nil!"]
+        pau: Un sol programa, i serveix per a tothom.
+
+resum:
+  - {pau: "Un script és un fitxer amb ordres, i la primera línia diu qui el llegeix."}
+  - {ona: "Amb chmod +x, es pot executar.", veu: "Amb chmod més ics, es pot executar."}
+  - {pau: "$1 és la primera paraula que escrius després del nom.", veu: "Dòlar u és la primera paraula que escrius després del nom."}

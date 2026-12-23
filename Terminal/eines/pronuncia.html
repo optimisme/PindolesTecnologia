@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose the pronunciation</title>
+<style>
+  :root { --bg:#101318; --panel:#171b22; --line:#2b323d; --text:#e2e6ec; --dim:#98a2b0; --ok:#2dd4a7; --okbg:#123a31; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.45 system-ui, sans-serif }
+  header { position:sticky; top:0; z-index:1; background:var(--bg); border-bottom:1px solid var(--line); padding:14px 20px }
+  header > div, main { max-width:920px; margin:auto }
+  h1 { font-size:20px; margin:0 0 8px }
+  .bar { display:flex; gap:12px; align-items:center; flex-wrap:wrap }
+  progress { flex:1; min-width:120px; accent-color:var(--ok) }
+  main { padding:8px 20px 80px }
+  h2 { font-size:18px; margin:32px 0 10px }
+  .word { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin:8px 0;
+          display:grid; grid-template-columns:170px 1fr; gap:10px 16px; align-items:center }
+  .word.done { border-color:var(--ok) }
+  .word b { font:600 19px ui-monospace, Menlo, monospace; overflow-wrap:anywhere }
+  .opts { display:flex; flex-wrap:wrap; gap:8px }
+  .opt { display:flex; border:1px solid var(--line); border-radius:9px; overflow:hidden }
+  button { font:inherit; color:inherit; background:none; border:0; padding:8px 12px; cursor:pointer; min-height:42px }
+  button:hover { background:#222833 }
+  button:focus-visible, input:focus-visible { outline:2px solid var(--ok); outline-offset:-2px }
+  .play { border-right:1px solid var(--line); color:var(--ok) }
+  .playing { background:var(--okbg) }
+  [aria-pressed=true] { background:var(--ok); color:#04241c; font-weight:600 }
+  .solid { background:var(--okbg); border-radius:9px }
+  input { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:9px;
+          padding:8px 12px; width:100%; grid-column:2 }
+  textarea { width:100%; height:90px; margin-top:10px; background:var(--panel); color:var(--text); border:1px solid var(--line) }
+  p { color:var(--dim); margin:6px 0 }
+  @media (max-width:640px) { .word { grid-template-columns:1fr } input { grid-column:1 } }
+</style>
+<header><div>
+  <h1>Choose the pronunciation</h1>
+  <div class="bar"><progress id="bar" value="0"></progress><span id="count"></span>
+    <button class="solid" id="next">Next undecided</button><button class="solid" id="copy">Copy my choices</button></div>
+  <textarea id="out" readonly hidden aria-label="Your choices"></textarea>
+</div></header>
+<main id="main">
+  <p>▶ plays an option. Click its name to choose it. If none is right, choose “None” and write how it should sound.</p>
+</main>
+<script>
+const DATA = /*DADES*/[], KEY = 'pronuncia-v2';
+let S = {}; try { S = JSON.parse(localStorage.getItem(KEY)) || {} } catch {}
+const $ = id => document.getElementById(id), words = DATA.flatMap(g => g.paraules), cards = {};
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e };
+let audio, token = 0;
+function play(o, btn) {
+  if (audio) audio.pause();
+  document.querySelectorAll('.playing').forEach(b => b.classList.remove('playing'));
+  audio = new Audio('data:audio/mp4;base64,' + o.a); btn.classList.add('playing');
+  return new Promise(ok => { audio.onended = () => { btn.classList.remove('playing'); ok() }; audio.play() });
+}
+const decided = w => S[w.w] && (S[w.w].c !== 'none' || (S[w.w].n || '').trim());
+function refresh() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)) } catch {}
+  for (const w of words) {
+    const s = S[w.w] || {}, k = cards[w.w];
+    k.card.classList.toggle('done', !!decided(w));
+    k.pick.forEach((b, i) => b.setAttribute('aria-pressed', s.c === (i < w.o.length ? w.o[i].t : 'none')));
+    k.note.hidden = s.c !== 'none';
+  }
+  const n = words.filter(decided).length;
+  $('bar').max = words.length; $('bar').value = n; $('count').textContent = `${n} of ${words.length}`;
+  if (!$('out').hidden) $('out').value = result();
+}
+function result() {
+  return words.filter(w => S[w.w]).map(w => { const s = S[w.w];
+    return `${w.w}: ${s.c === 'none' ? 'NONE ' + (s.n || '') : s.c}` }).join('\n');
+}
+for (const g of DATA) {
+  $('main').append(el('h2', { textContent: g.titol }));
+  for (const w of g.paraules) {
+    const pick = [], plays = [], opts = el('div', { className: 'opts' });
+    const choose = c => { S[w.w] = { ...S[w.w], c }; refresh() };
+    for (const o of w.o) {
+      const p = el('button', { className: 'play', textContent: '▶' }); p.setAttribute('aria-label', `Play ${o.t}`);
+      p.onclick = () => { token++; play(o, p) };
+      const b = el('button', { textContent: o.t, onclick: () => choose(o.t) });
+      plays.push([o, p]); pick.push(b); opts.append(el('div', { className: 'opt' }, p, b));
+    }
+    const none = el('button', { textContent: 'None', onclick: () => { choose('none'); note.focus() } });
+    pick.push(none); opts.append(el('div', { className: 'opt' }, none));
+    const all = el('button', { className: 'solid', textContent: '▶ all', onclick: async () => {
+      const mine = ++token; for (const [o, p] of plays) { if (mine !== token) return; await play(o, p) } } });
+    all.setAttribute('aria-label', `Play all options for ${w.w}`);
+    const note = el('input', { value: S[w.w]?.n || '', placeholder: 'How should it sound? For example: còmit',
+      oninput: () => { S[w.w].n = note.value; refresh() } });
+    note.setAttribute('aria-label', `How ${w.w} should sound`);
+    const card = el('div', { className: 'word' }, el('div', {}, el('b', { textContent: w.w }), ' ', all), opts, note);
+    cards[w.w] = { card, pick, note }; $('main').append(card);
+  }
+}
+$('next').onclick = () => { const w = words.find(w => !decided(w)); if (w) cards[w.w].card.scrollIntoView({ block: 'center', behavior: 'smooth' }) };
+$('copy').onclick = async () => {
+  $('out').hidden = false; $('out').value = result(); $('out').select();
+  try { await navigator.clipboard.writeText(result()) } catch { document.execCommand('copy') }
+  $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy my choices', 1500);
+};
+refresh();
+</script>
+</html>

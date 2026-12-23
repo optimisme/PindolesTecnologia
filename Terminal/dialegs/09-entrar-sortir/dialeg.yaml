@@ -1,0 +1,97 @@
+# Entrar i sortir, amb l’Ona i en Pau. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04).
+titol: Entrar i sortir
+capcalera: [Entrar i sortir, "Canviar de carpeta amb cd"]
+presentacio: {pau: Entrar i sortir.}
+objectiu:
+  pau: Avui aprendràs a anar d’una carpeta a una altra.
+  punts:
+    - Entrar en una carpeta amb cd
+    - Pujar a la de dalt amb cd ..
+    - Tornar de cop a la carpeta personal
+estat:
+  casa: /home/ona
+  aqui: /home/ona
+  arbre: {home: {ona: {trip: {hotels: {}, photos: [beach.jpg, sunset.jpg], plan.txt: fitxer}, work: {}}}}
+
+blocs:
+  - titol: Entrem
+    accions:
+      - ona: Vull veure les fotos del viatge. Són a photos, dins de trip.
+      - escriu: cd trip
+        pau: Per entrar en una carpeta, cd. Ve de change directory, canvia de carpeta.
+        veu: Per entrar en una carpeta, ce de. Ve de change directory, canvia de carpeta.
+      - executa: []
+        ona: No ha dit res. Ha funcionat?
+        cara: dubte
+        estat: {aqui: /home/ona/trip, salt: {cami: [/home/ona, /home/ona/trip]}}
+      - pau: Sí! Fixa’t en el prompt, que ara diu trip. Si tot va bé, cd no escriu res.
+        veu: Sí! Fixa’t en el prompt, que ara diu trip. Si tot va bé, ce de no escriu res.
+        nota: ["~/trip$", ara som a trip]
+      - escriu: cd photos
+        ona: Doncs entro a photos.
+      - executa: []
+        estat: {aqui: /home/ona/trip/photos, salt: {cami: [/home/ona/trip, /home/ona/trip/photos]}}
+      - escriu: ls
+        ona: I miro què hi ha.
+      - executa: ["beach.jpg  sunset.jpg"]
+        ona: Les meves fotos!
+        cara: alegre
+
+  - titol: Pugem
+    accions:
+      - ona: Ara vull tornar enrere, a trip.
+      - escriu: cd ..
+        pau: Escriu cd, un espai i dos punts. Els dos punts són la carpeta de dalt.
+        veu: Escriu ce de, un espai i dos punts. Els dos punts són la carpeta de dalt.
+      - executa: []
+        ona: Torno a ser a trip.
+        estat: {aqui: /home/ona/trip, salt: {cami: [/home/ona/trip/photos, /home/ona/trip]}}
+      - escriu: cd ..
+        pau: I si ho fas un altre cop, on aniràs a parar?
+        pregunta: [A photos, A la carpeta personal, Enlloc]
+        correcta: 2
+        espera: 4.5
+      - executa: []
+        ona: A la carpeta personal! Cada cop pujo un nivell.
+        cara: alegre
+        estat: {aqui: /home/ona, salt: {cami: [/home/ona/trip, /home/ona]}}
+
+  - titol: Un pas rere l’altre
+    accions:
+      - escriu: cd photos
+        ona: Doncs ara torno a les fotos.
+      - executa: [{text: "bash: cd: photos: No such file or directory", tipus: error}]
+        ona: No la troba! Però si abans hi he entrat.
+        cara: sorpresa
+        estat: {fantasma: {ruta: /home/ona/photos, nota: aquí no hi és}}
+      - pau: Abans eres a trip. cd busca photos dins de la carpeta on ets, i ara ets a dalt.
+        veu: Abans eres a trip. Ce de busca photos dins de la carpeta on ets, i ara ets a dalt.
+      - escriu: cd trip/photos
+        pau: Pots fer els dos passos alhora. Primer trip, una barra, i després photos.
+      - executa: []
+        ona: Dues carpetes amb una sola ordre!
+        cara: alegre
+        estat:
+          aqui: /home/ona/trip/photos
+          salt: {cami: [/home/ona, /home/ona/trip, /home/ona/trip/photos]}
+
+  - titol: Dues dreceres
+    accions:
+      - escriu: cd
+        pau: Si et perds, escriu cd tot sol.
+        veu: Si et perds, escriu ce de, tot sol.
+      - executa: []
+        ona: Soc a la carpeta personal, de cop!
+        estat: {aqui: /home/ona, salt: {cami: [/home/ona/trip/photos, /home/ona]}}
+      - escriu: cd -
+        pau: I cd guionet et torna a la carpeta d’abans.
+        veu: I ce de guionet, et torna a la carpeta d’abans.
+      - executa: [/home/ona/trip/photos]
+        ona: Torno a ser amb les fotos. I aquest cop, sí que escriu on soc.
+        cara: alegre
+        estat: {aqui: /home/ona/trip/photos, salt: {cami: [/home/ona, /home/ona/trip/photos]}}
+
+resum:
+  - {ona: "cd i un nom: entrem en una carpeta.", veu: "Amb ce de i un nom, entrem en una carpeta."}
+  - {pau: "cd .. puja a la carpeta de dalt.", veu: "Amb ce de, espai, dos punts, pugem a la carpeta de dalt."}
+  - {ona: "cd tot sol torna a la carpeta personal.", veu: "I ce de tot sol, ens torna a la carpeta personal."}

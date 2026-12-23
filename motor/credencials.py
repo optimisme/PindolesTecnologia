@@ -6,7 +6,7 @@ import re
 
 from motor import ARREL as ROOT
 ALLOWED = {f'{prefix}_{name}' for prefix in ('AZURE_SPEECH', 'SPEECH')
-           for name in ('KEY', 'ENDPOINT', 'REGION')}
+           for name in ('KEY', 'ENDPOINT', 'REGION')} | {'ELEVENLABS_API_KEY'}
 
 
 def load_speech_environment():

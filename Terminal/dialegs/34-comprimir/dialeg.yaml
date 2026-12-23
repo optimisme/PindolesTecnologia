@@ -1,0 +1,112 @@
+# Comprimir, amb l’Ona i en Nil. Sortides reals de Zip 3.0, UnZip 6.0 i GNU tar 1.35 (ubuntu:24.04).
+# Cadascú és al seu ordinador, i per això té la seva terminal.
+titol: Comprimir
+capcalera: [Comprimir, "zip, unzip i tar"]
+personatges: [ona, nil]
+presentacio: {nil: Comprimir.}
+terminals: true
+objectiu:
+  ona: Avui aprendràs a posar una carpeta sencera en un sol fitxer, i a treure-la’n.
+  punts:
+    - Fer un zip i obrir-lo
+    - Fer un tar.gz i obrir-lo
+    - Què vol dir cada lletra de tar
+estat:
+  prompt: ona$
+
+blocs:
+  - titol: Un sol fitxer
+    accions:
+      - nil: Ona, m’envies la carpeta del viatge a Roma?
+      - escriu: ls trip
+        usuari: ona
+        ona: I tant! Però hi ha uns quants fitxers.
+      - executa: [beach.jpg  museum.jpg  notes.txt]
+        nil: Posa’ls tots en un de sol. Serà més fàcil d’enviar.
+        estat: {casa: /home/ona, arrel: /home/ona, arbre: {home: {ona: {trip: [beach.jpg, museum.jpg, notes.txt]}}}}
+      - escriu: zip -r trip.zip trip
+        usuari: ona
+        ona: Faig un zip. Primer va el nom del fitxer nou i, després, la carpeta que hi poso.
+        nota: [trip.zip, el fitxer nou]
+      - ona: I la r és de recursive, amb tot el que hi ha a dins.
+        veu: I la erra és de recursive, amb tot el que hi ha a dins.
+        nota: [-r, recursive]
+      - executa: ["  adding: trip/ (stored 0%)", "  adding: trip/museum.jpg (deflated 0%)", "  adding: trip/notes.txt (deflated 94%)", "  adding: trip/beach.jpg (deflated 0%)"]
+        ona: Les notes ocupen molt menys. Les fotos, igual, perquè un jpg ja està comprimit.
+        veu: Les notes ocupen molt menys. Les fotos, igual, perquè un jota pe ge ja està comprimit.
+        estat: {destaca: {text: "deflated 94%"}, ressalta: [/home/ona/trip.zip], arbre: {home: {ona: {trip: [beach.jpg, museum.jpg, notes.txt], trip.zip: fitxer}}}}
+      - nil: I la carpeta trip, encara la tens?
+        cara: dubte
+        estat: {arbre: null, ressalta: null}
+        pregunta: ["Sí, el zip és una còpia", "No, ara és dins del zip"]
+        correcta: 1
+        espera: 4.5
+      - escriu: ls
+        usuari: ona
+        ona: Ho miro.
+        mostra: {destaca: null}
+      - executa: [paris  trip  trip.zip]
+        ona: Sí! El zip n’és una còpia. Te l’envio.
+        cara: alegre
+        estat: {arbre: {home: {ona: {trip: [beach.jpg, museum.jpg, notes.txt], trip.zip: fitxer}}}, ressalta: [/home/ona/trip, /home/ona/trip.zip]}
+
+  - titol: Obrir el zip
+    accions:
+      - escriu: unzip trip.zip
+        usuari: nil
+        nil: Ja el tinc! Per obrir-lo, unzip.
+        mostra: {ressalta: null, casa: /home/nil, arrel: /home/nil, arbre: {home: {nil: {trip.zip: fitxer}}}}
+      - executa: ["Archive:  trip.zip", "   creating: trip/", "  inflating: trip/museum.jpg", "  inflating: trip/notes.txt", "  inflating: trip/beach.jpg"]
+        nil: Ha creat la carpeta trip, amb tot a dins.
+        cara: alegre
+        estat: {ressalta: [/home/nil/trip], arbre: {home: {nil: {trip: [beach.jpg, museum.jpg, notes.txt], trip.zip: fitxer}}}}
+      - ona: I un zip també s’obre a Windows i al Mac, amb un doble clic.
+
+  - titol: Fer un tar
+    accions:
+      - nil: Jo també trobo fitxers que acaben en tar.gz. Què són?
+        veu: Jo també trobo fitxers que acaben en tar punt ge zeta. Què són?
+        cara: dubte
+        estat: {arbre: null, ressalta: null}
+      - escriu: tar -czf paris.tar.gz paris
+        usuari: ona
+        ona: El mateix, però fet amb tar. A Linux es fa servir molt. Te’n faig un de París.
+      - ona: La c és de create, crear.
+        veu: La ce és de create, crear.
+        estat: {diferencies: {titol: les lletres de tar, files: &lletres [[c, "create · crea"], [z, "gzip · comprimeix"], [f, "file · el fitxer"], [x, "extract · treu"]], visibles: 1}}
+      - ona: La z és de gzip, i vol dir que el comprimeix.
+        veu: La zeta és de ge zip, i vol dir que el comprimeix.
+        estat: {diferencies: {titol: les lletres de tar, files: *lletres, visibles: 2}}
+      - ona: I la f és de file, fitxer. Just després hi va el nom.
+        veu: I la efa és de file, fitxer. Just després hi va el nom.
+        estat: {diferencies: {titol: les lletres de tar, files: *lletres, visibles: 3}}
+      - executa: []
+      - escriu: ls
+        usuari: ona
+        ona: No diu res. A veure si hi és.
+      - executa: [paris  paris.tar.gz  trip  trip.zip]
+        ona: Aquí el tens!
+        cara: alegre
+
+  - titol: Obrir el tar
+    accions:
+      - escriu: tar -xzf paris.tar.gz
+        usuari: nil
+        nil: I per obrir-lo?
+        cara: dubte
+      - ona: Canvia la c per una x, d’extract, treure. La resta és igual.
+        veu: Canvia la ce per una ics, d’extract, treure. La resta és igual.
+        estat: {diferencies: {titol: les lletres de tar, files: *lletres, visibles: 4}}
+      - executa: []
+      - escriu: ls paris
+        usuari: nil
+        nil: A veure París!
+      - executa: [river.jpg  tower.jpg]
+        nil: El riu i la torre. Ja hi vull anar!
+        cara: alegre
+      - ona: Compte! Si ja tens una carpeta paris, tar en substitueix els fitxers sense preguntar.
+
+resum:
+  - {ona: "zip -r fa un zip, i unzip l’obre.", veu: "Zip, guionet erra, fa un zip, i unzip l’obre."}
+  - {nil: "tar -czf fa un tar.gz, i tar -xzf l’obre.", veu: "Tar, amb ce zeta efa, fa un tar punt ge zeta, i amb ics zeta efa, l’obre."}
+  - {ona: "La carpeta original no canvia."}

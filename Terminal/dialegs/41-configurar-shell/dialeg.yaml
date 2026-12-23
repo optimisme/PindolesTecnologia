@@ -1,0 +1,91 @@
+# Configurar la shell, amb l’Ona i en Pau. Sortides reals de bash 5.2 i del .bashrc d’Ubuntu (ubuntu:24.04).
+titol: Configurar la shell
+capcalera: [Configurar la shell, "Dreceres que no es perden"]
+presentacio: {pau: Configurar la shell.}
+objectiu:
+  ona: Avui aprendràs a posar un nom curt a una ordre llarga, i a guardar-lo.
+  punts:
+    - Crear una drecera amb alias
+    - Guardar-la al fitxer de configuració
+    - Tornar-lo a llegir amb source
+estat:
+  casa: /home/ona
+  aqui: /home/ona
+
+blocs:
+  - titol: Un nom curt
+    estat: {arbre: {home: {ona: {travel: {"2027": {rome: {}}}}}}}
+    accions:
+      - ona: Cada dia vaig a la mateixa carpeta, i el camí és molt llarg!
+      - escriu: alias trip='cd ~/travel/2027/rome'
+        pau: Posa-li un nom curt amb alias, que vol dir sobrenom.
+        nota: [trip, el nom curt]
+      - pau: Després de l’igual, l’ordre sencera, entre cometes.
+        nota: ["'cd ~/travel/2027/rome'", l’ordre]
+      - executa: []
+      - escriu: trip
+        ona: I ara només escric trip.
+      - executa: []
+        ona: Ja hi soc, amb una sola paraula!
+        cara: alegre
+        estat: {aqui: /home/ona/travel/2027/rome, salt: {cami: [/home/ona, /home/ona/travel/2027/rome]}}
+
+  - titol: Desapareix
+    estat: {aqui: /home/ona}
+    accions:
+      - ona: L’endemà, obro una altra terminal.
+      - escriu: trip
+        pau: Creus que encara funcionarà?
+        pregunta: ["Sí", "No"]
+        correcta: 2
+        espera: 4.5
+      - executa: [{text: "bash: trip: command not found", tipus: error}]
+        ona: L’he perdut!
+        cara: trista
+      - pau: Un àlies desapareix quan tanques la terminal.
+
+  - titol: Guardar-lo
+    accions:
+      - pau: Però cada vegada que n’obres una, bash llegeix un fitxer de la teva carpeta, .bashrc.
+        veu: Però cada vegada que n’obres una, bash llegeix un fitxer de la teva carpeta, punt bash erra ce.
+        estat: {arbre: null, document: {nom: ~/.bashrc, linies: ["…", "  fi", "fi"], nota: es llegeix en obrir}}
+      - escriu: echo "alias trip='cd ~/travel/2027/rome'" >> ~/.bashrc
+        pau: Afegeix-hi l’àlies al final. Posa dos signes, perquè amb un esborraries el que ja hi ha.
+        nota: [">>", al final]
+      - executa: []
+        estat: {document: &nou {nom: ~/.bashrc, linies: ["…", "  fi", "fi", "alias trip='cd ~/travel/2027/rome'"], noves: 1}}
+      - escriu: tail -n 2 ~/.bashrc
+        ona: Miro com acaba el fitxer.
+      - executa: [fi, "alias trip='cd ~/travel/2027/rome'"]
+        ona: L’àlies és a l’última línia.
+        estat: {destaca: {text: "alias trip='cd ~/travel/2027/rome'"}}
+
+  - titol: Aplicar-lo
+    estat: {document: *nou}
+    accions:
+      - escriu: trip
+        ona: Doncs ja puc fer-lo servir!
+        cara: alegre
+      - executa: [{text: "bash: trip: command not found", tipus: error}]
+        ona: Encara no?
+        cara: sorpresa
+      - escriu: source ~/.bashrc
+        pau: Aquesta terminal ja era oberta. Amb source, torna a llegir el fitxer.
+        nota: [source, torna’l a llegir]
+      - executa: []
+      - escriu: trip
+        ona: Ho torno a provar.
+      - executa: []
+        ona: Ara sí! I demà també funcionarà.
+        cara: alegre
+        estat: {aqui: /home/ona/travel/2027/rome}
+      - pau: Si tens un Mac, el fitxer es diu .zshrc, perquè la shell és zsh.
+        veu: Si tens un Mac, el fitxer es diu punt zeta essa hac erra ce, perquè la shell és zeta essa hac.
+        estat:
+          document: null
+          diferencies: {titol: el fitxer de configuració, files: [[Linux, ~/.bashrc], [Windows, "~/.bashrc", WSL], [Mac, ~/.zshrc]]}
+
+resum:
+  - {pau: "alias posa un nom curt a una ordre.", veu: "Alias posa un nom curt a una ordre."}
+  - {ona: "Si l’escrius al fitxer de configuració, no es perd."}
+  - {pau: "source el torna a llegir sense tancar la terminal.", veu: "Source el torna a llegir sense tancar la terminal."}

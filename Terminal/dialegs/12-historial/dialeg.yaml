@@ -1,0 +1,104 @@
+# L’historial, amb l’Ona i en Pau. Sortides reals d’un bash 5.2 interactiu (ubuntu:24.04, hora local CET), amb les
+# tecles enviades per un pseudoterminal. Les tres primeres ordres de l’historial són de la sessió d’abans.
+titol: L’historial
+capcalera: [L’historial, "Recuperar ordres ja escrites"]
+presentacio: {pau: L’historial.}
+objectiu:
+  pau: Avui aprendràs a recuperar qualsevol ordre que ja hagis escrit.
+  punts:
+    - Tornar enrere amb la fletxa amunt
+    - Veure-ho tot amb history
+    - Cercar una ordre amb Control i R
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: L’última ordre
+    accions:
+      - escriu: cat trip/pla.txt
+        ona: Vull llegir el meu pla de viatge.
+      - executa: [{text: "cat: trip/pla.txt: No such file or directory", tipus: error}]
+        ona: M’he deixat una lletra! Ho he d’escriure tot una altra vegada?
+        cara: trista
+      - tecla: ↑
+        linia: cat trip/pla.txt
+        pau: No cal. Prem la fletxa amunt, i torna l’última ordre.
+        estat: {tecles: {files: &tecles [[[↑], ordre anterior], [[↓], ordre següent], [["Ctrl", R], cerca una ordre]], visibles: 1, actiu: 1}}
+      - tecla: ←
+        linia: cat trip/plan.txt
+        ona: Només hi afegeixo la n.
+        veu: Només hi afegeixo la ena.
+      - executa: ["Rome, 12 May", Hotel, Museum]
+        ona: Arreglat amb una sola lletra!
+        cara: alegre
+
+  - titol: Més enrere
+    accions:
+      - pau: Cada cop que prems la fletxa, tornes una ordre més enrere.
+        estat: {tecles: {files: *tecles, visibles: 1}}
+      - tecla: ↑
+        linia: cat trip/plan.txt
+        estat: {tecles: {files: *tecles, visibles: 1, actiu: 1}}
+      - tecla: ↑
+        linia: cat trip/pla.txt
+      - tecla: ↑
+        linia: date
+        ona: Aquesta és d’ahir!
+        cara: sorpresa
+      - executa: ["Wed Dec 23 09:57:26 CET 2026"]
+        pau: La shell les desa en un fitxer, i l’endemà encara hi són.
+      - pau: I si et passes de llarg, la fletxa avall et torna cap endavant.
+        estat: {tecles: {files: *tecles, visibles: 2, actiu: 2}}
+
+  - titol: Tota la llista
+    accions:
+      - ona: Ahir vaig ordenar les fotos per mida, i no recordo com.
+        cara: dubte
+        estat: {tecles: {files: *tecles, visibles: 2}}
+      - escriu: history
+        pau: Mira-ho a la llista. History vol dir historial.
+      - executa:
+          - "    1  ls -lS trip/photos"
+          - "    2  cat trip/plan.txt"
+          - "    3  date"
+          - "    4  cat trip/pla.txt"
+          - "    5  cat trip/plan.txt"
+          - "    6  date"
+          - "    7  history"
+        ona: És la primera! Amb una essa majúscula.
+        cara: alegre
+        estat: {destaca: {text: ls -lS trip/photos}}
+      - pau: La essa és de size, mida. Aquí n’hi ha set, però aviat en tindràs centenars.
+
+  - titol: Cerquem
+    accions:
+      - tecla: Ctrl+R
+        linia: ""
+        simbol: "(reverse-i-search)`':"
+        pau: Llavors, prem Control i R, de reverse, enrere. El prompt canvia.
+        veu: Llavors, prem Control i erra, de reverse, enrere. El prompt canvia.
+        estat: {tecles: {files: *tecles, visibles: 3, actiu: 3}}
+      - ona: I què hi escric, ara?
+        cara: dubte
+        pregunta: [L’ordre sencera, Un tros de l’ordre]
+        correcta: 2
+        espera: 4.5
+      - tecla: ""
+        linia: ls -lS trip/photos
+        simbol: "(reverse-i-search)`photos':"
+        pau: Un tros que recordis. Escriu photos, i surt l’última ordre que ho conté.
+      - tecla: Retorn
+        simbol: prompt
+      - executa:
+          - total 5428
+          - -rw-r--r-- 1 ona ona 3145728 Dec 22 19:40 sunset.jpg
+          - -rw-r--r-- 1 ona ona 2411724 Dec 22 19:40 beach.jpg
+        ona: Premo Retorn, i ja la tinc. La més grossa surt primer!
+        cara: alegre
+      - pau: Si no és la que vols, torna a prémer Control i R, i en busca una de més antiga.
+        veu: Si no és la que vols, torna a prémer Control i erra, i en busca una de més antiga.
+
+resum:
+  - {ona: "La fletxa amunt recupera les últimes ordres."}
+  - {pau: "history ensenya tot l’historial.", veu: "History ensenya tot l’historial."}
+  - {ona: "Amb Control i R, en cerquem una per un tros.", veu: "Amb Control i erra, en cerquem una per un tros."}

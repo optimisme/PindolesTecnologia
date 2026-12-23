@@ -1,0 +1,82 @@
+# Anatomia d’una ordre, amb l’Ona i en Pau. Sortides reals de bash 5.2 (ubuntu:24.04, hora local CET).
+titol: Anatomia d’una ordre
+capcalera: [Anatomia d’una ordre, "Ordre, opcions i arguments"]
+presentacio: {pau: Anatomia d’una ordre.}
+objectiu:
+  pau: Avui aprendràs a llegir qualsevol ordre, peça per peça.
+  punts:
+    - Què és l’ordre
+    - Què és una opció
+    - Què és un argument
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: L’ordre
+    accions:
+      - escriu: date
+        ona: Vull saber quin dia és. Escric date, que vol dir data.
+      - executa: ["Wed Dec 23 09:14:57 CET 2026"]
+        ona: La data i l’hora d’aquí.
+      - pau: "Aquí hi ha una sola peça: l’ordre. Va sempre primer, i diu què fem."
+        estat: {anatomia: {peces: [[date, ordre]], llegenda: [ordre]}}
+
+  - titol: Les opcions
+    accions:
+      - ona: I si vull l’hora universal, la mateixa a tot el món?
+      - escriu: date -u
+        pau: Afegeix-hi una opció, guionet u. La u és d’universal.
+        mostra: {anatomia: {peces: [[date, ordre], [-u, opcio]], llegenda: [ordre]}}
+      - executa: ["Wed Dec 23 08:14:57 UTC 2026"]
+        ona: La mateixa ordre, però ara diu una hora menys.
+      - pau: Les opcions comencen amb un guionet i canvien com treballa l’ordre.
+        estat: {anatomia: {peces: [[date, ordre], [-u, opcio]], llegenda: [ordre, opcio]}}
+      - escriu: date --universal
+        pau: Moltes també tenen una forma llarga, amb dos guionets i la paraula sencera.
+        mostra: {anatomia: {peces: [[date, ordre], [--universal, opcio]], llegenda: [ordre, opcio]}}
+      - executa: ["Wed Dec 23 08:14:57 UTC 2026"]
+        ona: Fa el mateix, i s’entén més bé.
+
+  - titol: Els arguments
+    accions:
+      - escriu: echo Hello
+        ona: Ara provo echo, que escriu el que li dono. Li dono Hello.
+        mostra: {anatomia: {peces: [[echo, ordre], [Hello, argument]], llegenda: [ordre, opcio]}}
+      - executa: [Hello]
+        pau: "Hello és un argument: diu amb què treballa l’ordre."
+        estat: {anatomia: {peces: [[echo, ordre], [Hello, argument]], llegenda: [ordre, opcio, argument]}}
+      - escriu: echo Hello Ona
+        mostra: {anatomia: {peces: [], llegenda: [ordre, opcio, argument]}}
+        ona: Hi afegeixo el meu nom. Quants arguments hi ha, ara?
+        cara: dubte
+        pregunta: [Un, Dos]
+        correcta: 2
+        espera: 4
+      - executa: [Hello Ona]
+        ona: "Dos: Hello i Ona."
+        estat:
+          anatomia: {peces: [[echo, ordre], [Hello, argument], [Ona, argument]], llegenda: [ordre, opcio, argument]}
+      - pau: L’espai separa les peces. Per això, a la terminal, els espais són importants.
+
+  - titol: Tot junt
+    accions:
+      - escriu: head -n 1 /etc/os-release
+        mostra: {anatomia: {peces: [], llegenda: [ordre, opcio, argument]}}
+        pau: Ara, totes les peces alhora. Head mostra el principi d’un fitxer.
+      - pau: Quina peça diu amb quin fitxer treballa?
+        pregunta: [head, -n 1, /etc/os-release]
+        correcta: 3
+        espera: 5
+      - executa: ['PRETTY_NAME="Ubuntu 24.04.5 LTS"']
+        ona: L’última, que és l’argument. I surt la primera línia del fitxer.
+        estat:
+          anatomia:
+            peces: [[head, ordre], ["-n 1", opcio], [/etc/os-release, argument]]
+            llegenda: [ordre, opcio, argument]
+      - pau: Aquí l’opció porta un valor. La n és de number, nombre, i l’u diu quantes línies volem.
+        veu: Aquí l’opció porta un valor. La ena és de number, nombre, i l’u diu quantes línies volem.
+
+resum:
+  - {pau: "L’ordre va primer, i diu què fem."}
+  - {ona: "Les opcions comencen amb guionet, i diuen com ho fem."}
+  - {pau: "Els arguments diuen amb què, i l’espai separa les peces."}

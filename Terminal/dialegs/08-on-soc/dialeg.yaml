@@ -1,0 +1,99 @@
+# On soc i què hi ha, amb l’Ona i en Pau. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04, hora local CET).
+titol: On soc i què hi ha
+capcalera: [On soc i què hi ha, "pwd i ls"]
+presentacio: {pau: On soc i què hi ha.}
+objectiu:
+  pau: Avui aprendràs a saber en quina carpeta ets i a mirar què hi ha.
+  punts:
+    - Saber on som, amb pwd
+    - Veure què hi ha, amb ls
+    - Demanar més detalls, i els fitxers ocults
+estat:
+  casa: /home/ona
+  aqui: /home/ona
+
+blocs:
+  - titol: On soc
+    accions:
+      - ona: He desat el pla del viatge a la carpeta trip, però no sé on és.
+        cara: dubte
+      - escriu: pwd
+        pau: Primer, pregunta on ets, amb pwd. Vol dir print working directory, escriu la carpeta on treballo.
+        veu: Primer, pregunta on ets, amb pe doble ve de. Vol dir print working directory, escriu la carpeta on treballo.
+      - executa: [/home/ona]
+        ona: Barra home, barra ona. És la meva carpeta personal!
+        estat: {arbre: {home: {ona: {}}}, ressalta: [/, /home, /home/ona]}
+      - pau: Les carpetes van una dins de l’altra, com les branques d’un arbre. I la primera barra és l’arrel, on comença tot.
+        estat: {nota_arbre: {ruta: /, text: l’arrel}}
+
+  - titol: Què hi ha
+    accions:
+      - escriu: ls
+        pau: Ara mira què hi ha aquí, amb ls. Ve de list, llista.
+        veu: Ara mira què hi ha aquí, amb ela essa. Ve de list, llista.
+      - executa: ["trip  work"]
+        ona: La carpeta trip és aquí!
+        cara: alegre
+        estat: {arbre: {home: {ona: {trip: {}, work: {}}}}, ressalta: [/home/ona/trip]}
+      - pau: I per veure què hi ha a dins, creus que hi has d’entrar?
+        pregunta: ["Sí, primer hi he d’entrar", "No, puc dir a ls on ha de mirar"]
+        correcta: 2
+        espera: 4.5
+      - escriu: ls trip
+        ona: No cal. Li dic quina carpeta ha de mirar.
+      - executa: ["hotels  photos  plan.txt"]
+        ona: Hi ha dues carpetes i el meu pla. I no m’he mogut de lloc!
+        estat:
+          arbre: &trip {home: {ona: {trip: {hotels: {}, photos: {}, plan.txt: fitxer}, work: {}}}}
+          ressalta: [/home/ona/trip/hotels, /home/ona/trip/photos, /home/ona/trip/plan.txt]
+
+  - titol: Amb més detalls
+    accions:
+      - ona: Com saps que hotels és una carpeta, i no un fitxer?
+        cara: dubte
+      - escriu: ls -l trip
+        pau: Demana-ho amb guionet l. La l és de long, llarg.
+        veu: Demana-ho amb guionet ela. La ela és de long, llarg.
+      - executa:
+          - total 12
+          - drwxr-xr-x 2 ona ona 4096 Dec 22 19:40 hotels
+          - drwxr-xr-x 2 ona ona 4096 Dec 22 19:40 photos
+          - -rw-r--r-- 1 ona ona   26 Dec 22 19:40 plan.txt
+        ona: Ara cada cosa té la seva línia.
+      - pau: Mira la primera lletra. La d és de directory, carpeta.
+        veu: Mira la primera lletra. La de és de directory, carpeta.
+        estat: {destaca: {text: "drwxr-xr-x 2", nota: "d: és una carpeta"}}
+      - pau: I si hi ha un guionet, és un fitxer.
+        estat: {destaca: {text: "-rw-r--r-- 1", nota: "-: és un fitxer"}}
+      - pau: A la dreta hi ha la mida, la data de l’últim canvi i el nom.
+        estat: {destaca: {text: "26 Dec 22 19:40 plan.txt", nota: "mida, últim canvi i nom"}}
+
+  - titol: Els ocults
+    accions:
+      - ona: També hi vaig desar unes notes, i no surten enlloc!
+        cara: sorpresa
+      - escriu: ls -a trip
+        pau: Prova-ho amb guionet a. La a és de all, tot.
+      - executa: [".  ..  .notes  hotels  photos  plan.txt"]
+        ona: Són aquí! El nom comença amb un punt.
+        cara: alegre
+        estat:
+          ocults: true
+          arbre: {home: {ona: {trip: {.notes: fitxer, hotels: {}, photos: {}, plan.txt: fitxer}, work: {}}}}
+          ressalta: [/home/ona/trip/.notes]
+      - pau: Els noms que comencen amb un punt són ocults. Si no els demanes, ls no els ensenya.
+        veu: Els noms que comencen amb un punt són ocults. Si no els demanes, ela essa no els ensenya.
+      - ona: I què són aquest punt sol, i els dos punts seguits?
+        cara: dubte
+        estat: {destaca: {text: ".  .."}}
+      - pau: Un punt és la mateixa carpeta que mirem. I dos punts, la carpeta que la conté.
+        estat:
+          destaca: null
+          diferencies:
+            titol: dins de la carpeta trip
+            files: [[la mateixa, "."], [la que la conté, ".."]]
+
+resum:
+  - {ona: "pwd diu on som.", veu: "Pe doble ve de diu on som."}
+  - {pau: "ls ensenya què hi ha, i amb -l en dona els detalls.", veu: "Ela essa ensenya què hi ha, i amb guionet ela en dona els detalls."}
+  - {ona: "Amb -a, també surten els fitxers ocults.", veu: "Amb guionet a, també surten els fitxers ocults."}

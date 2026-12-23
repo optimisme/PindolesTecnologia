@@ -1,0 +1,63 @@
+# Obrir la terminal a macOS, amb l’Ona i en Pau. Sortides de zsh 5.9; el prompt és el de macOS per defecte.
+titol: Obrir la terminal a macOS
+capcalera: [Obrir la terminal, "A macOS"]
+presentacio: {pau: Obrir la terminal a macOS.}
+objectiu:
+  pau: Avui aprendràs a obrir la terminal en un Mac i a saber on ets.
+  punts:
+    - Obrir la terminal amb Spotlight
+    - Llegir el prompt de macOS
+    - Saber quina shell hi ha
+estat:
+  prompt: ona@mac ~ %
+
+blocs:
+  - titol: Obrim-la
+    prompt: false
+    accions:
+      - ona: Tinc un Mac nou, i no trobo la terminal enlloc.
+        cara: dubte
+      - pau: "Hi és, però amagada. Prem la tecla Command i la barra d’espai: s’obre Spotlight, el cercador."
+        estat:
+          sistemes: &mac
+            files: [{nom: macOS, tecles: [Cmd, Espai], com: escrivim Terminal i premem Retorn, shell: zsh}]
+            actiu: macOS
+      - ona: Hi escric Terminal, i premo Retorn.
+      - ona: Ja la tinc!
+        cara: alegre
+        obre: true
+      - pau: Si la vols tenir sempre a mà, deixa la icona fixa al Dock.
+
+  - titol: El prompt
+    accions:
+      - ona: Quantes coses hi surten, abans que jo escrigui res!
+        cara: sorpresa
+      - pau: "És el prompt. Primer hi ha el teu usuari i el nom de l’ordinador."
+        nota: [ona@mac ~ %, "usuari@ordinador carpeta %"]
+      - pau: Després, la carpeta on ets. La titlla vol dir la teva carpeta personal.
+        nota: [ona@mac ~ %, "~ és la carpeta personal"]
+      - escriu: pwd
+        ona: Doncs li pregunto on soc, amb pwd.
+        veu: Doncs li pregunto on soc, amb pe doble ve de.
+        pregunta: ["A l’escriptori", "A la meva carpeta personal"]
+        correcta: 2
+        espera: 4
+      - executa: [/Users/ona]
+        ona: A la meva carpeta personal. És el que deia la titlla!
+        cara: alegre
+
+  - titol: Quina shell hi ha
+    accions:
+      - escriu: echo $SHELL
+        pau: Ara mirem quina shell llegeix les teves ordres.
+      - pau: Echo escriu el que li donem, i dòlar SHELL és el nom de la teva shell.
+        nota: [$SHELL, la meva shell]
+      - executa: [/bin/zsh]
+        ona: Es diu zsh.
+        veu: Es diu zeta essa hac.
+      - pau: És la de macOS. A Linux sol ser bash, però les ordres del dia a dia són les mateixes.
+
+resum:
+  - {pau: "Command i espai, escrivim Terminal i premem Retorn."}
+  - {ona: "La titlla vol dir la meva carpeta personal."}
+  - {pau: "A macOS, la shell és zsh.", veu: "A macOS, la shell és zeta essa hac."}

@@ -1,0 +1,95 @@
+# Rutes absolutes i relatives, amb l’Ona i en Pau. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04).
+titol: Rutes absolutes i relatives
+capcalera: [Rutes, "Absolutes i relatives"]
+presentacio: {pau: Rutes absolutes i relatives.}
+objectiu:
+  pau: Avui aprendràs a escriure el camí fins a una carpeta, siguis on siguis.
+  punts:
+    - Rutes relatives, que comencen on som
+    - Rutes absolutes, que comencen a l’arrel
+    - La titlla, la carpeta personal
+estat:
+  casa: /home/ona
+  aqui: /home/ona/trip
+  arbre: {home: {ona: {trip: {hotels: {}, photos: [beach.jpg, sunset.jpg]}, work: {}}}}
+
+blocs:
+  - titol: Depèn d’on ets
+    accions:
+      - escriu: cd photos
+        pau: Per anar a les fotos, jo escric això. A tu també t’hauria d’anar bé.
+      - executa: []
+        ona: Sí! Era a trip, i ja soc a photos.
+        cara: alegre
+        estat: {aqui: /home/ona/trip/photos, salt: {cami: [/home/ona/trip, /home/ona/trip/photos]}}
+
+  - titol: La ruta relativa
+    estat: {aqui: /home/ona/trip/hotels}
+    accions:
+      - ona: Avui soc a hotels, i vull tornar a les fotos.
+      - escriu: cd photos
+        pau: Si escrius el mateix, funcionarà?
+        pregunta: ["Sí, és la mateixa ordre", "No, ara soc en un altre lloc"]
+        correcta: 2
+        espera: 4.5
+      - executa: [{text: "bash: cd: photos: No such file or directory", tipus: error}]
+        ona: No la troba. Dins de hotels no hi ha cap photos.
+        cara: trista
+        estat: {fantasma: {ruta: /home/ona/trip/hotels/photos, nota: aquí no hi és}}
+      - pau: És una ruta relativa. Comença sempre a la carpeta on ets.
+      - escriu: cd ../photos
+        pau: Des de hotels, primer has de pujar, amb dos punts, i després baixar a photos.
+      - executa: []
+        ona: Amunt i avall. Ja hi soc!
+        cara: alegre
+        estat:
+          aqui: /home/ona/trip/photos
+          salt: {cami: [/home/ona/trip/hotels, /home/ona/trip, /home/ona/trip/photos]}
+
+  - titol: La ruta absoluta
+    estat: {aqui: /home/ona/work}
+    accions:
+      - ona: I no hi ha cap ruta que serveixi des de tot arreu?
+        cara: dubte
+      - escriu: cd /home/ona/trip/photos
+        pau: Sí, la ruta sencera, que comença amb una barra. És l’arrel, on comencen totes les carpetes.
+        mostra: {ressalta: [/, /home, /home/ona, /home/ona/trip, /home/ona/trip/photos]}
+      - executa: []
+        ona: Era a work, i hi he arribat de cop!
+        cara: alegre
+        estat: {aqui: /home/ona/trip/photos, salt: {cami: [/home/ona/work, /home/ona/trip/photos]}}
+      - pau: És una ruta absoluta. Porta sempre al mateix lloc, siguis on siguis.
+
+  - titol: La titlla
+    estat: {aqui: /home/ona/work}
+    accions:
+      - ona: Va bé, però és molt llarga d’escriure!
+      - pau: Doncs fes servir la titlla. Vol dir la teva carpeta personal.
+        estat: {nota_arbre: {ruta: /home/ona, text: carpeta personal}}
+      - escriu: ls ~/trip/photos
+        pau: Prova-la amb ls. Les rutes serveixen per a qualsevol ordre.
+        veu: Prova-la amb ela essa. Les rutes serveixen per a qualsevol ordre.
+      - executa: ["beach.jpg  sunset.jpg"]
+        ona: He mirat les fotos sense sortir de work!
+        cara: alegre
+        estat: {ressalta: [/home/ona, /home/ona/trip, /home/ona/trip/photos]}
+
+  - titol: Quina triem
+    accions:
+      - ona: Llavors, quina he de fer servir?
+        estat: {arbre: null, aqui: /home/ona/work}
+        cara: dubte
+      - pau: Si la carpeta és a prop, una relativa, que és curta.
+        estat:
+          diferencies: &quina
+            titol: la ruta fins a photos
+            visibles: 2
+            files: [[des de trip, photos], [des de hotels, ../photos], [des de tot arreu, /home/ona/trip/photos],
+                    [des de tot arreu, ~/trip/photos]]
+      - pau: Si és lluny, o no saps on ets, una que comenci amb barra o amb titlla.
+        estat: {diferencies: {<<: *quina, visibles: 4}}
+
+resum:
+  - {pau: "La ruta relativa comença a la carpeta on som."}
+  - {ona: "La ruta absoluta comença amb una barra, i serveix des de tot arreu."}
+  - {pau: "La titlla vol dir la nostra carpeta personal."}

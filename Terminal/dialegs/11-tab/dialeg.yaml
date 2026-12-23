@@ -1,0 +1,80 @@
+# La tecla Tab, amb l’Ona i en Pau. Sortides reals d’un bash 5.2 interactiu (ubuntu:24.04), amb les tecles
+# enviades per un pseudoterminal.
+titol: La tecla Tab
+capcalera: [La tecla Tab, "La shell acaba els noms per tu"]
+presentacio: {pau: La tecla Tab.}
+objectiu:
+  pau: Avui aprendràs a no escriure mai més un nom sencer.
+  punts:
+    - Completar un nom amb Tab
+    - Veure les opcions quan n’hi ha més d’una
+    - Descobrir que un nom està malament
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: Un sol nom
+    accions:
+      - escriu: ls
+        ona: Vull llegir les reserves del viatge.
+      - executa: ["bookings-rome-summer-2026.txt  trip  work"]
+        ona: Quin nom més llarg! L’he d’escriure sencer?
+        cara: sorpresa
+      - escriu: cat b
+        pau: No. Escriu cat i només la primera lletra.
+      - tecla: Tab
+        linia: "cat bookings-rome-summer-2026.txt "
+        pau: I ara prem la tecla Tab, a l’esquerra de la q.
+        veu: I ara prem la tecla Tab, a l’esquerra de la cu.
+        estat: {tecles: {files: &tecles [[[Tab], completa el nom], [[Tab, Tab], mostra les opcions]], visibles: 1, actiu: 1}}
+      - executa: ["Hotel, 2 nights", "Train, 14 May"]
+        ona: S’ha acabat d’escriure tot sol!
+        cara: alegre
+      - pau: Només hi havia un nom que comencés amb b, i la shell l’ha completat.
+        veu: Només hi havia un nom que comencés amb be, i la shell l’ha completat.
+
+  - titol: Més d’un nom
+    accions:
+      - escriu: ls trip
+        ona: Ara vull llegir el pla, que és a trip.
+        mostra: {tecles: {files: *tecles, visibles: 1}}
+      - executa: ["hotels  photos  plan.txt  plane-tickets.txt"]
+      - escriu: cat trip/pl
+        ona: Escric el principi, i premo Tab.
+      - tecla: Tab
+        linia: cat trip/plan
+        pau: Només ha escrit plan, i s’ha aturat. Per què?
+        pregunta: [No troba cap fitxer, N’hi ha més d’un que hi encaixa]
+        correcta: 2
+        espera: 4.5
+      - ona: N’hi ha dos que comencen igual!
+      - tecla: Tab
+        sortida: ["plan.txt           plane-tickets.txt"]
+        repeteix: true
+        pau: Torna a prémer Tab, i te’ls ensenyarà.
+        estat: {tecles: {files: *tecles, visibles: 2, actiu: 2}}
+      - tecla: Tab
+        mes: "."
+        linia: "cat trip/plan.txt "
+        ona: Hi afegeixo un punt, i ara Tab ja sap quin vull.
+        estat: {tecles: {files: *tecles, visibles: 2, actiu: 1}}
+      - executa: ["Rome, 12 May", Hotel, Museum]
+        ona: El meu pla!
+        cara: alegre
+
+  - titol: Cap nom
+    accions:
+      - escriu: cat trip/mu
+        ona: També hi ha una llista de museus, em sembla.
+        mostra: {tecles: {files: *tecles, visibles: 2}}
+      - tecla: Tab
+        ona: Premo Tab, i no passa res.
+        cara: dubte
+        estat: {tecles: {files: *tecles, visibles: 2, actiu: 1}}
+      - pau: Doncs a trip no hi ha cap nom que comenci així. Tab només completa noms que existeixen.
+      - pau: Per això és tan útil. Escrius menys, i saps que el nom és correcte abans de prémer Retorn.
+
+resum:
+  - {ona: "Amb Tab, la shell acaba d’escriure el nom."}
+  - {pau: "Si n’hi ha més d’un, dos cops Tab els ensenya."}
+  - {ona: "Si no surt res, aquell nom no hi és."}

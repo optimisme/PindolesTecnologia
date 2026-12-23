@@ -1,0 +1,85 @@
+# Demanar ajuda, amb l’Ona i en Pau. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04); el manual, de
+# man-db en una terminal de 52 columnes. De cat --help només se’n mostren tres línies.
+titol: Demanar ajuda
+capcalera: [Demanar ajuda, "--help i man"]
+presentacio: {pau: Demanar ajuda.}
+objectiu:
+  pau: Avui aprendràs a trobar què fa una ordre sense sortir de la terminal.
+  punts:
+    - Demanar un resum amb --help
+    - Llegir el manual amb man
+    - Quan convé cada un
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: El resum
+    accions:
+      - ona: He vist aquesta ordre en una pàgina web, i no sé què fa la n.
+        veu: He vist aquesta ordre en una pàgina web, i no sé què fa la ena.
+        cara: dubte
+        estat: {anatomia: {peces: [[cat, ordre], [-n, opcio], [plan.txt, argument]]}}
+      - escriu: cat --help
+        pau: Pregunta-ho a la mateixa ordre, amb guionet guionet help. Help vol dir ajuda.
+      - executa:
+          - {text: "Usage: cat [OPTION]... [FILE]...", etiqueta: un fragment}
+          - Concatenate FILE(s) to standard output.
+          - "  -n, --number             number all output lines"
+        ona: Hi ha moltes opcions. La n és aquí!
+        veu: Hi ha moltes opcions. La ena és aquí!
+        estat: {destaca: {text: "-n, --number"}}
+      - pau: La paraula sencera ja dona una pista, number. Què deu fer?
+        pregunta: [Numerar les línies, Buscar un número]
+        correcta: 1
+        espera: 4.5
+      - escriu: cat -n plan.txt
+        ona: Numerar les línies! Ho provo amb el meu pla.
+      - executa: ["     1  Rome, 12 May", "     2  Hotel", "     3  Museum"]
+        ona: Un número a cada línia.
+        cara: alegre
+
+  - titol: El manual
+    accions:
+      - escriu: man cat
+        pau: Si en vols saber més, hi ha el manual. Man ve de manual.
+        mostra: {anatomia: null}
+      - pantalla:
+          - "CAT(1)             User Commands            CAT(1)"
+          - ""
+          - NAME
+          - "       cat  -  concatenate  files and print on the"
+          - "       standard output"
+          - ""
+          - SYNOPSIS
+          - "       cat [OPTION]... [FILE]..."
+          - ""
+          - DESCRIPTION
+          - "       Concatenate FILE(s) to standard output."
+          - {text: "page cat(1) line 1 (press h for help or q to quit)", tipus: barra}
+        ona: Ocupa tota la pantalla! I com m’hi moc?
+        cara: sorpresa
+      - pau: Amb l’espai avances una pàgina, i amb la barra hi cerques una paraula.
+        estat: {tecles: {files: &tecles [[[Espai], pàgina següent], [[/], cerca una paraula], [[q], surt]], visibles: 2}}
+      - pau: I per sortir-ne, la q, de quit, sortir.
+        veu: I per sortir-ne, la cu, de quit, sortir.
+        estat: {tecles: {files: *tecles, visibles: 3, actiu: 3}}
+      - tecla: q
+        surt: true
+        ona: Premo la q, i torno on era.
+        veu: Premo la cu, i torno on era.
+
+  - titol: Quan convé cada un
+    accions:
+      - ona: Quin dels dos faig servir?
+        estat: {tecles: null}
+      - pau: Per recordar una opció, guionet guionet help, que és curt.
+        estat:
+          diferencies: &quan {titol: quan convé cada un, visibles: 1, files: [[cat --help, un resum ràpid],
+                                                                             [man cat, tot el manual]]}
+      - pau: Per entendre-ho bé, man. I també a macOS, on algunes ordres no tenen help.
+        estat: {diferencies: {<<: *quan, visibles: 2}}
+
+resum:
+  - {ona: "Amb --help, l’ordre ensenya un resum de les opcions.", veu: "Amb guionet guionet help, l’ordre ensenya un resum de les opcions."}
+  - {pau: "Amb man, llegim el manual sencer."}
+  - {ona: "Del manual se’n surt amb la q.", veu: "Del manual se’n surt amb la cu."}

@@ -1,0 +1,12 @@
+# Veus locals de l’Ona i en Pau (veu_local.py). Des de l’arrel del repositori, un sol cop:
+#   python3.12 -m venv Terminal/eines/build/veu/venv
+#   Terminal/eines/build/veu/venv/bin/python -m pip install -r Terminal/eines/requirements-dialeg.txt
+# La primera locució baixa el model de Hugging Face a Terminal/eines/build/veu/ (uns 545 MB).
+#
+# onnxruntime executa el model de veu; espeakng-loader i phonemizer-fork passen el català a
+# fonemes; numpy i scipy retallen, filtren i desen l’àudio.
+espeakng-loader==0.2.4
+numpy==2.5.5
+onnxruntime==1.32.0
+phonemizer-fork==3.3.2
+scipy==1.18.1

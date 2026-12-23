@@ -1,0 +1,94 @@
+# sudo, amb l’Ona i en Pau. Sortides reals de bash 5.2 i sudo 1.9 (ubuntu:24.04, amb l’Ona al grup sudo).
+titol: sudo
+capcalera: [sudo, "Fer una ordre com a administrador"]
+presentacio: {pau: Sudo.}
+objectiu:
+  pau: Avui aprendràs a fer una ordre com a administrador, i quan no ho has de fer.
+  punts:
+    - Per què algunes ordres diuen que no
+    - Fer una sola ordre amb sudo
+    - De qui és el que crea sudo
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: No tinc permís
+    accions:
+      - escriu: mkdir /opt/tools
+        ona: Vull desar les meves eines a la carpeta opt, que és fora de la meva.
+      - executa: [{text: "mkdir: cannot create directory ‘/opt/tools’: Permission denied", tipus: error}]
+        ona: No tinc permís? Però si és el meu ordinador!
+        cara: sorpresa
+      - escriu: ls -ld /opt
+        pau: Mira de qui és la carpeta. La d, de directory, és per veure-la a ella, i no el que té a dins.
+        veu: Mira de qui és la carpeta. La de, de directory, és per veure-la a ella, i no el que té a dins.
+        nota: [-ld, la carpeta mateixa]
+      - executa: ["drwxr-xr-x 2 root root 4096 Dec 14 17:56 /opt"]
+        ona: És de root. Qui és, root?
+        cara: dubte
+        estat: {destaca: {text: root root}, permisos: {cadena: drwxr-xr-x, propietari: root, grup: root, actiu: altres}}
+      - pau: És l’administrador del sistema, i ho pot canviar tot. Tu, aquí, ets la resta. No hi pots escriure.
+
+  - titol: Amb sudo
+    accions:
+      - escriu: sudo mkdir /opt/tools
+        pau: Posa sudo al davant. Fa aquesta ordre com si fossis root, i prou.
+        nota: [sudo, com a root]
+        mostra: {destaca: null, permisos: null}
+      - executa: []
+        demana: "[sudo] password for ona:"
+        ona: Em demana una contrasenya!
+        cara: sorpresa
+      - pau: Quina deu ser?
+        pregunta: [La de root, La de l’Ona]
+        correcta: 2
+        espera: 4.5
+      - pau: La teva. Així sap que ets tu. Quan l’escriguis, no veuràs res, ni asteriscs. És normal.
+      - respon: ""
+        ona: L’escric i premo Retorn. Cap error!
+        cara: alegre
+
+  - titol: De qui és
+    accions:
+      - escriu: touch /opt/tools/list.txt
+        ona: Ara hi creo un fitxer.
+      - executa: [{text: "touch: cannot touch '/opt/tools/list.txt': Permission denied", tipus: error}]
+        ona: Un altre cop? Però si la carpeta l’he creada jo!
+        cara: sorpresa
+      - escriu: ls -l /opt
+        pau: Mira de qui és.
+      - executa: [total 4, "drwxr-xr-x 2 root root 4096 Dec 23 11:56 tools"]
+        pau: Amb sudo, l’ha creada root. Per això és seva.
+        estat: {destaca: {text: root root}, permisos: {cadena: drwxr-xr-x, propietari: root, grup: root, actiu: altres}}
+      - escriu: sudo chown ona /opt/tools
+        pau: Fes que sigui teva amb chown, de change owner, canviar el propietari.
+        nota: [chown ona, ara és de l’Ona]
+        mostra: {destaca: null}
+      - executa: []
+        ona: Ja és meva. I no m’ha tornat a demanar la contrasenya.
+        cara: alegre
+        estat: {permisos: {cadena: drwxr-xr-x, propietari: ona, grup: root, actiu: usuari}}
+      - pau: sudo la recorda uns minuts.
+        veu: Sudo la recorda uns minuts.
+
+  - titol: Quan no cal
+    accions:
+      - ona: Llavors, poso sudo a tot arreu i no fallarà res!
+        cara: alegre
+        estat: {permisos: null}
+      - escriu: sudo touch notes.txt
+        pau: Prova-ho a la teva carpeta, i mira què passa.
+      - executa: []
+      - escriu: echo Hi >> notes.txt
+        ona: Hi afegeixo una línia.
+      - executa: [{text: "bash: notes.txt: Permission denied", tipus: error}]
+        ona: És a la meva carpeta, i no hi puc escriure!
+        cara: sorpresa
+        estat: {permisos: {cadena: "-rw-r--r--", propietari: root, grup: root, actiu: altres}}
+      - pau: Perquè també és de root. A la teva carpeta, no cal sudo.
+      - pau: I ves amb compte. Com a root, res no t’atura, i un error pot esborrar el sistema.
+
+resum:
+  - {pau: "sudo fa una sola ordre com a root, l’administrador.", veu: "Sudo fa una sola ordre com a root, l’administrador."}
+  - {ona: "Et demana la teva contrasenya, i no es veu mentre l’escrius."}
+  - {pau: "El que crea sudo és de root. Fes-lo servir només quan calgui."}

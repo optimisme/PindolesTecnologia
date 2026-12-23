@@ -1,0 +1,167 @@
+# Versió en diàleg de la lliçó 10, amb l’Ona i en Pau. El format és a eines/dialeg.py.
+# La lliçó original (llico.yaml) no canvia. Les ordres i les sortides són les mateixes: reals,
+# de bash 5.2 (ubuntu:24.04), i de zsh 5.9 a macOS per a la diferència.
+#
+# Fil de la lliçó: l’Ona crea tres registres i al final els ha d’esborrar sense perdre server.log.
+titol: Comodins
+capcalera: [Comodins, "L’asterisc, l’interrogant i les claus"]
+presentacio: {pau: "Lliçó deu: comodins."}
+estat:
+  arbre: &inici
+    home: {ermessenda: {HelloTerminal: {My Docs: {}, docs: [plan.txt, tasks.txt], logs: [server.log],
+                                        reports: [february.txt, todo.txt]}}}
+  arrel: /home/ermessenda/HelloTerminal
+  aqui: /home/ermessenda/HelloTerminal
+
+blocs:
+  - titol: La shell canvia l’asterisc
+    accions:
+      - ona: He de fer una ordre amb tots aquests noms. Els escric d’un en un?
+      - pau: No cal. Prova un comodí, l’asterisc.
+      - escriu: echo *
+        ona: Escric echo, i un asterisc.
+      - pau: Recorda que echo escriu el que rep. Què sortirà a la pantalla?
+        pregunta: [Un asterisc, Els noms de la carpeta]
+        correcta: 2
+        espera: 4.5
+      - executa: [My Docs docs logs reports]
+        ona: Els noms! Però si jo només he escrit un asterisc.
+      - pau: Tu has escrit això, i la shell ho ha llegit primer.
+        estat: {arbre: null, anatomia: {peces: [[echo, ordre], ['*', argument]], llegenda: [ordre, argument]}}
+      - pau: Ha canviat l’asterisc pels noms, i després ha cridat echo.
+        estat:
+          anatomia:
+            peces: [[echo, ordre], [My Docs, argument], [docs, argument], [logs, argument], [reports, argument]]
+      - ona: O sigui, que echo no ha vist mai l’asterisc!
+      - pau: Exacte. Ho fa la shell, i per això funciona amb qualsevol ordre.
+
+  - titol: Triem per l’extensió
+    accions:
+      - ona: I si només vull els fitxers de text dels informes?
+        estat: {anatomia: null, arbre: *inici}
+      - escriu: ls reports/*.txt
+        pau: Digues com han d’acabar els noms.
+      - pau: Aquí, l’asterisc val per qualsevol nom que acabi en .txt.
+        veu: Aquí, l’asterisc val per qualsevol nom que acabi en punt te ics te.
+        nota: ['*.txt', acaba en .txt]
+      - executa: ['reports/february.txt  reports/todo.txt']
+        ona: Hi surten tots dos, i amb la carpeta al davant.
+        estat:
+          ressalta: [/home/ermessenda/HelloTerminal/reports/february.txt, /home/ermessenda/HelloTerminal/reports/todo.txt]
+
+  - titol: Escrivim noms amb claus
+    accions:
+      - pau: Ara necessitem tres registres nous a la carpeta logs.
+      - escriu: echo logs/{app,db,web}.log
+        pau: Posem els tres noms entre claus, separats per comes.
+      - pau: Cap d’aquests tres fitxers existeix. Creus que sortiran?
+        pregunta: ["Sí, sortiran tots tres", "No, perquè no existeixen"]
+        correcta: 1
+        espera: 4.5
+      - executa: [logs/app.log logs/db.log logs/web.log]
+        ona: Surten! I sense existir.
+      - pau: L’asterisc busca noms que ja hi són. Les claus no busquen res, només els escriuen.
+      - escriu: touch logs/{app,db,web}.log
+        ona: Doncs em serveixen per crear-los tots de cop!
+      - executa: []
+        ona: Tres fitxers amb una sola ordre.
+        estat:
+          arbre: &logs
+            home: {ermessenda: {HelloTerminal: {My Docs: {}, docs: [plan.txt, tasks.txt],
+                                                logs: [app.log, db.log, server.log, web.log],
+                                                reports: [february.txt, todo.txt]}}}
+          ressalta: [/home/ermessenda/HelloTerminal/logs/app.log, /home/ermessenda/HelloTerminal/logs/db.log,
+                     /home/ermessenda/HelloTerminal/logs/web.log]
+      - escriu: ls logs
+        pau: Comprova-ho sempre.
+      - executa: ['app.log  db.log  server.log  web.log']
+        ona: Hi són els tres nous, i el que ja teníem.
+
+  - titol: Un sol caràcter
+    accions:
+      - pau: Hi ha un altre comodí, l’interrogant. Cada un val per un sol caràcter.
+      - escriu: ls logs/???.log
+        ona: Doncs en poso tres.
+      - pau: Mira els quatre registres. Quins sortiran?
+        pregunta: [app i web, "app, db i web", Tots quatre]
+        correcta: 1
+        espera: 5.5
+      - executa: ['logs/app.log  logs/web.log']
+        ona: Només els noms de tres lletres!
+        estat:
+          ressalta: [/home/ermessenda/HelloTerminal/logs/app.log, /home/ermessenda/HelloTerminal/logs/web.log]
+      - pau: Tres interrogants són exactament tres caràcters. Per això db i server no hi encaixen.
+        veu: Tres interrogants són exactament tres caràcters. Per això, de be i server no hi encaixen.
+
+  - titol: Quan no troba res
+    accions:
+      - ona: I si cap nom no hi encaixa?
+      - escriu: ls *.pdf
+        pau: Provem-ho. Aquí no hi ha cap PDF.
+        veu: Provem-ho. Aquí no hi ha cap pe de efa.
+      - executa: [{text: "ls: cannot access '*.pdf': No such file or directory", tipus: error}]
+        ona: Es queixa d’un fitxer que es diu asterisc punt pdf!
+        veu: Es queixa d’un fitxer que es diu asterisc punt pe de efa!
+      - pau: Com que bash no ha trobat res, ha deixat l’asterisc tal com era.
+      - pau: A macOS, zsh s’atura abans, i avisa que no hi ha coincidències.
+        veu: Als ordinadors Mac, la shell s’atura abans, i avisa que no hi ha coincidències.
+        estat:
+          arbre: null
+          diferencies:
+            titol: ls *.pdf sense cap pdf
+            files:
+              - [bash, "ls: cannot access '*.pdf'"]
+              - [zsh, "zsh: no matches found: *.pdf"]
+      - escriu: echo '*'
+        ona: I si vull escriure un asterisc de veritat?
+        mostra: {diferencies: null, arbre: *logs}
+      - executa: ['*']
+        pau: Posa’l entre cometes, i la shell no el toca.
+
+  - titol: Comodins i rm
+    accions:
+      - ona: Ja no necessito els tres registres nous. Els vull esborrar.
+        estat:
+          ressalta: [/home/ermessenda/HelloTerminal/logs/app.log, /home/ermessenda/HelloTerminal/logs/db.log,
+                     /home/ermessenda/HelloTerminal/logs/web.log]
+      - escriu: rm logs/*.log
+        ona: Amb un asterisc acabaré de seguida.
+      - pau: Espera, no premis retorn! Què s’esborraria?
+        pregunta: [Els tres registres nous, Tots quatre]
+        correcta: 2
+        espera: 5
+      - tecla: Ctrl+C
+        linia: rm logs/*.log^C
+        pau: Cancel·la-ho amb control ce, i mira-ho abans amb echo.
+      - escriu: echo logs/*.log
+        ona: El mateix comodí, però amb echo.
+      - executa: [logs/app.log logs/db.log logs/server.log logs/web.log]
+        ona: Uf! També hauria esborrat server.log.
+        veu: Uf! També hauria esborrat server punt log.
+        estat:
+          esborra: [/home/ermessenda/HelloTerminal/logs/server.log]
+      - pau: I rm no té paperera. Primer mira què hi entra, i després esborra.
+        veu: I aquesta ordre no té paperera. Primer mira què hi entra, i després esborra.
+      - pau: Últim repte. Com esborraries només els tres nous, amb una sola ordre?
+        estat: {esborra: null}
+        pregunta: []
+        espera: 7
+      - escriu: rm logs/{app,db,web}.log
+        ona: Amb les claus! Hi poso només els tres noms.
+        mostra:
+          esborra: [/home/ermessenda/HelloTerminal/logs/app.log, /home/ermessenda/HelloTerminal/logs/db.log,
+                    /home/ermessenda/HelloTerminal/logs/web.log]
+      - executa: []
+        estat: {arbre: *inici, esborra: null}
+      - escriu: ls logs
+        ona: I ara ho comprovo.
+      - executa: [server.log]
+        pau: Molt bé! El registre del servidor continua al seu lloc.
+
+resum:
+  - {ona: La shell canvia els comodins pels noms abans d’executar l’ordre.}
+  - {pau: "L’asterisc val per qualsevol text, i l’interrogant, per un sol caràcter."}
+  - {ona: "Abans d’esborrar, mirem amb echo què hi entra."}
+practica:
+  text: escriu echo docs/* i, abans de prémer Retorn, digues què sortirà.
+  pau: Ara tu. Escriu aquesta ordre i, abans de prémer retorn, digues què sortirà.

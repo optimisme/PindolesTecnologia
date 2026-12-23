@@ -1,0 +1,215 @@
+# Els permisos d’un fitxer, amb l’Ona, la Berta i en Nil. El format és a eines/dialeg.py.
+#
+# Cada personatge és un tros dels permisos: l’Ona és la propietària, la Berta és del grup (team) i
+# en Nil és la resta. Les ordres i les sortides són reals, de bash 5.2 interactiu (ubuntu:24.04, umask 022),
+# amb tres usuaris de veritat i una carpeta compartida, /srv/trip. El prompt és PS1='\u$ '.
+# Les lletres s’expliquen per la paraula anglesa d’on venen (read, write, execute; user, group, others, all).
+# Els permisos de les carpetes tenen el seu vídeo: 30-permisos-carpeta.
+titol: Permisos
+capcalera: [Permisos, "Llegir, escriure i executar"]
+personatges: [ona, berta, nil]
+presentacio: {berta: Permisos.}
+terminals: true
+objectiu:
+  ona: Avui aprendràs a llegir els permisos d’un fitxer i a canviar-los.
+  punts:
+    - Qui pot llegir, escriure i executar un fitxer
+    - Com es llegeix -rw-r-----
+    - Com es canvia amb chmod
+fitxa: "-rw-r-----"
+estat:
+  prompt: nil$
+  persones: {fitxer: plan.txt}
+
+blocs:
+  - titol: En Nil no pot
+    accions:
+      - nil: Ona, puc mirar el teu pla del viatge?
+      - ona: És clar! És a la carpeta que compartim tots tres.
+        cara: alegre
+      - escriu: cat plan.txt
+        usuari: nil
+        nil: Doncs llegeixo el fitxer amb cat.
+      - executa: [{text: "cat: plan.txt: Permission denied", tipus: error}]
+        nil: Ui! Diu que no tinc permís.
+        cara: sorpresa
+        estat: {persones: {fitxer: plan.txt, prova: {nil: false}}}
+      - escriu: cat plan.txt
+        usuari: berta
+        berta: A veure si jo puc. Escric la mateixa ordre.
+      - executa: ["Rome, 12 May"]
+        berta: Jo sí que el puc llegir.
+        cara: alegre
+        estat: {persones: {fitxer: plan.txt, prova: {berta: true, nil: false}}}
+      - nil: I per què ella sí, i jo no?
+        cara: dubte
+
+  - titol: Tres trossos
+    accions:
+      - berta: Cada fitxer porta apuntat què hi pot fer cadascú.
+        estat: {persones: {fitxer: plan.txt}}
+      - escriu: ls -l plan.txt
+        usuari: ona
+        ona: Ho miro amb la llista llarga, ls -l.
+        veu: Ho miro amb la llista llarga, ela essa, guionet ela.
+      - executa: ["-rw-r----- 1 ona team 13 Dec 23 07:26 plan.txt"]
+        ona: I aquestes lletres i guionets del principi?
+        cara: dubte
+        estat: {destaca: {text: "-rw-r-----"}}
+      - berta: Són els permisos. Es llegeixen en tres trossos, un per a cadascú.
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-r-----"}}
+      - berta: El primer tros és per a la propietària. És l’Ona, que ha creat el fitxer.
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-r-----", actiu: usuari}, destaca: {text: ona}}
+      - berta: El segon és per al grup del fitxer. Es diu team, i jo en formo part.
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-r-----", actiu: grup}, destaca: {text: team}}
+      - nil: Jo no he creat el fitxer, i no soc del grup. Quin tros és el meu?
+        cara: dubte
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-r-----"}, destaca: null}
+        pregunta: [El primer, El segon, El tercer]
+        correcta: 3
+        espera: 4
+      - nil: El tercer, per a la resta. I tot són guionets!
+        cara: trista
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-r-----", actiu: altres}}
+      - berta: El guionet del davant va a part. Vol dir que és un fitxer, i no una carpeta.
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-r-----", actiu: tipus}}
+
+  - titol: Les tres lletres
+    accions:
+      - ona: I què vol dir cada lletra?
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-r-----"}}
+      - berta: Venen de l’anglès. La r és de read, llegir. L’Ona i jo la tenim, i en Nil, no.
+        veu: Venen de l’anglès. La erra és de read, llegir. L’Ona i jo la tenim, i en Nil, no.
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-r-----", lletres: r}}
+      - berta: La w és de write, escriure, que vol dir canviar el fitxer.
+        veu: La doble ve és de write, escriure, que vol dir canviar el fitxer.
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-r-----", lletres: rw}}
+      - berta: I la x és d’execute, executar. Aquí no la té ningú, perquè no és cap programa.
+        veu: I la ics és d’execute, executar. Aquí no la té ningú, perquè no és cap programa.
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-r-----", lletres: rwx}}
+      - escriu: echo Hotel >> plan.txt
+        usuari: berta
+        berta: Ara provo d’afegir una línia al final del fitxer.
+      - ona: La Berta pot canviar el fitxer?
+        pregunta: ["Sí, perquè és del grup", "No, només el pot llegir"]
+        correcta: 2
+        espera: 4
+      - executa: [{text: "bash: plan.txt: Permission denied", tipus: error}]
+        berta: No puc. Al meu tros hi ha la r, però no la w.
+        veu: No puc. Al meu tros hi ha la erra, però no la doble ve.
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-r-----", lletres: rwx, actiu: grup}}
+
+  - titol: Canviem els permisos
+    accions:
+      - nil: Ona, em deixes llegir-lo?
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-r-----", lletres: rwx}}
+      - ona: I tant! Però, com ho faig?
+        cara: dubte
+      - escriu: chmod o+r plan.txt
+        usuari: ona
+        berta: Amb chmod, que canvia els permisos.
+      - berta: La o és d’others, els altres. El signe més afegeix, i la r és llegir.
+        veu: La o és d’others, els altres. El signe més afegeix, i la erra és llegir.
+        nota: ["o+r", "others + read"]
+      - executa: []
+        ona: Mira el teu tros, Nil. Ara hi ha una r!
+        veu: Mira el teu tros, Nil. Ara hi ha una erra!
+        cara: alegre
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-r--r--", lletres: rwx, actiu: altres}}
+      - escriu: cat plan.txt
+        usuari: nil
+        nil: Ho torno a provar. Ara funcionarà?
+        pregunta: ["Sí, el podrà llegir", "No, tornarà a fallar"]
+        correcta: 1
+        espera: 3.5
+      - executa: ["Rome, 12 May"]
+        nil: Roma, el dotze de maig! Ja ho puc llegir.
+        cara: alegre
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-r--r--", lletres: rwx, prova: {nil: true}}}
+      - berta: Però els permisos només els pot canviar l’Ona, perquè el fitxer és seu.
+
+  - titol: El patró de chmod
+    accions:
+      - berta: "chmod sempre es construeix igual. Primer, per a qui: user, group, others o all."
+        veu: "Chmod sempre es construeix igual. Primer, per a qui: user, group, others o all."
+        estat: {taula: {columnes: 1}}
+      - ona: Després, què fem. El signe més afegeix un permís, i el signe menys el treu.
+        estat: {taula: {columnes: 2}}
+      - nil: "I al final, quin permís: read, write o execute."
+        estat: {taula: {columnes: 3}}
+      - ona: Vull que la Berta hi pugui escriure. Què poso?
+        usuari: ona
+        cara: dubte
+        pregunta: [g+w, g-w, o+w]
+        correcta: 1
+        espera: 5
+      - escriu: chmod g+w plan.txt
+        usuari: ona
+        mostra: {taula: {columnes: 3, ordre: [g, +, w]}}
+        berta: La g, perquè soc del grup; el signe més, i la w, d’escriure.
+        veu: La ge, perquè soc del grup; el signe més, i la doble ve, d’escriure.
+      - executa: []
+      - escriu: echo Hotel >> plan.txt
+        usuari: berta
+        berta: Torno a provar d’afegir la línia.
+      - executa: []
+        berta: Cap error! Ara sí que hi puc escriure.
+        cara: alegre
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-rw-r--", lletres: rwx, actiu: grup, prova: {berta: true}}}
+      - escriu: chmod o-r plan.txt
+        usuari: ona
+        mostra: {taula: {columnes: 3, ordre: [o, "-", r]}}
+        ona: I si poso el signe menys, trec el permís de llegir a la resta.
+      - executa: []
+      - escriu: cat plan.txt
+        usuari: nil
+        nil: La resta soc jo! A veure…
+      - executa: [{text: "cat: plan.txt: Permission denied", tipus: error}]
+        nil: Ja no el puc llegir. Torno a ser com al principi.
+        cara: trista
+        estat: {persones: {fitxer: plan.txt, cadena: "-rw-rw----", lletres: rwx, actiu: altres, prova: {nil: false}}}
+
+  - titol: Executar un programa
+    accions:
+      - ona: Jo també tinc un problema. He escrit un programa molt curt.
+        estat: {persones: null, document: {nom: list.sh, linies: ['echo "Pack your bag"'], nota: un programa}}
+      - escriu: ./list.sh
+        usuari: ona
+        ona: Per executar-lo, escric punt, barra i el nom.
+      - executa: [{text: "bash: ./list.sh: Permission denied", tipus: error}]
+        ona: No tinc permís? Però si el fitxer és meu!
+        cara: sorpresa
+      - escriu: ls -l list.sh
+        usuari: ona
+        berta: Mira’n els permisos.
+      - executa: ["-rw-r--r-- 1 ona team 21 Dec 23 07:26 list.sh"]
+        berta: Fixa’t en el teu tros. Quina lletra hi falta?
+        estat:
+          document: null
+          persones: {fitxer: list.sh, cadena: "-rw-r--r--", actiu: usuari}
+          destaca: {text: "-rw-r--r--"}
+        pregunta: ["La r, read", "La w, write", "La x, execute"]
+        correcta: 3
+        espera: 4
+      - ona: La x! El puc llegir i canviar, però no executar.
+        veu: La ics! El puc llegir i canviar, però no executar.
+        estat: {persones: {fitxer: list.sh, cadena: "-rw-r--r--", lletres: rwx, actiu: usuari}, destaca: null}
+      - escriu: chmod +x list.sh
+        usuari: ona
+        ona: Doncs l’afegeixo.
+      - berta: Com que no dius per a qui, l’afegeix per a tothom.
+        estat: {taula: {columnes: 3, ordre: [a, +, x]}}
+      - executa: []
+        estat: {persones: {fitxer: list.sh, cadena: "-rwxr-xr-x", lletres: rwx}}
+      - escriu: ./list.sh
+        usuari: ona
+        ona: I ara el torno a executar.
+      - executa: [Pack your bag]
+        ona: Funciona! Diu que fem la maleta.
+        cara: alegre
+
+resum:
+  - {nil: "Hi ha tres trossos: per a la propietària, per al grup i per a la resta."}
+  - berta: "r és read, llegir; w és write, escriure, i x és execute, executar."
+    veu: "La erra és read, llegir; la doble ve és write, escriure, i la ics és execute, executar."
+  - ona: "I amb chmod diem per a qui, què fem i quin permís."

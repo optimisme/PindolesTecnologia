@@ -5,6 +5,44 @@ mateixa veu i la mateixa estructura de **guia pas a pas** que la sèrie de
 [Docker](../Docker/README.md), però amb un **aspecte fosc** propi («Grafit»).
 L’ordre de les lliçons és a [serie.yaml](serie.yaml).
 
+Per refer vídeos amb el diàleg de l’Ona i en Pau, consulta la
+[guia d’estil i producció del pilot 09](AGENTS.md). Hi trobaràs el guió,
+la síntesi local de les veus catalanes, els grafismes i el muntatge.
+
+La sèrie nova en diàleg és a [dialegs/](dialegs), amb la numeració del [pla de 47 vídeos](PLA-DIALEGS.md). Cada carpeta té
+un `dialeg.yaml`, i [eines/dialeg.py](eines/dialeg.py) en genera el vídeo, a `output/dialegs/`. La
+[lliçó 10 en diàleg](10-comodins/dialeg.yaml) n’és una prova anterior, amb normes més antigues.
+
+```bash
+.venv/bin/python Terminal/eines/dialeg.py Terminal/dialegs/29-permisos --veu
+```
+
+El format del guió és al principi del fitxer. `--veu` fa servir les veus d’ElevenLabs, que gasten
+crèdits, i `--veu local`, les locals. Les locals es preparen un sol cop, com explica
+[eines/requirements-dialeg.txt](eines/requirements-dialeg.txt). El vídeo original no canvia.
+Per gastar la meitat de crèdits, les frases de cada personatge es graven en una sola presa amb el connector
+d’ElevenLabs, i [presa.py](eines/presa.py) les talla: sense arguments n’escriu el text, i amb la presa desa cada frase
+on la busca `--veu`, que ja no grava res.
+
+Com diuen les veus locals cada paraula anglesa es tria a [PRONUNCIA.md](../PRONUNCIA.md).
+
+El model és [Permisos](dialegs/29-permisos/dialeg.yaml), el primer amb tres personatges. Tots segueixen aquestes normes:
+
+- **És una lliçó, i la història hi ajuda.** Després de la sintonia, «Què aprendràs» en diu l’objectiu; els personatges
+  posen l’exemple, i de cada bloc en queda una regla que l’alumne pot aplicar tot sol.
+- **Cada vídeo s’entén sol.** Comença amb una situació concreta i no pressuposa cap altra lliçó.
+- **Les abreviatures s’expliquen per la paraula d’on venen:** r de *read*, llegir; w de *write*, escriure.
+- **Predir, executar i explicar**, amb una pregunta senzilla per bloc com a molt. No hi ha repte
+  final, ni exercicis, ni preguntes de lliçons anteriors.
+- **Un resum curt** al final, amb una fitxa per aturar el vídeo i copiar-la si hi ha ordres o taules. La durada la marca el concepte: si és complex, s’explica amb més calma.
+- **L’Ona i en Pau** surten a totes les sèries. La **Berta** (Docker, Xarxes i SSH), en **Nil** (Git),
+  la **Laia** (Web i Disseny), en **Jordi** (SQL i Patrons) i **la Shell** (Terminal) hi entren quan
+  ajuden a entendre la idea. La Laia i en Jordi encara no estan dibuixats.
+- **Dos personatges per defecte, i tres** només si cadascun mostra un costat diferent del concepte.
+- **Una terminal per personatge**, del seu color, quan són usuaris o ordinadors diferents. Si miren la mateixa
+  pantalla, n’hi ha una de sola.
+- **La veu diu el títol, i no el número**, que només surt a la pantalla. Així es poden reordenar sense tornar a gravar.
+
 ## Estat
 
 - **Pla de 36 lliçons**, numerades del 0 al 35.

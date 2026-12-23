@@ -1,0 +1,83 @@
+# Ordenar i comptar, amb l’Ona i en Pau. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04).
+titol: Ordenar i comptar
+capcalera: [Ordenar i comptar, "sort, uniq i head"]
+presentacio: {pau: Ordenar i comptar.}
+objectiu:
+  pau: Avui aprendràs a trobar què es repeteix més en una llista.
+  punts:
+    - Ordenar línies amb sort
+    - Comptar les repetides amb uniq
+    - Quedar-te només amb la primera
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: La llista
+    accions:
+      - ona: Tinc un web de receptes. Cada cop que algú en mira una, se n’apunta el nom.
+      - escriu: cat visits.txt
+        ona: Quina és la més visitada?
+      - executa: &visites [pizza, pasta, pizza, cake, pizza, pasta, salad, pizza]
+        pau: Aquí n’hi ha vuit, i es podrien comptar a mà. Però i si fossin vuit mil?
+
+  - titol: Ordenar
+    accions:
+      - escriu: sort visits.txt
+        pau: Primer, sort. Vol dir ordenar.
+        mostra: {canonada: {etapes: [{ordre: cat visits.txt, dades: *visites}]}}
+      - executa: &ordenades [cake, pasta, pasta, pizza, pizza, pizza, pizza, salad]
+        ona: Per ordre alfabètic! I les que es repeteixen queden juntes.
+        cara: alegre
+        estat: {canonada: {etapes: [{ordre: sort visits.txt, dades: *ordenades}], actiu: 1}}
+
+  - titol: Comptar
+    accions:
+      - escriu: sort visits.txt | uniq -c
+        pau: Ara, passa-ho a uniq, amb una barra vertical. Ve d’unique, únic.
+        mostra: {canonada: {etapes: &dues [{ordre: sort visits.txt, dades: *ordenades}, {ordre: uniq -c, dades: &comptades ['      1 cake', '      2 pasta', '      4 pizza', '      1 salad']}], visibles: 1}}
+      - pau: Ajunta les línies iguals. I la c, de count, diu quantes n’hi havia.
+        veu: Ajunta les línies iguals. I la ce, de count, diu quantes n’hi havia.
+        nota: [-c, count · comptar]
+      - executa: *comptades
+        ona: Cada recepta surt un sol cop, amb el número al davant!
+        cara: alegre
+        estat: {canonada: {etapes: *dues, visibles: 2, actiu: 2}}
+
+  - titol: Per què cal ordenar
+    accions:
+      - escriu: uniq -c visits.txt
+        ona: I si no ordeno abans?
+        cara: dubte
+        mostra: {canonada: null}
+        pregunta: [Surt el mateix, La pizza surt més d’un cop]
+        correcta: 2
+        espera: 5
+      - executa: ['      1 pizza', '      1 pasta', '      1 pizza', '      1 cake', '      1 pizza', '      1 pasta', '      1 salad', '      1 pizza']
+        ona: Quatre pizzes, i cadascuna amb un u!
+        cara: sorpresa
+      - pau: uniq només ajunta les línies iguals que es toquen. Per això, abans, sempre va sort.
+        veu: Uniq només ajunta les línies iguals que es toquen. Per això, abans, sempre va sort.
+
+  - titol: La primera
+    accions:
+      - escriu: sort visits.txt | uniq -c | sort -rn
+        pau: Torna a ordenar, ara pel número. La n és de number, i la r, de reverse, al revés.
+        veu: Torna a ordenar, ara pel número. La ena és de number, i la erra, de reverse, al revés.
+        nota: [-rn, reverse · number]
+        mostra: {canonada: {etapes: &tres [{ordre: sort visits.txt, dades: *ordenades}, {ordre: uniq -c, dades: *comptades}, {ordre: sort -rn, dades: &top ['      4 pizza', '      2 pasta', '      1 salad', '      1 cake']}], visibles: 2}}
+      - executa: *top
+        ona: Del més gran al més petit. La pizza és a dalt de tot!
+        cara: alegre
+        estat: {canonada: {etapes: *tres, actiu: 3}}
+      - escriu: sort visits.txt | uniq -c | sort -rn | head -n 1
+        pau: I amb head, et quedes només amb la primera línia.
+        mostra: {canonada: {etapes: &quatre [{ordre: sort visits.txt, dades: *ordenades}, {ordre: uniq -c, dades: *comptades}, {ordre: sort -rn, dades: *top}, {ordre: head -n 1, dades: ['      4 pizza']}], visibles: 3}}
+      - executa: ['      4 pizza']
+        ona: La pizza, amb quatre visites!
+        cara: alegre
+        estat: {canonada: {etapes: *quatre, actiu: 4}}
+      - pau: Fes-ho sempre així, afegint les ordres d’una en una i mirant què surt.
+
+resum:
+  - {pau: "sort ordena les línies, i amb -rn, de més a menys.", veu: "Sort ordena les línies, i amb guionet erra ena, de més a menys."}
+  - {ona: "uniq -c compta les repetides, si abans les has ordenat.", veu: "Uniq guionet ce compta les repetides, si abans les has ordenat."}

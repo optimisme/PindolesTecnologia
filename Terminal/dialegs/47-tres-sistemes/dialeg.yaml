@@ -1,0 +1,105 @@
+# Tres sistemes, amb l’Ona (Linux), en Pau (Mac) i en Nil (Windows amb WSL). Cadascú té la seva terminal.
+# Sortides reals d’uname a ubuntu:24.04 i a macOS. xdg-open, open i explorer.exe no escriuen res: obren una
+# finestra. La part de WSL no s’ha capturat en un Windows.
+titol: Tres sistemes
+capcalera: [Tres sistemes, "Linux, macOS i Windows"]
+personatges: [ona, pau, nil]
+terminals: true
+signes: {pau: "%"}
+presentacio: {pau: Tres sistemes.}
+objectiu:
+  ona: Avui aprendràs què és igual i què canvia entre Linux, Mac i Windows.
+  punts:
+    - Quines ordres són iguals
+    - Com s’obre una carpeta a cada sistema
+    - On és la configuració
+estat:
+  prompt: ona$
+
+blocs:
+  - titol: Quin sistema és
+    accions:
+      - ona: Jo tinc un Linux, amb Ubuntu.
+        estat: {sistemes: {files: &sis [{nom: Linux, ordre: uname -s, com: l’ordinador de l’Ona, shell: bash}, {nom: macOS, ordre: uname -s, com: l’ordinador d’en Pau, shell: zsh}, {nom: Windows, ordre: uname -s, com: "l’ordinador d’en Nil, amb WSL", shell: bash}], visibles: 1}}
+      - pau: Jo, un Mac.
+        estat: {sistemes: {files: *sis, visibles: 2}}
+      - nil: I jo, un Windows, amb WSL.
+        veu: I jo, un Windows, amb doble ve essa ela.
+        estat: {sistemes: {files: *sis, visibles: 3}}
+      - escriu: uname -s
+        usuari: ona
+        ona: Hi ha una ordre que diu quin sistema tens, uname.
+        mostra: {sistemes: {files: *sis, visibles: 3, actiu: Linux}}
+      - executa: [Linux]
+        ona: El meu, Linux.
+      - escriu: uname -s
+        usuari: pau
+        pau: A veure què diu el Mac.
+        mostra: {sistemes: {files: *sis, visibles: 3, actiu: macOS}}
+      - executa: [Darwin]
+        pau: Darwin. És el nom del nucli del Mac.
+      - escriu: uname -s
+        usuari: nil
+        nil: I el meu, què dirà?
+        mostra: {sistemes: {files: *sis, visibles: 3, actiu: Windows}}
+        pregunta: [Windows, Linux]
+        correcta: 2
+        espera: 4.5
+      - executa: [Linux]
+        nil: Linux? Però si tinc un Windows!
+        cara: sorpresa
+      - pau: Perquè WSL és un Linux de veritat, dins de Windows.
+        veu: Perquè doble ve essa ela és un Linux de veritat, dins de Windows.
+
+  - titol: El que és igual
+    accions:
+      - nil: Així, les ordres són les mateixes?
+        cara: dubte
+        estat: {sistemes: null}
+      - pau: Gairebé totes. Moure’t, copiar, cercar i fer scripts funciona igual als tres.
+        estat: {diferencies: {titol: igual als tres, files: [[ls, llistar], [cd, entrar], [cp, copiar], [grep, cercar], [for, repetir]]}}
+      - ona: En canvien algunes, com la d’obrir una carpeta amb una finestra.
+
+  - titol: Obrir la carpeta
+    estat: {sistemes: null, diferencies: {titol: obrir la carpeta, files: &obrir [[Linux, xdg-open .], [Mac, open .], [WSL, explorer.exe .]], visibles: 1}}
+    accions:
+      - escriu: xdg-open .
+        usuari: ona
+        ona: A Linux, amb xdg-open. El punt és la carpeta on soc.
+        veu: A Linux, amb ics de ge open. El punt és la carpeta on soc.
+        nota: [".", aquesta carpeta]
+      - executa: []
+        ona: No escriu res, però s’ha obert la finestra!
+        cara: alegre
+      - escriu: open .
+        usuari: pau
+        pau: Al Mac, open i prou, que vol dir obrir. S’obre al Finder.
+        mostra: {diferencies: {titol: obrir la carpeta, files: *obrir, visibles: 2}}
+      - executa: []
+      - escriu: explorer.exe .
+        usuari: nil
+        nil: I jo, amb explorer.exe, que és l’Explorador de Windows.
+        veu: I jo, amb explorer punt e ics e, que és l’Explorador de Windows.
+        nota: [.exe, un programa de Windows]
+        mostra: {diferencies: {titol: obrir la carpeta, files: *obrir, visibles: 3}}
+      - executa: []
+        nil: El meu Linux obre programes de Windows!
+        cara: sorpresa
+
+  - titol: El que canvia
+    accions:
+      - pau: També canvia el fitxer de configuració. A bash és .bashrc, i al Mac, .zshrc.
+        veu: També canvia el fitxer de configuració. A bash és punt bash erra ce, i al Mac, punt zeta essa hac erra ce.
+        estat: {sistemes: null, diferencies: {titol: la configuració, files: [[Linux, ~/.bashrc], [Mac, ~/.zshrc], [WSL, ~/.bashrc]]}}
+      - ona: I per instal·lar programes, apt a l’Ubuntu, i brew al Mac.
+        estat: {diferencies: {titol: instal·lar, files: [[Linux, sudo apt install], [Mac, brew install], [WSL, sudo apt install]]}}
+      - nil: I els meus fitxers de Windows, on són?
+        cara: dubte
+      - pau: A la carpeta /mnt/c. És el disc C, vist des de Linux.
+        veu: A la carpeta barra ema ena te, barra ce. És el disc ce, vist des de Linux.
+        estat: {diferencies: {titol: el disc de Windows, files: [[WSL, /mnt/c, disc C]]}}
+
+resum:
+  - {ona: "Gairebé totes les ordres són iguals als tres sistemes."}
+  - {pau: "Per obrir una carpeta: xdg-open, open o explorer.exe.", veu: "Per obrir una carpeta: ics de ge open, open, o explorer punt e ics e."}
+  - {nil: "WSL és un Linux de veritat, dins de Windows.", veu: "Doble ve essa ela és un Linux de veritat, dins de Windows."}

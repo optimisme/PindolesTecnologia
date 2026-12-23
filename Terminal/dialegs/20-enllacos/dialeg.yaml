@@ -1,0 +1,99 @@
+# Enllaços, amb l’Ona i en Pau. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04).
+titol: Enllaços
+capcalera: [Enllaços, "ln -s, una drecera a un fitxer"]
+presentacio: {pau: Enllaços.}
+objectiu:
+  pau: Avui aprendràs a obrir un mateix fitxer des de dos llocs, sense copiar-lo.
+  punts:
+    - Crear un enllaç amb ln -s
+    - Reconèixer-lo amb ls -l
+    - Què passa si l’original canvia de nom
+estat:
+  casa: /home/ona
+  aqui: /home/ona
+  arbre: {home: {ona: {trip: {photos: {}, plan.txt: fitxer}, work: {}}}}
+
+blocs:
+  - titol: Una drecera
+    accions:
+      - ona: Miro el pla del viatge cada dia, i sempre he d’entrar a trip. El puc tenir més a prop?
+        estat: {ressalta: [/home/ona/trip/plan.txt]}
+      - escriu: ln -s trip/plan.txt my-plan.txt
+        pau: Fes-hi un enllaç, amb ln. Ve de link. I la s, de symbolic, simbòlic.
+        veu: Fes-hi un enllaç, amb ela ena. Ve de link. I la essa, de symbolic, simbòlic.
+      - pau: Primer va el fitxer que ja existeix i, després, el nom de l’enllaç.
+        nota: [my-plan.txt, l’enllaç]
+      - executa: []
+        ona: Ara tinc my-plan aquí mateix, amb una fletxa cap al pla.
+        estat:
+          arbre: &enllac {home: {ona: {trip: {photos: {}, plan.txt: fitxer}, work: {}, my-plan.txt: fitxer}}}
+          enllacos: &fletxa [{de: /home/ona/my-plan.txt, a: /home/ona/trip/plan.txt}]
+      - escriu: cat my-plan.txt
+        ona: El llegeixo, a veure què hi ha.
+      - executa: ["Rome, 12 May", Hotel, Museum]
+        ona: És el meu pla!
+        cara: alegre
+
+  - titol: Què és
+    accions:
+      - ona: O sigui, que ara en tinc dues còpies?
+        cara: dubte
+      - escriu: ls -l my-plan.txt
+        pau: Mira’l amb ls guionet l, i ho veuràs.
+        veu: Mira’l amb ela essa guionet ela, i ho veuràs.
+      - executa: [lrwxrwxrwx 1 ona ona 13 Dec 23 10:21 my-plan.txt -> trip/plan.txt]
+        pau: La primera lletra és una l, de link. No és un fitxer normal.
+        veu: La primera lletra és una ela, de link. No és un fitxer normal.
+        estat: {destaca: {text: lrwxrwxrwx}}
+      - ona: I la fletxa diu on porta.
+        estat: {destaca: {text: trip/plan.txt}}
+      - pau: Exacte. De pla, només n’hi ha un. L’enllaç és un altre camí per arribar-hi.
+        estat: {destaca: null}
+
+  - titol: Si l’original canvia
+    accions:
+      - escriu: mv trip/plan.txt trip/rome.txt
+        ona: Ara vull canviar el nom del pla. Es dirà rome.
+      - executa: []
+        pau: L’enllaç encara funcionarà?
+        pregunta: ["Sí, sap el nom nou", "No, busca el nom d’abans"]
+        correcta: 2
+        espera: 5
+        estat:
+          arbre: &canviat {home: {ona: {trip: {photos: {}, rome.txt: fitxer}, work: {}, my-plan.txt: fitxer}}}
+          enllacos: null
+          ressalta: [/home/ona/trip/rome.txt]
+      - escriu: cat my-plan.txt
+        ona: Ho provo.
+      - executa: [{text: "cat: my-plan.txt: No such file or directory", tipus: error}]
+        ona: No el troba! Però my-plan encara hi és.
+        cara: sorpresa
+        estat: {enllacos: [{de: /home/ona/my-plan.txt, a: /home/ona/trip/plan.txt, tipus: trencat}]}
+      - pau: L’enllaç només recorda un camí, i al final ja no hi ha res. Està trencat.
+
+  - titol: Arreglar-lo
+    accions:
+      - escriu: rm my-plan.txt
+        pau: Esborra l’enllaç i fes-ne un de nou.
+      - executa: []
+        ona: I el pla? No l’he esborrat, oi?
+        cara: dubte
+        estat:
+          arbre: {home: {ona: {trip: {photos: {}, rome.txt: fitxer}, work: {}}}}
+          enllacos: null
+      - pau: No. Només has esborrat l’enllaç. L’original no es toca.
+        estat: {ressalta: [/home/ona/trip/rome.txt]}
+      - escriu: ln -s trip/rome.txt my-plan.txt
+        ona: Doncs ara, amb el nom nou.
+      - executa: []
+        estat: {arbre: *canviat, enllacos: [{de: /home/ona/my-plan.txt, a: /home/ona/trip/rome.txt}]}
+      - escriu: cat my-plan.txt
+        ona: I el torno a llegir.
+      - executa: ["Rome, 12 May", Hotel, Museum]
+        ona: Ja torna a funcionar!
+        cara: alegre
+
+resum:
+  - {ona: "ln -s crea un enllaç: un altre camí cap al mateix fitxer.", veu: "Ela ena guionet essa crea un enllaç, un altre camí cap al mateix fitxer."}
+  - {pau: "Si l’original canvia de nom o de lloc, l’enllaç es trenca."}
+  - {ona: "Si esborrem l’enllaç, l’original no es toca."}

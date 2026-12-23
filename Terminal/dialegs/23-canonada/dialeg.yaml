@@ -1,0 +1,103 @@
+# La canonada, amb l’Ona i en Pau. Sortides reals de bash 5.2, coreutils 9.4 i less 590 (ubuntu:24.04), en una
+# terminal de 53 columnes i 13 files.
+titol: La canonada
+capcalera: [La canonada, "Connectar dues ordres amb |"]
+presentacio: {pau: La canonada.}
+objectiu:
+  pau: Avui aprendràs a passar el resultat d’una ordre a una altra.
+  punts:
+    - Comptar línies amb wc
+    - Connectar dues ordres amb una barra vertical
+    - Llegir a poc a poc una sortida llarga
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: Comptar línies
+    accions:
+      - escriu: ls photos
+        ona: Quantes fotos vaig fer a Roma?
+      - executa:
+          - 'beach.jpg   church.jpg  museum.jpg  station.jpg'
+          - 'boat.jpg    dinner.jpg  park.jpg    street.jpg'
+          - 'bridge.jpg  garden.jpg  pizza.jpg   sunset.jpg'
+          - 'cafe.jpg    hotel.jpg   river.jpg   tower.jpg'
+          - 'castle.jpg  market.jpg  square.jpg  train.jpg'
+        ona: Uf! Les hauré de comptar una per una?
+        cara: trista
+      - escriu: wc -l plan.txt
+        pau: No cal. Hi ha una ordre que compta, wc. Ve de word count, comptar paraules.
+        veu: No cal. Hi ha una ordre que compta, doble ve ce. Ve de word count, comptar paraules.
+      - pau: Amb la l, de lines, compta línies. Prova-ho amb el pla.
+        veu: Amb la ela, de lines, compta línies. Prova-ho amb el pla.
+        nota: [-l, lines · línies]
+        estat: {document: {nom: plan.txt, linies: ["Rome, 12 May", Hotel, Museum]}}
+      - executa: [3 plan.txt]
+        ona: Tres línies! Però les fotos no són un fitxer. Són el que escriu ls.
+        veu: Tres línies! Però les fotos no són un fitxer. Són el que escriu ela essa.
+        cara: dubte
+
+  - titol: Connectar-les
+    accions:
+      - escriu: ls photos | wc -l
+        pau: Doncs connecta-les. Entre totes dues, posa-hi una barra vertical.
+        mostra: {document: null, canonada: {etapes: &fotos [{ordre: ls photos, dades: [beach.jpg, boat.jpg, bridge.jpg, cafe.jpg, castle.jpg, church.jpg, dinner.jpg, garden.jpg, hotel.jpg, market.jpg, museum.jpg, park.jpg, pizza.jpg, river.jpg, square.jpg, station.jpg, street.jpg, sunset.jpg, tower.jpg, train.jpg]}, {ordre: wc -l, dades: ['20']}], visibles: 0}}
+        nota: ['|', la canonada]
+      - pau: Què en sortirà?
+        pregunta: [Els noms i el número, Només el número]
+        correcta: 2
+        espera: 4.5
+      - executa: ['20']
+        ona: Vint fotos! I els noms, on són?
+        cara: sorpresa
+        estat: {canonada: {etapes: *fotos, visibles: 1, actiu: 1}}
+      - pau: Han entrat per la canonada. En lloc d’anar a la pantalla, han anat a wc.
+        veu: Han entrat per la canonada. En lloc d’anar a la pantalla, han anat a doble ve ce.
+        estat: {canonada: {etapes: *fotos, visibles: 2, actiu: 2}}
+      - pau: El que surt de l’esquerra entra a la dreta. A la pantalla només arriba el final.
+
+  - titol: On és la tecla
+    accions:
+      - ona: I aquesta barra, on és al teclat?
+        cara: dubte
+        estat: {canonada: null}
+      - pau: En un teclat espanyol, prem Alt Gr i l’u. En un Mac, Opció i l’u.
+        estat: {diferencies: {titol: la barra vertical, files: [["Windows, Linux", Alt Gr + 1], [macOS, Opció + 1]]}}
+
+  - titol: Amb altres ordres
+    accions:
+      - escriu: ls photos | head -n 3
+        ona: Ara ho provo amb head, per veure només les tres primeres.
+        mostra: {diferencies: null, canonada: {etapes: &tres [{ordre: ls photos, dades: [beach.jpg, boat.jpg, bridge.jpg, cafe.jpg, castle.jpg, church.jpg, dinner.jpg, garden.jpg, hotel.jpg, market.jpg, museum.jpg, park.jpg, pizza.jpg, river.jpg, square.jpg, station.jpg, street.jpg, sunset.jpg, tower.jpg, train.jpg]}, {ordre: head -n 3, dades: [beach.jpg, boat.jpg, bridge.jpg]}], visibles: 1}}
+      - executa: [beach.jpg, boat.jpg, bridge.jpg]
+        ona: Funciona! N’han entrat vint, i n’han sortit tres.
+        cara: alegre
+        estat: {canonada: {etapes: *tres, visibles: 2, actiu: 2}}
+      - escriu: ls /etc | less
+        pau: I si una sortida és massa llarga, passa-la a less.
+        mostra: {canonada: {etapes: [{ordre: ls /etc}, {ordre: less}]}}
+      - pantalla:
+          - alternatives
+          - apt
+          - bash.bashrc
+          - bindresvport.blacklist
+          - ca-certificates
+          - ca-certificates.conf
+          - cloud
+          - cron.d
+          - cron.daily
+          - debconf.conf
+          - debian_version
+          - default
+          - ':'
+        ona: Així la puc llegir pàgina a pàgina!
+        cara: alegre
+      - tecla: q
+        surt: true
+        pau: I per sortir, la q, de quit.
+        veu: I per sortir, la cu, de quit.
+
+resum:
+  - {pau: "| passa la sortida d’una ordre a la següent.", veu: "La barra vertical passa la sortida d’una ordre a la següent."}
+  - {ona: "wc -l compta les línies que hi arriben.", veu: "Doble ve ce guionet ela compta les línies que hi arriben."}
+  - {pau: "A la pantalla només arriba el que surt de l’última."}

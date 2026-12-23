@@ -1,0 +1,84 @@
+# La xarxa, amb l’Ona i la Berta. Sortides reals de ping (iputils) i curl 8.5 (ubuntu:24.04), contra un
+# servidor de prova que es diu server. L’adreça i els temps canvien a cada xarxa.
+titol: La xarxa des de la terminal
+capcalera: [La xarxa des de la terminal, "ping i curl"]
+personatges: [ona, berta]
+presentacio: {berta: La xarxa des de la terminal.}
+objectiu:
+  berta: Avui aprendràs a saber si un servidor respon, i a baixar-ne un fitxer.
+  punts:
+    - Comprovar la connexió amb ping
+    - Demanar una pàgina amb curl
+    - Desar-la en un fitxer
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: Respon?
+    accions:
+      - ona: Berta, no puc obrir el teu web! Tinc la xarxa espatllada?
+        cara: trista
+      - berta: Comprova-ho amb ping. Envia un missatge al meu ordinador, i espera la resposta.
+        estat: {diferencies: {titol: què vols saber, files: &que [[ping, "la màquina respon?"], [curl, "el web respon?"]], visibles: 1}}
+      - escriu: ping -c 3 server
+        ona: El teu ordinador es diu server, oi?
+        nota: [server, el servidor]
+      - berta: Sí, és un servidor. I la c és de count, comptar. Amb un tres, en fa tres i s’atura.
+        veu: Sí, és un servidor. I la ce és de count, comptar. Amb un tres, en fa tres i s’atura.
+        nota: [-c 3, tres vegades]
+      - executa:
+          - PING server (172.20.0.2) 56(84) bytes of data.
+          - "…"
+          - "--- server ping statistics ---"
+          - 3 packets transmitted, 3 received, 0% packet loss
+        ona: Tres enviats, i tres rebuts. Respon!
+        cara: alegre
+        estat: {destaca: {text: 3 received}}
+      - berta: Doncs la xarxa va bé, i el meu ordinador és encès.
+
+  - titol: I el web?
+    accions:
+      - ona: Però el web no s’obre.
+        cara: dubte
+      - escriu: curl http://server
+        berta: Prova-ho amb curl. Demana una pàgina, com fa el navegador, i t’escriu el que rep.
+        nota: [http://server, l’adreça]
+        mostra: {diferencies: {titol: què vols saber, files: *que, visibles: 2}}
+      - executa: [{text: "curl: (7) Failed to connect to server port 80 after 2 ms: Couldn't connect to server", tipus: error}]
+        ona: No s’hi pot connectar.
+        cara: sorpresa
+      - berta: Què deu fallar?
+        pregunta: [La xarxa, El programa del web]
+        correcta: 2
+        espera: 4.5
+      - berta: El programa del web! L’ordinador respon, però no l’he engegat. Ara ho faig.
+      - escriu: curl http://server
+        ona: Ho torno a provar.
+      - executa: ["<h1>My trips</h1>", "<p>Rome, 12 May</p>"]
+        ona: Ara sí! Però això no s’assembla a una pàgina.
+        cara: sorpresa
+      - berta: És el codi de la pàgina. El navegador el dibuixa, i curl te l’ensenya tal com és.
+        veu: És el codi de la pàgina. El navegador el dibuixa, i curl te l’ensenya tal com és.
+
+  - titol: Baixar un fitxer
+    accions:
+      - escriu: curl -o plan.txt http://server/plan.txt
+        berta: També hi tinc el pla del viatge. Per desar-lo, posa la o, d’output, sortida.
+        nota: [-o plan.txt, on el desa]
+      - berta: Primer, el nom del fitxer nou. Després, l’adreça.
+        nota: [http://server/plan.txt, d’on ve]
+      - executa: ["…", "100    35  100    35    0     0  15493      0"]
+        ona: Diu cent per cent. Ja el tinc?
+        estat: {destaca: {text: "100"}}
+      - escriu: cat plan.txt
+        ona: El llegeixo amb cat.
+        mostra: {destaca: null}
+      - executa: ["Day 1: Colosseum", "Day 2: Trastevere"]
+        ona: El pla sencer, al meu ordinador!
+        cara: alegre
+      - berta: Funciona igual amb qualsevol web. Només has de canviar l’adreça.
+
+resum:
+  - {berta: "ping et diu si una màquina respon.", veu: "Ping et diu si una màquina respon."}
+  - {ona: "curl demana una pàgina i te l’escriu.", veu: "Curl demana una pàgina i te l’escriu."}
+  - {berta: "Amb -o, la desa en un fitxer.", veu: "Amb guionet o, la desa en un fitxer."}

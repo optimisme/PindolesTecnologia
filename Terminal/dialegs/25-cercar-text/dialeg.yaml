@@ -1,0 +1,95 @@
+# Cercar dins dels fitxers, amb l’Ona i en Pau. Sortides reals de bash 5.2 i GNU grep 3.11 (ubuntu:24.04). Ubuntu
+# acoloreix les coincidències; aquí es veuen sense color.
+titol: Cercar dins dels fitxers
+capcalera: [Cercar dins dels fitxers, "grep i les seves opcions"]
+presentacio: {pau: Cercar dins dels fitxers.}
+objectiu:
+  pau: Avui aprendràs a trobar una paraula dins d’un fitxer, o de molts.
+  punts:
+    - Trobar les línies que tenen una paraula
+    - Saber en quina línia són
+    - Cercar en una carpeta sencera
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: Una paraula
+    accions:
+      - ona: El meu web de receptes ha fallat. Tot el que li passa queda apuntat aquí.
+        cara: trista
+        estat:
+          document: &log
+            nom: server.log
+            linies: ["08:01 INFO  server started", "08:02 INFO  page pizza", "08:05 WARN  slow answer", "08:09 INFO  page pasta", "08:12 ERROR database not found", "08:13 INFO  page cake", "08:20 ERROR photo not found", "08:24 INFO  page pizza", "08:31 WARN  disk almost full", "08:40 INFO  page salad"]
+      - escriu: grep ERROR server.log
+        pau: Cerca els errors amb grep. Primer va la paraula i, després, el fitxer.
+      - executa: &errors ["08:12 ERROR database not found", "08:20 ERROR photo not found"]
+        ona: Només han sortit les dues línies que la tenen!
+        cara: alegre
+        estat: {document: {<<: *log, marca: [5, 7]}}
+
+  - titol: Majúscules i minúscules
+    accions:
+      - escriu: grep error server.log
+        ona: Ara ho escric en minúscules.
+        mostra: {document: *log}
+      - pau: Què en sortirà?
+        pregunta: [Les mateixes línies, Res]
+        correcta: 2
+        espera: 4.5
+      - executa: []
+        ona: Res! Al fitxer, és en majúscules.
+        cara: sorpresa
+      - escriu: grep -i error server.log
+        pau: Per a grep, són lletres diferents. Amb la i, d’ignore case, li és igual.
+        nota: [-i, ignore case]
+      - executa: *errors
+        ona: Ara sí!
+        cara: alegre
+        estat: {document: {<<: *log, marca: [5, 7]}}
+
+  - titol: En quina línia
+    accions:
+      - escriu: grep -n ERROR server.log
+        pau: I amb la n, de number, et diu en quina línia és.
+        veu: I amb la ena, de number, et diu en quina línia és.
+        nota: [-n, number · número]
+        mostra: {document: *log}
+      - executa: ["5:08:12 ERROR database not found", "7:08:20 ERROR photo not found"]
+        ona: A la cinc i a la set. Així les trobo de seguida.
+        estat: {document: {<<: *log, marca: [5, 7]}}
+
+  - titol: Al revés
+    accions:
+      - ona: I si vull amagar les línies normals, les que diuen INFO?
+        veu: I si vull amagar les línies normals, les que diuen info?
+        cara: dubte
+        estat: {document: *log}
+      - escriu: grep -v INFO server.log
+        pau: Amb la v, d’invert, surten les que no tenen la paraula.
+        veu: Amb la ve baixa, d’invert, surten les que no tenen la paraula.
+        nota: [-v, invert · al revés]
+      - executa: ["08:05 WARN  slow answer", "08:12 ERROR database not found", "08:20 ERROR photo not found", "08:31 WARN  disk almost full"]
+        ona: Errors i avisos. Tot el que he de mirar!
+        cara: alegre
+        estat: {document: {<<: *log, marca: [3, 5, 7, 9]}}
+
+  - titol: En una carpeta
+    accions:
+      - ona: També busco on vaig apuntar l’hotel. No sé en quin fitxer.
+        cara: dubte
+        estat: {document: null, casa: /home/ona, arrel: /home/ona/trip, arbre: {home: {ona: {trip: [costs.txt, packing.txt, plan.txt]}}}}
+      - escriu: grep -r Hotel trip
+        pau: Doncs busca a tota la carpeta. La r és de recursive, tot el que hi ha a dins.
+        veu: Doncs busca a tota la carpeta. La erra és de recursive, tot el que hi ha a dins.
+        nota: [-r, recursive]
+      - executa: ["trip/plan.txt:Hotel Luna"]
+        ona: És al pla! Primer surt el fitxer i, després, la línia.
+        cara: alegre
+        estat: {ressalta: [/home/ona/trip/plan.txt]}
+      - pau: Si busques més d’una paraula, posa-les entre cometes.
+
+resum:
+  - {ona: "grep mostra les línies que tenen una paraula.", veu: "Grep mostra les línies que tenen una paraula."}
+  - {pau: "-i ignora les majúscules, -n diu la línia i -v ho fa al revés.", veu: "La i ignora les majúscules, la ena diu la línia, i la ve baixa ho fa al revés."}
+  - {ona: "-r cerca en una carpeta sencera.", veu: "I la erra cerca en una carpeta sencera."}

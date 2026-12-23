@@ -1,0 +1,83 @@
+# Encadenar ordres, amb l’Ona i en Pau. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04).
+titol: Encadenar ordres
+capcalera: [Encadenar ordres, "Dues ordres en una línia"]
+presentacio: {pau: Encadenar ordres.}
+objectiu:
+  pau: Avui aprendràs a escriure dues ordres en una sola línia.
+  punts:
+    - Fer la segona si la primera va bé
+    - Fer-la sempre
+    - Fer-la només si la primera falla
+estat:
+  casa: /home/ona
+  aqui: /home/ona
+  arbre: {home: {ona: {menu.txt: null, paris: [plan.txt]}}}
+
+blocs:
+  - titol: Si va bé
+    accions:
+      - ona: Quan creo una carpeta, sempre hi entro després. Són dues ordres.
+      - escriu: mkdir rome && cd rome
+        pau: Escriu-les juntes. El signe & vol dir and, i. Posa’l dues vegades.
+        veu: Escriu-les juntes. Aquest signe vol dir and, i. Posa’l dues vegades.
+        nota: ["&&", "i, si va bé,"]
+      - executa: []
+        ona: L’ha creada, i ja soc a dins!
+        cara: alegre
+        estat:
+          arbre: &tot {home: {ona: {menu.txt: null, paris: [plan.txt], rome: {}}}}
+          aqui: /home/ona/rome
+          salt: {cami: [/home/ona, /home/ona/rome]}
+
+  - titol: Si falla
+    estat: {aqui: /home/ona}
+    accions:
+      - escriu: cd pariss && ls
+        ona: Ara vull entrar a París i veure què hi ha. Ui, hi he posat una essa de més!
+        cara: sorpresa
+      - pau: Què passarà amb la segona ordre?
+        pregunta: [Es farà igualment, No es farà]
+        correcta: 2
+        espera: 4.5
+      - executa: [{text: "bash: cd: pariss: No such file or directory", tipus: error}]
+        ona: La carpeta no existeix, i no ha fet res més.
+        estat: {fantasma: {ruta: /home/ona/pariss, nota: no existeix}}
+      - pau: Amb dos signes, la segona només es fa si la primera ha anat bé.
+
+  - titol: Sempre
+    accions:
+      - escriu: cd pariss; ls
+        pau: Prova-ho ara amb un punt i coma.
+        nota: [";", i després]
+      - executa: [{text: "bash: cd: pariss: No such file or directory", tipus: error}, menu.txt  paris  rome]
+        ona: Ha fet la segona, però no a París. M’ha llistat la carpeta on soc!
+        cara: sorpresa
+        estat: {destaca: {text: menu.txt  paris  rome}}
+      - pau: El punt i coma fa una ordre i després l’altra, passi el que passi.
+      - pau: Imagina que la segona esborra fitxers. Esborraria els de la carpeta equivocada!
+
+  - titol: Si no va bé
+    accions:
+      - escriu: cd pariss || echo "No such folder"
+        pau: Dues barres verticals volen dir or, o. O va bé la primera, o fa la segona.
+        nota: ["||", "o, si falla,"]
+        mostra: {destaca: null}
+      - executa: [{text: "bash: cd: pariss: No such file or directory", tipus: error}, No such folder]
+        ona: Ha fallat, i surt el meu avís.
+        estat: {destaca: {text: No such folder}}
+      - escriu: cd paris || echo "No such folder"
+        ona: I si escric bé el nom?
+        cara: dubte
+        mostra: {destaca: null}
+        pregunta: [Hi entra i avisa, Hi entra i no avisa]
+        correcta: 2
+        espera: 4.5
+      - executa: []
+        ona: Hi entro, i no surt cap avís. No ha calgut!
+        cara: alegre
+        estat: {aqui: /home/ona/paris, salt: {cami: [/home/ona, /home/ona/paris]}}
+
+resum:
+  - {pau: "&& fa la segona ordre si la primera ha anat bé.", veu: "El signe and, dues vegades, fa la segona ordre si la primera ha anat bé."}
+  - {ona: "Amb un ; la fa sempre.", veu: "Amb un punt i coma, la fa sempre."}
+  - {pau: "|| la fa només si la primera ha fallat.", veu: "I dues barres verticals, només si la primera ha fallat."}

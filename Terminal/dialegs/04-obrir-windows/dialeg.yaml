@@ -1,0 +1,81 @@
+# Obrir la terminal a Windows, amb l’Ona i en Pau. La sortida de wsl --install és la que documenta Microsoft,
+# resumida: no s’ha capturat en un Windows. Les d’Ubuntu són reals, de bash 5.2 (ubuntu:24.04).
+titol: Obrir la terminal a Windows
+capcalera: [Obrir la terminal, "A Windows, amb WSL"]
+presentacio: {pau: Obrir la terminal a Windows.}
+objectiu:
+  pau: Avui aprendràs a tenir una terminal de Linux dins de Windows.
+  punts:
+    - Què és WSL
+    - Com s’instal·la
+    - Quina terminal hem d’obrir
+estat:
+  prompt: 'PS C:\WINDOWS\system32>'
+
+blocs:
+  - titol: Instal·lem WSL
+    prompt: false
+    accions:
+      - ona: A la feina tinc Windows. Hi puc fer servir les ordres de Linux?
+        cara: dubte
+      - pau: "Sí, amb WSL: és un Linux de veritat, dins de Windows."
+        veu: "Sí, amb doble ve essa ela: és un Linux de veritat, dins de Windows."
+        estat:
+          sistemes:
+            files: [{nom: Windows, ordre: wsl --install, com: "només el primer dia, a PowerShell", shell: PowerShell}]
+            actiu: Windows
+      - pau: Busca PowerShell al menú d’inici i obre’l com a administrador.
+        obre: true
+      - escriu: wsl --install
+        ona: Escric wsl, guionet guionet install, que vol dir instal·la.
+        veu: Escric doble ve essa ela, guionet guionet install, que vol dir instal·la.
+      - executa:
+          - {text: "Installing: Windows Subsystem for Linux", etiqueta: sortida resumida}
+          - "Installing: Ubuntu"
+          - {text: The requested operation is successful., tipus: ok}
+        pau: Baixa i instal·la Ubuntu, un Linux. Quan acabi, reinicia l’ordinador.
+      - pau: En tornar, Ubuntu et demanarà un nom d’usuari i una contrasenya nous.
+      - ona: Escric la contrasenya, i no es veu res!
+        cara: sorpresa
+      - pau: És normal. S’escriu, però no es mostra, perquè no la vegi ningú.
+
+  - titol: Triem la terminal
+    prompt: false
+    accions:
+      - ona: Ara tinc tres terminals! Quina he d’obrir, per fer servir Linux?
+        cara: dubte
+        estat:
+          sistemes: null
+          apps:
+            files: &apps
+              - {nom: Símbol del sistema, desc: la terminal antiga de Windows, prompt: 'C:\Users\Ona>', ok: false,
+                 nota: ordres de Windows}
+              - {nom: PowerShell, desc: la terminal moderna de Windows, prompt: 'PS C:\Users\Ona>', ok: false,
+                 nota: ordres de Windows}
+              - {nom: Ubuntu, desc: "la terminal de WSL, al menú d’inici", prompt: 'ona@PC:~$', ok: true,
+                 nota: ordres de Linux}
+            visibles: 0
+        pregunta: [Símbol del sistema, PowerShell, Ubuntu]
+        correcta: 3
+        espera: 4.5
+      - ona: Ubuntu! És al menú d’inici, com qualsevol programa.
+        cara: alegre
+        estat: {prompt: 'ona@PC:~$', apps: {files: *apps, visibles: 3, actiu: Ubuntu}}
+      - pau: Les altres dues entenen ordres de Windows, que són diferents.
+      - pau: "Fixa’t en el final: la de Linux acaba amb un dòlar, i les de Windows, amb el signe més gran que."
+
+  - titol: Ho comprovem
+    prompt: false
+    accions:
+      - ona: Obro Ubuntu.
+        obre: true
+      - escriu: echo $SHELL
+        pau: Mira quina shell hi ha. Dòlar SHELL en guarda el nom, i echo l’escriu.
+      - executa: [/bin/bash]
+        ona: Bash!
+      - pau: La de Linux. Ja pots fer servir les mateixes ordres que en un Linux qualsevol.
+
+resum:
+  - {pau: "WSL és un Linux dins de Windows.", veu: "Doble ve essa ela és un Linux dins de Windows."}
+  - {ona: "S’instal·la un sol cop, amb wsl --install.", veu: "S’instal·la un sol cop, amb doble ve essa ela, guionet guionet install."}
+  - {pau: "Per treballar, obrim Ubuntu, i no PowerShell."}

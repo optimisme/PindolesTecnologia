@@ -1,0 +1,120 @@
+# Aturar una ordre, amb l’Ona i en Pau. Sortides reals de bash 5.2 i ping d’iputils (ubuntu:24.04).
+titol: Aturar una ordre
+capcalera: [Aturar una ordre, "Control C i Control Z"]
+presentacio: {pau: Aturar una ordre.}
+objectiu:
+  ona: Avui aprendràs a aturar una ordre que no acaba.
+  punts:
+    - Aturar una ordre amb Control C
+    - Què passa quan sembla penjada
+    - Per què Control Z no és el mateix
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: No acaba mai
+    accions:
+      - escriu: ping 1.1.1.1
+        ona: Vull saber si tinc internet. M’han dit que faci un ping a aquest servidor.
+        nota: [1.1.1.1, un servidor d’internet]
+      - executa:
+          - PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.
+          - "64 bytes from 1.1.1.1: icmp_seq=1 ttl=36 time=16.6 ms"
+          - "64 bytes from 1.1.1.1: icmp_seq=2 ttl=36 time=17.1 ms"
+          - "64 bytes from 1.1.1.1: icmp_seq=3 ttl=36 time=41.1 ms"
+          - "64 bytes from 1.1.1.1: icmp_seq=4 ttl=36 time=42.5 ms"
+        demana: " "
+        pau: Cada línia és una resposta del servidor. Sí que en tens.
+      - ona: Perfecte! I quan s’acaba?
+        pregunta: [Després de quatre respostes, "Mai, fins que l’aturis"]
+        correcta: 2
+        espera: 4.5
+      - pau: A Linux i al Mac, no s’acaba mai. I, mentre treballa, no tens prompt.
+
+  - titol: Control C
+    continua: true
+    accions:
+      - pau: Per aturar-la, prem Control i C. Pensa en cancel, cancel·lar.
+        veu: Per aturar-la, prem Control i ce. Pensa en cancel, cancel·lar.
+        estat: {tecles: {files: &tecles [[[Ctrl, C], acaba l’ordre], [[Ctrl, Z], la posa en pausa]], visibles: 1, actiu: 1}}
+      - tecla: Ctrl+C
+        linia: ^C
+        sortida:
+          - "--- 1.1.1.1 ping statistics ---"
+          - 4 packets transmitted, 4 received, 0% packet loss
+        ona: S’ha aturat, i torno a tenir el prompt!
+        cara: alegre
+      - pau: I ping, abans d’acabar, n’ha fet un resum. Quatre enviats i quatre rebuts.
+
+  - titol: Sembla penjada
+    accions:
+      - escriu: cat
+        ona: Volia llegir un fitxer, però he premut Retorn massa aviat.
+      - executa: []
+        demana: " "
+        ona: I ara no fa res. S’ha penjat?
+        cara: dubte
+      - pau: No. Espera que escriguis alguna cosa, perquè no li has dit cap fitxer.
+      - tecla: Ctrl+C
+        linia: ^C
+        ona: Doncs Control i C, i torno a començar.
+        veu: Doncs Control i ce, i torno a començar.
+        cara: alegre
+
+  - titol: Control Z
+    accions:
+      - escriu: ping 1.1.1.1
+        ona: Una altra pregunta. I si premo Control i Z?
+        veu: Una altra pregunta. I si premo Control i zeta?
+        cara: dubte
+      - executa:
+          - PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.
+          - "64 bytes from 1.1.1.1: icmp_seq=1 ttl=36 time=17.1 ms"
+          - "64 bytes from 1.1.1.1: icmp_seq=2 ttl=36 time=28.7 ms"
+        demana: " "
+      - tecla: Ctrl+Z
+        linia: ^Z
+        sortida: ["[1]+  Stopped                 ping 1.1.1.1"]
+        ona: També torna el prompt. Així, ja s’ha acabat?
+        estat: {tecles: {files: *tecles, visibles: 2, actiu: 2}}
+        pregunta: ["Sí, com amb Control C", "No, encara hi és"]
+        correcta: 2
+        espera: 4.5
+      - pau: Encara hi és. Stopped, aquí, vol dir en pausa.
+        estat: {destaca: {text: Stopped, nota: en pausa}}
+      - escriu: fg
+        pau: Fes-la tornar amb fg, de foreground, primer pla.
+        veu: Fes-la tornar amb efa ge, de foreground, primer pla.
+        mostra: {destaca: null}
+      - executa:
+          - ping 1.1.1.1
+          - "64 bytes from 1.1.1.1: icmp_seq=3 ttl=36 time=28.3 ms"
+        demana: " "
+        ona: Continua on era!
+        cara: sorpresa
+      - tecla: Ctrl+C
+        linia: ^C
+        sortida:
+          - "--- 1.1.1.1 ping statistics ---"
+          - 3 packets transmitted, 3 received, 0% packet loss
+        ona: Ara sí que l’acabo, amb Control i C.
+        veu: Ara sí que l’acabo, amb Control i ce.
+        estat: {tecles: {files: *tecles, visibles: 2, actiu: 1}}
+
+  - titol: Per copiar
+    accions:
+      - ona: Però Control i C no era per copiar?
+        veu: Però Control i ce no era per copiar?
+        cara: dubte
+        estat: {tecles: null}
+      - pau: A la terminal, no. A Linux i a Windows, copia amb Control, Majúscules i C.
+        veu: A la terminal, no. A Linux i a Windows, copia amb Control, Majúscules i ce.
+        estat: {tecles: {files: &copia [[[Ctrl, ⇧, C], Linux i Windows], [[⌘, C], Mac]], visibles: 1, actiu: 1}}
+      - pau: I al Mac, amb Command i C, com sempre.
+        veu: I al Mac, amb Command i ce, com sempre.
+        estat: {tecles: {files: *copia, visibles: 2, actiu: 2}}
+
+resum:
+  - {pau: "Control i C acaba l’ordre, i torna el prompt.", veu: "Control i ce acaba l’ordre, i torna el prompt."}
+  - {ona: "Control i Z només la posa en pausa.", veu: "Control i zeta només la posa en pausa."}
+  - {pau: "Amb fg, l’ordre en pausa continua.", veu: "Amb efa ge, l’ordre en pausa continua."}

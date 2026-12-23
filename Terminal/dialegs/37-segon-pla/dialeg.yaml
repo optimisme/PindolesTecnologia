@@ -1,0 +1,104 @@
+# Segon pla, amb l’Ona i en Pau. Sortides reals de bash 5.2 (ubuntu:24.04). backup.sh triga uns segons.
+titol: Segon pla
+capcalera: [Segon pla, "Continuar treballant mentrestant"]
+presentacio: {pau: Segon pla.}
+objectiu:
+  pau: Avui aprendràs a continuar treballant mentre una ordre llarga fa la seva feina.
+  punts:
+    - Enviar una ordre al segon pla
+    - Veure com va, amb jobs
+    - Què fer si ja l’has començada
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: La terminal, ocupada
+    accions:
+      - escriu: ./backup.sh
+        ona: Faig una còpia de les fotos. Triga molta estona.
+      - executa: []
+        demana: " "
+        ona: I ara no hi ha prompt. No puc fer res més?
+        cara: trista
+        estat: {diferencies: {titol: on treballa, files: [["primer pla", backup.sh]]}}
+      - pau: La còpia és al primer pla, i ocupa la terminal. Atura-la, i torna-hi.
+      - tecla: Ctrl+C
+        linia: ^C
+        ona: Control i C, i aturada.
+        veu: Control i ce, i aturada.
+        estat: {diferencies: null}
+
+  - titol: Al segon pla
+    accions:
+      - escriu: ./backup.sh &
+        pau: Afegeix-hi aquest signe al final, l’i comercial. L’envia al segon pla.
+        nota: ["&", al segon pla]
+      - ona: Podré escriure, mentre treballa?
+        cara: dubte
+        pregunta: ["Sí, de seguida", "No, fins que acabi"]
+        correcta: 1
+        espera: 4.5
+      - executa: ["[1] 1926"]
+        ona: El prompt ha tornat de seguida!
+        cara: alegre
+        estat: {diferencies: {titol: on treballa, files: [["segon pla", backup.sh]]}}
+      - pau: És la feina número u. L’altre número és el del procés.
+        estat: {destaca: {text: "[1]", nota: la feina número 1}}
+      - escriu: ls photos
+        ona: Mentrestant, miro les fotos.
+        mostra: {destaca: null}
+      - executa: [beach.jpg  cat.jpg]
+      - escriu: jobs
+        pau: I per saber com va la còpia, jobs, que vol dir feines.
+      - executa: ["[1]+  Running                 ./backup.sh &"]
+        ona: Running. Encara treballa.
+        estat: {destaca: {text: Running, nota: en marxa}}
+
+  - titol: Quan acaba
+    continua: true
+    estat: {destaca: null}
+    accions:
+      - escriu: ls photos
+        ona: Torno a mirar les fotos.
+      - executa: [beach.jpg  cat.jpg, "[1]+  Done                    ./backup.sh"]
+        ona: Done! Vol dir que ja està feta?
+        cara: sorpresa
+        estat: {destaca: {text: Done, nota: acabada}, diferencies: null}
+      - pau: Sí. La shell t’avisa quan acaba l’ordre següent.
+
+  - titol: Ja l’he començada
+    accions:
+      - escriu: ./backup.sh
+        ona: L’endemà, la torno a fer, i m’oblido del signe.
+      - executa: []
+        demana: " "
+        ona: Haig de tornar a començar?
+        cara: dubte
+        estat: {diferencies: {titol: on treballa, files: [["primer pla", backup.sh]]}}
+      - pau: No cal. Posa-la en pausa, amb Control i Z.
+        veu: No cal. Posa-la en pausa, amb Control i zeta.
+      - tecla: Ctrl+Z
+        linia: ^Z
+        sortida: ["[1]+  Stopped                 ./backup.sh"]
+        ona: Stopped, en pausa. Ja torno a tenir el prompt.
+        estat: {diferencies: {titol: on treballa, files: [["en pausa", backup.sh]]}}
+      - escriu: bg
+        pau: I amb bg, de background, segon pla, continua treballant.
+        veu: I amb be ge, de background, segon pla, continua treballant.
+      - executa: ["[1]+ ./backup.sh &"]
+        ona: Hi ha posat el signe per mi!
+        cara: alegre
+        estat: {diferencies: {titol: on treballa, files: [["segon pla", backup.sh]]}}
+      - escriu: fg
+        pau: Si la vols tornar a tenir al davant, fg, de foreground, primer pla.
+        veu: Si la vols tornar a tenir al davant, efa ge, de foreground, primer pla.
+      - executa: [./backup.sh]
+        demana: " "
+        ona: I així espero que acabi.
+        estat: {diferencies: {titol: on treballa, files: [["primer pla", backup.sh]]}}
+      - pau: I no tanquis la finestra abans d’hora, perquè la còpia es podria aturar.
+
+resum:
+  - {pau: "Amb un & al final, l’ordre va al segon pla.", veu: "Amb un i comercial al final, l’ordre va al segon pla."}
+  - {ona: "jobs mostra les feines d’aquesta terminal.", veu: "Jobs mostra les feines d’aquesta terminal."}
+  - {pau: "bg l’envia al segon pla, i fg la torna al primer.", veu: "Be ge l’envia al segon pla, i efa ge la torna al primer."}

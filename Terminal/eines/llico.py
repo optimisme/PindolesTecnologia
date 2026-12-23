@@ -195,7 +195,7 @@ class Guio:
     def parteix(self, text, etiqueta=False):
         """Com la terminal, una sortida massa llarga continua a la línia següent (per un espai, o
         just a la vora si és una sola paraula, com $PATH)."""
-        font, ample = self.tema.font(vistes.SORTIDA, codi=True), vistes.TERMINAL[2] - 64 - (160 if etiqueta else 0)
+        font, ample = self.tema.font(vistes.SORTIDA, codi=True), vistes.TERMINAL[2] - vistes.MARGE - (160 if etiqueta else 0)
         trossos = []
         while font.getlength(text) > ample:
             tall = max((i for i, ch in enumerate(text) if ch == ' ' and font.getlength(text[:i]) <= ample), default=0)

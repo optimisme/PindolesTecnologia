@@ -1,0 +1,79 @@
+# Desar els errors, amb l’Ona i en Pau. Sortides reals de bash 5.2 i coreutils 9.4 (ubuntu:24.04).
+titol: Desar els errors
+capcalera: [Desar els errors, "2> i /dev/null"]
+presentacio: {pau: Desar els errors.}
+objectiu:
+  pau: Avui aprendràs a separar els errors de la resta del que escriu una ordre.
+  punts:
+    - Les dues sortides d’una ordre
+    - Desar els errors en un fitxer
+    - Llençar els que no vols veure
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: Un error que s’escapa
+    accions:
+      - escriu: ls videos > list.txt
+        ona: Vull desar la llista dels meus vídeos en un fitxer.
+        nota: ['>', cap al fitxer]
+      - executa: [{text: "ls: cannot access 'videos': No such file or directory", tipus: error}]
+        ona: Un error! La carpeta videos no existeix.
+        cara: sorpresa
+      - pau: Mira on ha sortit. Què hi deu haver, al fitxer?
+        pregunta: [L’error, Res]
+        correcta: 2
+        espera: 4.5
+      - escriu: cat list.txt
+        ona: Ho miro amb cat.
+      - executa: []
+        ona: És buit! L’error ha anat a la pantalla.
+        cara: sorpresa
+
+  - titol: Dues sortides
+    accions:
+      - pau: És que cada ordre té dues sortides. Per la primera surt el resultat.
+        estat: {canals: {ordre: ls}}
+      - pau: Per la segona surten els errors. Normalment, totes dues van a la pantalla.
+      - pau: El signe més gran que només canvia el camí de la primera.
+        estat: {canals: {ordre: ls, sortida: fitxer, errors: pantalla, fitxer: list.txt, contingut: []}}
+      - ona: Per això l’error l’he vist igualment. Doncs em va bé, així me n’assabento!
+        cara: alegre
+
+  - titol: Els errors, al fitxer
+    accions:
+      - ona: I si el que vull desar és l’error?
+        cara: dubte
+        estat: {canals: {ordre: ls}}
+      - escriu: ls videos 2> errors.txt
+        pau: Posa-hi un dos davant del signe. És el número de la sortida dels errors.
+        nota: ['2>', la sortida 2]
+      - executa: []
+        ona: La pantalla ha quedat neta.
+        estat: {canals: {ordre: ls, sortida: pantalla, errors: fitxer, fitxer: errors.txt, contingut: ["ls: cannot access 'videos': No such file or directory"]}}
+      - escriu: cat errors.txt
+        pau: I l’error és al fitxer. Llegeix-lo.
+      - executa: ["ls: cannot access 'videos': No such file or directory"]
+        ona: Aquí el tinc! El puc enviar a algú que m’ajudi.
+        cara: alegre
+
+  - titol: Llençar-los
+    accions:
+      - escriu: ls photos videos
+        ona: Ara demano dues carpetes, i només n’existeix una.
+        mostra: {canals: {ordre: ls}}
+      - executa: [{text: "ls: cannot access 'videos': No such file or directory", tipus: error}, "photos:", "beach.jpg  museum.jpg  sunset.jpg"]
+        ona: Surten les fotos i l’error, tot barrejat. L’error ja el sé, i no el vull veure.
+      - escriu: ls photos videos 2> /dev/null
+        pau: Envia’l a dev null. És un fitxer especial, que llença tot el que hi arriba.
+        nota: [/dev/null, ho llença tot]
+      - executa: ["photos:", "beach.jpg  museum.jpg  sunset.jpg"]
+        ona: Ara només surten les fotos!
+        cara: alegre
+        estat: {canals: {ordre: ls, sortida: pantalla, errors: 'null'}}
+      - pau: Fes-ho només quan ja sàpigues quin error és. Si el llences, no el podràs llegir.
+
+resum:
+  - {pau: "Una ordre té dues sortides: el resultat i els errors."}
+  - {ona: "2> desa els errors en un fitxer.", veu: "Dos i més gran que desa els errors en un fitxer."}
+  - {pau: "2> /dev/null els llença.", veu: "I si l’enviem a dev null, els llença."}

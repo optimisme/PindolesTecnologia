@@ -1,0 +1,89 @@
+# Substituir text, amb l’Ona i en Pau. Sortides reals de bash 5.2, GNU sed 4.9 i coreutils 9.4 (ubuntu:24.04), i comprovat
+# amb l’sed de macOS que -i hi necessita unes cometes buides.
+titol: Substituir text
+capcalera: [Substituir text, "sed i tr"]
+presentacio: {pau: Substituir text.}
+objectiu:
+  pau: Avui aprendràs a canviar un text per un altre sense obrir el fitxer.
+  punts:
+    - Substituir una paraula amb sed
+    - Desar el canvi al fitxer
+    - Canviar lletres amb tr
+estat:
+  prompt: ~$
+
+blocs:
+  - titol: Una paraula
+    accions:
+      - ona: M’han canviat d’hotel! Ja no anem al Roma. Anem al Luna.
+        cara: sorpresa
+        estat: {document: &pla {nom: plan.txt, linies: ["Rome, 12 May", Hotel Roma, Museum], nota: al disc}}
+      - escriu: sed 's/Roma/Luna/' plan.txt
+        pau: Canvia-ho amb sed. La s és de substitute, substituir.
+        veu: Canvia-ho amb sed. La essa és de substitute, substituir.
+      - pau: Entre les barres, primer el que hi ha i, després, el que hi vols.
+        nota: [Roma/Luna, d’això a això]
+      - executa: ["Rome, 12 May", Hotel Luna, Museum]
+        ona: Hotel Luna! Ja està.
+        cara: alegre
+        estat: {destaca: {text: Luna}, document: null}
+
+  - titol: Desar el canvi
+    accions:
+      - pau: Segur? Què hi deu haver, al fitxer?
+        pregunta: [Hotel Luna, Hotel Roma]
+        correcta: 2
+        espera: 4.5
+        estat: {destaca: null}
+      - escriu: cat plan.txt
+        ona: Ho miro.
+      - executa: ["Rome, 12 May", Hotel Roma, Museum]
+        ona: Encara hi diu Roma!
+        cara: sorpresa
+        estat: {document: {<<: *pla, marca: [2]}}
+      - escriu: sed -i 's/Roma/Luna/' plan.txt
+        pau: sed només ho ha escrit a la pantalla. Per desar-ho, posa-hi la i, d’in place, al mateix lloc.
+        veu: Sed només ho ha escrit a la pantalla. Per desar-ho, posa-hi la i, d’in place, al mateix lloc.
+        nota: [-i, al mateix fitxer]
+      - executa: []
+        ona: No diu res, però el fitxer ha canviat.
+        cara: alegre
+        estat: {document: {nom: plan.txt, linies: ["Rome, 12 May", Hotel Luna, Museum], nota: al disc, marca: [2]}}
+      - pau: Prova-ho sempre primer sense la i. I, en un Mac, després de la i hi van unes cometes buides.
+        estat: {document: null, diferencies: {titol: desar el canvi, files: [[Linux, "sed -i 's/Roma/Luna/' …"], [macOS, "sed -i '' 's/Roma/Luna/' …"]]}}
+
+  - titol: Totes les vegades
+    accions:
+      - escriu: sed 's/EUR/€/' costs.txt
+        ona: Ara, a les despeses, vull posar el símbol de l’euro.
+        mostra: {diferencies: null, document: {nom: costs.txt, linies: ["Bus 2 EUR, taxi 22 EUR", "Pizza 12 EUR, water 1 EUR"], nota: al disc}}
+      - executa: ["Bus 2 €, taxi 22 EUR", "Pizza 12 €, water 1 EUR"]
+        ona: Només n’ha canviat un a cada línia.
+        cara: dubte
+      - escriu: sed 's/EUR/€/g' costs.txt
+        pau: Sí, el primer. Posa-hi una g al final, de global, i els canvia tots.
+        veu: Sí, el primer. Posa-hi una ge al final, de global, i els canvia tots.
+        nota: [/g, global · tots]
+      - executa: ["Bus 2 €, taxi 22 €", "Pizza 12 €, water 1 €"]
+        ona: Ara sí, tots quatre!
+        cara: alegre
+
+  - titol: Lletra per lletra
+    accions:
+      - ona: I per posar tot el pla en majúscules?
+        cara: dubte
+        estat: {document: null}
+      - escriu: cat plan.txt | tr a-z A-Z
+        pau: Per canviar lletres, tr, de translate, traduir. Li passes el text amb una barra vertical.
+        veu: Per canviar lletres, te erra, de translate, traduir. Li passes el text amb una barra vertical.
+        nota: [a-z A-Z, de minúscula a majúscula]
+        mostra: {canonada: {etapes: &maj [{ordre: cat plan.txt, dades: ["Rome, 12 May", Hotel Luna, Museum]}, {ordre: tr a-z A-Z, dades: ["ROME, 12 MAY", HOTEL LUNA, MUSEUM]}], visibles: 1}}
+      - executa: ["ROME, 12 MAY", HOTEL LUNA, MUSEUM]
+        ona: Tot en majúscules, llest per imprimir!
+        cara: alegre
+        estat: {canonada: {etapes: *maj, visibles: 2, actiu: 2}}
+
+resum:
+  - {pau: "sed substitueix un text per un altre, i amb la g, totes les vegades.", veu: "Sed substitueix un text per un altre, i amb la ge, totes les vegades."}
+  - {ona: "-i desa el canvi al fitxer.", veu: "La i desa el canvi al fitxer."}
+  - {pau: "tr canvia unes lletres per unes altres.", veu: "Te erra canvia unes lletres per unes altres."}

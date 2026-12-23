@@ -1,0 +1,93 @@
+# Variables, amb l’Ona, en Pau i la Shell. Sortides reals de bash 5.2 (ubuntu:24.04).
+# hello.sh és un script que escriu «Ciao from $city!».
+titol: Variables
+capcalera: [Variables, "Un nom que guarda un valor"]
+personatges: [ona, pau, shell]
+presentacio: {pau: Variables.}
+objectiu:
+  pau: Avui aprendràs a guardar un valor amb un nom, i a fer-lo servir en les ordres.
+  punts:
+    - Llegir una variable
+    - Crear-ne una
+    - Compartir-la amb els programes
+estat:
+  casa: /home/ona
+  aqui: /home/ona
+
+blocs:
+  - titol: Llegir-la
+    accions:
+      - escriu: echo $HOME
+        pau: Una variable és un nom que guarda un valor. Aquesta ja la tens feta.
+        nota: [$HOME, una variable]
+      - ona: Però què escriurà?
+        cara: dubte
+        pregunta: [La paraula HOME, La meva carpeta personal]
+        correcta: 2
+        espera: 4.5
+      - executa: [/home/ona]
+        shell: La teva carpeta personal. El dòlar em demana el valor que guarda.
+        estat: {diferencies: {titol: les variables, files: [[HOME, /home/ona]]}}
+      - escriu: echo HOME
+        ona: I si em deixo el dòlar?
+      - executa: [HOME]
+        shell: Llavors, per a mi, només és una paraula.
+
+  - titol: Crear-la
+    accions:
+      - escriu: city=Rome
+        ona: En vull una per a la ciutat del viatge.
+      - pau: Primer, el nom. Després, un igual i el valor, tot junt.
+      - executa: []
+        estat: {diferencies: {titol: les variables, files: [[city, Rome]]}}
+      - escriu: echo $city
+        ona: La llegeixo, amb el dòlar.
+      - executa: [Rome]
+        ona: Rome! La recorda.
+        cara: alegre
+      - escriu: city = Rome
+        ona: I si hi poso espais, perquè es vegi més clar?
+      - executa: [{text: "bash: city: command not found", tipus: error}]
+        shell: Amb un espai, em penso que city és una ordre. I no la trobo!
+        cara: dubte
+
+  - titol: Fer-la servir
+    estat: {diferencies: {titol: les variables, files: [[city, Rome]]}}
+    accions:
+      - escriu: mkdir trip-$city
+        pau: La pots posar dins de qualsevol ordre.
+      - shell: Abans de fer l’ordre, canvio el nom pel valor.
+        nota: [$city, Rome]
+      - executa: []
+      - escriu: ls
+        ona: Miro com es diu la carpeta.
+      - executa: [hello.sh  trip-Rome]
+        ona: Es diu trip, guionet, Rome. L’ha canviat!
+        cara: alegre
+        estat: {destaca: {text: trip-Rome}}
+
+  - titol: Compartir-la
+    estat: {diferencies: {titol: les variables, files: [[city, Rome, només a la shell]]}}
+    accions:
+      - escriu: ./hello.sh
+        ona: També tinc un programa que saluda des de la ciutat del viatge.
+      - executa: [Ciao from !]
+        ona: Hi falta la ciutat!
+        cara: sorpresa
+      - shell: La variable és meva, i els programes que obro no la veuen.
+      - escriu: export city
+        pau: Comparteix-la amb export.
+        nota: [export, la comparteix]
+      - executa: []
+        estat: {diferencies: {titol: les variables, files: [[city, Rome, compartida]]}}
+      - escriu: ./hello.sh
+        ona: Ho torno a provar.
+      - executa: [Ciao from Rome!]
+        ona: Ciao from Rome! Ara sí!
+        cara: alegre
+      - pau: Però quan tanquis la terminal, aquesta variable desapareixerà.
+
+resum:
+  - {shell: "Amb un dòlar al davant, poso el valor de la variable."}
+  - {ona: "Per crear-la, el nom, un igual i el valor, sense espais."}
+  - {pau: "export la comparteix amb els programes que obres.", veu: "Export la comparteix amb els programes que obres."}
