@@ -12,7 +12,8 @@ mateixos `llico.yaml` que els vídeos: una correcció a la lliçó arriba a tots
                   `web` si s’escriu codi i cada versió es veu en funcionament;
                   `sql` si es dibuixen les taules de la base de dades;
                   `xarxes` si es dibuixa el mapa de la xarxa i els paquets que hi viatgen;
-                  `git` si es dibuixen les zones i l’historial, a partir de `captura.json`
+                  `git` si es dibuixen les zones i l’historial, a partir de `captura.json`;
+                  `dialeg` si les lliçons són converses, a `dialegs/NN-nom/dialeg.yaml`
     mapa          amb `xarxes`: les xarxes, les adreces de cada màquina i per a què serveix
     rutes         {carpeta: nom}, per a les lliçons que es dirien igual
     grups         {nom del grup: primera lliçó}, si `serie.yaml` no porta comentaris
@@ -20,6 +21,8 @@ mateixos `llico.yaml` que els vídeos: una correcció a la lliçó arriba a tots
     cerca         exemples per al cercador de l’índex de la sèrie
     llista        identificador de la llista de YouTube; surt a l’índex de la sèrie
     videos        {nom de la lliçó: identificador de YouTube}; sense, la pàgina no té vídeo
+    capitols      amb `dialeg`: {nom de la lliçó: [segon on comença cada pas al vídeo]}
+    redireccions  {nom antic d’una lliçó: nom de la que l’ha substituïda}
     noms          termes de [[...]] que són noms propis: van com el text
     normal        termes de [[...]] que són paraules, no codi: van en cursiva
     codi          paraules i ordres que al text van en lletra de codi
@@ -110,6 +113,9 @@ CAMPS = {'ordre', 'presenta', 'parts', 'sortida', 'estat', 'resultat', 'mostra',
          'pantalla', 'surt', 'espera', 'despres', 'tipus', 'continua',
          'codi', 'fitxer', 'navegador', 'valida', 'pega', 'desa', 'obre', 'entra',
          'edita', 'linies', 'mira', 'fora', 'qui', 'editor'}
+NOMS_DIALEG = {'ona': 'Ona', 'pau': 'Pau', 'berta': 'Berta', 'nil': 'Nil', 'shell': 'Shell'}
+PREM = re.compile(r'\b[Pp]r[eé]m(?:o|er)?\b|^Surt|^I per sortir|^Doncs')
+DE_QUI = {'ona': 'de l’Ona', 'pau': 'd’en Pau', 'berta': 'de la Berta', 'nil': 'd’en Nil', 'shell': 'de la Shell'}
 LLICO = r'(?P<llico>\b[Ll]liçó (?P<numero>\d+)(?! de(?:l curs de)? [A-Z]))'   # les d’un altre curs no s’enllacen
 CODI_GENERIC = (r'\b\d{1,3}(?:\.\d{1,3}){3}(?:/\d+|:\d+)?\b', r'~(?:/[\w.*-]*[\w*])*/?', r'(?<![\w<])/(?:etc|var|home)(?:/[\w.*-]*[\w*])+/?', r'(?<![\w.])\.(?:ssh|pub|bashrc|settings)\b',
                 r'(?<![\w.-])--?[A-Za-z][\w-]*(?:=\w+)?', r'\b[\w.-]+\.(?:txt|pub|log|html|local|yaml|sh|d|sql|db|csv|conf|com)\b',
@@ -889,6 +895,156 @@ class PaginaPatrons(Pagina):
         self.reinicia_pas()
 
 
+class PaginaDialeg(Pagina):
+    """Una conversa (Terminal/eines/dialeg.py): qui parla, el que escriu a la terminal i les preguntes per pensar."""
+
+    CAMPS = {*NOMS_DIALEG, 'veu', 'velocitat', 'pausa', 'cara', 'nota', 'escriu', 'mostra', 'usuari', 'executa', 'tecla', 'linia',
+             'mes', 'simbol', 'repeteix', 'surt', 'pregunta', 'correcta', 'espera', 'estat', 'pantalla', 'sortida', 'demana',
+             'respon', 'obre'}
+    mes_vistes = {'persones': lambda v: repr((v['fitxer'], v.get('cadena'))), 'patro': repr}
+    DE_SEGUIDA = ('persones', 'patro', 'document', 'anatomia', 'permisos', 'canals')    # no esperen el final del pas
+
+    def __init__(self, dades, text):
+        self.elenc = dades.get('personatges', ['ona', 'pau'])
+        self.propies, self.signes = dades.get('terminals', False), dades.get('signes') or {}
+        self.usuari, self.demana = None, None
+        super().__init__(dades.get('estat'), text, carpeta=True)
+
+    def comenca_pas(self, bloc):
+        for marca in MARQUES:
+            self.e.pop(marca, None)
+        self.demana = None
+        self.aplica(bloc.get('estat'))
+        self.mostra_arbre()
+
+    def aplica(self, canvis):
+        canvis = dict(canvis or {})
+        if 'taula' in canvis:            # el patró de chmod; a les altres sèries, `taula` és una altra cosa
+            canvis['patro'] = canvis.pop('taula')
+        if canvis.get('persones') and not canvis['persones'].get('cadena'):
+            canvis['persones'] = None    # només les cares: a la pàgina ja se sap qui parla
+        for nou, vell in (('persones', 'patro'), ('patro', 'persones')):
+            if canvis.get(nou):
+                self.e.pop(vell, None)
+        super().aplica(canvis)
+
+    def mostra_vista(self, clau, valor, pos):
+        # `actiu` i companyia només canvien què s’il·lumina al vídeo: el dibuix de la pàgina és el mateix.
+        if clau == 'patro' and valor.get('columnes', 3) < 3:
+            return 0
+        dibuix = html_vista({'clau': clau, 'valor': valor})
+        if dibuix in self.mostrades:
+            return 0
+        self.mostrades.add(dibuix)
+        self.blocs.insert(pos, {'tipus': 'vista', 'clau': clau, 'valor': valor})
+        return 1
+
+    def mostra_arbre(self):
+        if self.e.get('arbre'):
+            self.arbre('Les carpetes')
+
+    def terminal(self):
+        bloc = super().terminal()
+        if self.propies and self.usuari:
+            bloc.update(nom=f'Terminal {DE_QUI[self.usuari]}')
+        return bloc
+
+    def al_final(self):
+        """La terminal que tenim just a sobre, o una de nova que repeteix l’ordre escrita."""
+        ultim = self.blocs[-1] if self.blocs else None
+        if ultim and ultim['tipus'] == 'terminal' and not ultim.get('extracte'):
+            return ultim
+        bloc = self.terminal()
+        if self.edicio and self.demana is None:
+            bloc['linies'].append({'tipus': 'resposta', 'text': self.edicio, 'simbol': self.simbol})
+        return bloc
+
+    @staticmethod
+    def qui(a):
+        return next((q for q in NOMS_DIALEG if q in a), None)
+
+    def diu(self, a):
+        qui = self.qui(a)
+        if qui:
+            self.blocs.append({'tipus': 'dialeg', 'qui': qui, 'html': self.text(a[qui])})
+        if a.get('nota'):
+            self.blocs.append({'tipus': 'parts', 'parts': [(a['nota'][0], self.text(a['nota'][1]))]})
+
+    def accio(self, a):
+        if desconeguts := set(a) - self.CAMPS:
+            raise ValueError(f'Camps sense tractar a la web: {sorted(desconeguts)}')
+        inici = len(self.blocs)
+        self.fes(a)
+        self.vigila(inici)
+        for clau in self.DE_SEGUIDA:
+            if clau in self.pendents and complet(self.pendents[clau]):
+                # Mentre l’ordre no s’ha executat, l’esquema va abans: la sortida ha de quedar sota l’ordre.
+                self.mostra_vista(clau, self.pendents[clau], len(self.blocs) - ('escriu' in a))
+        if {'arbre', 'aqui'} & set({**(a.get('mostra') or {}), **(a.get('estat') or {})}):
+            self.mostra_arbre()
+        if 'pregunta' in a:
+            self.blocs.append({'tipus': 'pregunta', 'opcions': [self.text(o) for o in a['pregunta']], 'correcta': a.get('correcta')})
+
+    def fes(self, a):
+        estat = dict(a.get('estat') or {})
+        if 'usuari' in a:
+            self.usuari = a['usuari']
+            self.e['prompt'] = self.usuari + self.signes.get(self.usuari, '$')
+        if 'escriu' in a:
+            for marca in MARQUES:
+                self.e.pop(marca, None)
+            self.aplica(a.get('mostra'))
+            self.edicio, self.simbol, self.demana = a['escriu'], self.prompt(), None
+            self.diu(a)
+            self.terminal()['linies'].append({'tipus': 'ordre', 'text': self.edicio, 'simbol': self.simbol})
+            self.aplica(estat)
+        elif 'executa' in a:
+            if a['executa']:
+                self.sortida(self.al_final(), a['executa'])
+            self.edicio, self.demana = ('', a['demana'].strip() or None) if a.get('demana') else ('', None)
+            if self.demana:
+                self.sortida(self.al_final(), [self.demana])
+            self.aplica(estat)
+            self.diu(a)
+        elif 'respon' in a:
+            self.diu(a)
+            bloc = self.al_final()
+            if bloc['linies'] and bloc['linies'][-1]['text'] == self.demana:
+                bloc['linies'].pop()
+            bloc['linies'].append({'tipus': 'resposta', 'text': a['respon'], 'simbol': self.demana or ''})
+            self.sortida(bloc, a.get('sortida'))
+            self.demana = a.get('demana')
+            if self.demana:
+                self.sortida(bloc, [self.demana])
+            self.aplica(estat)
+        elif 'pantalla' in a or 'tecla' in a:
+            abans = PREM.search(self.text.pla(a.get(self.qui(a), '')))    # «Prem Tab» va abans; «Ha acabat el nom», després
+            if abans:
+                self.diu(a)
+            bloc = self.al_final()
+            if a.get('tecla'):
+                bloc['linies'].append({'tipus': 'tecla', 'text': self.text.pla(a['tecla'])})
+            if a.get('linia') is not None or a.get('mes'):
+                self.edicio = a['linia'] if a.get('linia') is not None else self.edicio + a['mes']
+                self.simbol = self.prompt() if a.get('simbol') == 'prompt' else a.get('simbol', self.simbol)
+                atura = self.edicio.startswith('^')
+                bloc['linies'].append({'tipus': 'resposta', 'text': self.edicio, 'simbol': '' if atura else self.simbol})
+                if atura:
+                    self.edicio = ''
+            self.sortida(bloc, a.get('sortida'))
+            self.pantalla(bloc, a.get('pantalla'))
+            if a.get('pantalla') or a.get('surt'):
+                self.edicio = ''        # som dins d’un programa, o en sortim: l’ordre ja no hi és
+            if a.get('repeteix'):
+                bloc['linies'].append({'tipus': 'resposta', 'text': self.edicio, 'simbol': self.simbol})
+            self.aplica(estat)
+            if not abans:
+                self.diu(a)
+        else:
+            self.aplica(estat)
+            self.diu(a)
+
+
 def nom_peca(peca):
     return peca['nom'] if isinstance(peca, dict) else peca
 
@@ -924,6 +1080,8 @@ def buida(clau, v):
         return not v.get('visibles')
     if clau == 'anatomia':
         return not v.get('peces')
+    if clau == 'canals':
+        return not ('sortida' in v or 'errors' in v)
     if clau == 'canonada':
         return not any(e.get('dades') for e in v['etapes'])
     return 'files' in v and not v.get('visibles', 1)
@@ -1248,9 +1406,9 @@ def html_canals(v):
         return {'pantalla': 'la pantalla', 'null': 'enlloc (/dev/null)'}.get(lloc, fitxer or lloc)
     mode = f' <code>{esc(v["mode"])}</code>' if v.get('mode') else ''
     contingut = ''.join(f'<code>{esc(l)}</code>' for l in v.get('contingut') or [])
-    fitxer = v.get('fitxer')
-    return (f'<table class="taula"><tr><th>Sortida normal (1)</th><td>{esc(desti(v["sortida"], fitxer))}{mode if v["sortida"] == "fitxer" else ""}</td></tr>'
-            f'<tr><th>Errors (2)</th><td>{esc(desti(v["errors"], fitxer))}{mode if v["errors"] == "fitxer" else ""}</td></tr></table>'
+    files_ = ''.join(f'<tr><th>{nom}</th><td>{esc(desti(v[canal], v.get("fitxer")))}{mode if v[canal] == "fitxer" else ""}</td></tr>'
+                     for canal, nom in (('sortida', 'Sortida normal (1)'), ('errors', 'Errors (2)')) if canal in v)
+    return (f'<table class="taula">{files_}</table>'
             + (f'<div class="contingut">{contingut}</div>' if contingut else ''))
 
 
@@ -1491,6 +1649,10 @@ def html_vista(b):
         return figura('La canonada', html_canonada(v))
     if clau == 'permisos':
         return figura(f'Els permisos {v["cadena"]}', html_permisos(v), v.get('nota'))
+    if clau == 'persones':
+        return figura(f'Els permisos de {v["fitxer"]}', html_permisos(v))
+    if clau == 'patro':
+        return html_patro(v)
     if clau == 'fitxer':
         return html_codi({'nom': v['nom'], 'linies': v['linies'], 'marca': v.get('marca', set()), 'recurs': v['recurs'],
                           'copia': v['recurs'] or '\n'.join(v['linies']) + '\n'})
@@ -1561,7 +1723,39 @@ def html_pestanyes(b):
     return f'<div class="pestanyes"><div class="llista-pestanyes" role="tablist" aria-label="Llenguatge">{botons}</div>{panells}</div>'
 
 
+def html_dialeg(b, arrel='../../'):
+    nom = NOMS_DIALEG[b['qui']]
+    return (f'<div class="dialeg d-{b["qui"]}"><img src="{arrel}cares/{b["qui"]}.png" alt="" width="44" height="44">'
+            f'<div><b>{nom}</b><p>{b["html"]}</p></div></div>')
+
+
+def html_pregunta(b):
+    if not b['opcions']:
+        return '<p class="pregunta">Pensa-hi un moment abans de continuar.</p>'
+    opcions = ''.join(f'<li>{o}</li>' for o in b['opcions'])
+    n = b['correcta']
+    return (f'<div class="pregunta"><b>Què en penses?</b><ol type="A">{opcions}</ol><details><summary>Mira la resposta</summary>'
+            f'<p><b>{"ABC"[n - 1]}.</b> {b["opcions"][n - 1]}</p></details></div>')
+
+
+def html_patro(v):
+    """El patró de chmod: per a qui, què fem i quin permís."""
+    columnes = (('Per a qui', (('u', 'user, la propietària'), ('g', 'group, el grup'), ('o', 'others, la resta'), ('a', 'all, tothom'))),
+                ('Què fem', (('+', 'afegeix'), ('-', 'treu'))),
+                ('Quin permís', (('r', 'read, llegir'), ('w', 'write, escriure'), ('x', 'execute, executar'))))
+    ordre = v.get('ordre') or [None] * 3
+    files_ = ''.join(f'<tr><th>{t}</th><td>' + ''.join(
+        f'<span class="{"tria" if c == ordre[i] else "opcio"}"><code>{esc(c)}</code> {esc(d)}</span> ' for c, d in opcions) + '</td></tr>'
+        for i, (t, opcions) in enumerate(columnes[:v.get('columnes', 3)]))
+    titol = f'chmod {"".join(ordre)}' if v.get('ordre') else 'El patró de chmod'
+    return figura(titol, f'<table class="taula patro">{files_}</table>')
+
+
 def html_bloc(b):
+    if b['tipus'] == 'dialeg':
+        return html_dialeg(b)
+    if b['tipus'] == 'pregunta':
+        return html_pregunta(b)
     if b['tipus'] == 'execucio':
         return html_execucio(b)
     if b['tipus'] == 'escena':
@@ -1700,16 +1894,68 @@ def llico(serie, l, anterior, seguent, text):
                      f'<main class="llico">{cap}{"".join(cos)}{final}</main>', '../../')
 
 
+def llico_dialeg(serie, l, anterior, seguent, text):
+    """La pàgina d’una lliçó en diàleg: la mateixa conversa que el vídeo, per llegir-la amb calma."""
+    dades = l['dades']
+    pagina = PaginaDialeg(dades, text)
+    video = (serie['config'].get('videos') or {}).get(l['nom'])
+    segons = (serie['config'].get('capitols') or {}).get(l['nom']) or []
+    cos = []
+    for n, pas in enumerate(dades['blocs'], 1):
+        pagina.blocs = []
+        pagina.terminals = pagina.terminals[-1:]
+        pagina.comenca_pas(pas)
+        for accio in pas['accions']:
+            pagina.accio(accio)
+        pagina.tanca_vistes(tot=n == len(dades['blocs']))
+        salt = ''
+        if video and len(segons) == len(dades['blocs']):
+            s = segons[n - 1]
+            salt = (f'<a class="salt" href="https://www.youtube.com/watch?v={esc(video)}&amp;t={s}s">'
+                    f'al vídeo, {s // 60}:{s % 60:02}</a>')
+        cos.append(f'<section id="pas-{n}"><h2><span>{n}</span> {text(pas["titol"])}{salt}</h2>'
+                   f'{"".join(html_bloc(b) for b in pagina.blocs)}</section>')
+    titol, subtitol = dades['capcalera']
+    objectiu = parlat(dades['objectiu'])
+    punts = ''.join(f'<li>{text(p)}</li>' for p in dades['objectiu']['punts'])
+    resum = ''.join(f'<li>{text(parlat(i))}</li>' for i in dades['resum'])
+    enllacos = [f'<a rel="prev" href="../{anterior["nom"]}/">← {text(anterior["dades"]["titol"])}</a>' if anterior else '<span></span>',
+                f'<a rel="next" href="../{seguent["nom"]}/">{text(seguent["dades"]["titol"])} →</a>' if seguent else '<span></span>']
+    cap = (f'<nav class="molles"><a href="../">{esc(serie["nom"])}</a> · Lliçó {l["numero"]} de {len(serie["llicons"])}</nav>'
+           f'<h1>{text(titol)}</h1><p class="subtitol">{text(subtitol)}</p>' + (html_video(video, dades['titol']) if video else '')
+           + f'<section class="apren"><h2>Què aprendràs</h2><ol>{punts}</ol></section><p class="entrada">{text(objectiu)}</p>')
+    final = (f'<section class="resum"><h2>En resum</h2><ul>{resum}</ul></section><nav class="veines">{"".join(enllacos)}</nav>')
+    return plantilla(f'{text.pla(titol)}: {minuscula(text.pla(subtitol))} · {serie["nom"]}', text.pla(objectiu),
+                     f'{serie["prefix"]}/{l["nom"]}/', f'<main class="llico">{cap}{"".join(cos)}{final}</main>', '../../')
+
+
+def parlat(frase):
+    """El text d’una frase `ona: text`, sigui de qui sigui."""
+    return next(frase[q] for q in NOMS_DIALEG if q in frase)
+
+
+def ordres_llico(dades):
+    if 'blocs' in dades:
+        return ' '.join(a['escriu'] for b in dades['blocs'] for a in b['accions'] if 'escriu' in a)
+    return ' '.join(a['ordre'] if isinstance(a.get('ordre'), str) else ' '.join(a.get('ordre', []))
+                    for p in dades['passos'] for a in p['accions'])
+
+
+def html_redireccio(desti):
+    return (f'<!doctype html><html lang="ca"><meta charset="utf-8"><title>Aquesta lliçó ha canviat de lloc</title>'
+            f'<link rel="canonical" href="{BASE}{desti}"><meta http-equiv="refresh" content="0; url={BASE}{desti}">'
+            f'<p>Aquesta lliçó ara és <a href="{BASE}{desti}">aquí</a>.</p></html>\n')
+
+
 def index_serie(serie, text):
     grups = []
     for grup, llicons in serie['grups']:
         files = []
         for l in llicons:
             dades = l['dades']
-            ordres = ' '.join(a['ordre'] if isinstance(a.get('ordre'), str) else ' '.join(a.get('ordre', []))
-                              for p in dades['passos'] for a in p['accions'])
-            cerca = ' '.join([text.pla(dades['titol']), *map(text.pla, dades['capcalera']), ordres,
-                              *map(text.pla, dades['resum'])]).lower()
+            resum = [parlat(i) if isinstance(i, dict) else i for i in dades['resum']]
+            cerca = ' '.join([text.pla(dades['titol']), *map(text.pla, dades['capcalera']), ordres_llico(dades),
+                              *map(text.pla, resum)]).lower()
             files.append(f'<li data-cerca="{esc(cerca)}"><a href="{l["nom"]}/"><span class="n">{l["numero"]}</span>'
                          f'<b>{text(dades["titol"])}</b><small>{text(dades["capcalera"][1])}</small></a></li>')
         grups.append(f'<section class="grup"><h2>{esc(grup)}</h2><ol>{"".join(files)}</ol></section>')
@@ -1738,8 +1984,12 @@ def carrega(carpeta):
     """Una sèrie: l’ordre i els grups surten de `serie.yaml`; els comentaris de `llicons` són els grups."""
     config = yaml.safe_load((carpeta/'serie.yaml').read_text(encoding='utf-8'))
     web = yaml.safe_load((carpeta/'web.yaml').read_text(encoding='utf-8'))
-    fitxers = sorted(carpeta.glob('[0-9][0-9]-*/llico.yaml'))
-    if config['llicons'] and len(fitxers) != len(config['llicons']):
+    dialeg = web.get('esquema') == 'dialeg'
+    fitxers = sorted(carpeta.glob('dialegs/[0-9][0-9]-*/dialeg.yaml' if dialeg else '[0-9][0-9]-*/llico.yaml'))
+    if config['llicons'] and not dialeg and len(fitxers) < len(config['llicons']):
+        print(f'{carpeta.name}: {len(fitxers)} lliçons escrites de {len(config["llicons"])}. Encara no surt a la web.')
+        return None
+    if config['llicons'] and not dialeg and len(fitxers) != len(config['llicons']):
         raise ValueError(f'{carpeta.name}: {len(fitxers)} lliçons i {len(config["llicons"])} a serie.yaml')
     rutes = web.get('rutes') or {}
     llicons = [{'nom': rutes.get(f.parent.name, f.parent.name[3:]), 'numero': int(f.parent.name[:2]), 'carpeta': f.parent,
@@ -1785,7 +2035,7 @@ def main():
     if args.sortida.exists():
         shutil.rmtree(args.sortida)
     args.sortida.mkdir(parents=True)
-    series = sorted((carrega(f.parent) for f in ARREL.glob('*/web.yaml')), key=lambda s: s['config']['ordre'])
+    series = sorted(filter(None, (carrega(f.parent) for f in ARREL.glob('*/web.yaml'))), key=lambda s: s['config']['ordre'])
     avisos, adreces = [], ['']
     for serie in series:
         numeros = {l['numero']: l['nom'] for l in serie['llicons']}
@@ -1796,10 +2046,16 @@ def main():
             desti.mkdir(parents=True)
             anterior = serie['llicons'][i - 1] if i else None
             seguent = serie['llicons'][i + 1] if i + 1 < len(serie['llicons']) else None
-            (desti/'index.html').write_text(llico(serie, l, anterior, seguent, text), encoding='utf-8')
+            escriu_llico = llico_dialeg if serie['config'].get('esquema') == 'dialeg' else llico
+            (desti/'index.html').write_text(escriu_llico(serie, l, anterior, seguent, text), encoding='utf-8')
             if 'pagina' in l:
                 escriu_exemples(l, desti)
             adreces.append(f'{serie["prefix"]}/{l["nom"]}/')
+        for vell, nou in (serie['config'].get('redireccions') or {}).items():
+            if nou not in numeros.values() or vell in numeros.values():
+                raise ValueError(f'{serie["nom"]}: redirecció impossible, de {vell} a {nou}')
+            (arrel/vell).mkdir(parents=True)
+            (arrel/vell/'index.html').write_text(html_redireccio(f'{serie["prefix"]}/{nou}/'), encoding='utf-8')
         text.prefix = ''
         (arrel/'index.html').write_text(index_serie(serie, text), encoding='utf-8')
         adreces.append(f'{serie["prefix"]}/')
@@ -1808,6 +2064,7 @@ def main():
     (args.sortida/'index.html').write_text(index_web(series), encoding='utf-8')
     for nom in ('estil.css', 'web.js', 'capsula.png'):
         shutil.copy(WEB/nom, args.sortida/nom)
+    shutil.copytree(WEB/'cares', args.sortida/'cares')
     (args.sortida/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n')
     entrades = ''.join(f'<url><loc>{BASE}{a}</loc></url>' for a in adreces)
     (args.sortida/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns='

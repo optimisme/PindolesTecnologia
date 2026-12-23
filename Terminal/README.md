@@ -17,6 +17,9 @@ un `dialeg.yaml`, i [eines/dialeg.py](eines/dialeg.py) en genera el vídeo, a `o
 .venv/bin/python Terminal/eines/dialeg.py Terminal/dialegs/29-permisos --veu
 ```
 
+La web surt dels mateixos guions: [web.yaml](web.yaml) hi afegeix els grups, els vídeos de YouTube, el segon on comença cada
+pas i les redireccions de les lliçons antigues. Una correcció al `dialeg.yaml` arriba a la pàgina amb `python web/genera.py`.
+
 El format del guió és al principi del fitxer. `--veu` fa servir les veus d’ElevenLabs, que gasten
 crèdits, i `--veu local`, les locals. Les locals es preparen un sol cop, com explica
 [eines/requirements-dialeg.txt](eines/requirements-dialeg.txt). El vídeo original no canvia.

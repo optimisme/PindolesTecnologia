@@ -149,6 +149,30 @@ kbd { padding: 1px 7px; border: 1px solid var(--vora); border-radius: 5px; color
 mark { background: var(--t-peca); color: var(--t-text); outline: 1px solid var(--t-apagat); border-radius: 2px; }
 .etiqueta { display: block; width: fit-content; margin: 2px 0 4px; padding: 0 8px; border-radius: 5px; background: var(--t-peca); color: var(--t-text); font: 600 .75rem/1.6 var(--lletra); }
 
+/* Diàleg: qui parla, amb la cara i el color del vídeo */
+.dialeg { --d: var(--accent); display: flex; align-items: flex-start; gap: 12px; margin: 14px 0; }
+.dialeg img { flex: none; border-radius: 50%; }
+.dialeg > div { min-width: 0; padding: 8px 14px; border: 1px solid var(--vora); border-left: 3px solid var(--d); border-radius: 12px; background: var(--panell); }
+.dialeg b { color: var(--d); font-size: .82rem; }
+.dialeg p { margin: 0; }
+.d-ona { --d: #3558c8; }
+.d-pau { --d: #0b7a5b; }
+.d-berta { --d: #7a45c9; }
+.d-nil { --d: #b4501f; }
+.d-shell { --d: #0f7180; }
+[data-tema="fosc"] .d-ona { --d: #7fa2ff; }
+[data-tema="fosc"] .d-pau { --d: #79efc6; }
+[data-tema="fosc"] .d-berta { --d: #c79bff; }
+[data-tema="fosc"] .d-nil { --d: #ff9d6e; }
+[data-tema="fosc"] .d-shell { --d: #67e3f0; }
+.pregunta { margin: 18px 0; padding: 12px 18px; border-radius: 12px; background: var(--avis-suau); }
+.pregunta > b { color: var(--avis); }
+.pregunta ol { margin: 6px 0 8px; padding-left: 24px; }
+.pregunta summary { width: fit-content; color: var(--avis); font-weight: 600; cursor: pointer; }
+.pregunta details p { margin: 6px 0 0; }
+.patro span { display: inline-block; margin: 2px 12px 2px 0; }
+.patro .tria { padding: 0 8px; border-radius: 6px; outline: 2px solid var(--accent); }
+
 /* Parts d’una ordre */
 .parts { margin: 14px 0 18px; padding-left: 14px; border-left: 3px solid var(--accent); }
 .parts dt { margin-top: 8px; }

@@ -1,6 +1,6 @@
 import unittest
 
-from web.genera import Pagina, PaginaDocker, PaginaGit, carrils, html_git, PaginaSql, PaginaWeb, PaginaXarxes, Text, plantilla, acolorit, baixada, extensio, html_codi, html_codi, html_bloc, html_parelles, html_terminal, minuscula
+from web.genera import Pagina, PaginaDialeg, PaginaDocker, PaginaGit, carrils, html_git, PaginaSql, PaginaWeb, PaginaXarxes, Text, plantilla, acolorit, baixada, extensio, html_codi, html_codi, html_bloc, html_parelles, html_terminal, minuscula
 
 CONFIG = {'normal': ['verbose'], 'codi': ['ssh', 'known_hosts'],
           'escrit': {'ermessenda arrova server': 'ermessenda@server', 'Control C': 'Ctrl+C'}}
@@ -52,6 +52,40 @@ class TestText(unittest.TestCase):
 
     def test_escapa_l_html(self):
         self.assertIn('&lt;b&gt;', self.text('un <b>'))
+
+
+class TestDialeg(unittest.TestCase):
+    def pagina(self, *accions, **dades):
+        pagina = PaginaDialeg({'estat': {'casa': '/home/ona', 'aqui': '/home/ona'}, **dades}, Text(CONFIG, '../', {}))
+        for accio in accions:
+            pagina.accio(accio)
+        return pagina
+
+    def test_la_sortida_queda_sota_l_ordre(self):
+        pagina = self.pagina({'escriu': 'ls', 'ona': 'Ho miro.'}, {'executa': ['trip'], 'pau': 'Ja ho tens.'})
+        self.assertEqual([b['tipus'] for b in pagina.blocs], ['dialeg', 'terminal', 'dialeg'])
+        self.assertEqual([l['text'] for l in pagina.blocs[1]['linies']], ['ls', 'trip'])
+
+    def test_si_hi_ha_una_frase_entremig_l_ordre_es_repeteix(self):
+        pagina = self.pagina({'escriu': 'ls'}, {'pau': 'Què sortirà?'}, {'executa': ['trip']})
+        self.assertEqual([l['text'] for l in pagina.blocs[-1]['linies']], ['ls', 'trip'])
+
+    def test_una_pregunta_de_l_ordre_porta_la_resposta_al_costat(self):
+        pagina = self.pagina({'escriu': 'rm -i a'}, {'executa': [], 'demana': 'remove a?'}, {'respon': 'n'})
+        self.assertEqual([(l.get('simbol'), l['text']) for l in pagina.blocs[-1]['linies']], [('~$', 'rm -i a'), ('remove a?', 'n')])
+
+    def test_cada_personatge_te_la_seva_terminal(self):
+        pagina = self.pagina({'escriu': 'ls', 'usuari': 'nil'}, terminals=True, personatges=['ona', 'nil'])
+        self.assertEqual(pagina.blocs[0]['nom'], 'Terminal d’en Nil')
+        self.assertEqual(pagina.blocs[0]['linies'][0]['simbol'], 'nil$')
+
+    def test_la_resposta_de_la_pregunta_no_es_veu_fins_que_la_demanes(self):
+        pagina = self.pagina({'ona': 'Quantes?', 'pregunta': ['Una', 'Dues'], 'correcta': 2})
+        self.assertIn('<details><summary>Mira la resposta</summary><p><b>B.</b> Dues</p>', html_bloc(pagina.blocs[-1]))
+
+    def test_un_camp_desconegut_es_un_error(self):
+        with self.assertRaises(ValueError):
+            self.pagina({'ona': 'Hola', 'inventat': 1})
 
 
 class TestPagina(unittest.TestCase):

@@ -8,7 +8,7 @@ que en produeix la veu, les animacions i els subtítols.
 | --- | --- |
 | [Git](Git/README.md) | Sèrie refeta de zero: 42 lliçons, de la 0 a la 41, produïdes amb veu |
 | [Docker](Docker/README.md) | 34 lliçons, de la 0 a la 33, produïdes amb veu |
-| [Terminal](Terminal/README.md) | 36 lliçons, de la 0 a la 35, produïdes amb veu |
+| [Terminal](Terminal/README.md) | 47 lliçons en diàleg, de la 1 a la 47, produïdes amb veu |
 | [Web](Desenvolupament%20Web/README.md) | 72 lliçons d’HTML, CSS i JavaScript, de la 0 a la 71, produïdes amb veu |
 | [SQL](SQL/README.md) | Pla de 61 lliçons: SQL amb SQLite i blocs de MySQL i PostgreSQL; de la 0 a la 60 produïdes (la 3 amb veu, les altres sense) |
 | [SSH](SSH/README.md) | Pla de 36 lliçons: connexió, claus i protecció del servidor en un laboratori de Docker; 0 a 35 produïdes amb veu |
@@ -69,7 +69,7 @@ reproduir una lliçó de Git en un contenidor o dibuixar un graf de commits) viu
 ## Web
 
 Les sèries amb un `web.yaml` (ara, [Terminal](Terminal/web.yaml), [Git](Git/web.yaml), [SSH](SSH/web.yaml), [Docker](Docker/web.yaml), [Desenvolupament web](Desenvolupament%20Web/web.yaml), [SQL](SQL/web.yaml) i [Xarxes](Xarxes/web.yaml)) es publiquen també com a lliçons
-escrites, generades dels mateixos `llico.yaml` que els vídeos. El `web.yaml` porta la
+escrites, generades dels mateixos `llico.yaml` que els vídeos (a Terminal, dels `dialeg.yaml`). El `web.yaml` porta la
 presentació, els identificadors de YouTube i el que la veu diu d’una manera i s’escriu d’una
 altra. `python web/genera.py` escriu la web a `web/output/` i falla si queda llengua parlada al
 text. En arribar a `main`, [web.yml](.github/workflows/web.yml) la publica a GitHub Pages.

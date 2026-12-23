@@ -1,7 +1,7 @@
 # Pla de la sèrie de Terminal en diàleg
 
 Pla aprovat el 23 de desembre de 2026. Les 36 lliçons actuals passen a ser 47 vídeos, amb un concepte cadascun.
-Els vídeos publicats no canvien. Els 47 vídeos ja tenen veu. Els guions nous són a [dialegs/](dialegs).
+Els 47 vídeos ja tenen veu, i substitueixen els 36 d’abans a YouTube i a la web. Els guions nous són a [dialegs/](dialegs).
 
 **Com és cada vídeo:** benvinguda i música, «Què aprendràs», una situació concreta, la idea pas a pas, una regla
 que l’alumne pot aplicar tot sol i un resum curt. S’entén sense haver-ne vist cap altre.
